@@ -138,3 +138,15 @@ Ambi: ⟪ What about, well, playtesting? ⟫ Six subagent seats (Opus, Sonnet, H
 - *Balance.* Tuned with a refinery-stacking harness seat and the rule seat on four seeds. The changes: target 2,000 t, one starting drone, builds about 3× dearer. With them, races run to rouse 16–20, and the yard, the alloy backlog and the loops take turns being the choke. Minds beat harness seats, so expect minds to finish around 14. That is the next playtest's question.
 - *Tapes.* All eight 5.0 tapes verify. Tape 09 is the 5.1 rule seat, winning at rouse 19.
 - *Numbering.* The hive moves to 5.2.
+
+## v5 playtest round 2, rules 5.1 (2026-12-01)
+
+{state:intensity|grounded[0.8]|}
+
+Six seats played again, this time on a frozen worktree. Tapes are `v5/tapes/10`–`15`, and all verify. Write-up: `docs/v5-playtest-2026-12-01-r2.md`.
+
+- **5.1 held.** Races now run to day 15–16 of 20 for every tier, the bottleneck walks through each stage, and no drone was lost.
+- **The chunk cap was never tested by a mind.** Every seat stayed at exactly `chunk[400]`; the legend taught it before the refusal had to.
+- **Report fixes:** cancel semantics, chunks left per rock, why an idle machine is idle, the race target in the console.
+- **Next asks (5.2):** a Ni sink or second build slot, fallback hauls, new drones with orders, dusk-risk warnings.
+- **Two Sonnet "empty block" claims** came from reading only the head of the report. Its length is now a usability problem. &pattern:long_report_truncated_by_reader|

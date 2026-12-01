@@ -17,7 +17,7 @@ TAPES = HERE.parent / "tapes"
 OUT = HERE / "data"
 # the last word of a tape's name says who sat in seat P
 SEAT_LABEL = {"rules": "the rule seat", "claude": "a mind", "opus": "an Opus mind",
-              "sonnet": "a Sonnet mind", "haiku": "a Haiku mind"}
+              "sonnet": "a Sonnet mind", "haiku": "a Haiku mind", "5.1": "the rule seat"}
 
 
 def main():
@@ -25,7 +25,8 @@ def main():
     index = []
     for path in sorted(TAPES.glob("*.json")):
         tape = json.loads(path.read_text())
-        lines = stream(tape)
+        # long matches get coarser frames, or the bundle outgrows a page (plans and events are kept whole)
+        lines = stream(tape, 600.0 if len(tape.get("summaries", ())) <= 8 else 1800.0)
         (OUT / f"{path.stem}.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lines))
         (OUT / path.name).write_text(path.read_text())
         end = lines[-1]
