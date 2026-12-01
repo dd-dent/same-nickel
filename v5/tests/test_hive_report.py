@@ -29,6 +29,7 @@ def test_the_flow_line_adds_up_to_what_the_hive_holds(seed, rouses, data):
     m = Match(seed, "race", {"H": "mind"}, rouses, rules="5.2")
     bank = m.world.hive.bank
     while not m.done:
+        rock_ni = {rid: r.pool["ni"] for rid, r in m.world.rocks.items()} | {NEST: m.world.hive.nest.pool["ni"]}
         text = data.draw(hive_reply(m.world))
         note(text)
         m.submit("H", text)
@@ -43,6 +44,12 @@ def test_the_flow_line_adds_up_to_what_the_hive_holds(seed, rouses, data):
         parts = re.search(r"\(Ni ([\d,.]+) t\)\|larders and carriers ([+−])([\d,.]+) t Ni", flow)
         held = float(parts.group(3).replace(",", "")) * (1 if parts.group(2) == "+" else -1)
         assert abs(kept - (_t(flow, "banked") + float(parts.group(1)) + held)) <= 0.21
+        # and, independently, kept is what the rocks lost in nickel times the share workers keep
+        # (each hourly bite floors to the gram; only ants eat rock in 2a; nothing fell in)
+        if not m.world.hive.lost:
+            ni_now = {rid: r.pool["ni"] for rid, r in m.world.rocks.items()} | {NEST: m.world.hive.nest.pool["ni"]}
+            eaten = sum(rock_ni[k] - ni_now[k] for k in ni_now)
+            assert abs(kept - eaten * cfg.HIVE["ni_keep_pct"] / 100 / G_PER_T) <= 0.15, (kept, eaten)
         # a quiet since block says so instead of looking empty
         since = r.split("{branch:since")[1].split("{branch_end:since}")[0]
         assert ("&status:quiet" in since) == (not re.search(r"^h\d", since, re.M))
@@ -63,7 +70,7 @@ def test_a_share_too_small_to_launch_says_why_it_waits():
     m.submit("H", EMPTY + "\n{state:weighted|forage NEST[0.85]|forage M-04[0.15]|}")
     r = m.report("H")
     line = next(x for x in r.split("\n") if x.startswith("&status:forage|"))
-    assert "M-04 wants" in line and "waits: a cohort leaves only with 50.0 t spare" in line
+    assert "M-04 wants" in line and "waits: 13.3 t short is under a cohort (50.0 t)" in line
 
 
 def test_nest_says_when_more_workers_add_nothing():
@@ -89,3 +96,14 @@ def test_probe_flow_counts_cuts_per_rock_and_builds_say_one_word_per_stage():
     assert "&status:queue|" in r or len([b for b in m.world.builds if b["stage"] == "wait"]) < 2
     assert not re.search(r"^h[\d.]+ (cast|casting|assembled)\|", r, re.M)
     assert not re.search(r"&status:build\|\w+\|(cast|assemble)\|", r)
+
+
+def test_a_small_shortfall_from_a_big_donor_still_says_why_it_waits():
+    # review of PR #15: the engine sends min(spare, shortfall), so 26 t to M-04 never leaves
+    # even when NEST has hundreds spare; the first draft of the line said nothing
+    m = Match(31, "sandbox", {"H": "mind"}, 3, rules="5.2")
+    m.world.hive.sites[NEST].castes["worker"]["fe"] += 400 * G_PER_T
+    m.submit("H", EMPTY + "\n{state:weighted|forage NEST[0.5]|forage M-04[0.05]|forage M-05[0.45]|}")
+    line = next(x for x in m.report("H").split("\n") if x.startswith("&status:forage|"))
+    m04 = next(b for b in line.split("|") if b.startswith("M-04 wants"))
+    assert "has 0.0 t" not in m04 or "waits" in m04, line

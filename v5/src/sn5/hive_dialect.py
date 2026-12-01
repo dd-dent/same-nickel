@@ -29,14 +29,19 @@ def _body_t(pool):
     return _t(total(pool, ("fe", "ni", "ice")))
 
 
+# NEST's larder Ni under this means brood and bank drained it: they wait on income, not on the split
+PACE_NI_G = 500_000
+
+
 def snapshot(world):
     """What the hive held as a rouse began, so the next report can say what
     the day did. Report-side only: kept on the Match, never hashed."""
     hv = world.hive
+    rock = {rid: r.mass for rid, r in world.rocks.items()}
+    rock[NEST] = hv.nest.mass
     return {"t": world.t, "bank": hv.bank,
             "worker": hv.caste_total("worker"), "soldier": hv.caste_total("soldier"),
-            "rock": {sid: _rock(world, sid).mass for sid in hv.sites},
-            "ni_held": _ni_held(hv)}
+            "rock": rock, "ni_held": _ni_held(hv), "lost": len(hv.lost)}
 
 
 def _rock(world, sid):
@@ -66,21 +71,31 @@ def _flow(world, snap):
     hours = (world.t - snap["t"]) / cfg.HOUR
     if hours <= 0:
         return []
-    ate = sum(m - _rock(world, sid).mass for sid, m in snap["rock"].items())
+    # ore eaten: every site the hive holds now, against its rock at the rouse start (a site
+    # born mid-day counts too). In 2a only ants eat rock; 2c will need the probe's cuts out.
+    ate = sum(snap["rock"][sid] - _rock(world, sid).mass for sid in hv.sites if sid in snap["rock"])
     banked = hv.bank - snap["bank"]
-    dw = hv.caste_total("worker") - snap["worker"]
-    ds = hv.caste_total("soldier") - snap["soldier"]
+    gone = hv.lost[snap["lost"]:]  # cohorts lost to the giant today: their bodies and cargo were kept, then lost
+    lost_w = sum(total(k.castes["worker"], BODY) for k in gone)
+    lost_s = sum(total(k.castes["soldier"], BODY) for k in gone)
+    dw = hv.caste_total("worker") + lost_w - snap["worker"]
+    ds = hv.caste_total("soldier") + lost_s - snap["soldier"]
     bodies_ni = (dw + ds) * h["body_ni"] // 1000
-    held = _ni_held(hv) - snap["ni_held"]
+    held = _ni_held(hv) + sum(k.cargo["ni"] for k in gone) - snap["ni_held"]
     came = banked + bodies_ni + held
     lines = [f"&status:flow|{hours:.0f} h|ate {_t(ate)} of ore|Ni kept {_t(came)} ({came / G_PER_T / hours:.2f} t/h)"
              f"|banked {_t(banked)}|new bodies: workers {_signed(dw)} soldiers {_signed(ds)} (Ni {_t(bodies_ni)})"
              f"|larders and carriers {_signed(held)} Ni|"]
-    nest_ni = hv.sites[NEST].larder["ni"]
+    if gone:
+        lines.append("&status:lost|" + "|".join(
+            f"{k.id} fell into the giant with {_t(total(k.castes['worker'], BODY) + total(k.castes['soldier'], BODY))}"
+            f" of bodies and {_t(k.cargo_mass)} of cargo (counted above as kept, then lost)" for k in gone) + "|")
+    # the pace: nickel that reached NEST (banked or brooded), against what brood and bank could take
+    at_nest = (banked + bodies_ni) / G_PER_T / hours
     cap = h["brood_g_h"] / G_PER_T
-    if nest_ni < h["cohort_g"] // 100 and came / G_PER_T / hours < cap:
+    if hv.sites[NEST].larder["ni"] < PACE_NI_G and at_nest < cap:
         lines.append(f"&status:pace|brood and bank can take {cap:g} t an hour; nickel reached them at "
-                     f"{came / G_PER_T / hours:.2f} t an hour, so ore eaten sets the pace, not the brood split|")
+                     f"{at_nest:.2f} t an hour, so ore eaten sets the pace, not the brood split|")
     return lines
 
 
@@ -109,15 +124,29 @@ def _forage(world):
                 bit += f" (+{_t(coming)} crawling in)"
             short = want.get(tgt, 0) - have - coming
             if short > 0:
-                movers = [sid for sid, d in spare.items() if sid != tgt and d > 0
-                          and (d >= h["cohort_g"] or d >= hv.sites[sid].grams(caste))]
-                if not movers:
-                    most = max([d for sid, d in spare.items() if sid != tgt] + [0])
-                    bit += (f", waits: a cohort leaves only with {_t(h['cohort_g'])} spare "
-                            f"(most spare anywhere {_t(most)})")
+                bit += _why_waits(hv, caste, tgt, short, spare, coming)
             bits.append(bit)
         lines.append(f"&status:{kind}|{caste}s|" + "|".join(bits) + "|")
     return lines
+
+
+def _why_waits(hv, caste, tgt, short, spare, coming):
+    """Mirror Hive._allocate: a donor sends min(its spare, the shortfall), and only
+    if that is a cohort's worth or the donor's whole; a launch can still be out of reach."""
+    floor = cfg.HIVE["cohort_g"]
+    donors = [sid for sid, d in spare.items() if sid != tgt and d > 0]
+    movers = [sid for sid in donors if min(spare[sid], short) >= floor
+              or min(spare[sid], short) >= hv.sites[sid].grams(caste)]
+    if not movers:
+        if coming:
+            return ""  # the rest is rounding behind a cohort already on its way
+        if short < floor:
+            return f", waits: {_t(short)} short is under a cohort ({_t(floor)}) and no site moves out whole"
+        most = max([spare[sid] for sid in donors] + [0])
+        return f", waits: a cohort leaves only with {_t(floor)} spare (most spare anywhere {_t(most)})"
+    if all([sid, tgt] in hv.stuck for sid in movers):
+        return f", waits: out of reach from {', '.join(movers)} (pellets or phase); tried each hour"
+    return ""
 
 
 def report(world, note=None, refusals=None, snap=None):
