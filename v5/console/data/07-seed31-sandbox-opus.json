@@ -1,0 +1,859 @@
+{
+ "game": "same-nickel",
+ "rules": "5.0",
+ "seed": 31,
+ "mode": "sandbox",
+ "rouses": 20,
+ "seats": {
+  "P": "mind"
+ },
+ "replies": [
+  {
+   "rouse": 0,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-16"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-14"
+     }
+    },
+    "builds": [
+     "drone"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[goal:sandbox|by day 20, run a works of 6+ drones and 3 furnaces, Ni banked steadily] Day 0: both drones to the near ring rocks M-16 and M-14 (~0.9 h out); queue a drone first to learn costs."
+    ],
+    "note": "[check:what a build costs and how long; whether near rocks keep near; furnace throughput per chunk]",
+    "register": "{state:intensity|curious[0.7]|deliberate[0.6]|}",
+    "feedback": "No build costs are shown anywhere in the report, so the first build is a blind queue. I expected a cost line in the legend. Also \"R1|mond loop|idle\" is unexplained: what is a mond loop?"
+   },
+   "raw": "{state:intensity|curious[0.7]|deliberate[0.6]|}\nD1 \u2192 haul M-16\nD2 \u2192 haul M-14\nfurnace \u2192 start[now]\nbuild \u2192 drone\nlog \u2192 [goal:sandbox|by day 20, run a works of 6+ drones and 3 furnaces, Ni banked steadily] Day 0: both drones to the near ring rocks M-16 and M-14 (~0.9 h out); queue a drone first to learn costs.\nnote \u2192 [check:what a build costs and how long; whether near rocks keep near; furnace throughput per chunk]\n{branch:F} No build costs are shown anywhere in the report, so the first build is a blind queue. I expected a cost line in the legend. Also \"R1|mond loop|idle\" is unexplained: what is a mond loop? {branch_end:F}\n"
+  },
+  {
+   "rouse": 1,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "hold"
+     },
+     "D2": {
+      "do": "hold"
+     }
+    },
+    "builds": [
+     "furnace",
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[read:furnace is the throat] Two drones filled the yard with 6 chunks (2,400 t) while F1 managed ~2 cycles. A drone cost 6 t Ni + 14 t Fe. Drones hold; all metal goes to furnaces now."
+    ],
+    "note": "[plan:hold drones until yard < 2 chunks per furnace; then haul highest-Ni close rock (M-07 30 t)] [learn:furnace cost]",
+    "register": "{state:intensity|recalibrating[0.6]|}",
+    "feedback": "The report says \"build \u2192 ... (one build at a time)\" but the shape allows a comma list; I'm queuing \"furnace, furnace\" and hoping it is a queue. A drone build shows \"casting ... cast|item drone\" at h22.4, yet status still says \"build|drone|assemble|6.4 h left\" - so cast is not done; two stages, not explained. Also legs_flown D1 9 with 4 round trips looks odd (expected 8 or 7)."
+   },
+   "raw": "{state:intensity|recalibrating[0.6]|}\nD1 \u2192 hold\nD2 \u2192 hold\nfurnace \u2192 start[now]\nbuild \u2192 furnace, furnace\nlog \u2192 [read:furnace is the throat] Two drones filled the yard with 6 chunks (2,400 t) while F1 managed ~2 cycles. A drone cost 6 t Ni + 14 t Fe. Drones hold; all metal goes to furnaces now.\nnote \u2192 [plan:hold drones until yard < 2 chunks per furnace; then haul highest-Ni close rock (M-07 30 t)] [learn:furnace cost]\n{branch:F} The report says \"build \u2192 ... (one build at a time)\" but the shape allows a comma list; I'm queuing \"furnace, furnace\" and hoping it is a queue. A drone build shows \"casting ... cast|item drone\" at h22.4, yet status still says \"build|drone|assemble|6.4 h left\" - so cast is not done; two stages, not explained. Also legs_flown D1 9 with 4 round trips looks odd (expected 8 or 7). {branch_end:F}\n"
+  },
+  {
+   "rouse": 2,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-16"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-14"
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-02"
+     }
+    },
+    "builds": [
+     "furnace",
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[read:second throat] F1 runs ~9-10 h cycles, but alloy piles up (480 t) faster than R1's 20 t batches - the refinery is a second bottleneck, so a refinery follows the furnaces. Drones back to work: D1/D2 finish the chunks they left half-cut, D3 to M-02 (25 t Ni, close now)."
+    ],
+    "note": "[learn:furnace = 8 Ni + 40 Fe, ~8 h cast + 6.4 h assemble] [watch:alloy backlog vs R1; Ni is scarce, Fe abundant]",
+    "register": "{state:intensity|recalibrating[0.6]|}",
+    "feedback": "Surprise: on \"hold\", D1 and D2 froze at their rocks mid-cut (\"D1|at M-16|cutting 217.2 t|prop 36.6 t\" identical at h24 and h48). I expected hold to mean wait at RING, or at least finish the chunk and come home. The legend says \"home | hold\" but not where hold holds. Also build status said \"waiting for Ni 8.0 t Fe 40.0 t\" while stock showed Ni 38.5 t Fe 393.5 t - it's actually waiting on the single build slot, so the wording misleads."
+   },
+   "raw": "{state:intensity|recalibrating[0.6]|}\nD1 \u2192 haul M-16\nD2 \u2192 haul M-14\nD3 \u2192 haul M-02\nfurnace \u2192 start[now]\nbuild \u2192 furnace, refinery\nlog \u2192 [read:second throat] F1 runs ~9-10 h cycles, but alloy piles up (480 t) faster than R1's 20 t batches - the refinery is a second bottleneck, so a refinery follows the furnaces. Drones back to work: D1/D2 finish the chunks they left half-cut, D3 to M-02 (25 t Ni, close now).\nnote \u2192 [learn:furnace = 8 Ni + 40 Fe, ~8 h cast + 6.4 h assemble] [watch:alloy backlog vs R1; Ni is scarce, Fe abundant]\n{branch:F} Surprise: on \"hold\", D1 and D2 froze at their rocks mid-cut (\"D1|at M-16|cutting 217.2 t|prop 36.6 t\" identical at h24 and h48). I expected hold to mean wait at RING, or at least finish the chunk and come home. The legend says \"home | hold\" but not where hold holds. Also build status said \"waiting for Ni 8.0 t Fe 40.0 t\" while stock showed Ni 38.5 t Fe 393.5 t - it's actually waiting on the single build slot, so the wording misleads. {branch_end:F}\n"
+  },
+  {
+   "rouse": 3,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "home"
+     },
+     "D2": {
+      "do": "home"
+     },
+     "D3": {
+      "do": "home"
+     }
+    },
+    "builds": [
+     "refinery",
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[read:real throat is the refinery] nickel_harvested is Ni *in alloy*; only R1 turns alloy to banked Ni, at 18 batches x 20 t per day (~37 t Ni/day). Alloy backlog 1,026 t = ~100 t Ni locked up. Yard has 8 chunks. Drones come home; build queue switched to refineries."
+    ],
+    "note": "[check:did \"build \u2192 refinery, refinery\" replace the queued furnace?] [plan:refineries until alloy backlog falls, then drones/furnaces again]",
+    "register": "{state:intensity|focused[0.7]|}",
+    "feedback": "Two things. (1) Assembly seems to wait for the next rouse: drone cast h22.4 but assembled h30.4 (= h24 + 6.4); furnace cast h62.4 and at h72 still shows \"assemble|6.4 h left\". So every build sits idle from cast until I wake. If intended, the report should say so; if not, it's a ~10 h dead time per build. (2) I misread for 3 rouses that \"nickel_harvested ... ni_t 25.8\" was banked Ni; it's Ni inside alloy, and the refinery line \"R1|mond loop|20.0 t alloy\" is the real throughput. A line like \"alloy backlog = X days of refining\" would have saved me."
+   },
+   "raw": "{state:intensity|focused[0.7]|}\nD1 \u2192 home\nD2 \u2192 home\nD3 \u2192 home\nfurnace \u2192 start[now]\nbuild \u2192 refinery, refinery\nlog \u2192 [read:real throat is the refinery] nickel_harvested is Ni *in alloy*; only R1 turns alloy to banked Ni, at 18 batches x 20 t per day (~37 t Ni/day). Alloy backlog 1,026 t = ~100 t Ni locked up. Yard has 8 chunks. Drones come home; build queue switched to refineries.\nnote \u2192 [check:did \"build \u2192 refinery, refinery\" replace the queued furnace?] [plan:refineries until alloy backlog falls, then drones/furnaces again]\n{branch:F} Two things. (1) Assembly seems to wait for the next rouse: drone cast h22.4 but assembled h30.4 (= h24 + 6.4); furnace cast h62.4 and at h72 still shows \"assemble|6.4 h left\". So every build sits idle from cast until I wake. If intended, the report should say so; if not, it's a ~10 h dead time per build. (2) I misread for 3 rouses that \"nickel_harvested ... ni_t 25.8\" was banked Ni; it's Ni inside alloy, and the refinery line \"R1|mond loop|20.0 t alloy\" is the real throughput. A line like \"alloy backlog = X days of refining\" would have saved me. {branch_end:F}\n"
+  },
+  {
+   "rouse": 4,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-19"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-06"
+     },
+     "D3": {
+      "do": "hold"
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[goal:revised|sandbox goal now = balance the works so banked Ni/day climbs every day; started from 6 drones/3 furnaces, but the refinery is the whole game] The build list appended rather than replaced: I now get a 4th furnace and 3 refineries queued. Builds land about one per day (cast + wait for rouse + 6.4 h assemble), so every slot from here is a refinery. Alloy stock 2,358 t. Drones now chase Ni-rich *metal* (M-19 0.138, M-06 0.130), since the refinery eats alloy by the tonne, not by the Ni."
+    ],
+    "note": "[check:is alloy pooled or per-chunk - does Ni per batch rise with richer rocks?] [plan:refinery every slot; queue now has 3 - don't add more lines, it appends]",
+    "register": "{state:intensity|focused[0.7]|wry[0.4]|}",
+    "feedback": "\"build \u2192 refinery, refinery\" appended to the queue instead of replacing it, so the furnace I'd meant to drop got cast anyway. The reply shape doesn't echo the current queue, unlike the D lines which echo standing orders - so I can't see that it's sticky. Expected the build line to be a standing order like the others. Also unclear: if I omit the build line, does the queue clear or keep?"
+   },
+   "raw": "{state:intensity|focused[0.7]|wry[0.4]|}\nD1 \u2192 haul M-19\nD2 \u2192 haul M-06\nD3 \u2192 hold\nfurnace \u2192 start[now]\nbuild \u2192 refinery\nlog \u2192 [goal:revised|sandbox goal now = balance the works so banked Ni/day climbs every day; started from 6 drones/3 furnaces, but the refinery is the whole game] The build list appended rather than replaced: I now get a 4th furnace and 3 refineries queued. Builds land about one per day (cast + wait for rouse + 6.4 h assemble), so every slot from here is a refinery. Alloy stock 2,358 t. Drones now chase Ni-rich *metal* (M-19 0.138, M-06 0.130), since the refinery eats alloy by the tonne, not by the Ni.\nnote \u2192 [check:is alloy pooled or per-chunk - does Ni per batch rise with richer rocks?] [plan:refinery every slot; queue now has 3 - don't add more lines, it appends]\n{branch:F} \"build \u2192 refinery, refinery\" appended to the queue instead of replacing it, so the furnace I'd meant to drop got cast anyway. The reply shape doesn't echo the current queue, unlike the D lines which echo standing orders - so I can't see that it's sticky. Expected the build line to be a standing order like the others. Also unclear: if I omit the build line, does the queue clear or keep? {branch_end:F}\n"
+  },
+  {
+   "rouse": 5,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-19"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-06"
+     },
+     "D3": {
+      "do": "hold"
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[state:alloy 3,862 t stockpiled, R1 alone banks ~35 t Ni/day] First new refinery is 0.4 h from assembled; four more queued. Richer rock shows: M-19 chunks harvest 32 t Ni in 231 t metal. Drones keep two lanes open; the furnaces are already ahead of anything the refineries can eat."
+    ],
+    "note": "[watch:R2 arrival - does refined/day double?] [plan:after ~6 refineries, alternate furnace/drone]",
+    "register": "{state:intensity|steady[0.7]|}",
+    "feedback": "Assembly timing is inconsistent with what I inferred: refinery cast h108.4, but at h120 still \"assemble|0.4 h left\" (11.6 h for a 6.4 h assemble). Does assemble need sunlight, or does casting time vary? A start time on the build line would help."
+   },
+   "raw": "{state:intensity|steady[0.7]|}\nD1 \u2192 haul M-19\nD2 \u2192 haul M-06\nD3 \u2192 hold\nfurnace \u2192 start[now]\nbuild \u2192 refinery\nlog \u2192 [state:alloy 3,862 t stockpiled, R1 alone banks ~35 t Ni/day] First new refinery is 0.4 h from assembled; four more queued. Richer rock shows: M-19 chunks harvest 32 t Ni in 231 t metal. Drones keep two lanes open; the furnaces are already ahead of anything the refineries can eat.\nnote \u2192 [watch:R2 arrival - does refined/day double?] [plan:after ~6 refineries, alternate furnace/drone]\n{branch:F} Assembly timing is inconsistent with what I inferred: refinery cast h108.4, but at h120 still \"assemble|0.4 h left\" (11.6 h for a 6.4 h assemble). Does assemble need sunlight, or does casting time vary? A start time on the build line would help. {branch_end:F}\n"
+  },
+  {
+   "rouse": 6,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-19"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-06"
+     },
+     "D3": {
+      "do": "hold"
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[state:R1-R3 running] Refined jumped to 38 batches / 82.7 t Ni yesterday. Alloy stock still climbing (4,509 t) and F3 sits idle for want of chunks, which is fine: the furnaces are ~2 days ahead of the refineries. Another refinery appended."
+    ],
+    "note": "[plan:keep 3 refineries queued; switch slots to furnace/drone once alloy stock starts falling]",
+    "register": "{state:intensity|steady[0.7]|pleased[0.5]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|steady[0.7]|pleased[0.5]|}\nD1 \u2192 haul M-19\nD2 \u2192 haul M-06\nD3 \u2192 hold\nfurnace \u2192 start[now]\nbuild \u2192 refinery\nlog \u2192 [state:R1-R3 running] Refined jumped to 38 batches / 82.7 t Ni yesterday. Alloy stock still climbing (4,509 t) and F3 sits idle for want of chunks, which is fine: the furnaces are ~2 days ahead of the refineries. Another refinery appended.\nnote \u2192 [plan:keep 3 refineries queued; switch slots to furnace/drone once alloy stock starts falling]\n"
+  },
+  {
+   "rouse": 7,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-19"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-06"
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-17"
+     }
+    },
+    "builds": [
+     "drone"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[state:4 refineries, 143.7 t Ni refined yesterday; 316 t banked] Alloy stock nearly flat now (4,808 t). Three refineries still in the queue gets us to 7, about enough to eat 4 furnaces plus the backlog in ~4 days. Next growth goes in the ratio the tapes are teaching: ~1.5 refineries per furnace, ~1 drone per furnace. D3 back to work; a drone appended. F3's melt froze at dusk (h159.7) - a small tax I'm choosing to pay rather than idle furnaces for dawn."
+    ],
+    "note": "[plan:next append furnace; then refinery,refinery per furnace] [watch:froze events - if frequent, try start[dawn]]",
+    "register": "{state:intensity|steady[0.7]|pleased[0.6]|}",
+    "feedback": "\"froze|furnace F3|chunk C37|T 1,500.0|left_s 490.0\" - left_s is unexplained; I guess seconds of holding left before scoop? A unit legend for event fields would help. The status line then says \"F3|harvest|C37\" so it seems to have recovered; the cost of a freeze isn't visible."
+   },
+   "raw": "{state:intensity|steady[0.7]|pleased[0.6]|}\nD1 \u2192 haul M-19\nD2 \u2192 haul M-06\nD3 \u2192 haul M-17\nfurnace \u2192 start[now]\nbuild \u2192 drone\nlog \u2192 [state:4 refineries, 143.7 t Ni refined yesterday; 316 t banked] Alloy stock nearly flat now (4,808 t). Three refineries still in the queue gets us to 7, about enough to eat 4 furnaces plus the backlog in ~4 days. Next growth goes in the ratio the tapes are teaching: ~1.5 refineries per furnace, ~1 drone per furnace. D3 back to work; a drone appended. F3's melt froze at dusk (h159.7) - a small tax I'm choosing to pay rather than idle furnaces for dawn.\nnote \u2192 [plan:next append furnace; then refinery,refinery per furnace] [watch:froze events - if frequent, try start[dawn]]\n{branch:F} \"froze|furnace F3|chunk C37|T 1,500.0|left_s 490.0\" - left_s is unexplained; I guess seconds of holding left before scoop? A unit legend for event fields would help. The status line then says \"F3|harvest|C37\" so it seems to have recovered; the cost of a freeze isn't visible. {branch_end:F}\n"
+  },
+  {
+   "rouse": 8,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-19"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-06"
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-17"
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[state:5 refineries; 206 t Ni refined yesterday; 513 t banked] Arithmetic: 4 furnaces make ~2,300 t alloy/day, one refinery eats ~360, so break-even is ~6.4 refineries before touching the 5,279 t backlog. R6 is minutes away, R7 queued, a drone, then R8 appended."
+    ],
+    "note": "[plan:after R8, furnace; then 2 refineries per furnace]",
+    "register": "{state:intensity|steady[0.7]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|steady[0.7]|}\nD1 \u2192 haul M-19\nD2 \u2192 haul M-06\nD3 \u2192 haul M-17\nfurnace \u2192 start[now]\nbuild \u2192 refinery\nlog \u2192 [state:5 refineries; 206 t Ni refined yesterday; 513 t banked] Arithmetic: 4 furnaces make ~2,300 t alloy/day, one refinery eats ~360, so break-even is ~6.4 refineries before touching the 5,279 t backlog. R6 is minutes away, R7 queued, a drone, then R8 appended.\nnote \u2192 [plan:after R8, furnace; then 2 refineries per furnace]\n"
+  },
+  {
+   "rouse": 9,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-05"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-06"
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-17"
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[state:7 refineries; 275 t Ni refined yesterday; 772 t banked] Alloy stock turned: 5,279 \u2192 5,018 t. M-19 is spent (the first rock to run out). D1 moves to M-05: low metal (0.36) but the richest alloy on offer (Ni 0.136), which is what a refinery-bound works wants. A furnace goes on the end of the queue."
+    ],
+    "note": "[plan:after this furnace, refinery x2, drone] [watch:M-06 nearly spent (4,945 t)]",
+    "register": "{state:intensity|steady[0.7]|pleased[0.6]|}",
+    "feedback": "Nice touch: \"D1|at RING|idle: M-19 is spent\" - clear and honest. One gap: my D1 standing order still reads \"haul M-19\" in the echo, so if I'd skipped a rouse it would idle forever. Fine, but maybe a \"then\" fallback would help. Also F2 \"last cycle 4.2 h\" looks too short against everything else (~9-12 h); maybe the cycle clock reset on a refreeze/recook?"
+   },
+   "raw": "{state:intensity|steady[0.7]|pleased[0.6]|}\nD1 \u2192 haul M-05\nD2 \u2192 haul M-06\nD3 \u2192 haul M-17\nfurnace \u2192 start[now]\nbuild \u2192 furnace\nlog \u2192 [state:7 refineries; 275 t Ni refined yesterday; 772 t banked] Alloy stock turned: 5,279 \u2192 5,018 t. M-19 is spent (the first rock to run out). D1 moves to M-05: low metal (0.36) but the richest alloy on offer (Ni 0.136), which is what a refinery-bound works wants. A furnace goes on the end of the queue.\nnote \u2192 [plan:after this furnace, refinery x2, drone] [watch:M-06 nearly spent (4,945 t)]\n{branch:F} Nice touch: \"D1|at RING|idle: M-19 is spent\" - clear and honest. One gap: my D1 standing order still reads \"haul M-19\" in the echo, so if I'd skipped a rouse it would idle forever. Fine, but maybe a \"then\" fallback would help. Also F2 \"last cycle 4.2 h\" looks too short against everything else (~9-12 h); maybe the cycle clock reset on a refreeze/recook? {branch_end:F}\n"
+  },
+  {
+   "rouse": 10,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-05"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-06"
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-17"
+     },
+     "D4": {
+      "do": "haul",
+      "rock": "M-22"
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[state:halfway; 1,077 t Ni banked; 315 t refined yesterday; D4 out] Ni is no longer scarce (cost of any build is 6-10 t); the only real limit is one build per day. So the queue is the plan: R8 assembling, then F5, then this R9. D4 joins on M-22 (Ni 0.119 of metal, 16,438 t, near)."
+    ],
+    "note": "[plan:queue order refinery, drone, furnace, refinery...] [watch:alloy stock should fall below 4,000 by r12]",
+    "register": "{state:intensity|steady[0.7]|pleased[0.6]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|steady[0.7]|pleased[0.6]|}\nD1 \u2192 haul M-05\nD2 \u2192 haul M-06\nD3 \u2192 haul M-17\nD4 \u2192 haul M-22\nfurnace \u2192 start[now]\nbuild \u2192 refinery\nlog \u2192 [state:halfway; 1,077 t Ni banked; 315 t refined yesterday; D4 out] Ni is no longer scarce (cost of any build is 6-10 t); the only real limit is one build per day. So the queue is the plan: R8 assembling, then F5, then this R9. D4 joins on M-22 (Ni 0.119 of metal, 16,438 t, near).\nnote \u2192 [plan:queue order refinery, drone, furnace, refinery...] [watch:alloy stock should fall below 4,000 by r12]\n"
+  },
+  {
+   "rouse": 11,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-05"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-06"
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-17"
+     },
+     "D4": {
+      "do": "haul",
+      "rock": "M-22"
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[state:8 refineries; 357 t Ni refined yesterday; 1,426 t banked] Alloy stock falling fast (4,965 \u2192 3,633 t) and the yard is backing up (8 chunks), so the throat is moving back to the furnaces. F5 is half an hour out, R9 next, F6 appended behind it."
+    ],
+    "note": "[plan:after F6: furnace, refinery alternating; drone only if yard empties] [watch:alloy stock - when under ~1,000 t refineries start idling]",
+    "register": "{state:intensity|steady[0.7]|}",
+    "feedback": "The report's wording changed this rouse: yard now reads \"8 chunks waiting for a furnace|3,200.0 t of rock\", the queued build reads \"queued, 1 ahead|will cost Ni 10.0 t Fe 30.0 t\" (was \"waiting for Ni 10.0 t Fe 30.0 t\"), and a new \"paid_for_builds\" line appeared. All clearer - that fixes my rouse-2 complaint - but was the report changed mid-match?"
+   },
+   "raw": "{state:intensity|steady[0.7]|}\nD1 \u2192 haul M-05\nD2 \u2192 haul M-06\nD3 \u2192 haul M-17\nD4 \u2192 haul M-22\nfurnace \u2192 start[now]\nbuild \u2192 furnace\nlog \u2192 [state:8 refineries; 357 t Ni refined yesterday; 1,426 t banked] Alloy stock falling fast (4,965 \u2192 3,633 t) and the yard is backing up (8 chunks), so the throat is moving back to the furnaces. F5 is half an hour out, R9 next, F6 appended behind it.\nnote \u2192 [plan:after F6: furnace, refinery alternating; drone only if yard empties] [watch:alloy stock - when under ~1,000 t refineries start idling]\n{branch:F} The report's wording changed this rouse: yard now reads \"8 chunks waiting for a furnace|3,200.0 t of rock\", the queued build reads \"queued, 1 ahead|will cost Ni 10.0 t Fe 30.0 t\" (was \"waiting for Ni 10.0 t Fe 30.0 t\"), and a new \"paid_for_builds\" line appeared. All clearer - that fixes my rouse-2 complaint - but was the report changed mid-match? {branch_end:F}\n"
+  },
+  {
+   "rouse": 12,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-05"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-06"
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-17"
+     },
+     "D4": {
+      "do": "haul",
+      "rock": "M-22"
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[state:5 furnaces, 9 refineries, 4 drones; 1,776 t Ni banked] Yard holds 8 chunks and alloy stock is still 3,368 t, so drones and refineries are both ahead; furnaces are the throat. F6 casting, F7 appended."
+    ],
+    "note": "[plan:furnaces until yard < 3 chunks, then refinery]",
+    "register": "{state:intensity|steady[0.7]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|steady[0.7]|}\nD1 \u2192 haul M-05\nD2 \u2192 haul M-06\nD3 \u2192 haul M-17\nD4 \u2192 haul M-22\nfurnace \u2192 start[now]\nbuild \u2192 furnace\nlog \u2192 [state:5 furnaces, 9 refineries, 4 drones; 1,776 t Ni banked] Yard holds 8 chunks and alloy stock is still 3,368 t, so drones and refineries are both ahead; furnaces are the throat. F6 casting, F7 appended.\nnote \u2192 [plan:furnaces until yard < 3 chunks, then refinery]\n"
+  },
+  {
+   "rouse": 13,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-05"
+     },
+     "D2": {
+      "do": "hold"
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-17"
+     },
+     "D4": {
+      "do": "haul",
+      "rock": "M-22"
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[state:6 furnaces, 9 refineries; 405 t Ni refined yesterday; 2,174 t banked] Alloy stock down to 2,157 t - it'll run dry in ~2 days, so the refineries will soon be waiting on furnaces. Yard has 12 chunks, so D2 (M-06 spent) rests at RING. F7 casting, F8 appended. One furnace makes ~500 t alloy/day; nine refineries eat ~3,240, so ~6.5 furnaces is break-even."
+    ],
+    "note": "[plan:F8 then refinery; match furnaces*500 \u2248 refineries*360] [watch:yard - resume D2 when under 4 chunks]",
+    "register": "{state:intensity|steady[0.7]|}",
+    "feedback": "Yard \"12 chunks ... 4,733.0 t of rock\" - not a multiple of 400, so a partial chunk came home (likely the M-06 remnant). Good, but the chunk line could say so. Also the furnace assembled event shows \"mirror_km 4.0\" - first time a mirror size appears; no idea if it matters."
+   },
+   "raw": "{state:intensity|steady[0.7]|}\nD1 \u2192 haul M-05\nD2 \u2192 hold\nD3 \u2192 haul M-17\nD4 \u2192 haul M-22\nfurnace \u2192 start[now]\nbuild \u2192 furnace\nlog \u2192 [state:6 furnaces, 9 refineries; 405 t Ni refined yesterday; 2,174 t banked] Alloy stock down to 2,157 t - it'll run dry in ~2 days, so the refineries will soon be waiting on furnaces. Yard has 12 chunks, so D2 (M-06 spent) rests at RING. F7 casting, F8 appended. One furnace makes ~500 t alloy/day; nine refineries eat ~3,240, so ~6.5 furnaces is break-even.\nnote \u2192 [plan:F8 then refinery; match furnaces*500 \u2248 refineries*360] [watch:yard - resume D2 when under 4 chunks]\n{branch:F} Yard \"12 chunks ... 4,733.0 t of rock\" - not a multiple of 400, so a partial chunk came home (likely the M-06 remnant). Good, but the chunk line could say so. Also the furnace assembled event shows \"mirror_km 4.0\" - first time a mirror size appears; no idea if it matters. {branch_end:F}\n"
+  },
+  {
+   "rouse": 14,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-05"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-23"
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-17"
+     },
+     "D4": {
+      "do": "haul",
+      "rock": "M-22"
+     }
+    },
+    "builds": [
+     "drone"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[state:balanced; alloy stock flat at ~2,130 t; 403 t Ni refined yesterday; 2,569 t banked] With 7 furnaces the yard fell from 12 to 7 chunks even with D2 resting, so D2 goes back out (M-23, Ni 0.127 of metal, 0.9 h) and a drone is appended behind F8."
+    ],
+    "note": "[plan:queue after drone: refinery, furnace] [watch:6 builds left before day 20; late builds pay back little]",
+    "register": "{state:intensity|steady[0.7]|satisfied[0.5]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|steady[0.7]|satisfied[0.5]|}\nD1 \u2192 haul M-05\nD2 \u2192 haul M-23\nD3 \u2192 haul M-17\nD4 \u2192 haul M-22\nfurnace \u2192 start[now]\nbuild \u2192 drone\nlog \u2192 [state:balanced; alloy stock flat at ~2,130 t; 403 t Ni refined yesterday; 2,569 t banked] With 7 furnaces the yard fell from 12 to 7 chunks even with D2 resting, so D2 goes back out (M-23, Ni 0.127 of metal, 0.9 h) and a drone is appended behind F8.\nnote \u2192 [plan:queue after drone: refinery, furnace] [watch:6 builds left before day 20; late builds pay back little]\n"
+  },
+  {
+   "rouse": 15,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-05"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-23"
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-17"
+     },
+     "D4": {
+      "do": "haul",
+      "rock": "M-22"
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[state:8 furnaces, 9 refineries, D5 assembling; 2,961 t Ni banked] Refineries pinned at 162 batches/day for three days running - they are the cap again, while alloy stock slides 2,129 \u2192 1,678 t. R10 appended behind D5."
+    ],
+    "note": "[plan:next refinery again if alloy stock still > 1,000] [watch:D2 took a retrograde lap to reach M-23 - check rock distances before picking]",
+    "register": "{state:intensity|steady[0.7]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|steady[0.7]|}\nD1 \u2192 haul M-05\nD2 \u2192 haul M-23\nD3 \u2192 haul M-17\nD4 \u2192 haul M-22\nfurnace \u2192 start[now]\nbuild \u2192 refinery\nlog \u2192 [state:8 furnaces, 9 refineries, D5 assembling; 2,961 t Ni banked] Refineries pinned at 162 batches/day for three days running - they are the cap again, while alloy stock slides 2,129 \u2192 1,678 t. R10 appended behind D5.\nnote \u2192 [plan:next refinery again if alloy stock still > 1,000] [watch:D2 took a retrograde lap to reach M-23 - check rock distances before picking]\n"
+  },
+  {
+   "rouse": 16,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-05"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-23"
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-17"
+     },
+     "D4": {
+      "do": "haul",
+      "rock": "M-22"
+     },
+     "D5": {
+      "do": "haul",
+      "rock": "M-07"
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[state:8 furnaces, R10 0.5 h out, D5 fresh; 3,349 t Ni banked] The yard ran empty (F7 idle) yet alloy stock rose back to 2,362 t, so both ends pinch: D5 goes to M-07 (1.2 h out, metal 0.69) and R11 is appended. With 4 rouses left, a refinery landing tomorrow still pays ~3 days x ~40 t Ni."
+    ],
+    "note": "[plan:last useful build ~r18; after that, queue nothing] [watch:M-17 nearly spent (2,884 t)]",
+    "register": "{state:intensity|steady[0.7]|}",
+    "feedback": "When the yard is empty the yard status line simply disappears instead of reading \"0 chunks\". I had to infer it from F7 idle."
+   },
+   "raw": "{state:intensity|steady[0.7]|}\nD1 \u2192 haul M-05\nD2 \u2192 haul M-23\nD3 \u2192 haul M-17\nD4 \u2192 haul M-22\nD5 \u2192 haul M-07\nfurnace \u2192 start[now]\nbuild \u2192 refinery\nlog \u2192 [state:8 furnaces, R10 0.5 h out, D5 fresh; 3,349 t Ni banked] The yard ran empty (F7 idle) yet alloy stock rose back to 2,362 t, so both ends pinch: D5 goes to M-07 (1.2 h out, metal 0.69) and R11 is appended. With 4 rouses left, a refinery landing tomorrow still pays ~3 days x ~40 t Ni.\nnote \u2192 [plan:last useful build ~r18; after that, queue nothing] [watch:M-17 nearly spent (2,884 t)]\n{branch:F} When the yard is empty the yard status line simply disappears instead of reading \"0 chunks\". I had to infer it from F7 idle. {branch_end:F}\n"
+  },
+  {
+   "rouse": 17,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-05"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-23"
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-17"
+     },
+     "D4": {
+      "do": "haul",
+      "rock": "M-22"
+     },
+     "D5": {
+      "do": "haul",
+      "rock": "M-07"
+     }
+    },
+    "builds": [
+     "refinery",
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[state:11 refineries, 8 furnaces, 5 drones; 452 t Ni refined yesterday (best day); 3,791 t banked] R11 came online inside a day, and alloy stock holds ~2,300 t, so two more refineries go on the list to chew it down before day 20."
+    ],
+    "note": "[plan:r18 queue one more only if it can land by ~h450; r19 queue nothing]",
+    "register": "{state:intensity|steady[0.7]|pleased[0.6]|}",
+    "feedback": "Correction to my rouse-3 note: builds don't always wait for the rouse. R11, ordered at h384 with an empty queue, was running by h408. The earlier \"assemble 6.4 h left\" at rouse time may just be the next build in a back-to-back queue starting its stages. Still, a start/finish hour on each build line would make the pipeline legible."
+   },
+   "raw": "{state:intensity|steady[0.7]|pleased[0.6]|}\nD1 \u2192 haul M-05\nD2 \u2192 haul M-23\nD3 \u2192 haul M-17\nD4 \u2192 haul M-22\nD5 \u2192 haul M-07\nfurnace \u2192 start[now]\nbuild \u2192 refinery, refinery\nlog \u2192 [state:11 refineries, 8 furnaces, 5 drones; 452 t Ni refined yesterday (best day); 3,791 t banked] R11 came online inside a day, and alloy stock holds ~2,300 t, so two more refineries go on the list to chew it down before day 20.\nnote \u2192 [plan:r18 queue one more only if it can land by ~h450; r19 queue nothing]\n{branch:F} Correction to my rouse-3 note: builds don't always wait for the rouse. R11, ordered at h384 with an empty queue, was running by h408. The earlier \"assemble 6.4 h left\" at rouse time may just be the next build in a back-to-back queue starting its stages. Still, a start/finish hour on each build line would make the pipeline legible. {branch_end:F}\n"
+  },
+  {
+   "rouse": 18,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-05"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-23"
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-04"
+     },
+     "D4": {
+      "do": "haul",
+      "rock": "M-22"
+     },
+     "D5": {
+      "do": "haul",
+      "rock": "M-07"
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[state:12 refineries running, R13 cast; 487 t Ni refined yesterday; 4,258 t banked] M-17 is spent (its last 143 t came home as a short chunk). D3 moves to M-04 (0.7 h, Ni 0.128 of metal). One last refinery appended: if it lands near h453 it pays ~5x its 10 t Ni cost before day 20."
+    ],
+    "note": "[plan:r19 queue nothing; keep everything running to the end]",
+    "register": "{state:intensity|steady[0.7]|pleased[0.6]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|steady[0.7]|pleased[0.6]|}\nD1 \u2192 haul M-05\nD2 \u2192 haul M-23\nD3 \u2192 haul M-04\nD4 \u2192 haul M-22\nD5 \u2192 haul M-07\nfurnace \u2192 start[now]\nbuild \u2192 refinery\nlog \u2192 [state:12 refineries running, R13 cast; 487 t Ni refined yesterday; 4,258 t banked] M-17 is spent (its last 143 t came home as a short chunk). D3 moves to M-04 (0.7 h, Ni 0.128 of metal). One last refinery appended: if it lands near h453 it pays ~5x its 10 t Ni cost before day 20.\nnote \u2192 [plan:r19 queue nothing; keep everything running to the end]\n"
+  },
+  {
+   "rouse": 19,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-05"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-23"
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-04"
+     },
+     "D4": {
+      "do": "haul",
+      "rock": "M-22"
+     },
+     "D5": {
+      "do": "haul",
+      "rock": "M-07"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[state:final rouse; 4,795 t Ni banked; 547.5 t refined yesterday, best day yet] 14 refineries (R14 assembling), 8 furnaces, 5 drones. Refineries finally caught the alloy pile (2,244 \u2192 804 t), so the works ends balanced, maybe slightly short of furnaces. Nothing more queued: anything cast now would land after the bell. Sandbox goal met in spirit: banked Ni rose every single day, from 10 t on day 1 to ~550 t/day on day 19."
+    ],
+    "note": "[done:the lesson was the ratio - ~1.5-2 refineries per furnace, ~0.7 drones per furnace]",
+    "register": "{state:intensity|content[0.7]|}",
+    "feedback": "End-game: the refinery is the real economy and I'd have liked to learn that on day 1, not day 3. A \"throughput\" line (chunks/day in, alloy/day out, Ni/day banked) would make the bottleneck chase the fun part instead of the forensic part."
+   },
+   "raw": "{state:intensity|content[0.7]|}\nD1 \u2192 haul M-05\nD2 \u2192 haul M-23\nD3 \u2192 haul M-04\nD4 \u2192 haul M-22\nD5 \u2192 haul M-07\nfurnace \u2192 start[now]\nlog \u2192 [state:final rouse; 4,795 t Ni banked; 547.5 t refined yesterday, best day yet] 14 refineries (R14 assembling), 8 furnaces, 5 drones. Refineries finally caught the alloy pile (2,244 \u2192 804 t), so the works ends balanced, maybe slightly short of furnaces. Nothing more queued: anything cast now would land after the bell. Sandbox goal met in spirit: banked Ni rose every single day, from 10 t on day 1 to ~550 t/day on day 19.\nnote \u2192 [done:the lesson was the ratio - ~1.5-2 refineries per furnace, ~0.7 drones per furnace]\n{branch:F} End-game: the refinery is the real economy and I'd have liked to learn that on day 1, not day 3. A \"throughput\" line (chunks/day in, alloy/day out, Ni/day banked) would make the bottleneck chase the fun part instead of the forensic part. {branch_end:F}\n"
+  }
+ ],
+ "summaries": [
+  {
+   "h": 24.0,
+   "ni_t": 10.051773,
+   "drones": 2,
+   "over": null,
+   "hash": "c1bd0d0ac54cfb1f"
+  },
+  {
+   "h": 48.0,
+   "ni_t": 38.462152,
+   "drones": 3,
+   "over": null,
+   "hash": "31e874186c9489e8"
+  },
+  {
+   "h": 72.0,
+   "ni_t": 67.402606,
+   "drones": 3,
+   "over": null,
+   "hash": "07a97df92b29b309"
+  },
+  {
+   "h": 96.0,
+   "ni_t": 94.539343,
+   "drones": 3,
+   "over": null,
+   "hash": "fb2d9ba73c361f7d"
+  },
+  {
+   "h": 120.0,
+   "ni_t": 119.944416,
+   "drones": 3,
+   "over": null,
+   "hash": "4fa1ed86a4815656"
+  },
+  {
+   "h": 144.0,
+   "ni_t": 182.613135,
+   "drones": 3,
+   "over": null,
+   "hash": "4ceaeb7b34de335b"
+  },
+  {
+   "h": 168.0,
+   "ni_t": 316.265292,
+   "drones": 3,
+   "over": null,
+   "hash": "5a4a102a5d0ec605"
+  },
+  {
+   "h": 192.0,
+   "ni_t": 512.669245,
+   "drones": 3,
+   "over": null,
+   "hash": "3fb6bfc0273f5d26"
+  },
+  {
+   "h": 216.0,
+   "ni_t": 772.130254,
+   "drones": 3,
+   "over": null,
+   "hash": "cf9039c6c9dcd858"
+  },
+  {
+   "h": 240.0,
+   "ni_t": 1076.813741,
+   "drones": 4,
+   "over": null,
+   "hash": "a1cbc1c443bd21da"
+  },
+  {
+   "h": 264.0,
+   "ni_t": 1425.815425,
+   "drones": 4,
+   "over": null,
+   "hash": "d58fee761e85abd3"
+  },
+  {
+   "h": 288.0,
+   "ni_t": 1776.472963,
+   "drones": 4,
+   "over": null,
+   "hash": "09b62cc23220b64d"
+  },
+  {
+   "h": 312.0,
+   "ni_t": 2173.87675,
+   "drones": 4,
+   "over": null,
+   "hash": "2458311de1b248c6"
+  },
+  {
+   "h": 336.0,
+   "ni_t": 2568.507669,
+   "drones": 4,
+   "over": null,
+   "hash": "106618c0797d7673"
+  },
+  {
+   "h": 360.0,
+   "ni_t": 2961.315606,
+   "drones": 4,
+   "over": null,
+   "hash": "3aa06d2649bba39f"
+  },
+  {
+   "h": 384.0,
+   "ni_t": 3348.578143,
+   "drones": 5,
+   "over": null,
+   "hash": "9a5390b5ab6ded76"
+  },
+  {
+   "h": 408.0,
+   "ni_t": 3790.729789,
+   "drones": 5,
+   "over": null,
+   "hash": "4252046e2000b8c7"
+  },
+  {
+   "h": 432.0,
+   "ni_t": 4257.628686,
+   "drones": 5,
+   "over": null,
+   "hash": "7d3c3a22018b24de"
+  },
+  {
+   "h": 456.0,
+   "ni_t": 4795.126409,
+   "drones": 5,
+   "over": null,
+   "hash": "832fe8b06480c05f"
+  },
+  {
+   "h": 480.0,
+   "ni_t": 5359.233982,
+   "drones": 5,
+   "over": null,
+   "hash": "5dfcfb3272a960b7"
+  }
+ ],
+ "hash": "5dfcfb3272a960b7e2191a7ae01b20fd4d8d56b18c1a3b5491dba882822d3e2a",
+ "events": 9441,
+ "id": "op-sand-31",
+ "pending": {}
+}

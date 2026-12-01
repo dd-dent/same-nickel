@@ -1,0 +1,198 @@
+{
+ "game": "same-nickel",
+ "rules": "5.0",
+ "seed": 404,
+ "mode": "race",
+ "rouses": 20,
+ "seats": {
+  "P": "mind"
+ },
+ "replies": [
+  {
+   "rouse": 0,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-15"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-15"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "Rouse 1. Both drones haul from M-15 (38.2 t Ni per chunk, 2.5 h back). Furnace started so it is ready when rock comes home. No metal in stock, so no build yet."
+    ],
+    "note": "Ni comes only from rock chunks. Keep both drones on M-15 while it has rock (9,006 t left). Watch for the first furnace melt and refinery output before queuing any build. Race goal is 300 t refined Ni banked.",
+    "register": "{state:intensity|driven|}",
+    "feedback": "report line \"furnace \u2192 start[now]\" is in the reply shape but the status line F1 says \"idle|start[now]\". Not sure whether start[now] on an empty furnace does anything. Expected it to be an order that waits for feed."
+   },
+   "raw": "{state:intensity|driven|}\nD1 \u2192 haul M-15\nD2 \u2192 haul M-15\nfurnace \u2192 start[now]\nlog \u2192 Rouse 1. Both drones haul from M-15 (38.2 t Ni per chunk, 2.5 h back). Furnace started so it is ready when rock comes home. No metal in stock, so no build yet.\nnote \u2192 Ni comes only from rock chunks. Keep both drones on M-15 while it has rock (9,006 t left). Watch for the first furnace melt and refinery output before queuing any build. Race goal is 300 t refined Ni banked.\n{branch:F} report line \"furnace \u2192 start[now]\" is in the reply shape but the status line F1 says \"idle|start[now]\". Not sure whether start[now] on an empty furnace does anything. Expected it to be an order that waits for feed. {branch_end:F}\n"
+  },
+  {
+   "rouse": 1,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-15"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-15"
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "Rouse 2. First chunk cycle done: F1 harvested 38.2 t Ni and 239 t Fe, banked 19.3 t. Alloy piles up (281 t) and the yard holds 4 chunks, so the single refinery R1 is the choke. Ordering a second refinery."
+    ],
+    "note": "Check build result. If it is refused for metal, build a furnace instead once Fe allows. Keep drones on M-15 (6,606 t left). Watch alloy pile and bank rate.",
+    "register": "{state:intensity|driven|}",
+    "feedback": "\"status:R1|mond loop|20.0 t alloy|0.4 h left\" reads as if the refinery takes 20 t per cycle, but 281 t of alloy is already waiting. I could not tell whether the pile or the furnace is the real limit."
+   },
+   "raw": "{state:intensity|driven|}\nD1 \u2192 haul M-15\nD2 \u2192 haul M-15\nfurnace \u2192 start[now]\nbuild \u2192 refinery\nlog \u2192 Rouse 2. First chunk cycle done: F1 harvested 38.2 t Ni and 239 t Fe, banked 19.3 t. Alloy piles up (281 t) and the yard holds 4 chunks, so the single refinery R1 is the choke. Ordering a second refinery.\nnote \u2192 Check build result. If it is refused for metal, build a furnace instead once Fe allows. Keep drones on M-15 (6,606 t left). Watch alloy pile and bank rate.\n{branch:F} \"status:R1|mond loop|20.0 t alloy|0.4 h left\" reads as if the refinery takes 20 t per cycle, but 281 t of alloy is already waiting. I could not tell whether the pile or the furnace is the real limit. {branch_end:F}\n"
+  },
+  {
+   "rouse": 2,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-15"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-15"
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "Rouse 3. Banked 69.8 t. Refinery R2 is assembled, so alloy is no longer the choke. The yard holds 7 chunks (2,800 t) and one furnace takes about 9.6 h per chunk, so F1 is the limit. Ordering a second furnace with the 470 t of iron in stock."
+    ],
+    "note": "Check whether furnace F2 is built and whether it starts. If it is refused, the refusal should say why. M-15 has 3,406 t left, so move a drone to M-13 (17,646 t, 31.7 t Ni per chunk) when M-15 runs short.",
+    "register": "{state:intensity|driven|}",
+    "feedback": "Two items. \"yard|7 chunks waiting\" does not say whether a waiting chunk is cut and loaded or still in flight, so I cannot tell how much rock is ahead of the furnace. Second, the \"since\" branch lists \"refined|22 batches|Ni 60.6 t\" but the status line says banked 69.8 t. The gap may be Ni still in transit, but the report does not name it."
+   },
+   "raw": "{state:intensity|driven|}\nD1 \u2192 haul M-15\nD2 \u2192 haul M-15\nfurnace \u2192 start[now]\nbuild \u2192 furnace\nlog \u2192 Rouse 3. Banked 69.8 t. Refinery R2 is assembled, so alloy is no longer the choke. The yard holds 7 chunks (2,800 t) and one furnace takes about 9.6 h per chunk, so F1 is the limit. Ordering a second furnace with the 470 t of iron in stock.\nnote \u2192 Check whether furnace F2 is built and whether it starts. If it is refused, the refusal should say why. M-15 has 3,406 t left, so move a drone to M-13 (17,646 t, 31.7 t Ni per chunk) when M-15 runs short.\n{branch:F} Two items. \"yard|7 chunks waiting\" does not say whether a waiting chunk is cut and loaded or still in flight, so I cannot tell how much rock is ahead of the furnace. Second, the \"since\" branch lists \"refined|22 batches|Ni 60.6 t\" but the status line says banked 69.8 t. The gap may be Ni still in transit, but the report does not name it. {branch_end:F}\n"
+  },
+  {
+   "rouse": 3,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-12"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-12"
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "Rouse 4. Banked 160.9 t, need 139 more. M-15 is down to 206 t, so both drones move to M-12 (16,806 t left, 40.9 t Ni per chunk, 2.1 h back, the best trip in range). Yard holds 15 chunks, so rock is not short. Ordering a third furnace (F3) to cut the melt queue, since furnace throughput is the limit."
+    ],
+    "note": "M-15 is nearly gone. Stay on M-12. Check whether F2 and F3 are both running. Expect about 4 more harvests at 38 t each to pass 300 t. Keep the yard fed and watch whether the Ni banks.",
+    "register": "{state:intensity|driven|}",
+    "feedback": "\"status:build|furnace|assemble|0.0 h left\" is not clear. The header lists furnaces: 1 and the since branch says \"cast|item furnace\" at h56, but there is no F2 line in the status block. I cannot tell whether the second furnace exists yet. The rock lines say M-15 \"left 206.0 t\" and the 400 t chunks I cut there after this are only the remainder."
+   },
+   "raw": "{state:intensity|driven|}\nD1 \u2192 haul M-12\nD2 \u2192 haul M-12\nfurnace \u2192 start[now]\nbuild \u2192 furnace\nlog \u2192 Rouse 4. Banked 160.9 t, need 139 more. M-15 is down to 206 t, so both drones move to M-12 (16,806 t left, 40.9 t Ni per chunk, 2.1 h back, the best trip in range). Yard holds 15 chunks, so rock is not short. Ordering a third furnace (F3) to cut the melt queue, since furnace throughput is the limit.\nnote \u2192 M-15 is nearly gone. Stay on M-12. Check whether F2 and F3 are both running. Expect about 4 more harvests at 38 t each to pass 300 t. Keep the yard fed and watch whether the Ni banks.\n{branch:F} \"status:build|furnace|assemble|0.0 h left\" is not clear. The header lists furnaces: 1 and the since branch says \"cast|item furnace\" at h56, but there is no F2 line in the status block. I cannot tell whether the second furnace exists yet. The rock lines say M-15 \"left 206.0 t\" and the 400 t chunks I cut there after this are only the remainder. {branch_end:F}\n"
+  },
+  {
+   "rouse": 4,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-12"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-12"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "Rouse 5. Banked 252.0 t. Two furnaces now run (F1 and F2), each harvesting about 38 t Ni per cycle. Two more harvests should pass the 300 t target. Both drones are on the return leg with M-12 rock cargo, and the yard still holds rock."
+    ],
+    "note": "Need about 48 t more banked, which is two harvests. Keep both furnaces started and drones on M-12. Do not queue builds. Check bank after the next two cycles.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "\"&status:refined|36 batches|Ni 99.1 t|Fe 620.9 t|\" is identical to the rouse 4 status line, but banked went from 160.9 to 252.0 t in the same rouse. Either the refined line is stale or it counts something else. Also F2 harvested at a 10.4 h cycle while F1 is 9.6 h, so the two furnaces run on different clocks."
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-12\nD2 \u2192 haul M-12\nfurnace \u2192 start[now]\nlog \u2192 Rouse 5. Banked 252.0 t. Two furnaces now run (F1 and F2), each harvesting about 38 t Ni per cycle. Two more harvests should pass the 300 t target. Both drones are on the return leg with M-12 rock cargo, and the yard still holds rock.\nnote \u2192 Need about 48 t more banked, which is two harvests. Keep both furnaces started and drones on M-12. Do not queue builds. Check bank after the next two cycles.\n{branch:F} \"&status:refined|36 batches|Ni 99.1 t|Fe 620.9 t|\" is identical to the rouse 4 status line, but banked went from 160.9 to 252.0 t in the same rouse. Either the refined line is stale or it counts something else. Also F2 harvested at a 10.4 h cycle while F1 is 9.6 h, so the two furnaces run on different clocks. {branch_end:F}\n"
+  }
+ ],
+ "summaries": [
+  {
+   "h": 24.0,
+   "ni_t": 19.270315,
+   "drones": 2,
+   "over": null,
+   "hash": "02f7799997d8f959"
+  },
+  {
+   "h": 48.0,
+   "ni_t": 69.834189,
+   "drones": 2,
+   "over": null,
+   "hash": "6bdba7c78de53055"
+  },
+  {
+   "h": 72.0,
+   "ni_t": 160.938721,
+   "drones": 2,
+   "over": null,
+   "hash": "171fd3f1f8fa8738"
+  },
+  {
+   "h": 96.0,
+   "ni_t": 252.04324,
+   "drones": 2,
+   "over": null,
+   "hash": "caad6008ec4a1d18"
+  },
+  {
+   "h": 107.47222222222223,
+   "ni_t": 301.595498,
+   "drones": 2,
+   "over": {
+    "winner": "P",
+    "by": "target",
+    "t": 386900.0
+   },
+   "hash": "ffe2f83d51d63a66"
+  }
+ ],
+ "hash": "ffe2f83d51d63a66b14db95273ce34213e778881c21907d11702f06ab4e40bbb",
+ "events": 853,
+ "id": "ha-race-404",
+ "pending": {}
+}

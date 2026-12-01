@@ -14,6 +14,9 @@ from .system import sunlit
 
 G = 9.80665
 FLIGHT = {"burn", "coast", "turnover", "depart", "arrive", "cutting"}
+# never trimmed from the since branch, however busy the day was
+NOTABLE = {"lost", "tanks_dry", "rock_spent", "target_reached", "assembled", "froze"}
+SINCE_MAX = 30
 
 
 def _t(grams):
@@ -42,6 +45,26 @@ def next_shadow(world):
     while not sunlit(*rail.pos(t + j)) and j < rail.period * 2:
         j += step
     return k, j - k
+
+
+def _laden_g(chunk_t):
+    d = cfg.DRONE
+    m = (d["dry_fe"] + d["dry_ni"] + d["tank"] + chunk_t * G_PER_T) / 1000.0
+    return min(d["thrust"] / m, d["a_cap"]) / G
+
+
+def _pull_g(r):
+    return cfg.GM / (r * r) / G
+
+
+def rouse_start(world):
+    """When the rouse being reported on began. A match can end mid-rouse;
+    the closing report then covers only the part of that rouse that ran."""
+    day = cfg.ROUSE_H * cfg.HOUR
+    k = int(world.t // day)
+    if world.t == k * day:
+        k -= 1
+    return k * day
 
 
 def trip_estimate(world, rid):
@@ -103,7 +126,7 @@ def report(world, seat, note=None, refusals=None):
     rail = world.station
     lines.append(f"[context:RING|orbit r {_km(rail.radius)}|period {_h(rail.period)}|{sun}]")
     if world.mode == "race":
-        lines.append(f"&status:goal|bank {_t(cfg.TARGET_NI)} refined Ni|banked {_t(st['ni'])}|")
+        lines.append(f"&status:goal|bank {_t(cfg.TARGET_NI)} refined Ni|banked {_t(st['ni'])}|builds spend from it|")
     lines.append(f"&status:stock|Ni {_t(st['ni'])}|Fe {_t(st['fe'])}|alloy {_t(st['alloy_fe'] + st['alloy_ni'])}"
                  f"|slag heap {_t(st['slag'])}|ice {_t(st['ice'])}|")
     for f in world.furnaces:
@@ -114,17 +137,22 @@ def report(world, seat, note=None, refusals=None):
             lines.append(f"&status:{f.id}|{f.stage}|{f.chunk_id}|T {temp:,.0f} K|"
                          f"slag {_t(f.slag)}|metal {_t(f.fe + f.ni)}|start[{f.start}]|{_last_cycle(f)}")
     if world.yard:
-        lines.append(f"&status:yard|{len(world.yard)} chunks waiting|"
-                     f"{_t(sum(c['slag'] + c['fe'] + c['ni'] for c in world.yard))}|")
+        lines.append(f"&status:yard|{len(world.yard)} chunks waiting for a furnace|"
+                     f"{_t(sum(c['slag'] + c['fe'] + c['ni'] for c in world.yard))} of rock|")
     for i, r in enumerate(world.refineries):
         if r:
-            lines.append(f"&status:R{i + 1}|mond loop|{_t(r['fe'] + r['ni'])} alloy|{_h(r['left'])} left|")
+            lines.append(f"&status:R{i + 1}|mond loop|batch {_t(r['fe'] + r['ni'])} alloy|{_h(r['left'])} left|"
+                         f"{cfg.REFINE_T_PER_H:g} t/h|")
         else:
             lines.append(f"&status:R{i + 1}|mond loop|idle|")
-    for b in world.builds:
-        if b["stage"] == "wait":
-            spec = cfg.BUILDS[b["kind"]]
-            lines.append(f"&status:build|{b['kind']}|waiting for Ni {_t(spec['ni'])} Fe {_t(spec['fe'])}|")
+    for i, b in enumerate(world.builds):
+        spec = cfg.BUILDS[b["kind"]]
+        if b["stage"] == "wait" and i > 0:
+            lines.append(f"&status:build|{b['kind']}|queued, {i} ahead|will cost Ni {_t(spec['ni'])} "
+                         f"Fe {_t(spec['fe'])}|")
+        elif b["stage"] == "wait":
+            lines.append(f"&status:build|{b['kind']}|waiting for metal|needs Ni {_t(spec['ni'])} "
+                         f"Fe {_t(spec['fe'])}|")
         else:
             lines.append(f"&status:build|{b['kind']}|{b['stage']}|{_h(b['left'])} left|")
     for sid in sorted(world.ships, key=lambda k: int(k[1:])):
@@ -145,7 +173,7 @@ def report(world, seat, note=None, refusals=None):
                      f"metal {rock.metal:.2f}|Ni {rock.ni:.3f} of metal|≈{_t(per)} Ni per 400 t chunk|")
     lines.append("{branch_end:rocks}")
 
-    since = [e for e in world.events if e["t"] >= world.t - cfg.ROUSE_H * cfg.HOUR]
+    since = [e for e in world.events if e["t"] >= rouse_start(world)]
     trips = {}
     shown = []
     for e in since:
@@ -163,7 +191,19 @@ def report(world, seat, note=None, refusals=None):
     if refined:
         lines.append(f"&status:refined|{len(refined)} batches|Ni {sum(e['ni_t'] for e in refined):.1f} t|"
                      f"Fe {sum(e['fe_t'] for e in refined):.1f} t|")
-    for e in shown[-30:]:
+    paid = [e for e in since if e["kind"] == "casting"]
+    if paid:
+        lines.append(f"&status:paid_for_builds|{len(paid)}|Ni {sum(e['ni_t'] for e in paid):.1f} t|"
+                     f"Fe {sum(e['fe_t'] for e in paid):.1f} t|")
+    keep = {i for i, e in enumerate(shown) if e["kind"] in NOTABLE}
+    for i in range(len(shown) - 1, -1, -1):
+        if len(keep) >= SINCE_MAX:
+            break
+        keep.add(i)
+    if len(keep) < len(shown):
+        lines.append(f"&status:trimmed|{len(shown) - len(keep)} routine events not shown|"
+                     f"losses, dry tanks, spent rocks and finished builds always are|")
+    for e in (shown[i] for i in sorted(keep)):
         rest = "|".join(f"{k} {_fmt(v)}" for k, v in e.items() if k not in ("t", "kind", "moves"))
         lines.append(f"h{e['t'] / cfg.HOUR:.1f} {e['kind']}|{rest}|")
     lines.append("{branch_end:since}")
@@ -206,17 +246,31 @@ def reply_shape(world):
         else:
             out.append(f"{sid} → {t['do']}")
     out.append(f"furnace → start[{world.furnaces[0].start}]")
-    out.append("build → <drone|furnace|refinery>, ...   (omit to queue nothing; one build at a time)")
+    queue = ", ".join(b["kind"] for b in world.builds) or "empty"
+    out.append(f"build → <drone|furnace|refinery>, ...   (adds to the queue, now {queue}; omit to add nothing)")
     out.append("log → <CHOFF for the spectator>")
     out.append("note → <CHOFF for your next waking self>")
     out.append("{branch:F} <optional playtester feedback, plain words ok> {branch_end:F}")
-    out.append("legend: haul ROCK [chunk[t]] [cruise[km/s]] | home | hold. "
-               "chunk default 400 t; no cruise = flip-and-burn at full drive.")
+    out.append("legend: haul ROCK [chunk[t]] [cruise[km/s]] | home | hold, e.g. D1 → haul M-03 chunk[600]. "
+               "chunk default 400 t; no cruise = flip-and-burn at full drive. "
+               "A standing haul on a spent rock idles at RING until you re-task it. "
+               "hold stays where the drone is; a cut in progress pauses.")
+    out.append("legend: laden drive " + ", ".join(
+        f"{c:g} t chunk ≈ {_laden_g(c):.2f} g" for c in (400, 600, 800, 1200))
+        + f"; the giant pulls {_pull_g(cfg.STATION_R):.2f} g at RING and {_pull_g(cfg.SAFE_R):.2f} g "
+        f"at {cfg.SAFE_R / 1e6:,.0f},000 km, where routes round it pass.")
+    out.append("legend: builds run one at a time in queue order and are paid from banked Ni and Fe when "
+               "they start; a queued build cannot be cancelled. "
+               + "; ".join(f"{k} Ni {v['ni'] / G_PER_T:g} t Fe {v['fe'] / G_PER_T:g} t, "
+                           f"{v['cast_h'] + v['assemble_h']:g} h" for k, v in cfg.BUILDS.items()) + ".")
     out.append("legend: rocks ride their own orbits, so distances change by the hour. "
-               "Drones refuel ice at RING; a dry tank in flight is a drift.")
+               "Drones refuel ice at RING; a dry tank in flight is a drift. "
+               f"A skimmer adds ice at RING, up to {cfg.ICE_CAP / G_PER_T:g} t.")
     out.append("legend: a furnace melts, holds the melt 0.5 h so metal settles to the rim, then "
                "scoops slag and cuts the rim. A melt caught by dusk can freeze and must be "
-               "cooked again; start[dawn] waits for sunrise before heating.")
+               "cooked again; start[dawn] waits for sunrise before heating. The rim (nickel_harvested) is "
+               "still Ni-Fe alloy; "
+               f"each Mond loop refines {cfg.REFINE_T_PER_H:g} t/h of it into banked Ni and Fe.")
     return out
 
 
@@ -303,7 +357,8 @@ def _task(world, what, line, refusals):
         return {"do": low}
     hm = _HAUL.match(w)
     if not hm:
-        refusals.append(f"&refused|{line}|fix: haul ROCK [chunk[t]] [cruise[km/s]], or home, or hold|")
+        refusals.append(f"&refused|{line}|fix: haul ROCK [chunk[t]] [cruise[km/s]], or home, or hold, "
+                        f"e.g. haul M-03 chunk[400]|")
         return None
     rid = hm.group(1).upper()
     if rid not in world.rocks:

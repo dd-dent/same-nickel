@@ -1,0 +1,77 @@
+"""The report's own books: what a seat reads about a rouse must add up.
+
+Playtest 2026-12-01: two seats read the refined line against the banked
+figure and could not reconcile them, because builds were paid from banked
+Ni with nothing on the report saying so, and the closing report of a won
+race re-counted the hours before the last rouse began.
+"""
+
+import re
+
+from hypothesis import given
+from hypothesis import strategies as st
+
+from conftest import MAX_ROUSES
+from sn5 import cfg
+from sn5.dialect import rouse_start
+from sn5.match import Match
+from sn5.seats import rules_reply
+
+SEEDS = st.integers(min_value=0, max_value=2**32 - 1)
+
+
+def _line_ni(report, key):
+    m = re.search(rf"&status:{key}\|[^|]*\|Ni ([\d,.]+) t\|", report)
+    return float(m.group(1).replace(",", "")) if m else 0.0
+
+
+def _banked(report):
+    m = re.search(r"&status:stock\|Ni ([\d,.]+) t\|", report)
+    return float(m.group(1).replace(",", ""))
+
+
+@given(seed=SEEDS)
+def test_refined_less_paid_is_the_change_in_banked(seed):
+    m = Match(seed, "race", {"P": "mind"}, MAX_ROUSES + 3)
+    before = _banked(m.report("P"))
+    while not m.done:
+        m.submit("P", rules_reply(m.world))
+        r = m.report("P")
+        after = _banked(r)
+        moved = _line_ni(r, "refined") - _line_ni(r, "paid_for_builds")
+        # each line rounds to 0.1 t; three roundings
+        assert abs((after - before) - moved) <= 0.16, r
+        before = after
+
+
+def test_closing_report_covers_only_the_last_rouse():
+    day = cfg.ROUSE_H * cfg.HOUR
+
+    class W:
+        t = 0.0
+
+    for t, start in ((0.0, -day), (day, 0.0), (4 * day, 3 * day), (4 * day + 3.5 * 3600, 4 * day)):
+        W.t = t
+        assert rouse_start(W) == start
+
+
+def test_queued_builds_do_not_claim_a_shortage():
+    m = Match(7, "race", {"P": "mind"}, 3)
+    m.submit("P", "build → drone, furnace, refinery")
+    r = m.report("P")
+    builds = [ln for ln in r.splitlines() if ln.startswith("&status:build|")]
+    assert any("queued, 1 ahead" in ln for ln in builds), builds
+    assert not any("waiting for metal" in ln for ln in builds[1:]), builds
+
+
+def test_a_busy_day_never_trims_a_loss():
+    from sn5.dialect import report
+    m = Match(31, "sandbox", {"P": "mind"}, 2)
+    w = m.world
+    w.t = 2 * cfg.ROUSE_H * cfg.HOUR
+    for i in range(80):
+        w.emit("chunk_delivered", ship="D1", chunk=f"C{i}")
+    w.events[3:3] = [{"t": w.t - 3600.0, "kind": "lost", "ship": "D9", "cause": "fell into the giant"}]
+    r = report(w, "P")
+    assert "lost|ship D9|cause fell into the giant|" in r, r
+    assert "&status:trimmed|51 routine events not shown|" in r, r

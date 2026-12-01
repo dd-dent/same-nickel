@@ -1,0 +1,208 @@
+{
+ "game": "same-nickel",
+ "rules": "5.0",
+ "seed": 7,
+ "mode": "race",
+ "rouses": 20,
+ "seats": {
+  "P": "mind"
+ },
+ "replies": [
+  {
+   "rouse": 0,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-03"
+     }
+    },
+    "builds": [
+     "drone"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:probe|waking} two drones to M-03, the richest near rock; furnace lit; first build a drone"
+    ],
+    "note": "near rocks are 1.4 h round trips; check how fast chunks melt and what builds cost",
+    "register": "{state:intensity|eager[0.7]|}",
+    "feedback": "report shows no build costs or durations, so choosing drone vs furnace vs refinery is blind on rouse 0"
+   },
+   "raw": "{state:intensity|eager[0.7]|}\nD1 \u2192 haul M-03\nD2 \u2192 haul M-03\nfurnace \u2192 start[now]\nbuild \u2192 drone\nlog \u2192 {state:probe|waking} two drones to M-03, the richest near rock; furnace lit; first build a drone\nnote \u2192 near rocks are 1.4 h round trips; check how fast chunks melt and what builds cost\n{branch:F} report shows no build costs or durations, so choosing drone vs furnace vs refinery is blind on rouse 0 {branch_end:F}\n"
+  },
+  {
+   "rouse": 1,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-24"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-24"
+     }
+    },
+    "builds": [
+     "furnace",
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:probe|day1} furnace is the choke: 10 chunks wait in the yard, one cycle ~8-11 h. Builds go to a second furnace then refinery; drones move to M-24, 42.9 t Ni a chunk"
+    ],
+    "note": "builds are paid from banked Ni (drone cost 6 Ni 14 Fe and banked shows 18.3-6). R1 does ~15 t alloy/h; furnace makes ~250 t alloy per chunk. Watch yard order",
+    "register": "{state:intensity|focused[0.7]|}",
+    "feedback": "builds seem to be paid out of banked Ni (refined 18.3 Ni, banked 12.3, drone cast ni_t 6.0). In a race that's a real trade-off but the report never says so or what a furnace/refinery costs. \n \"&status:build|drone|assemble|5.5 h left\" appears after \"h21.5 cast|item drone\" -- I read cast as finished; two phases are fine but unlabelled."
+   },
+   "raw": "{state:intensity|focused[0.7]|}\nD1 \u2192 haul M-24\nD2 \u2192 haul M-24\nfurnace \u2192 start[now]\nbuild \u2192 furnace, refinery\nlog \u2192 {state:probe|day1} furnace is the choke: 10 chunks wait in the yard, one cycle ~8-11 h. Builds go to a second furnace then refinery; drones move to M-24, 42.9 t Ni a chunk\nnote \u2192 builds are paid from banked Ni (drone cost 6 Ni 14 Fe and banked shows 18.3-6). R1 does ~15 t alloy/h; furnace makes ~250 t alloy per chunk. Watch yard order\n{branch:F} builds seem to be paid out of banked Ni (refined 18.3 Ni, banked 12.3, drone cast ni_t 6.0). In a race that's a real trade-off but the report never says so or what a furnace/refinery costs. {branch_end:F}\n{branch:F} \"&status:build|drone|assemble|5.5 h left\" appears after \"h21.5 cast|item drone\" -- I read cast as finished; two phases are fine but unlabelled. {branch_end:F}\n"
+  },
+  {
+   "rouse": 2,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-24"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-24"
+     },
+     "D3": {
+      "do": "hold"
+     }
+    },
+    "builds": [
+     "refinery",
+     "refinery",
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:probe|day2} the real choke is the refinery: one mond loop eats ~360 t alloy a day, the furnace makes ~625. 478 t alloy sits waiting. Queuing three refineries behind the furnace already assembling"
+    ],
+    "note": "refinery costs 10 Ni 30 Fe. Ni is ~13% of alloy. Yard has 15 chunks; drones are ahead of everything, D3 held",
+    "register": "{state:intensity|recalculating[0.7]|}",
+    "feedback": "\"&status:build|refinery|waiting for Ni 10.0 t Fe 30.0 t\" while stock shows Ni 51.2 t Fe 380.8 t -- reads like it's starved, but I think it's only queued behind the furnace assembly. Wording should say \"queued\"."
+   },
+   "raw": "{state:intensity|recalculating[0.7]|}\nD1 \u2192 haul M-24\nD2 \u2192 haul M-24\nD3 \u2192 hold\nfurnace \u2192 start[now]\nbuild \u2192 refinery, refinery, refinery\nlog \u2192 {state:probe|day2} the real choke is the refinery: one mond loop eats ~360 t alloy a day, the furnace makes ~625. 478 t alloy sits waiting. Queuing three refineries behind the furnace already assembling\nnote \u2192 refinery costs 10 Ni 30 Fe. Ni is ~13% of alloy. Yard has 15 chunks; drones are ahead of everything, D3 held\n{branch:F} \"&status:build|refinery|waiting for Ni 10.0 t Fe 30.0 t\" while stock shows Ni 51.2 t Fe 380.8 t -- reads like it's starved, but I think it's only queued behind the furnace assembly. Wording should say \"queued\". {branch_end:F}\n"
+  },
+  {
+   "rouse": 3,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-24"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-24"
+     },
+     "D3": {
+      "do": "hold"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:probe|day3} two furnaces, two mond loops, 940 t alloy stacked waiting for refining. Two more loops on the line"
+    ],
+    "note": "builds take ~12 h each (cast then assemble), one at a time. I omitted build to see whether the queued refineries persist. Check refined line",
+    "register": "{state:intensity|patient[0.6]|}",
+    "feedback": "\"&status:refined|18 batches|Ni 46.9 t|Fe 313.1 t\" is word-for-word the same as rouse 2's, yet banked rose 51.2 -> 78.1 with a refinery paid for (10 Ni). Looks stale, or it's cumulative-but-not-updating. Expected ~37 t Ni this day. \n unclear whether \"omit build\" keeps or clears the existing queue; the template says \"omit to queue nothing\"."
+   },
+   "raw": "{state:intensity|patient[0.6]|}\nD1 \u2192 haul M-24\nD2 \u2192 haul M-24\nD3 \u2192 hold\nfurnace \u2192 start[now]\nlog \u2192 {state:probe|day3} two furnaces, two mond loops, 940 t alloy stacked waiting for refining. Two more loops on the line\nnote \u2192 builds take ~12 h each (cast then assemble), one at a time. I omitted build to see whether the queued refineries persist. Check refined line\n{branch:F} \"&status:refined|18 batches|Ni 46.9 t|Fe 313.1 t\" is word-for-word the same as rouse 2's, yet banked rose 51.2 -> 78.1 with a refinery paid for (10 Ni). Looks stale, or it's cumulative-but-not-updating. Expected ~37 t Ni this day. {branch_end:F}\n{branch:F} unclear whether \"omit build\" keeps or clears the existing queue; the template says \"omit to queue nothing\". {branch_end:F}\n"
+  },
+  {
+   "rouse": 4,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "hold"
+     },
+     "D2": {
+      "do": "hold"
+     },
+     "D3": {
+      "do": "hold"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:probe|day4} 172 t banked, three mond loops chewing 1,590 t of alloy. The yard holds 15 chunks, so the drones rest. Would cancel the last queued refinery (10 t Ni, online after the finish) but there is no cancel"
+    ],
+    "note": "omit build kept the queue. Expect to cross 300 t around h120-130",
+    "register": "{state:intensity|closing[0.8]|}",
+    "feedback": "rouse 3's stale \"refined\" line is now updated (40 batches, 104.2 t), so last rouse's was probably showing the previous day's numbers. \n Nice: \"idle: M-24 is spent\" on the drone line is exactly the right thing to surface. \n no way to cancel a queued build: \"build \u2192 none\" refused with \"fix: one of drone, furnace, refinery\". In a race, a build that lands after the finish just burns banked Ni."
+   },
+   "raw": "{state:intensity|closing[0.8]|}\nD1 \u2192 hold\nD2 \u2192 hold\nD3 \u2192 hold\nfurnace \u2192 start[now]\nlog \u2192 {state:probe|day4} 172 t banked, three mond loops chewing 1,590 t of alloy. The yard holds 15 chunks, so the drones rest. Would cancel the last queued refinery (10 t Ni, online after the finish) but there is no cancel\nnote \u2192 omit build kept the queue. Expect to cross 300 t around h120-130\n{branch:F} rouse 3's stale \"refined\" line is now updated (40 batches, 104.2 t), so last rouse's was probably showing the previous day's numbers. {branch_end:F}\n{branch:F} Nice: \"idle: M-24 is spent\" on the drone line is exactly the right thing to surface. {branch_end:F}\n{branch:F} no way to cancel a queued build: \"build \u2192 none\" refused with \"fix: one of drone, furnace, refinery\". In a race, a build that lands after the finish just burns banked Ni. {branch_end:F}\n"
+  }
+ ],
+ "summaries": [
+  {
+   "h": 24.0,
+   "ni_t": 12.251559,
+   "drones": 2,
+   "over": null,
+   "hash": "d8019efabd4ff02d"
+  },
+  {
+   "h": 48.0,
+   "ni_t": 51.184267,
+   "drones": 3,
+   "over": null,
+   "hash": "bd9a6255faa6ce98"
+  },
+  {
+   "h": 72.0,
+   "ni_t": 78.117105,
+   "drones": 3,
+   "over": null,
+   "hash": "b157edd8ebeeb242"
+  },
+  {
+   "h": 96.0,
+   "ni_t": 172.337241,
+   "drones": 3,
+   "over": null,
+   "hash": "973d363a1627bfef"
+  },
+  {
+   "h": 116.89166666666667,
+   "ni_t": 301.78931,
+   "drones": 3,
+   "over": {
+    "winner": "P",
+    "by": "target",
+    "t": 420810.0
+   },
+   "hash": "3f32c577815d0d86"
+  }
+ ],
+ "hash": "3f32c577815d0d862c6ecedae7208dda9421856e5d07e79f139a3b6c1297d919",
+ "events": 863,
+ "id": "op-race-7",
+ "pending": {}
+}
