@@ -8,7 +8,7 @@ import re
 
 from . import cfg
 from .flight import blocked, brachistochrone_h
-from .furnace import IDLE
+from .furnace import HEAT, IDLE, SPIN, STRATIFY
 from .mass import G_PER_T
 from .system import sunlit
 
@@ -16,7 +16,6 @@ G = 9.80665
 FLIGHT = {"burn", "coast", "turnover", "depart", "arrive", "cutting"}
 # never trimmed from the since branch, however busy the day was
 NOTABLE = {"lost", "tanks_dry", "rock_spent", "target_reached", "assembled", "froze"}
-SINCE_MAX = 30
 
 
 def _t(grams):
@@ -115,7 +114,100 @@ def ship_line(world, s):
             f"standing: {order}|")
 
 
-def report(world, seat, note=None, refusals=None):
+ROCKS_SHOWN = 8  # best rocks by Ni per round-trip hour, plus any a drone is tasked to
+SINCE_MAX = 15
+CUT_H = 2.0  # rough hours to cut a 400 t chunk, for ranking rocks only (GUESS, view only)
+DUSK_WARN_H = 3.0  # a chunk spun up this close to dusk will likely melt into the shadow
+DUSK_MELT_H = 1.0  # a melt this close to dusk is at risk now
+
+
+def _rank(world):
+    """Live rocks with their trip estimate, best Ni per round-trip hour first."""
+    rows = []
+    for rid, rock in world.rocks.items():
+        if rock.mass <= 0:
+            continue
+        d, out, back, far = trip_estimate(world, rid)
+        per = cfg.DEFAULT_CHUNK * rock.metal * rock.ni
+        rows.append((per / G_PER_T / (out + back + CUT_H), d, rid, rock, out, back, far, per))
+    rows.sort(key=lambda r: (-r[0], r[2]))
+    return rows
+
+
+def _attention(world, end_t, to_dusk, shade):
+    out = []
+    low = {}  # rock -> (chunks left at the smallest chunk ordered on it, drones on it)
+    for sid in sorted(world.ships, key=lambda k: int(k[1:])):
+        s = world.ships[sid]
+        t = s.task
+        if t["do"] == "haul":
+            rock = world.rocks[t["rock"]]
+            chunk = t.get("chunk", cfg.DEFAULT_CHUNK)
+            if rock.mass <= 0:
+                out.append(f"&status:attention|{sid} idles: {t['rock']} is spent|re-task it|")
+            elif rock.mass <= 2 * chunk:
+                n, who = low.get(t["rock"], (None, []))
+                k = -(-rock.mass // chunk)
+                low[t["rock"]] = (k if n is None else max(n, k), who + [sid])
+        elif t["do"] == "hold" and s.at == "RING":
+            out.append(f"&status:attention|{sid} holds at RING|give it a haul|")
+    for rid, (n, who) in sorted(low.items()):
+        out.append(f"&status:attention|{rid} has ≈{n} chunk{'' if n == 1 else 's'} left|"
+                   f"{','.join(who)} idle{'s' if len(who) == 1 else ''} when it is spent|")
+    if world.lit:
+        for f in world.furnaces:
+            if f.stage == SPIN and f.start == "now" and to_dusk < DUSK_WARN_H * cfg.HOUR:
+                out.append(f"&status:attention|{f.id} spinning up with dusk in {_h(to_dusk)}|"
+                           f"its melt may meet the shadow; start[dawn] would wait for sunrise|")
+            elif f.stage in (HEAT, STRATIFY) and to_dusk < DUSK_MELT_H * cfg.HOUR:
+                out.append(f"&status:attention|{f.id} {f.stage} with dusk in {_h(to_dusk)}|"
+                           f"shadow lasts {_h(shade)}; a melt it catches freezes and is cooked again|")
+    if end_t is not None:
+        clock = 0.0
+        for b in world.builds:
+            spec = world.k("BUILDS")[b["kind"]]
+            if b["stage"] == "wait":
+                clock += (spec["cast_h"] + spec["assemble_h"]) * cfg.HOUR
+            elif b["stage"] == "cast":
+                clock += b["left"] + spec["assemble_h"] * cfg.HOUR
+            else:
+                clock += b["left"]
+            if world.t + clock > end_t:
+                out.append(f"&status:attention|{b['kind']} in the queue finishes after the match ends|"
+                           f"even with metal on hand; it and everything behind it are wasted metal|")
+                break
+    return out
+
+
+def _flow(world, since):
+    """What moved through the works over the rouse just run, and what is waiting."""
+    st = world.stock
+    got = [e for e in since if e["kind"] == "chunk_delivered"]
+    # chunk_delivered carries its mass only in moves: [[ship, "yard", grams]]
+    rock_t = sum(m[2] for e in got for m in e.get("moves", ())) / G_PER_T
+    harv = [e for e in since if e["kind"] == "nickel_harvested"]
+    rim_t = sum(e["ni_t"] + e["fe_t"] for e in harv)
+    ref = [e for e in since if e["kind"] == "refined"]
+    ref_t = sum(e["ni_t"] + e["fe_t"] for e in ref)
+    lines = [f"&status:flow|hauled {len(got)} chunk{'' if len(got) == 1 else 's'} ({rock_t:,.0f} t)|"
+             f"harvested {len(harv)} rim{'' if len(harv) == 1 else 's'} ({rim_t:,.0f} t alloy)|"
+             f"refined {ref_t:,.0f} t alloy|"]
+    loops = len(world.refineries)
+    rate = world.k("REFINE_T_PER_H") * loops
+    alloy = (st["alloy_fe"] + st["alloy_ni"]) / G_PER_T
+    cycles = [f.last_cycle for f in world.furnaces if f.last_cycle]
+    cyc = f"last cycles {min(cycles) / cfg.HOUR:.1f}–{max(cycles) / cfg.HOUR:.1f} h" if cycles else "no cycle yet"
+    ni_share = (f"|that alloy came out {100 * sum(e['ni_t'] for e in ref) / ref_t:.1f}% Ni"
+                if ref_t else "")
+    lines.append(f"&status:capacity|{loops} loop{'' if loops == 1 else 's'} refine {rate * 24:,.0f} t alloy a day"
+                 f"{ni_share}|{len(world.furnaces)} furnace{'' if len(world.furnaces) == 1 else 's'}, {cyc}|")
+    back = [f"alloy {alloy:,.0f} t" + (f" ≈ {alloy / rate:.1f} h of refining" if rate and alloy else "")]
+    back.append(f"yard {len(world.yard)} chunk{'' if len(world.yard) == 1 else 's'}")
+    lines.append("&status:backlog|" + "|".join(back) + "|")
+    return lines
+
+
+def report(world, seat, note=None, refusals=None, end_t=None):
     st = world.stock
     lines = []
     h = world.t / cfg.HOUR
@@ -131,6 +223,23 @@ def report(world, seat, note=None, refusals=None):
         lines.append(f"&status:goal|bank {_t(world.k('TARGET_NI'))} refined Ni|banked {_t(st['ni'])}|builds spend from it|")
     lines.append(f"&status:stock|Ni {_t(st['ni'])}|Fe {_t(st['fe'])}|alloy {_t(st['alloy_fe'] + st['alloy_ni'])}"
                  f"|slag heap {_t(st['slag'])}|ice {_t(st['ice'])}|")
+    if refusals:
+        lines.append("{branch:refused|last reply}")
+        lines.extend(refusals)
+        lines.append("{branch_end:refused}")
+
+    since = [e for e in world.events if e["t"] >= rouse_start(world)]
+    lines.append("{branch:attention|act on these first}")
+    att = _attention(world, end_t, to_dusk, shade)
+    lines.extend(att or ["&status:attention|nothing needs you|"])
+    lines.append("{branch_end:attention}")
+    lines.append("{branch:flow|the rouse just run, and what waits}")
+    lines.extend(_flow(world, since))
+    lines.append("{branch_end:flow}")
+
+    lines.append("{branch:works|now}")
+    for sid in sorted(world.ships, key=lambda k: int(k[1:])):
+        lines.append(ship_line(world, world.ships[sid]))
     for f in world.furnaces:
         if f.stage == IDLE:
             why = "no chunk in the yard|" if not world.yard else ""
@@ -139,17 +248,14 @@ def report(world, seat, note=None, refusals=None):
             temp, fs, fm = f.state()
             lines.append(f"&status:{f.id}|{f.stage}|{f.chunk_id}|T {temp:,.0f} K|"
                          f"slag {_t(f.slag)}|metal {_t(f.fe + f.ni)}|start[{f.start}]|{_last_cycle(f)}")
-    if world.yard:
-        n = len(world.yard)
-        lines.append(f"&status:yard|{n} chunk{'' if n == 1 else 's'} waiting for a furnace|"
-                     f"{_t(sum(c['slag'] + c['fe'] + c['ni'] for c in world.yard))} of rock|")
-    for i, r in enumerate(world.refineries):
-        if r:
-            lines.append(f"&status:R{i + 1}|mond loop|batch {_t(r['fe'] + r['ni'])} alloy|{_h(r['left'])} left|"
-                         f"{world.k('REFINE_T_PER_H'):g} t/h|")
-        else:
-            lines.append(f"&status:R{i + 1}|mond loop|idle|no alloy to refine|" if not
-                         (st["alloy_fe"] + st["alloy_ni"]) else f"&status:R{i + 1}|mond loop|idle|")
+    busy = [f"R{i + 1}" for i, r in enumerate(world.refineries) if r]
+    idle = [f"R{i + 1}" for i, r in enumerate(world.refineries) if not r]
+    bits = []
+    if busy:
+        bits.append(f"busy {','.join(busy)}")
+    if idle:
+        bits.append(f"idle {','.join(idle)}" + ("" if (st["alloy_fe"] + st["alloy_ni"]) else ", no alloy to refine"))
+    lines.append(f"&status:loops|{'|'.join(bits)}|{world.k('REFINE_T_PER_H'):g} t/h each|")
     for i, b in enumerate(world.builds):
         spec = world.k("BUILDS")[b["kind"]]
         if b["stage"] == "wait" and i > 0:
@@ -160,30 +266,28 @@ def report(world, seat, note=None, refusals=None):
                          f"Fe {_t(spec['fe'])}|")
         else:
             lines.append(f"&status:build|{b['kind']}|{b['stage']}|{_h(b['left'])} left|")
-    for sid in sorted(world.ships, key=lambda k: int(k[1:])):
-        lines.append(ship_line(world, world.ships[sid]))
+    lines.append("{branch_end:works}")
 
-    lines.append("{branch:rocks|distance now, rough trip out empty / back with 400 t}")
-    rows = []
-    for rid, rock in world.rocks.items():
-        d, out, back, far = trip_estimate(world, rid)
-        rows.append((d, rid, rock, out, back, far))
-    for d, rid, rock, out, back, far in sorted(rows):
-        if rock.mass <= 0:
-            lines.append(f"{rid}|spent|")
-            continue
+    ranked = _rank(world)
+    tasked = {s.task["rock"] for s in world.ships.values() if s.task["do"] == "haul"}
+    shown = [r for i, r in enumerate(ranked) if i < ROCKS_SHOWN or r[2] in tasked]
+    spent = sum(1 for r in world.rocks.values() if r.mass <= 0)
+    lines.append(f"{{branch:rocks|best Ni per round-trip hour first; trip out empty / back with 400 t}}")
+    for score, d, rid, rock, out, back, far, per in shown:
         flag = "|far side" if far else ""
-        per = cfg.DEFAULT_CHUNK * rock.metal * rock.ni
         left_n = -(-rock.mass // cfg.DEFAULT_CHUNK)
         lines.append(f"{rid}|{_km(d)}{flag}|≈{out:.1f} h out, {back:.1f} h back|left {_t(rock.mass)}, "
                      f"≈{left_n} chunk{'' if left_n == 1 else 's'}|metal {rock.metal:.2f}|"
                      f"Ni {rock.ni:.3f} of metal|≈{_t(per)} Ni in a {_t(cfg.DEFAULT_CHUNK * rock.metal)} "
-                     f"rim per 400 t chunk|")
+                     f"rim per 400 t chunk|≈{score:.1f} t Ni per trip-hour|")
+    hidden = len(ranked) - len(shown)
+    if hidden or spent:
+        lines.append(f"&status:rocks_not_shown|{hidden} live, ranked lower|{spent} spent|"
+                     f"any rock id still takes a haul|")
     lines.append("{branch_end:rocks}")
 
-    since = [e for e in world.events if e["t"] >= rouse_start(world)]
     trips = {}
-    shown = []
+    shown_ev = []
     for e in since:
         if e["kind"] in FLIGHT:
             if e["kind"] == "arrive":
@@ -191,7 +295,7 @@ def report(world, seat, note=None, refusals=None):
             continue
         if e["kind"] in ("dawn", "dusk", "refined", "refining"):
             continue
-        shown.append(e)
+        shown_ev.append(e)
     refined = [e for e in since if e["kind"] == "refined"]
     lines.append("{branch:since|last rouse}")
     if trips:
@@ -203,22 +307,18 @@ def report(world, seat, note=None, refusals=None):
     if paid:
         lines.append(f"&status:paid_for_builds|{len(paid)}|Ni {sum(e['ni_t'] for e in paid):.1f} t|"
                      f"Fe {sum(e['fe_t'] for e in paid):.1f} t|")
-    keep = {i for i, e in enumerate(shown) if e["kind"] in NOTABLE}
-    for i in range(len(shown) - 1, -1, -1):
+    keep = {i for i, e in enumerate(shown_ev) if e["kind"] in NOTABLE}
+    for i in range(len(shown_ev) - 1, -1, -1):
         if len(keep) >= SINCE_MAX:
             break
         keep.add(i)
-    if len(keep) < len(shown):
-        lines.append(f"&status:trimmed|{len(shown) - len(keep)} routine events not shown|"
+    if len(keep) < len(shown_ev):
+        lines.append(f"&status:trimmed|{len(shown_ev) - len(keep)} routine events not shown|"
                      f"losses, dry tanks, spent rocks and finished builds always are|")
-    for e in (shown[i] for i in sorted(keep)):
+    for e in (shown_ev[i] for i in sorted(keep)):
         rest = "|".join(f"{k} {_fmt(v)}" for k, v in e.items() if k not in ("t", "kind", "moves"))
         lines.append(f"h{e['t'] / cfg.HOUR:.1f} {e['kind']}|{rest}|")
     lines.append("{branch_end:since}")
-    if refusals:
-        lines.append("{branch:refused|last reply}")
-        lines.extend(refusals)
-        lines.append("{branch_end:refused}")
     if note:
         lines.append("{branch:note|from your last waking self}")
         lines.append(note)

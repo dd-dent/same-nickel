@@ -150,3 +150,17 @@ Six seats played again, this time on a frozen worktree. Tapes are `v5/tapes/10`â
 - **Report fixes:** cancel semantics, chunks left per rock, why an idle machine is idle, the race target in the console.
 - **Next asks (5.2):** a Ni sink or second build slot, fallback hauls, new drones with orders, dusk-risk warnings.
 - **Two Sonnet "empty block" claims** came from reading only the head of the report. Its length is now a usability problem. &pattern:long_report_truncated_by_reader|
+
+## The report puts the decisions first (2026-12-01)
+
+{state:intensity|grounded[0.8]|}
+
+In round 2, two seats read only the top of a long report. The report now opens with what a seat should act on and moves the reference material down.
+
+- `attention`: idle or holding drones, a rock with two chunks or fewer left, a furnace heating with dusk under 3 h away, and a queued build that can't finish before the match ends.
+- `flow`: the day's hauled, harvested and refined tonnes; loop capacity and furnace cycle times; the alloy backlog in hours.
+- `works`: drones first, then furnaces, one line for all loops, then builds.
+- `rocks`: the top 8 by Ni per trip-hour plus any rock a drone is tasked to, with a line counting the rest.
+- `since`: 15 routine events (was 30); notable events are still always shown.
+
+These are report changes only, so no rules bump.

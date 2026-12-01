@@ -178,7 +178,7 @@ def stream(tape, every_s=600.0, ledger_s=3600.0):
             out.append({"type": "rouse", "t": w.t, "rouse": m.rouse, **m.summaries[-1]})
         for r in replies:
             out.append({"type": "report", "t": w.t, "rouse": m.rouse, "seat": r["seat"],
-                        "text": report(w, r["seat"], m.notes.get(r["seat"]))})
+                        "text": report(w, r["seat"], m.notes.get(r["seat"]), end_t=m.rouses * cfg.ROUSE_H * cfg.HOUR)})
             o = r["orders"]
             out.append({"type": "reply", "t": w.t, "rouse": m.rouse, "seat": r["seat"],
                         "register": o.get("register"), "orders": {k: o.get(k) for k in
