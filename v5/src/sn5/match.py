@@ -44,7 +44,8 @@ class Match:
 
     # -- the narrow surface
     def report(self, seat):
-        return report(self.world, seat, self.notes.get(seat), self.last_refusals.get(seat))
+        return report(self.world, seat, self.notes.get(seat), self.last_refusals.get(seat),
+                      end_t=self.rouses * cfg.ROUSE_H * cfg.HOUR)
 
     def submit(self, seat, text):
         """Record a reply. Raises Refused with the fixes if it does not parse."""
