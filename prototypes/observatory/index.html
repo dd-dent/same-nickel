@@ -1,0 +1,507 @@
+<title>Same Nickel observatory</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: an observatory desk at night, quiet instruments around one bright view
+   IDEA the page is a telescope on a real place: true scale from the giant down to one 5 m furnace disc
+   PICTURE the live canvas, full bleed; everything else is instrument trim
+   COLOUR space black, ice-tan ring light, furnace orange, probe cyan, hive violet
+   TYPE Barlow Condensed for readouts, Barlow for text, Plex Mono for the event tape
+   LAYOUT canvas fills; presets top, timeline bottom, card + tape right; on a phone the card stacks under */
+:root{color-scheme:dark;--bg:#04060a;--panel:rgba(9,13,20,.88);--edge:#1d2736;--ink:#e7edf4;--dim:#8796a9;--probe:#79d0ff;--hive:#c7a0ff;--hot:#ffae4a;--ice:#d9c9a6;--ok:#8fe3a8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 Barlow,system-ui,sans-serif;overflow:hidden}
+.app{height:100%;display:grid;grid-template-rows:1fr auto;grid-template-columns:1fr 340px}
+.view{position:relative;grid-row:1;grid-column:1;overflow:hidden;touch-action:none;cursor:grab}
+.view:active{cursor:grabbing}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.top{position:absolute;left:max(16px,env(safe-area-inset-left,0px));right:16px;top:calc(12px + env(safe-area-inset-top,0px));display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;pointer-events:none}
+.top>*{pointer-events:auto}
+h1{font:600 22px/1.05 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:0 6px 0 0}
+h1 small{display:block;font:400 13px Barlow,sans-serif;color:var(--dim);letter-spacing:0}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+button,select{font:500 13px Barlow,sans-serif;color:var(--ink);background:rgba(16,22,33,.85);border:1px solid var(--edge);border-radius:6px;padding:6px 10px;cursor:pointer;min-height:32px}
+button:hover,select:hover{border-color:#3a4d66}
+button[aria-pressed=true]{background:#1b2a3f;border-color:var(--probe);color:#fff}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--probe);outline-offset:1px}
+.subs{position:absolute;left:max(16px,env(safe-area-inset-left,0px));right:16px;bottom:12px;display:grid;gap:4px;pointer-events:none}
+.sub{font:12px/1.4 "IBM Plex Mono",monospace;color:#cfd8e3;background:rgba(4,6,10,.72);padding:3px 8px;border-left:2px solid var(--probe);width:fit-content;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub.h{border-color:var(--hive)}
+.sub b{font-weight:500;color:var(--dim)}
+.hint{position:absolute;right:16px;top:calc(56px + env(safe-area-inset-top,0px));color:var(--dim);font-size:13px;pointer-events:none;text-align:right}
+.side{grid-row:1/3;grid-column:2;background:var(--panel);border-left:1px solid var(--edge);display:grid;grid-template-rows:auto 1fr;overflow:hidden;padding-right:env(safe-area-inset-right,0px)}
+.card{padding:16px;border-bottom:1px solid var(--edge);overflow:auto;max-height:62vh}
+.card h2{font:600 24px/1.05 "Barlow Condensed",sans-serif;margin:0 0 2px}
+.card .k{color:var(--dim);margin:0 0 10px}
+.card table{width:100%;border-collapse:collapse;font-size:14px}
+.card td{padding:3px 0;border-bottom:1px solid #141c28;vertical-align:top}
+.card td:last-child{text-align:right;font:500 15px "Barlow Condensed",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.card .note{color:var(--dim);font-size:13px;margin:10px 0 0}
+.card .row{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.bar{height:6px;background:#141c28;border-radius:3px;overflow:hidden;margin:6px 0 2px}
+.bar i{display:block;height:100%;background:var(--hot)}
+.tape{padding:12px 16px;overflow:hidden;display:grid;grid-template-rows:auto 1fr;gap:8px}
+.tape header{display:flex;justify-content:space-between;align-items:center;gap:8px;color:var(--dim)}
+#stream{font:12px/1.5 "IBM Plex Mono",monospace;color:#9fb0c4;overflow:auto;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#stream .new{color:#fff}
+.time{grid-row:2;grid-column:1;background:var(--panel);border-top:1px solid var(--edge);padding:10px max(16px,env(safe-area-inset-left,0px)) calc(10px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:auto auto 1fr auto;gap:12px;align-items:center}
+.clock{font:600 22px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.clock small{display:block;font:400 12px Barlow,sans-serif;color:var(--dim)}
+.track{position:relative;height:34px}
+.strip{position:absolute;left:0;right:0;top:0;height:10px}
+.strip i{position:absolute;top:0;height:10px;background:rgba(80,100,140,.45)}
+.strip b{position:absolute;top:-1px;width:2px;height:12px;background:var(--probe)}
+.strip u{position:absolute;top:2px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--hot)}
+input[type=range]{position:absolute;left:0;right:0;bottom:0;width:100%;margin:0;accent-color:var(--hot)}
+@media(max-width:760px){
+ body{overflow:auto}
+ .app{height:auto;grid-template-columns:1fr;grid-template-rows:62svh auto auto}
+ .side{grid-row:3;grid-column:1;border-left:0;border-top:1px solid var(--edge);padding-left:env(safe-area-inset-left,0px)}
+ .card{max-height:none}
+ #stream{max-height:240px}
+ .time{grid-template-columns:auto auto 1fr;grid-row:2}
+ .time .warp{grid-column:1/-1}
+ .hint{display:none}
+ h1{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){.sub{transition:none}}
+</style>
+
+<div class="app">
+ <div class="view" id="view">
+  <canvas id="cv"></canvas>
+  <div class="top">
+   <h1>Same Nickel observatory<small>mock stream · 72 h · true scale</small></h1>
+   <div class="seg" id="presets"></div>
+   <div class="seg" id="fog" role="group" aria-label="Whose eyes">
+    <button data-f="all" aria-pressed="true">Everything</button>
+    <button data-f="probe">Probe sees</button>
+    <button data-f="hive">Hive sees</button>
+   </div>
+  </div>
+  <div class="hint">scroll or pinch to zoom · drag to pan<br>click to inspect · double-click to dive</div>
+  <div class="subs" id="subs"></div>
+ </div>
+ <div class="time">
+  <button id="play" aria-label="Play or pause">Pause</button>
+  <div class="clock" id="clock">T+00:00<small>day 1</small></div>
+  <div class="track"><div class="strip" id="strip"></div><input type="range" id="scrub" min="0" max="259200" step="60" value="0" aria-label="Match time"></div>
+  <label class="warp"><select id="warp" aria-label="Time warp">
+   <option value="1">1× real time</option><option value="60">60×</option><option value="300">300×</option><option value="1200" selected>1,200×</option><option value="3600">3,600×</option><option value="14400">14,400×</option>
+  </select></label>
+ </div>
+ <aside class="side">
+  <div class="card" id="card"></div>
+  <div class="tape"><header><span>Event stream (JSONL, newest last)</span><button id="copy">Copy all</button></header><pre id="stream"></pre></div>
+ </aside>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+// ---------- physical constants (SI) ----------
+const TAU=Math.PI*2,G0=9.80665,GM=3.79e16,RG=5.82e7,T_END=72*3600;
+const FLUX=530,MIRROR_D=120,ETA=.8,P_FOCUS=FLUX*Math.PI*(MIRROR_D/2)**2*ETA; // 1.6 AU sunlight on a 120 m dish
+const CHUNK_T=25,E_MELT=1.5e6,MELT_S=Math.round(CHUNK_T*1e3*E_MELT/P_FOCUS);
+const SLAG=.22,NI=.092,CO=.005,R_DISC=2.5,R_SPLIT=.66;
+const ACC=.3*G0,SENSE_P=4e6,SENSE_H=1.5e6;
+let seed=90211;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const rot=(v,a)=>{const c=Math.cos(a),s=Math.sin(a);return[v[0]*c-v[1]*s,v[0]*s+v[1]*c]};
+const sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],add=(a,b)=>[a[0]+b[0],a[1]+b[1]],mul=(a,k)=>[a[0]*k,a[1]*k],len=a=>Math.hypot(a[0],a[1]);
+const clamp=(x,a,b)=>x<a?a:x>b?b:x,lerp=(a,b,k)=>a+(b-a)*k,ease=k=>k*k*(3-2*k);
+const fmtT=t=>{t=Math.max(0,t);const h=Math.floor(t/3600),m=Math.floor(t%3600/60);return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')};
+const fmtL=m=>m>=1e9?(m/1e9).toFixed(2)+' Gm':m>=1e4?Math.round(m/1e3).toLocaleString()+' km':m>=1e3?(m/1e3).toFixed(1)+' km':m>=1?Math.round(m)+' m':Math.round(m*100)+' cm';
+const t1=x=>(Math.round(x*10)/10).toLocaleString(undefined,{minimumFractionDigits:1});
+
+// ---------- bodies on rails (circular Kepler orbits) ----------
+const B={},BL=[];
+function body(id,kind,r,ph0,R,o){const b=Object.assign({id,kind,r,ph0,R,w:r?Math.sqrt(GM/r**3):0},o);B[id]=b;BL.push(b);return b}
+body('GIANT','giant',0,0,RG);
+body('Tethra','moon',2.38e8,1.9,2.6e5);
+body('Oy','moon',8.9e8,4.1,1.31e6);
+body('RING','station',1.345e8,0,350,{owner:'probe'});
+body('NEST','nest',1.358e8,.36,3800,{owner:'hive'});
+[['M-01',1.341e8,.05,420],['M-02',1.352e8,.07,260],['M-03',1.336e8,.09,610],['M-04',1.361e8,.1,330],['M-05',1.344e8,.14,180],['M-06',1.357e8,.16,520],['M-07',1.348e8,.12,900],['M-08',1.339e8,.2,300],['M-09',1.355e8,.29,700],['M-10',1.347e8,.24,240],['M-11',1.366e8,.33,560],['M-12',1.333e8,.38,410]].forEach(([id,r,p,R])=>body(id,'rock',r,p,R));
+BL.forEach(b=>{b.shape=Array.from({length:11},()=>.72+rnd()*.34);b.spin=(rnd()-.5)*3e-4});
+const M7=B['M-07'];
+const bang=(b,t)=>b.ph0+b.w*t;
+const bpos=(b,t)=>{if(!b.r)return[0,0];const a=bang(b,t);return[b.r*Math.cos(a),b.r*Math.sin(a)]};
+const inShadow=P=>P[0]<0&&Math.abs(P[1])<RG; // star lies along +x
+const toWorldLocal=(b,loc,t)=>add(bpos(b,t),rot(loc,bang(b,t)-Math.PI/2)); // local frame: +y away from giant
+
+// ---------- the M-07 works, in M-07's co-orbiting frame (metres) ----------
+const SITE={furn:[['F1',-900,1500],['F2',-300,1500],['F3',300,1500],['F4',900,1500]].map(([id,x,y])=>({id,p:[x,y]})),
+ refinery:[1750,450],caster:[1750,-250],yard:[1150,-1350],slag:[-1750,350],quarry:[0,880]};
+const FP={};SITE.furn.forEach(f=>FP[f.id]=f.p);
+const SHIPIDX={D1:0,D2:1,D3:2,L1:3,D5:4,D6:5};
+function dock(at,sid,t){const i=SHIPIDX[sid]||0,b=B[at];
+ if(at==='M-07')return toWorldLocal(b,[SITE.yard[0]+i*70-140,SITE.yard[1]-110],t);
+ if(at==='RING')return toWorldLocal(b,[i*90-200,-520],t);
+ return toWorldLocal(b,[i*60-120,b.R+500],t)}
+const legS=k=>k<.5?2*k*k:1-2*(1-k)**2;
+function legPos(L,sid,t){const k=clamp((t-L.t0)/(L.ta-L.t0),0,1),O=dock(L.from,sid,t),T=dock(L.to,sid,t);return add(O,mul(sub(T,O),legS(k)))}
+function planTf(from,to,sid,t){let tf=5000;for(let k=0;k<6;k++){const tm=t+tf/2;tf=2*Math.sqrt(len(sub(dock(to,sid,tm),dock(from,sid,tm)))/ACC)}return tf}
+const SWDEF=[{id:'W-a',n:420,legs:[['NEST','M-11',2,14],['M-11','NEST',40,12]]},{id:'W-b',n:300,legs:[['NEST','M-09',26,13]]},{id:'S-1',n:24,legs:[['NEST','M-07',47,18]]}];
+const swarmAnchor=(at,t)=>toWorldLocal(B[at],[0,B[at].R*1.6],t);
+function swarmPos(sw,t){let at=sw.legs[0].from;for(const L of sw.legs){if(t<L.t0)break;if(t<L.ta){const k=ease((t-L.t0)/(L.ta-L.t0)),O=swarmAnchor(L.from,t),T=swarmAnchor(L.to,t);return{p:add(O,mul(sub(T,O),k)),moving:true}}at=L.to}return{p:swarmAnchor(at,t),moving:false,at}}
+
+const ROUSES=[
+ {t:0,seat:'probe',log:'{state:intensity|methodical[0.7]|} M-07 → four furnaces, 25 t chunks. D1,D2 → haul M-07⇄RING. D3 → survey M-03,M-10,M-01. L1 → escort D1. &status:arrival_survey|nothing_else_under_power|'},
+ {t:0,seat:'hive',log:'{state:weighted|forage M-11[0.7]|guard NEST[0.3]|} {state:weighted|brood worker[0.6]|bank[0.4]|}'},
+ {t:86400,seat:'probe',log:'{state:weighted|extract[0.6]|caution[0.4]|} M-07 loses ~2 h of sun per orbit ← melts stall in shadow. build → drone@M-07. &pattern:shear|field_drifting_toward_RING|'},
+ {t:86400,seat:'hive',log:'{state:weighted|forage M-11[0.4]|forage M-09[0.4]|guard NEST[0.2]|} &pattern:far_light|on_a_rhythm|'},
+ {t:172800,seat:'probe',log:'{state:intensity|steady[0.7]|curious[0.5]|} D3 → M-01 quiet. bank rising. L1 stays on D1. policy → roe[hold]'},
+ {t:172800,seat:'hive',log:'{state:weighted|forage M-09[0.6]|scout M-07[0.4]|} {state:intensity|alarm[0.2]|} scout ← far_light[M-07]'}];
+
+// ---------- mock engine: steps a minute at a time, emits events ----------
+function generate(){
+ const ev=[],E=(t,o)=>ev.push(Object.assign({t:Math.round(t)},o)),site='M-07';
+ BL.forEach(b=>E(0,{ev:'body',id:b.id,kind:b.kind,orbit_r_m:b.r,phase0_rad:b.ph0,radius_m:b.R,owner:b.owner||null}));
+ E(0,{ev:'site',id:site,owner:'probe',furnaces:4,mirror_d_m:MIRROR_D,focus_mw:+(P_FOCUS/1e6).toFixed(2),chunk_t:CHUNK_T,melt_lit_s:MELT_S});
+ ROUSES.forEach(r=>E(r.t,{ev:'rouse',seat:r.seat,log:r.log}));
+ const SW=SWDEF.map(d=>({id:d.id,n:d.n,legs:d.legs.map(([f,to,h,dur])=>({from:f,to,t0:h*3600,ta:(h+dur)*3600}))}));
+ SW.forEach(sw=>{E(0,{ev:'swarm_spawn',id:sw.id,owner:'hive',n:sw.n,at:'NEST'});sw.legs.forEach(L=>{E(L.t0,{ev:'swarm',id:sw.id,from:L.from,to:L.to,until:L.ta,drive:'cold',signature:'none'});E(L.ta,{ev:'swarm_arrive',id:sw.id,at:L.to});if(L.to==='M-11')E(L.ta,{ev:'bore',id:sw.id,at:'M-11',worker_h:24})})});
+ const lit=t=>!inShadow(bpos(M7,t));
+ const F=SITE.furn.map((f,i)=>({id:f.id,ph:'idle',until:Math.round((.2+i*1.15)*3600),need:0}));
+ let feni=0,ni=0,fe=0,pigs=0,parts=0,built=0;
+ const ref={busy:0},cst={busy:0},asm={busy:0};
+ const sh={D1:{kind:'drone',at:'M-07',role:'haul',ready:3600},D2:{kind:'drone',at:'M-07',role:'haul',ready:3600},
+  D3:{kind:'drone',at:'RING',role:'survey',plan:['M-03','M-10','M-01','RING'],ready:5400},L1:{kind:'lancer',at:'M-07',role:'escort',of:'D1',ready:0}};
+ Object.keys(sh).forEach(id=>E(0,{ev:'spawn',ship:id,kind:sh[id].kind,owner:'probe',at:sh[id].at}));
+ const depart=(id,s,to,t)=>{const tf=planTf(s.at,to,id,t);s.leg={from:s.at,to,t0:t,ta:t+tf};E(t,{ev:'burn',ship:id,from:s.at,to,accel_g:.3,t_flip:Math.round(t+tf/2),t_arrive:Math.round(t+tf),cargo_ni_t:+(s.cargo||0).toFixed(2)});E(t+tf/2,{ev:'flip',ship:id});s.at=null};
+ const seen={};
+ let ecl=!lit(0);E(0,{ev:'eclipse',site,state:ecl?'in':'out'});
+ for(let t=0;t<=T_END;t+=60){
+  const L=lit(t);
+  if(L===ecl){ecl=!L;E(t,{ev:'eclipse',site,state:ecl?'in':'out'})}
+  for(const f of F){
+   const adv=(f.ph==='melt'||f.ph==='settle')?(L&&(f.need-=60),f.need<=0):t>=f.until;
+   if(!adv)continue;
+   const FE=(ph,o)=>E(t,Object.assign({ev:'furnace',site,f:f.id,phase:ph},o));
+   if(f.ph==='idle'||f.ph==='cool'){f.ph='charge';f.until=t+1800;E(t,{ev:'quarry',site,chunk_t:CHUNK_T,to:f.id});FE('charge',{chunk_t:CHUNK_T})}
+   else if(f.ph==='charge'){f.ph='melt';f.need=MELT_S;FE('melt',{focus_mw:+(P_FOCUS/1e6).toFixed(2),rpm:3,needs_lit_s:MELT_S})}
+   else if(f.ph==='melt'){f.ph='settle';f.need=1800;FE('settle',{rpm:6,needs_lit_s:1800})}
+   else if(f.ph==='settle'){f.ph='scoop';f.until=t+1500;FE('scoop',{rpm:4})}
+   else if(f.ph==='scoop'){E(t,{ev:'slag',site,f:f.id,slag_t:CHUNK_T*SLAG});f.ph='harvest';f.until=t+1500;FE('harvest',{rpm:1})}
+   else if(f.ph==='harvest'){const m=CHUNK_T*(1-SLAG);feni+=m;E(t,{ev:'metal',site,f:f.id,feni_t:m});f.ph='cool';f.until=t+1200;FE('cool',{})}
+  }
+  if(ref.busy&&t>=ref.until){ref.busy=0;const b=ref.b,n=b*NI,c=b*CO,x=b-n-c;ni+=n;fe+=x;E(t,{ev:'refined',site,feni_t:b,ni_t:+n.toFixed(3),co_t:+c.toFixed(3),fe_t:+x.toFixed(3)})}
+  if(!ref.busy&&feni>=3*CHUNK_T*(1-SLAG)-1e-6){ref.busy=1;ref.b=feni;feni=0;ref.until=t+3*3600;E(t,{ev:'mond',site,feni_t:ref.b,until:ref.until,process:'carbonyl'})}
+  if(cst.busy&&t>=cst.until){cst.busy=0;pigs+=cst.ni;parts+=cst.fe;E(t,{ev:'cast',site,ni_pigs_t:+cst.ni.toFixed(3),fe_parts_t:+cst.fe.toFixed(3)})}
+  if(!cst.busy&&(ni>=2||fe>=20)){cst.busy=1;cst.ni=ni;cst.fe=fe;ni=fe=0;cst.until=t+2*3600;E(t,{ev:'pour',site,ni_t:+cst.ni.toFixed(3),fe_t:+cst.fe.toFixed(3),until:cst.until})}
+  if(asm.busy&&t>=asm.until){asm.busy=0;E(t,{ev:'assembled',site,body:asm.id,kind:'drone',mass_t:30});const s={kind:'drone',at:'M-07',role:'survey',plan:asm.id==='D5'?['M-04','M-07']:['M-06','M-07'],ready:t+1800,built:1};sh[asm.id]=s;E(t,{ev:'spawn',ship:asm.id,kind:'drone',owner:'probe',at:'M-07'})}
+  if(!asm.busy&&built<2&&parts>=26&&pigs>=4){asm.busy=1;asm.id='D'+(5+built);built++;parts-=26;pigs-=4;asm.until=t+10*3600;E(t,{ev:'assemble',site,body:asm.id,kind:'drone',fe_t:26,ni_t:4,until:asm.until})}
+  for(const id in sh){const s=sh[id];
+   if(s.leg){if(t>=s.leg.ta){s.at=s.leg.to;s.leg=null;s.arr=t;E(t,{ev:'arrive',ship:id,at:s.at});
+     if(s.at==='RING'&&s.cargo>0){E(t,{ev:'bank',ship:id,at:'RING',ni_t:+s.cargo.toFixed(3)});s.cargo=0}
+     const rock=s.at!=='RING'&&s.at!=='M-07';
+     if(s.role==='survey'&&rock){const near=SW.filter(sw=>len(sub(swarmPos(sw,t).p,bpos(B[s.at],t)))<SENSE_P).length;E(t,{ev:'survey',ship:id,rock:s.at,ni_frac_est:+(.07+rnd()*.04).toFixed(3),contacts:near})}
+     s.ready=t+(rock?3*3600:s.role==='escort'?600:1800)}continue}
+   if(t<s.ready)continue;
+   if(s.role==='haul'){if(s.at==='M-07'){if(pigs>=8||(pigs>=2&&t-(s.arr||0)>6*3600)){const l=Math.min(12,pigs);pigs-=l;s.cargo=l;E(t,{ev:'load',ship:id,at:'M-07',ni_t:+l.toFixed(3)});depart(id,s,'RING',t)}}else depart(id,s,'M-07',t)}
+   else if(s.role==='survey'){const nx=s.plan.shift();if(nx)depart(id,s,nx,t);else s.role=s.built?'haul':'idle'}
+   else if(s.role==='escort'){const o=sh[s.of];if(o.leg&&o.leg.from===s.at&&t-o.leg.t0>=300&&t-o.leg.t0<=900)depart(id,s,o.leg.to,t)}
+  }
+  if(t%600===0){const eyes=[bpos(B.RING,t),toWorldLocal(M7,[0,0],t)];for(const id in sh){const s=sh[id];eyes.push(s.leg?legPos(s.leg,id,t):dock(s.at,id,t))}
+   SW.forEach(sw=>{if(seen[sw.id])return;const p=swarmPos(sw,t).p,d=Math.min(...eyes.map(e=>len(sub(e,p))));if(d<SENSE_P){seen[sw.id]=1;E(t,{ev:'contact',seat:'probe',of:'swarm',id:sw.id,range_km:Math.round(d/1e3),signature:'reflected light'})}})}
+ }
+ ev.sort((a,b)=>a.t-b.t);
+ const byF={};ev.forEach(e=>{if(e.ev==='furnace'){if(byF[e.f])byF[e.f].until=e.t;byF[e.f]=e}});
+ Object.values(byF).forEach(e=>e.until=e.until||T_END);
+ return{ev,SW};
+}
+const GEN=generate(),EV=GEN.ev,SW=GEN.SW;
+// ---------- viewer side: rebuild rails from the stream ----------
+const LEGS={},SPAWN={},ECL=[],ASM=[];
+let eIn=null;
+EV.forEach(e=>{
+ if(e.ev==='spawn'){SPAWN[e.ship]={t:e.t,at:e.at,kind:e.kind};LEGS[e.ship]=[]}
+ if(e.ev==='burn')LEGS[e.ship].push({from:e.from,to:e.to,t0:e.t,ta:e.t_arrive,tflip:e.t_flip,cargo:e.cargo_ni_t});
+ if(e.ev==='eclipse'){if(e.state==='in')eIn=e.t;else if(eIn!==null){ECL.push([eIn,e.t]);eIn=null}}
+ if(e.ev==='assembled')ASM.push(e.t)});
+if(eIn!==null)ECL.push([eIn,T_END]);
+const litBetween=(a,b)=>{let s=b-a;for(const[i,o]of ECL)s-=Math.max(0,Math.min(b,o)-Math.max(a,i));return Math.max(0,s)};
+function shipState(id,t){const sp=SPAWN[id];if(!sp||t<sp.t)return null;let at=sp.at;
+ for(const L of LEGS[id]){if(t<L.t0)break;if(t<L.ta)return{leg:L,p:legPos(L,id,t)};at=L.to}
+ return{at,p:dock(at,id,t)}}
+function shipKin(id,L,t){const tf=L.ta-L.t0,k=(t-L.t0)/tf,O=dock(L.from,id,t),T=dock(L.to,id,t),D=sub(T,O),h=20;
+ const D2=sub(dock(L.to,id,t+h),dock(L.from,id,t+h)),Dd=mul(sub(D2,D),1/h),sp=k<.5?4*k:4*(1-k),spp=k<.5?4:-4;
+ const thrust=add(mul(D,spp/tf/tf),mul(Dd,2*sp/tf)),hf=Math.min(150,tf*.02),mid=L.t0+tf/2;
+ const a0=Math.atan2(D[1],D[0]);let ang,on=true,phase=k<.5?'boost':'brake';
+ if(Math.abs(t-mid)<hf){on=false;phase='turnover';ang=a0+Math.PI*ease((t-mid+hf)/(2*hf))}else ang=Math.atan2(thrust[1],thrust[0]);
+ return{k,ang,on,phase,v:sp/tf*len(D),togo:(1-legS(k))*len(D),acc:len(thrust)}}
+
+function fold(t){const S={rock:0,slag:0,feni:0,feniAll:0,ni:0,fe:0,co:0,niAll:0,pigs:0,parts:0,bank:0,inbody:0,built:[],furn:{},ref:null,pour:null,asm:null,ecl:false,rouse:{},contacts:[],cargo:{},last:-1,surveys:[]};
+ for(let i=0;i<EV.length&&EV[i].t<=t;i++){const e=EV[i];S.last=i;switch(e.ev){
+  case'quarry':S.rock+=e.chunk_t;break;case'slag':S.slag+=e.slag_t;break;
+  case'metal':S.feni+=e.feni_t;S.feniAll+=e.feni_t;break;case'mond':S.feni-=e.feni_t;S.ref=e;break;
+  case'refined':S.ni+=e.ni_t;S.niAll+=e.ni_t;S.fe+=e.fe_t;S.co+=e.co_t;S.ref=null;break;
+  case'pour':S.ni-=e.ni_t;S.fe-=e.fe_t;S.pour=e;break;case'cast':S.pigs+=e.ni_pigs_t;S.parts+=e.fe_parts_t;S.pour=null;break;
+  case'assemble':S.pigs-=e.ni_t;S.parts-=e.fe_t;S.asm=e;S.inbody+=e.ni_t;break;case'assembled':S.built.push(e.body);S.asm=null;break;
+  case'load':S.pigs-=e.ni_t;S.cargo[e.ship]=e.ni_t;break;case'bank':S.bank+=e.ni_t;S.cargo[e.ship]=0;break;
+  case'furnace':S.furn[e.f]=e;break;case'eclipse':S.ecl=e.state==='in';break;case'rouse':S.rouse[e.seat]=e;break;
+  case'contact':S.contacts.push(e);break;case'survey':S.surveys.push(e);break}}
+ return S}
+
+// ---------- camera ----------
+const cv=$('#cv'),ctx=cv.getContext('2d'),view=$('#view');
+let W=800,H=600,DPR=1;
+const cam={anchor:'M-07',pan:[0,0],scale:1e5,anim:null};
+let T=9*3600,playing=true,warp=1200,fog='all',sel='M-07',spinVis=0;
+function anchorPA(id,t){if(id==='GIANT')return{A:[0,0],th:null};const b=B[id];if(b)return{A:bpos(b,t),th:bang(b,t)};const s=SW.find(w=>w.id===id);if(s){const p=swarmPos(s,t).p;return{A:p,th:Math.atan2(p[1],p[0])}}const st=shipState(id,t);if(st)return{A:st.p,th:Math.atan2(st.p[1],st.p[0])};return{A:[0,0],th:null}}
+const viewRot=t=>{const a=anchorPA(cam.anchor,t);return a.th===null?0:Math.PI/2-a.th};
+function toView(P,t,anc){const a=anchorPA(anc||cam.anchor,t);return a.th===null?P:rot(sub(P,a.A),Math.PI/2-a.th)}
+function fromView(V,t,anc){const a=anchorPA(anc||cam.anchor,t);return a.th===null?V:add(a.A,rot(V,a.th-Math.PI/2))}
+const scr=V=>[W/2+(V[0]-cam.pan[0])/cam.scale,H/2-(V[1]-cam.pan[1])/cam.scale];
+const W2S=(P,t)=>scr(toView(P,t??T));
+const minD=()=>Math.min(W,H-40);
+function goTo(anchor,pan,scale,dur=1.4){const wc=fromView(cam.pan,T);cam.anchor=anchor;const p0=toView(wc,T);cam.anim={t0:performance.now(),dur:dur*1e3,p0,p1:pan,s0:cam.scale,s1:scale};cam.pan=p0}
+const PRESETS=[
+ ['System',()=>goTo('GIANT',[0,0],2.3e9/minD())],
+ ['Rings',()=>goTo('GIANT',[0,0],3.1e8/minD())],
+ ['Field',()=>goTo('M-07',[0,0],7e7/minD())],
+ ['RING',()=>goTo('RING',[0,-300],2600/minD())],
+ ['M-07 works',()=>goTo('M-07',[0,300],4600/minD())],
+ ['Furnace F2',()=>goTo('M-07',FP.F2,13/minD())],
+ ['NEST',()=>goTo('NEST',[0,0],16000/minD())]];
+$('#presets').innerHTML=PRESETS.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+$('#presets').onclick=e=>{const b=e.target.closest('button');if(b)PRESETS[+b.dataset.i][1]()};
+$('#fog').onclick=e=>{const b=e.target.closest('button');if(!b)return;fog=b.dataset.f;[...$('#fog').children].forEach(x=>x.setAttribute('aria-pressed',x===b))};
+
+// ---------- drawing helpers ----------
+const STARS=Array.from({length:520},()=>({a:rnd()*TAU,r:Math.sqrt(rnd()),m:rnd()**3}));
+function text(s,x,y,col,al='left',size=13){ctx.font=`500 ${size}px Barlow, sans-serif`;ctx.textAlign=al;ctx.lineJoin='round';ctx.strokeStyle='rgba(4,6,10,.85)';ctx.lineWidth=4;ctx.strokeText(s,x,y);ctx.fillStyle=col;ctx.fillText(s,x,y)}
+function ringBand(rin,rout,fill,stroke){const c=W2S([0,0]),d=Math.hypot(W/2-c[0],H/2-c[1]),dg=Math.hypot(W,H)/2,ri=rin/cam.scale,ro=rout/cam.scale;
+ if(ro<d-dg||ri>d+dg)return;const phi=Math.atan2(H/2-c[1],W/2-c[0]);const span=ri>dg?Math.min(Math.PI,3*dg/ri):Math.PI,N=120;
+ ctx.beginPath();for(let i=0;i<=N;i++){const a=phi-span+2*span*i/N;ctx.lineTo(c[0]+ro*Math.cos(a),c[1]+ro*Math.sin(a))}
+ if(stroke){ctx.strokeStyle=stroke;ctx.stroke();return}
+ for(let i=N;i>=0;i--){const a=phi-span+2*span*i/N;ctx.lineTo(c[0]+ri*Math.cos(a),c[1]+ri*Math.sin(a))}ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
+function heat(K){const st=[[300,[52,48,44]],[800,[90,30,18]],[1000,[170,40,15]],[1300,[240,110,30]],[1600,[255,190,90]],[1900,[255,240,210]]];
+ if(K<=st[0][0])return st[0][1];for(let i=1;i<st.length;i++)if(K<=st[i][0]){const k=(K-st[i-1][0])/(st[i][0]-st[i-1][0]);return st[i-1][1].map((v,j)=>Math.round(lerp(v,st[i][1][j],k)))}return st[st.length-1][1]}
+const rgb=(c,a=1)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
+function glow(x,y,r,col,a){const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,rgb(col,a));g.addColorStop(1,rgb(col,0));ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,TAU);ctx.fill()}
+let PICK=[];
+const pick=(id,x,y,go)=>PICK.push({id,x,y,go});
+
+// visibility: whose eyes are we looking through?
+let EYES={probe:[],hive:[]};
+function computeEyes(t){const P=[bpos(B.RING,t),toWorldLocal(M7,[0,0],t)],Hh=[bpos(B.NEST,t)];
+ for(const id in SPAWN){const s=shipState(id,t);if(s)P.push(s.p)}SW.forEach(sw=>Hh.push(swarmPos(sw,t).p));EYES={probe:P,hive:Hh}}
+function sees(owner,p,burning){if(fog==='all'||owner===fog)return true;if(burning)return'sig';const R=fog==='probe'?SENSE_P:SENSE_H;return EYES[fog].some(e=>len(sub(e,p))<R)}
+
+// ---------- the frame ----------
+function draw(){
+ const t=T,S=fold(t),sc=cam.scale,vr=viewRot(t);PICK=[];computeEyes(t);
+ ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#04060a';ctx.fillRect(0,0,W,H);
+ // stars, fixed to the sky: they turn when the frame co-orbits
+ const dg=Math.hypot(W,H)/2;for(const s of STARS){const x=W/2+Math.cos(s.a+vr)*s.r*dg*1.05,y=H/2-Math.sin(s.a+vr)*s.r*dg*1.05;ctx.fillStyle=`rgba(210,220,255,${.15+s.m*.7})`;ctx.fillRect(x,y,s.m>.5?1.6:1,s.m>.5?1.6:1)}
+ const wc=fromView(cam.pan,t),shade=inShadow(wc);
+ // rings
+ const ringA=sc<300?.35:1;
+ [[7.4e7,9.2e7,.10],[9.2e7,1.17e8,.38],[1.17e8,1.215e8,.03],[1.215e8,1.37e8,.24]].forEach(([a,b,al])=>ringBand(a,b,`rgba(217,201,166,${al*ringA})`));
+ // the giant's shadow on its rings
+ if(sc>2500){const pts=[[0,-RG],[-4.5e8,-RG],[-4.5e8,RG],[0,RG]].map(p=>W2S(p));ctx.beginPath();pts.forEach(p=>ctx.lineTo(p[0],p[1]));ctx.closePath();ctx.fillStyle='rgba(4,6,10,.78)';ctx.fill()}
+ // orbits
+ if(sc>2e4){ctx.lineWidth=1;[B.Tethra,B.Oy].forEach(b=>ringBand(b.r,b.r,null,'rgba(140,160,190,.22)'));if(sc<8e5)ringBand(B.RING.r,B.RING.r,null,'rgba(121,208,255,.18)')}
+ // giant (polar view: banded disc, night side away from the star)
+ {const c=W2S([0,0]),r=RG/sc;if(r<6e4&&Math.hypot(c[0]-W/2,c[1]-H/2)-r<dg){
+  const g=ctx.createRadialGradient(c[0],c[1],0,c[0],c[1],r);[[0,'#4d4232'],[.18,'#8c7652'],[.3,'#b49a6e'],[.45,'#9a7f58'],[.6,'#c8ae7c'],[.75,'#a98d62'],[.88,'#cdb789'],[1,'#7d6a4c']].forEach(([o,cl])=>g.addColorStop(o,cl));
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(c[0],c[1],Math.max(r,2),0,TAU);ctx.fill();
+  const sa=-vr;ctx.fillStyle='rgba(3,4,8,.82)';ctx.beginPath();ctx.arc(c[0],c[1],Math.max(r,2)+.5,sa+Math.PI/2,sa+Math.PI*1.5);ctx.closePath();ctx.fill();
+  if(r>3)text('the giant',c[0],c[1]-r-8,'#cdb789','center');pick('GIANT',c[0],c[1],()=>PRESETS[0][1]())}}
+ // sunlight arrow + giant direction, bottom-left instrument
+ // moons
+ [B.Tethra,B.Oy].forEach(b=>{const c=W2S(bpos(b,t)),r=Math.max(b.R/sc,2);if(c[0]<-r||c[0]>W+r||c[1]<-r||c[1]>H+r)return;ctx.fillStyle='#9aa3ad';ctx.beginPath();ctx.arc(c[0],c[1],r,0,TAU);ctx.fill();ctx.fillStyle='rgba(3,4,8,.8)';ctx.beginPath();ctx.arc(c[0],c[1],r+.5,-vr+Math.PI/2,-vr+Math.PI*1.5);ctx.fill();text(b.id,c[0]+r+5,c[1]+4,'#aab4bf');pick(b.id,c[0],c[1],()=>goTo(b.id,[0,0],b.R*5/minD()))});
+ // ring ice, close up
+ if(sc<150){const an=anchorPA(cam.anchor,t);const rr=len(an.A);if(rr>1.215e8&&rr<1.37e8){
+  const lv=Math.log10(sc*40),c1=10**Math.ceil(lv),fade=Math.ceil(lv)-lv;
+  for(const[c,al]of[[c1,.5*(1-fade*.7)],[c1*10,.5]]){const x0=Math.floor((cam.pan[0]-W/2*sc)/c),x1=Math.ceil((cam.pan[0]+W/2*sc)/c),y0=Math.floor((cam.pan[1]-H/2*sc)/c),y1=Math.ceil((cam.pan[1]+H/2*sc)/c);
+   if((x1-x0)*(y1-y0)>4000)continue;ctx.fillStyle=`rgba(225,214,190,${al*(shade?.35:1)})`;
+   for(let i=x0;i<=x1;i++)for(let j=y0;j<=y1;j++){let h=(i*73856093^j*19349663^Math.round(Math.log10(c))*83492791)>>>0;for(let q=0;q<2;q++){h=h*1103515245+12345>>>0;const fx=(h&1023)/1024;h=h*1103515245+12345>>>0;const fy=(h&1023)/1024,fr=((h>>10)&255)/255;const p=scr([(i+fx)*c,(j+fy)*c]),r=Math.max(.6,c*.008*(.2+fr)/sc);ctx.beginPath();ctx.arc(p[0],p[1],r,0,TAU);ctx.fill()}}}}}
+ // sensor bubbles
+ if(fog!=='all'){ctx.setLineDash([4,6]);ctx.lineWidth=1;const R=fog==='probe'?SENSE_P:SENSE_H;ctx.strokeStyle=fog==='probe'?'rgba(121,208,255,.35)':'rgba(199,160,255,.35)';
+  for(const e of EYES[fog]){const c=W2S(e),r=R/sc;if(r<2||r>1e5)continue;ctx.beginPath();ctx.arc(c[0],c[1],r,0,TAU);ctx.stroke()}ctx.setLineDash([])}
+ // rocks, station, nest
+ for(const b of BL){if(b.kind==='giant'||b.kind==='moon')continue;const P=bpos(b,t),c=W2S(P),r=b.R/sc;if(c[0]<-r-60||c[0]>W+r+60||c[1]<-r-60||c[1]>H+r+60)continue;
+  const col=b.kind==='station'?'#79d0ff':b.kind==='nest'?'#c7a0ff':'#b9aa94';
+  if(b.kind==='nest'&&!sees('hive',P)){continue}
+  if(r<2.5){ctx.fillStyle=col;ctx.beginPath();ctx.arc(c[0],c[1],b.kind==='rock'?1.6:2.6,0,TAU);ctx.fill()}
+  else if(b.kind==='station'){ctx.save();ctx.translate(c[0],c[1]);ctx.rotate(-(bang(b,t)-Math.PI/2)-vr+0);ctx.strokeStyle='#79d0ff';ctx.lineWidth=Math.max(1,12/sc);ctx.beginPath();ctx.arc(0,0,r,0,TAU);ctx.stroke();ctx.beginPath();ctx.moveTo(-r,0);ctx.lineTo(r,0);ctx.moveTo(0,-r);ctx.lineTo(0,r);ctx.stroke();ctx.fillStyle='#173047';ctx.beginPath();ctx.arc(0,0,r*.18,0,TAU);ctx.fill();ctx.restore()}
+  else{const sa=-vr+0,ang=b.spin*t;ctx.beginPath();b.shape.forEach((k,i)=>{const a=ang+i/b.shape.length*TAU;ctx.lineTo(c[0]+Math.cos(a)*r*k,c[1]-Math.sin(a)*r*k)});ctx.closePath();
+   const g=ctx.createLinearGradient(c[0]-Math.cos(sa)*r,c[1]+Math.sin(sa)*r,c[0]+Math.cos(sa)*r,c[1]-Math.sin(sa)*r);const lit=inShadow(P)?.25:1;
+   g.addColorStop(0,b.kind==='nest'?'#2a1f3a':'#221d18');g.addColorStop(1,b.kind==='nest'?`rgba(150,120,190,${lit})`:`rgba(160,145,122,${lit})`);ctx.fillStyle=g;ctx.fill()}
+  if(sc<4e5||(sc<1.5e6&&(b.kind!=='rock'||b.id==='M-07')))text(b.id,c[0]+Math.max(r,3)+5,c[1]+4,col);
+  pick(b.id,c[0],c[1],()=>goTo(b.id,b.id==='M-07'?[0,300]:[0,0],b.id==='M-07'?4600/minD():b.R*4.5/minD()))}
+ drawSite(t,S);
+ // hive swarms
+ for(const sw of SW){if(t<0)continue;const st=swarmPos(sw,t),c=W2S(st.p);const v=sees('hive',st.p,false);if(!v)continue;
+  const cloud=(sw.n>100?6e4:2e4)/sc;
+  if(cloud>5){let s2=sw.n*7919;const rn=()=>(s2=s2*16807%2147483647)/2147483647;ctx.fillStyle='rgba(199,160,255,.8)';for(let i=0;i<Math.min(sw.n,400);i++){const a=rn()*TAU+t*1e-4*(rn()-.5),r=Math.sqrt(rn())*cloud;ctx.fillRect(c[0]+Math.cos(a)*r,c[1]+Math.sin(a)*r,1.4,1.4)}}
+  else{glow(c[0],c[1],8,[199,160,255],.5);ctx.fillStyle='#c7a0ff';ctx.fillRect(c[0]-1.5,c[1]-1.5,3,3)}
+  if(c[0]>-50&&c[0]<W+50&&c[1]>-50&&c[1]<H+50){if(sc<1.5e6)text(`${sw.id} · ${sw.n}${st.moving?' · cold hop':''}`,c[0]+8,c[1]-8,'#c7a0ff');pick(sw.id,c[0],c[1],()=>goTo(sw.id,[0,0],2.5e5/minD()))}}
+ // ships: rails, hulls, plumes
+ for(const id in SPAWN){const st=shipState(id,t);if(!st)continue;const kin=st.leg?shipKin(id,st.leg,t):null,burning=kin&&kin.on;const v=sees('probe',st.p,burning);if(!v)continue;
+  const lancer=SPAWN[id].kind==='lancer',col=lancer?'#ff8b7a':'#79d0ff';
+  if(st.leg&&v===true){const L=st.leg,N=70;ctx.lineWidth=1.2;
+   for(const part of[0,1]){ctx.beginPath();ctx.setLineDash(part?[5,5]:[]);ctx.strokeStyle=part?rgb(lancer?[255,139,122]:[121,208,255],.45):rgb(lancer?[255,139,122]:[121,208,255],.75);
+    for(let i=0;i<=N;i++){const ti=part?lerp(t,L.ta,i/N):lerp(L.t0,t,i/N),q=scr(toView(legPos(L,id,ti),ti));ctx.lineTo(q[0],q[1])}ctx.stroke()}ctx.setLineDash([]);
+   const tf=scr(toView(legPos(L,id,L.tflip),L.tflip));ctx.fillStyle=col;ctx.fillRect(tf[0]-2,tf[1]-2,4,4)}
+  const c=W2S(st.p),ang=kin?kin.ang:bang(B[st.at]||B.RING,t),a=ang+vr,len_m=lancer?60:40,lp=len_m/sc;
+  if(burning){const pl=clamp(1800/sc,16,150),ux=-Math.cos(a),uy=Math.sin(a),fl=.85+.15*Math.sin(performance.now()/40+id.charCodeAt(1));ctx.globalCompositeOperation='lighter';
+   const g=ctx.createLinearGradient(c[0],c[1],c[0]+ux*pl,c[1]+uy*pl);g.addColorStop(0,'rgba(230,245,255,.95)');g.addColorStop(.25,'rgba(140,200,255,.6)');g.addColorStop(1,'rgba(80,120,255,0)');
+   ctx.fillStyle=g;const wv=Math.max(2.5,lp*.25)*fl;ctx.beginPath();ctx.moveTo(c[0]-uy*wv,c[1]+ux*wv);ctx.lineTo(c[0]+ux*pl*fl,c[1]+uy*pl*fl);ctx.lineTo(c[0]+uy*wv,c[1]-ux*wv);ctx.fill();glow(c[0],c[1],Math.max(8,wv*3),[180,220,255],.5);ctx.globalCompositeOperation='source-over'}
+  if(v==='sig'){text('plume',c[0]+8,c[1]-6,'#9fc6ff');continue}
+  ctx.save();ctx.translate(c[0],c[1]);ctx.rotate(-a);ctx.fillStyle=col;ctx.beginPath();
+  if(lp>10){ctx.moveTo(lp*.5,0);ctx.lineTo(lp*.1,lp*.09);ctx.lineTo(-lp*.5,lp*.12);ctx.lineTo(-lp*.5,-lp*.12);ctx.lineTo(lp*.1,-lp*.09)}else{ctx.moveTo(7,0);ctx.lineTo(-5,4.5);ctx.lineTo(-3,0);ctx.lineTo(-5,-4.5)}ctx.closePath();ctx.fill();ctx.restore();
+  const cg=S.cargo[id]?` · ${t1(S.cargo[id])} t Ni`:'';if(sc<1.5e6)text(`${id}${kin?' · '+kin.phase:''}${cg}`,c[0]+10,c[1]+16,col);
+  pick(id,c[0],c[1],()=>goTo(id,[0,0],.45))}
+ // night overlay when the view centre sits in the giant's shadow
+ if(shade&&sc<2500){ctx.fillStyle='rgba(2,3,8,.55)';ctx.fillRect(0,0,W,H)}
+ hud(t,S,vr,shade);
+ return S}
+
+function drawSite(t,S){const sc=cam.scale,b=M7,sunL=rot([1,0],Math.PI/2-bang(b,t)),litNow=!inShadow(bpos(b,t)),W2=l=>W2S(toWorldLocal(b,l,t));
+ const melting=SITE.furn.some(f=>{const e=S.furn[f.id];return e&&(e.phase==='melt'||e.phase==='settle')});
+ if(sc>60){if(melting&&litNow){const c=W2([0,1500]);glow(c[0],c[1],sc>2e5?7:12,[255,174,74],.9)}return}
+ // mirrors and beams
+ for(const f of SITE.furn){const e=S.furn[f.id],fp=W2(f.p),mp=W2(add(f.p,mul(sunL,330))),mr=MIRROR_D/2/sc;
+  const hot=e&&(e.phase==='melt'||e.phase==='settle');
+  if(hot&&litNow){ctx.globalCompositeOperation='lighter';const dx=fp[0]-mp[0],dy=fp[1]-mp[1],dl=Math.hypot(dx,dy)||1,nx=-dy/dl,ny=dx/dl;ctx.fillStyle='rgba(255,210,120,.13)';ctx.beginPath();ctx.moveTo(mp[0]+nx*mr,mp[1]+ny*mr);ctx.lineTo(fp[0],fp[1]);ctx.lineTo(mp[0]-nx*mr,mp[1]-ny*mr);ctx.fill();ctx.globalCompositeOperation='source-over'}
+  ctx.save();ctx.translate(mp[0],mp[1]);const bis=Math.atan2(-(fp[1]-mp[1]),fp[0]-mp[0]);ctx.rotate(-bis);ctx.scale(.42,1);const g=ctx.createLinearGradient(0,-mr,0,mr);g.addColorStop(0,'#5f6f80');g.addColorStop(.5,litNow?'#e8f0f8':'#56606c');g.addColorStop(1,'#5f6f80');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,Math.max(mr,1.5),0,TAU);ctx.fill();ctx.restore();
+  pick('mirror-'+f.id,mp[0],mp[1],()=>goTo('M-07',add(f.p,mul(sunL,330)),260/minD()));
+  drawFurnace(f,e,fp,t,litNow);pick(f.id,fp[0],fp[1],()=>goTo('M-07',f.p,13/minD()))}
+ // quarry and the chunk tug
+ const q=W2(SITE.quarry);ctx.strokeStyle='rgba(200,180,150,.5)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(q[0],q[1],Math.max(2,30/sc),0,TAU);ctx.stroke();if(sc<20)text('quarry',q[0]+8,q[1]+4,'#b9aa94');
+ // refinery (Mond carbonyl), caster, yard, slag bag
+ const rp=W2(SITE.refinery),running=!!S.ref;for(const[dx,dy,r]of[[0,0,9],[24,6,7],[-20,10,7],[4,-22,6]]){const c=W2(add(SITE.refinery,[dx,dy]));ctx.fillStyle=running?'#7a8e86':'#4b5753';ctx.beginPath();ctx.arc(c[0],c[1],Math.max(r/sc,1),0,TAU);ctx.fill()}
+ if(running)glow(rp[0],rp[1],Math.max(10,40/sc),[143,227,168],.28+.1*Math.sin(performance.now()/300));if(sc<25)text(running?'Mond refinery · running':'Mond refinery',rp[0]+Math.max(12,40/sc),rp[1]+4,'#8fe3a8');pick('refinery',rp[0],rp[1],()=>goTo('M-07',SITE.refinery,160/minD()));
+ const cp=W2(SITE.caster);ctx.save();ctx.translate(cp[0],cp[1]);ctx.rotate(0);ctx.fillStyle='#3d4148';const cw=Math.max(30/sc,3),ch=Math.max(18/sc,2);ctx.fillRect(-cw/2,-ch/2,cw,ch);if(S.pour){ctx.fillStyle='rgba(255,170,70,.9)';ctx.fillRect(-cw*.4,-ch*.1,cw*.8,Math.max(1,ch*.2))}ctx.restore();
+ const pigs=Math.floor(S.pigs);ctx.fillStyle='#d8e3e8';for(let i=0;i<Math.min(pigs,80);i++){const l=add(SITE.caster,[-14+(i%10)*1.2,14+Math.floor(i/10)*.7]),p=W2(l);if(sc<.6)ctx.fillRect(p[0],p[1],1/sc,.45/sc);else if(i===0)ctx.fillRect(p[0],p[1],2,2)}
+ if(sc<25)text(`caster · ${t1(S.pigs)} t Ni pigs · ${t1(S.parts)} t Fe parts`,cp[0]+Math.max(10,20/sc),cp[1]+4,'#d8e3e8');pick('caster',cp[0],cp[1],()=>goTo('M-07',add(SITE.caster,[0,10]),70/minD()));
+ const yp=W2(SITE.yard);ctx.strokeStyle='rgba(121,208,255,.45)';ctx.lineWidth=1;ctx.strokeRect(yp[0]-Math.max(80/sc,3)/2,yp[1]-Math.max(40/sc,2)/2,Math.max(80/sc,3),Math.max(40/sc,2));
+ if(S.asm){const k=clamp((t-S.asm.t)/(S.asm.until-S.asm.t),0,1),n=Math.floor(k*14);ctx.strokeStyle='#79d0ff';ctx.lineWidth=Math.max(1,.8/sc);ctx.beginPath();for(let i=0;i<n;i++){const x=-20+i*40/14,a=W2(add(SITE.yard,[x,-4])),c2=W2(add(SITE.yard,[x+40/14,4]));ctx.moveTo(a[0],a[1]);ctx.lineTo(c2[0],c2[1]);ctx.moveTo(a[0],c2[1]);ctx.lineTo(c2[0],a[1])}ctx.stroke()}
+ if(sc<25)text(S.asm?`yard · assembling ${S.asm.body} · ${Math.round(clamp((t-S.asm.t)/(S.asm.until-S.asm.t),0,1)*100)}%`:'yard',yp[0]+Math.max(12,44/sc),yp[1]+4,'#79d0ff');pick('yard',yp[0],yp[1],()=>goTo('M-07',SITE.yard,120/minD()));
+ const nb=Math.round(S.slag/(CHUNK_T*SLAG));ctx.fillStyle='#7d4a2c';for(let i=0;i<nb;i++){const a=i*2.39996,r=1.6*Math.sqrt(i),p=W2(add(SITE.slag,[Math.cos(a)*r,Math.sin(a)*r]));ctx.beginPath();ctx.arc(p[0],p[1],Math.max(.8,.9/sc),0,TAU);ctx.fill()}
+ const sp=W2(SITE.slag);if(sc<25)text(`slag bag · ${t1(S.slag)} t`,sp[0]+Math.max(12,20/sc),sp[1]+4,'#c98a5e');pick('slag',sp[0],sp[1],()=>goTo('M-07',SITE.slag,60/minD()))}
+
+function drawFurnace(f,e,c,t,litNow){const sc=cam.scale,rp=R_DISC/sc;if(!e)return;
+ const ph=e.phase,dur=Math.max(1,e.until-e.t);let p=clamp((t-e.t)/dur,0,1);
+ if(ph==='melt'||ph==='settle'){const need=litBetween(e.t,e.until)||1;p=clamp(litBetween(e.t,t)/need,0,1)}
+ const rpm={melt:3,settle:6,scoop:4,harvest:1}[ph]||0,spin=spinVis*rpm/3;
+ let K=300;if(ph==='melt')K=320+1580*Math.min(1,p*1.2);else if(ph==='settle'||ph==='scoop')K=1880;else if(ph==='harvest')K=lerp(1700,650,Math.min(1,p*2));else if(ph==='cool')K=lerp(650,300,p);
+ if((ph==='melt'||ph==='settle')&&!litNow)K-=280;
+ const col=heat(K);
+ // far: a glint
+ if(rp<1.5){if(K>700){ctx.globalCompositeOperation='lighter';glow(c[0],c[1],clamp(6/Math.sqrt(sc)*4,4,16),col,.85);ctx.globalCompositeOperation='source-over'}ctx.fillStyle=rgb(col);ctx.fillRect(c[0]-1,c[1]-1,2,2);if(sc<6)text(`${f.id} · ${ph}`,c[0]+8,c[1]-6,rgb(col));return}
+ // near: spindle, disc, slag, metal
+ ctx.save();ctx.translate(c[0],c[1]);
+ ctx.strokeStyle='#4a5462';ctx.lineWidth=Math.max(1,.12/sc);ctx.beginPath();for(let i=0;i<4;i++){const a=i*Math.PI/2+.4;ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*7/sc,Math.sin(a)*7/sc)}ctx.stroke();
+ ctx.strokeStyle='#39424e';ctx.beginPath();ctx.arc(0,0,7/sc,0,TAU);ctx.stroke();
+ if(K>700){ctx.globalCompositeOperation='lighter';glow(0,0,rp*2.6,col,.35);ctx.globalCompositeOperation='source-over'}
+ ctx.rotate(-spin);
+ let s3=Math.round(e.t)%9973+7;const rn=()=>(s3=s3*16807%2147483647)/2147483647,lump=Array.from({length:10},()=>.75+rn()*.5);
+ if(ph==='charge'){const k=ease(clamp(p/.85,0,1));ctx.restore();const q=W2S(toWorldLocal(M7,SITE.quarry,t)),x=lerp(q[0],c[0],k),y=lerp(q[1],c[1],k);ctx.save();ctx.translate(x,y);ctx.rotate(t*1e-3);ctx.fillStyle='#5a5148';ctx.beginPath();lump.forEach((m,i)=>{const a=i/10*TAU;ctx.lineTo(Math.cos(a)*1.05*m/sc,Math.sin(a)*1.05*m/sc)});ctx.fill();ctx.restore();return}
+ if(ph==='melt'){const g2=ease(clamp((p-.4)/.6,0,1)),R=lerp(1.05,R_DISC,g2);ctx.fillStyle=rgb(col);ctx.beginPath();lump.forEach((m,i)=>{const a=i/10*TAU;ctx.lineTo(Math.cos(a)*R*lerp(m,1,g2)/sc,Math.sin(a)*R*lerp(m,1,g2)/sc)});ctx.fill();
+  ctx.strokeStyle=rgb(heat(K+250),.6);ctx.lineWidth=Math.max(1,.06/sc);for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(0,0,R*(.25+i*.15)/sc,i,i+1.2);ctx.stroke()}}
+ else if(ph==='settle'||ph==='scoop'){const rs=R_SPLIT*rp,hole=ph==='scoop'?rs*ease(p):0;
+  ctx.fillStyle=rgb(heat(1950));ctx.beginPath();ctx.arc(0,0,rp,0,TAU);ctx.fill();
+  const sl=ph==='settle'?p:1;ctx.fillStyle=`rgba(196,92,38,${.35+.6*sl})`;ctx.beginPath();ctx.arc(0,0,rs,0,TAU);ctx.arc(0,0,hole,0,TAU,true);ctx.fill();
+  ctx.strokeStyle=`rgba(255,250,235,${.5*sl})`;ctx.lineWidth=Math.max(1,.05/sc);ctx.beginPath();ctx.arc(0,0,rs,0,TAU);ctx.stroke();
+  ctx.strokeStyle='rgba(90,40,20,.6)';for(let i=0;i<7;i++){ctx.beginPath();ctx.arc(0,0,rs*(.3+i*.1),i*.9,i*.9+.7);ctx.stroke()}
+  if(hole>0){ctx.fillStyle='#14181f';ctx.beginPath();ctx.arc(0,0,hole,0,TAU);ctx.fill()}}
+ else if(ph==='harvest'){const rs=R_SPLIT*rp,cut=clamp((p-.5)*2,0,1),metal=K<900?[150,158,166]:col;ctx.fillStyle=rgb(metal);
+  for(let i=0;i<4;i++){const a0=i*Math.PI/2+.06,a1=a0+Math.PI/2-.12,d=cut*30/sc,mx=Math.cos(a0+Math.PI/4)*d,my=Math.sin(a0+Math.PI/4)*d;ctx.globalAlpha=1-cut*.8;ctx.beginPath();ctx.arc(mx,my,rp,a0,a1);ctx.arc(mx,my,rs,a1,a0,true);ctx.fill()}ctx.globalAlpha=1}
+ else if(ph==='cool'){ctx.fillStyle='#14181f';ctx.beginPath();ctx.arc(0,0,.4/sc,0,TAU);ctx.fill()}
+ ctx.fillStyle='#262c35';ctx.beginPath();ctx.arc(0,0,Math.max(1.5,.35/sc),0,TAU);ctx.fill();
+ ctx.restore();
+ if(ph==='scoop'&&rp>8){const sp=W2S(toWorldLocal(M7,SITE.slag,t)),dx=sp[0]-c[0],dy=sp[1]-c[1],dl=Math.hypot(dx,dy);const r=R_SPLIT*rp*ease(p);ctx.strokeStyle='#8f99a6';ctx.lineWidth=Math.max(1.5,.15/cam.scale);ctx.beginPath();ctx.moveTo(c[0]+dx/dl*rp*1.6,c[1]+dy/dl*rp*1.6);ctx.lineTo(c[0]+dx/dl*r,c[1]+dy/dl*r);ctx.stroke();
+  ctx.fillStyle='rgba(196,92,38,.85)';for(let i=0;i<4;i++){const k=((performance.now()/900+i/4)%1),d=rp*(1.6+k*3);ctx.beginPath();ctx.arc(c[0]+dx/dl*d,c[1]+dy/dl*d,Math.max(1.5,.12/cam.scale),0,TAU);ctx.fill()}}
+ if(rp>4)text(`${f.id} · ${ph} · ${Math.round(p*100)}%`,c[0]+rp+10,c[1]-rp-4,K<900?'#aab4bf':rgb(col))}
+
+function hud(t,S,vr,shade){const sc=cam.scale;
+ // scale bar
+ let L=10**Math.floor(Math.log10(sc*130));for(const m of[5,2])if(L*m/sc<=160){L*=m;break}const px=L/sc,x0=16,y0=H-(window.innerWidth<=760?74:86);
+ ctx.strokeStyle='#e7edf4';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x0,y0-5);ctx.lineTo(x0,y0);ctx.lineTo(x0+px,y0);ctx.lineTo(x0+px,y0-5);ctx.stroke();text(fmtL(L),x0+px+8,y0+4,'#e7edf4');
+ // compass: where the star is and where the giant is, in this frame
+ const cx=W-38,cy=H-(window.innerWidth<=760?100:118);ctx.strokeStyle='rgba(135,150,169,.5)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,20,0,TAU);ctx.stroke();
+ const sa=-vr;ctx.strokeStyle='#ffd27a';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+Math.cos(sa)*18,cy-Math.sin(sa)*18);ctx.stroke();text('star',cx+Math.cos(sa)*26,cy-Math.sin(sa)*26+4,'#ffd27a','center',12);
+ if(cam.anchor!=='GIANT'){ctx.strokeStyle='#cdb789';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx,cy+18);ctx.stroke();text('giant',cx,cy+34,'#cdb789','center',12)}
+ const fr=cam.anchor==='GIANT'?'frame: giant-centred, fixed to the stars':`frame: co-orbiting ${cam.anchor}, giant below`;text(fr,16,y0-14,'#8796a9','left',12);
+ if(shade&&sc<2500)text("in the giant's shadow · furnaces dark",W/2,64+(window.innerWidth<=760?40:0),'#9fb0c4','center',14)}
+
+// ---------- side panel ----------
+const card=$('#card');
+function row(k,v){return`<tr><td>${k}</td><td>${v}</td></tr>`}
+function renderCard(S){const t=T;let h='';const id=sel;
+ const ledger=()=>{const inF=SITE.furn.reduce((a,f)=>{const e=S.furn[f.id];if(!e)return a;if(['charge','melt','settle'].includes(e.phase))return a+CHUNK_T;if(e.phase==='scoop')return a+CHUNK_T;if(e.phase==='harvest')return a+CHUNK_T*(1-SLAG);return a},0);
+  const cargo=Object.values(S.cargo).reduce((a,b)=>a+b,0),pour=S.pour?S.pour.ni_t:0,acct=S.ni+pour+S.pigs+S.inbody+cargo+S.bank,ok=Math.abs(acct-S.niAll)<.01;
+  return`<table>${row('Rock quarried',t1(S.rock)+' t')}${row('In furnaces',t1(inF)+' t')}${row('Slag scooped',t1(S.slag)+' t')}${row('FeNi harvested',t1(S.feniAll)+' t')}${row('Ni refined (carbonyl)',t1(S.niAll)+' t')}${row('Ni pigs on hand',t1(S.pigs)+' t')}${row('Ni in new drones',t1(S.inbody)+' t')}${row('Ni in transit',t1(cargo)+' t')}${row('Ni banked at RING',t1(S.bank)+' t')}${row('Fe parts on hand',t1(S.parts)+' t')}${row('Bodies assembled',S.built.join(', ')||'none yet')}</table>
+  <p class="note">${ok?'✓':'✗'} same nickel: ${t1(acct)} t accounted of ${t1(S.niAll)} t refined. Rock in ${t1(S.rock)} t = slag ${t1(S.slag)} + metal ${t1(S.feniAll)} + in furnaces ${t1(inF)}.</p>`};
+ if(id==='M-07'||id==='refinery'||id==='caster'||id==='yard'||id==='slag'){
+  h=`<h2>M-07 works</h2><p class="k">M-type rock, 900 m · four spin furnaces · ${S.ecl?'in the giant\'s shadow':'in sunlight'}</p>${ledger()}
+  <p class="note">Each furnace takes a ${CHUNK_T} t chunk, spins it under a ${MIRROR_D} m dish (${t1(P_FOCUS/1e6)} MW at the focus, sunlight at 1.6 AU), and needs ${Math.round(MELT_S/60)} lit minutes to melt it. Metal goes to the rim, slag stays at the hub and is scooped.</p>`}
+ else if(SITE.furn.some(f=>f.id===id)){const e=S.furn[id];if(!e)h=`<h2>${id}</h2><p class="k">waiting for first chunk</p>`;else{
+  let p=clamp((t-e.t)/Math.max(1,e.until-e.t),0,1);if(e.phase==='melt'||e.phase==='settle'){p=clamp(litBetween(e.t,t)/(litBetween(e.t,e.until)||1),0,1)}
+  const rpm={melt:3,settle:6,scoop:4,harvest:1}[e.phase]||0;
+  h=`<h2>Furnace ${id}</h2><p class="k">vacuum spin furnace on M-07 · phase: <b>${e.phase}</b></p><div class="bar"><i style="width:${Math.round(p*100)}%"></i></div>
+  <table>${row('Phase started','T+'+fmtT(e.t))}${row('Phase ends','T+'+fmtT(e.until))}${row('Spin',rpm+' rpm')}${row('Chunk',CHUNK_T+' t, about 1.7 m across')}${row('Disc',`${R_DISC*2} m across, ${Math.round(CHUNK_T*(1-SLAG)/7.9/(Math.PI*R_DISC**2)*100+CHUNK_T*SLAG/2.9/(Math.PI*R_DISC**2)*100)} cm thick`)}${row('Expected slag',t1(CHUNK_T*SLAG)+' t')}${row('Expected FeNi',t1(CHUNK_T*(1-SLAG))+' t')}${row('Of which Ni',t1(CHUNK_T*(1-SLAG)*NI)+' t')}</table>
+  <p class="note">${S.ecl&&(e.phase==='melt'||e.phase==='settle')?'Stalled: M-07 is in the giant\'s shadow, so the dish has nothing to focus. Progress resumes at sunrise.':'Spin shown slowed; the real rate is in the table.'}</p>`}}
+ else if(id.startsWith('mirror-'))h=`<h2>Dish for ${id.slice(7)}</h2><p class="k">${MIRROR_D} m, station-keeping sunward of its furnace</p><table>${row('Collecting area',Math.round(Math.PI*(MIRROR_D/2)**2).toLocaleString()+' m²')}${row('Sunlight at 1.6 AU',FLUX+' W/m²')}${row('At the focus',t1(P_FOCUS/1e6)+' MW')}</table><p class="note">It swings around its furnace once per orbit, because the star does in this frame.</p>`;
+ else if(SPAWN[id]){const st=shipState(id,t);const kin=st&&st.leg?shipKin(id,st.leg,t):null;const L=st&&st.leg;
+  h=`<h2>${id}</h2><p class="k">probe ${SPAWN[id].kind} · ${L?`${L.from} → ${L.to}`:st?`docked at ${st.at}`:'not built yet'}</p>`;
+  if(kin)h+=`<div class="bar"><i style="width:${Math.round(kin.k*100)}%;background:var(--probe)"></i></div><table>${row('Phase',kin.phase)}${row('Thrust',kin.on?'0.30 g (2.94 m/s²)':'off, turning over')}${row('Speed vs. departure frame',t1(kin.v/1e3)+' km/s')}${row('Distance to go',fmtL(kin.togo))}${row('Turnover at','T+'+fmtT(L.tflip))}${row('Arrives','T+'+fmtT(L.ta))}${row('Cargo',(S.cargo[id]?t1(S.cargo[id]):'0.0')+' t Ni')}</table><p class="note">Brachistochrone: burn to the midpoint, flip, burn to match the target. The dashed curve is the plan in this frame; the square marks turnover.</p>`;
+  else h+=`<table>${row('Legs flown',LEGS[id].filter(l=>l.ta<=t).length)}${row('Next burn',(LEGS[id].find(l=>l.t0>t)||{}).t0?'T+'+fmtT(LEGS[id].find(l=>l.t0>t).t0):'none planned')}</table>`;
+  h+=`<div class="row"><button data-go="${id}">Ride along</button></div>`}
+ else if(SW.some(s=>s.id===id)){const sw=SW.find(s=>s.id===id),st=swarmPos(sw,t),seenBy=S.contacts.find(c=>c.id===id);
+  h=`<h2>Swarm ${id}</h2><p class="k">hive · ${sw.n} ${id.startsWith('S')?'scouts':'workers'} · ${st.moving?'cold hop, no plume':'at '+st.at}</p><table>${row('Drive','cold, no signature')}${row('Probe has seen it',seenBy?'yes, T+'+fmtT(seenBy.t)+' at '+seenBy.range_km.toLocaleString()+' km':'no')}</table><p class="note">The hive moves without a burn, so nothing gives it away beyond the probe's ${SENSE_P/1e6*1e3} km sensors. Try "Probe sees".</p>`}
+ else{const b=B[id]||B['M-07'];const P=bpos(b,t),r=len(P);
+  h=`<h2>${b.id}</h2><p class="k">${b.kind}${b.owner?' · '+b.owner:''}</p><table>${b.r?row('Orbit radius',fmtL(b.r)):''}${b.r?row('Orbital speed',t1(Math.sqrt(GM/b.r)/1e3)+' km/s'):''}${b.r?row('Period',t1(TAU/b.w/3600)+' h'):''}${row('Radius',fmtL(b.R))}${b.kind==='rock'?row('Mass, M-type at 5.3 t/m³',(4/3*Math.PI*b.R**3*5.3/1e6).toLocaleString(undefined,{maximumFractionDigits:0})+' Mt'):''}${b.id==='RING'?row('Ni banked',t1(S.bank)+' t'):''}${b.r?row('Distance to M-07',fmtL(len(sub(P,bpos(M7,t))))):''}${b.r?row('Sunlight',inShadow(P)?'shadowed':'lit'):''}</table>`;
+  const sv=S.surveys.filter(s=>s.rock===b.id).pop();if(sv)h+=`<p class="note">Surveyed by ${sv.ship} at T+${fmtT(sv.t)}: Ni about ${Math.round(sv.ni_frac_est*1000)/10}% of metal, ${sv.contacts} contacts.</p>`}
+ card.innerHTML=h}
+card.onclick=e=>{const b=e.target.closest('[data-go]');if(b)goTo(b.dataset.go,[0,0],.45)};
+const stream=$('#stream');let lastShown=-2;
+function renderStream(S){if(S.last===lastShown)return;lastShown=S.last;const from=Math.max(0,S.last-13);stream.innerHTML='';for(let i=from;i<=S.last;i++){const d=document.createElement('div');d.textContent=JSON.stringify(EV[i]);if(i===S.last)d.className='new';stream.appendChild(d)}stream.scrollTop=stream.scrollHeight}
+const subs=$('#subs');let subKey='';
+function renderSubs(S){const seats=fog==='all'?['probe','hive']:[fog],k=seats.map(s=>S.rouse[s]?S.rouse[s].t:'-').join()+fog;if(k===subKey)return;subKey=k;subs.innerHTML='';
+ seats.forEach(s=>{const r=S.rouse[s];if(!r)return;const d=document.createElement('div');d.className='sub'+(s==='hive'?' h':'');const b=document.createElement('b');b.textContent=`${s} rouse T+${fmtT(r.t)}  `;d.append(b,r.log);subs.appendChild(d)})}
+$('#copy').onclick=async()=>{const txt=EV.map(e=>JSON.stringify(e)).join('\n');try{await navigator.clipboard.writeText(txt);$('#copy').textContent=`Copied ${EV.length} lines`}catch{$('#copy').textContent='Copy blocked here'}setTimeout(()=>$('#copy').textContent='Copy all',2500)};
+
+// timeline strip: rouses, M-07 shadow passes, new bodies
+$('#strip').innerHTML=ECL.map(([a,b])=>`<i style="left:${a/T_END*100}%;width:${(b-a)/T_END*100}%" title="M-07 in shadow"></i>`).join('')+ROUSES.filter(r=>r.seat==='probe').map(r=>`<b style="left:${r.t/T_END*100}%" title="rouse"></b>`).join('')+ASM.map(a=>`<u style="left:${a/T_END*100}%" title="drone assembled"></u>`).join('');
+const scrub=$('#scrub'),play=$('#play'),clock=$('#clock');
+scrub.oninput=()=>{T=+scrub.value};
+play.onclick=()=>{playing=!playing;if(T>=T_END)T=0;play.textContent=playing?'Pause':'Play'};
+$('#warp').onchange=e=>warp=+e.target.value;
+
+// ---------- input ----------
+const ptrs=new Map();let drag=null,pinch=null;
+function zoomAt(mx,my,f){const s2=clamp(cam.scale*f,.003,8e6),V=[cam.pan[0]+(mx-W/2)*cam.scale,cam.pan[1]-(my-H/2)*cam.scale];cam.pan=[V[0]-(mx-W/2)*s2,V[1]+(my-H/2)*s2];cam.scale=s2;cam.anim=null}
+view.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(e.deltaY*(e.deltaMode?.05:.0016)))},{passive:false});
+view.addEventListener('pointerdown',e=>{if(e.target!==cv)return;cv.setPointerCapture(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY,moved:0};if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+view.addEventListener('pointermove',e=>{if(!ptrs.has(e.pointerId))return;const prev=ptrs.get(e.pointerId);ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+ if(ptrs.size===2){const[a,b]=[...ptrs.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),r=cv.getBoundingClientRect();if(pinch)zoomAt((a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top,pinch/d);pinch=d;drag.moved=99;return}
+ const dx=e.clientX-prev[0],dy=e.clientY-prev[1];drag.moved+=Math.abs(dx)+Math.abs(dy);cam.pan=[cam.pan[0]-dx*cam.scale,cam.pan[1]+dy*cam.scale];cam.anim=null});
+const near=(e)=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=18;for(const p of PICK){const d=Math.hypot(p.x-x,p.y-y);if(d<bd){bd=d;best=p}}return best};
+view.addEventListener('pointerup',e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch=null;if(drag&&drag.moved<5&&e.target===cv){const p=near(e);if(p){sel=p.id;renderCard(fold(T))}}if(!ptrs.size)drag=null});
+view.addEventListener('dblclick',e=>{const p=near(e);if(p){sel=p.id;p.go()}});
+window.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'&&e.target.type!=='range')return;if(e.key===' '){e.preventDefault();play.click()}else if(/^[1-7]$/.test(e.key))PRESETS[+e.key-1][1]()});
+
+// ---------- loop ----------
+function resize(){const r=view.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR}
+new ResizeObserver(resize).observe(view);resize();
+let last=performance.now(),cardAt=0;
+function frame(now){const dt=Math.min(.1,(now-last)/1e3);last=now;
+ if(playing){T=Math.min(T_END,T+dt*warp);if(T>=T_END){playing=false;play.textContent='Play'}}
+ spinVis+=dt*TAU*clamp(warp/600,.05,.6);
+ if(cam.anim){const a=cam.anim,k=ease(clamp((now-a.t0)/a.dur,0,1));cam.pan=[lerp(a.p0[0],a.p1[0],k),lerp(a.p0[1],a.p1[1],k)];cam.scale=Math.exp(lerp(Math.log(a.s0),Math.log(a.s1),k));if(k>=1)cam.anim=null}
+ const S=draw();
+ scrub.value=Math.round(T);clock.innerHTML=`T+${fmtT(T)}<small>day ${Math.min(3,Math.floor(T/86400)+1)} · rouse every 24 h</small>`;
+ if(now-cardAt>250){cardAt=now;renderCard(S);renderStream(S);renderSubs(S)}
+ requestAnimationFrame(frame)}
+cam.scale=7e7/minD();
+requestAnimationFrame(frame);
+window.__SN={EV,fold,goTo,PRESETS,setT:x=>T=x,cam,pause:()=>{playing=false}};
+}
+</script>
