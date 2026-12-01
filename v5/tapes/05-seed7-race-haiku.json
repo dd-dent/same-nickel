@@ -1,0 +1,200 @@
+{
+ "game": "same-nickel",
+ "rules": "5.0",
+ "seed": 7,
+ "mode": "race",
+ "rouses": 20,
+ "seats": {
+  "P": "mind"
+ },
+ "replies": [
+  {
+   "rouse": 0,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-02"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "Day 1: both drones sent to the two nearest rich chunks (M-03 at ~32 t Ni per chunk, M-02 at ~22 t). Furnace started to be ready for the first load. Nothing built yet, since there is no metal to build with."
+    ],
+    "note": "Rocks ranked by Ni per round-trip hour: M-03 (~23/h), M-02 (~17/h), far chunks like M-18 and M-24 (~9/h) are richer per load but slow. Check whether the furnace queues melt on arrival. Ice 200 t is unused so far.",
+    "register": "{state:intensity|focused|}",
+    "feedback": "Two things. The build line has no example of an empty build, so I left it blank and it may be refused. Also \"distance now\" on the rocks branch is good, but the furnace start[now] with no rock on site may be a wasted order."
+   },
+   "raw": "{state:intensity|focused|}\nD1 \u2192 haul M-03\nD2 \u2192 haul M-02\nfurnace \u2192 start[now]\nlog \u2192 Day 1: both drones sent to the two nearest rich chunks (M-03 at ~32 t Ni per chunk, M-02 at ~22 t). Furnace started to be ready for the first load. Nothing built yet, since there is no metal to build with.\nnote \u2192 Rocks ranked by Ni per round-trip hour: M-03 (~23/h), M-02 (~17/h), far chunks like M-18 and M-24 (~9/h) are richer per load but slow. Check whether the furnace queues melt on arrival. Ice 200 t is unused so far.\n{branch:F} Two things. The build line has no example of an empty build, so I left it blank and it may be refused. Also \"distance now\" on the rocks branch is good, but the furnace start[now] with no rock on site may be a wasted order. {branch_end:F}\n"
+  },
+  {
+   "rouse": 1,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-02"
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "Day 2: 19.2 t Ni banked. The chunk loop runs about one 400 t chunk per drone every 7 to 8 hours. Alloy is piling up (87 t against one mond loop at 20 t per pass), so the refinery is now the bottleneck. Building a second refinery with the 121 t of Fe in stock."
+    ],
+    "note": "Refinery is the choke: alloy 87 t waiting, R1 working 20 t. Next: when the refinery is up, add drones before furnaces. Ice has risen to 395 t from 200 t with nothing I ordered, so find out where it comes from before counting on it.",
+    "register": "{state:intensity|pressed|}",
+    "feedback": "The \"yard 10 chunks waiting, 4,000 t\" line in the status block is unclear. Does 4,000 t mean yard capacity, the mass waiting, or a stock limit? Also ice went from 200 t to 395 t in one day, which I did not expect; the note I left was that ice was unused, and it is no longer true."
+   },
+   "raw": "{state:intensity|pressed|}\nD1 \u2192 haul M-03\nD2 \u2192 haul M-02\nfurnace \u2192 start[now]\nbuild \u2192 refinery\nlog \u2192 Day 2: 19.2 t Ni banked. The chunk loop runs about one 400 t chunk per drone every 7 to 8 hours. Alloy is piling up (87 t against one mond loop at 20 t per pass), so the refinery is now the bottleneck. Building a second refinery with the 121 t of Fe in stock.\nnote \u2192 Refinery is the choke: alloy 87 t waiting, R1 working 20 t. Next: when the refinery is up, add drones before furnaces. Ice has risen to 395 t from 200 t with nothing I ordered, so find out where it comes from before counting on it.\n{branch:F} The \"yard 10 chunks waiting, 4,000 t\" line in the status block is unclear. Does 4,000 t mean yard capacity, the mass waiting, or a stock limit? Also ice went from 200 t to 395 t in one day, which I did not expect; the note I left was that ice was unused, and it is no longer true. {branch_end:F}\n"
+  },
+  {
+   "rouse": 2,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-02"
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "Day 3: 64.2 t Ni banked. Second refinery assembled at h42, now running with R1. Alloy is still backing up (220 t), so I am ordering a third refinery. The yard holds 17 chunks, so the furnace is the next limit after this."
+    ],
+    "note": "Refineries are the choke (alloy 220 t). Furnace F1 cycles about 10 h per chunk and the yard grows. After the third refinery, build a second furnace. Keep both drones on M-03 and M-02. Ni per day has been roughly 45 t.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "A refinery took 12 hours from \"cast\" at h30 to \"assembled\" at h42, which the report does not say in advance. It was not in the docs I could see from the report, so I had to guess the build time. Also the yard line \"17 chunks waiting, 6,800.0 t\" has no unit explained."
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-03\nD2 \u2192 haul M-02\nfurnace \u2192 start[now]\nbuild \u2192 refinery\nlog \u2192 Day 3: 64.2 t Ni banked. Second refinery assembled at h42, now running with R1. Alloy is still backing up (220 t), so I am ordering a third refinery. The yard holds 17 chunks, so the furnace is the next limit after this.\nnote \u2192 Refineries are the choke (alloy 220 t). Furnace F1 cycles about 10 h per chunk and the yard grows. After the third refinery, build a second furnace. Keep both drones on M-03 and M-02. Ni per day has been roughly 45 t.\n{branch:F} A refinery took 12 hours from \"cast\" at h30 to \"assembled\" at h42, which the report does not say in advance. It was not in the docs I could see from the report, so I had to guess the build time. Also the yard line \"17 chunks waiting, 6,800.0 t\" has no unit explained. {branch_end:F}\n"
+  },
+  {
+   "rouse": 3,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-02"
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "Day 4: 142.1 t Ni banked. The refineries have caught up and are idle, with alloy at 11 t, so the furnace is now the limit. The yard holds 24 chunks. Building a second furnace."
+    ],
+    "note": "Furnace is the choke (24 chunks waiting, F1 cycles about 10 h). Refineries R1 to R3 are idle, which is fine for now. Next: a second furnace is queued. Keep the two drones hauling, as the yard is full. Need 158 more t Ni to reach 300.",
+    "register": "{state:intensity|watchful|}",
+    "feedback": "Correction to my day-3 line: I said the refinery build time was \"not in the docs I could see\". I have not read any docs. I only had the report, and I should have said that. Also the furnace is now the bottleneck, and the yard line still has no unit."
+   },
+   "raw": "{state:intensity|watchful|}\nD1 \u2192 haul M-03\nD2 \u2192 haul M-02\nfurnace \u2192 start[now]\nbuild \u2192 furnace\nlog \u2192 Day 4: 142.1 t Ni banked. The refineries have caught up and are idle, with alloy at 11 t, so the furnace is now the limit. The yard holds 24 chunks. Building a second furnace.\nnote \u2192 Furnace is the choke (24 chunks waiting, F1 cycles about 10 h). Refineries R1 to R3 are idle, which is fine for now. Next: a second furnace is queued. Keep the two drones hauling, as the yard is full. Need 158 more t Ni to reach 300.\n{branch:F} Correction to my day-3 line: I said the refinery build time was \"not in the docs I could see\". I have not read any docs. I only had the report, and I should have said that. Also the furnace is now the bottleneck, and the yard line still has no unit. {branch_end:F}\n"
+  },
+  {
+   "rouse": 4,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-18"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-20"
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "Day 5: 205.6 t Ni banked, 94 t to go. M-03 and M-02 are spent, and both drones sat idle at RING with full tanks. Sending them to M-18 (46 t Ni per chunk) and M-20 (40 t). The second furnace has assembled, and a third is queued, since the yard holds 27 chunks."
+    ],
+    "note": "Rock M-03 and M-02 went spent at h77 and h90. Check \"spent\" on the rocks list before sending a drone. Ni per round trip: M-18 ~9/h, M-20 ~8/h. Two furnaces are now running. The third is queued.",
+    "register": "{state:intensity|hungry|}",
+    "feedback": "The report says \"M-03 spent\" in the rocks list, and \"rock_spent\" in the since log, but the drone standing line still reads \"haul M-03\" after it. The drones then sat idle without any warning in the status. A line saying the standing order has no target would help. Also, the second furnace was cast at h80 and assembled before h96."
+   },
+   "raw": "{state:intensity|hungry|}\nD1 \u2192 haul M-18\nD2 \u2192 haul M-20\nfurnace \u2192 start[now]\nbuild \u2192 furnace\nlog \u2192 Day 5: 205.6 t Ni banked, 94 t to go. M-03 and M-02 are spent, and both drones sat idle at RING with full tanks. Sending them to M-18 (46 t Ni per chunk) and M-20 (40 t). The second furnace has assembled, and a third is queued, since the yard holds 27 chunks.\nnote \u2192 Rock M-03 and M-02 went spent at h77 and h90. Check \"spent\" on the rocks list before sending a drone. Ni per round trip: M-18 ~9/h, M-20 ~8/h. Two furnaces are now running. The third is queued.\n{branch:F} The report says \"M-03 spent\" in the rocks list, and \"rock_spent\" in the since log, but the drone standing line still reads \"haul M-03\" after it. The drones then sat idle without any warning in the status. A line saying the standing order has no target would help. Also, the second furnace was cast at h80 and assembled before h96. {branch_end:F}\n"
+  }
+ ],
+ "summaries": [
+  {
+   "h": 24.0,
+   "ni_t": 19.150648,
+   "drones": 2,
+   "over": null,
+   "hash": "7ee96ee720cf0254"
+  },
+  {
+   "h": 48.0,
+   "ni_t": 64.212695,
+   "drones": 2,
+   "over": null,
+   "hash": "9f97ca6aad6bc5c8"
+  },
+  {
+   "h": 72.0,
+   "ni_t": 142.074536,
+   "drones": 2,
+   "over": null,
+   "hash": "ce995ac390169959"
+  },
+  {
+   "h": 96.0,
+   "ni_t": 205.577017,
+   "drones": 2,
+   "over": null,
+   "hash": "3704a4d1923e6988"
+  },
+  {
+   "h": 118.80555555555556,
+   "ni_t": 301.010931,
+   "drones": 2,
+   "over": {
+    "winner": "P",
+    "by": "target",
+    "t": 427700.0
+   },
+   "hash": "a95d47d1552bc85a"
+  }
+ ],
+ "hash": "a95d47d1552bc85a16691c2b641e4521895ec75d1acf4c755764ee3e9df66d11",
+ "events": 950,
+ "id": "ha-race-7",
+ "pending": {}
+}

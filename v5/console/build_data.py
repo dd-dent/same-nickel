@@ -15,6 +15,9 @@ from sn5.stream import stream
 HERE = pathlib.Path(__file__).resolve().parent
 TAPES = HERE.parent / "tapes"
 OUT = HERE / "data"
+# the last word of a tape's name says who sat in seat P
+SEAT_LABEL = {"rules": "the rule seat", "claude": "a mind", "opus": "an Opus mind",
+              "sonnet": "a Sonnet mind", "haiku": "a Haiku mind"}
 
 
 def main():
@@ -27,7 +30,8 @@ def main():
         (OUT / path.name).write_text(path.read_text())
         end = lines[-1]
         index.append({"id": path.stem, "seed": tape["seed"], "mode": tape["mode"],
-                      "seats": tape["seats"], "verified": end["verified"]})
+                      "seats": tape["seats"], "verified": end["verified"],
+                      "seat_label": SEAT_LABEL.get(path.stem.rsplit("-", 1)[-1])})
         print(path.stem, len(lines), "lines, verified" if end["verified"] else end["problems"])
     (OUT / "index.json").write_text(json.dumps(index, indent=1) + "\n")
 
