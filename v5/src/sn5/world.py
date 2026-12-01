@@ -105,12 +105,12 @@ class World:
                                        rng.uniform(*cfg.ROCK_NI))
         self.ships = {}
         self.lost = []  # the giant keeps their nickel; the ledger still counts it
-        for i in range(cfg.START["drones"]):
+        for i in range(self.k("START")["drones"]):
             s = Ship(f"D{i + 1}")
             s.prop = s.tank
             self.ships[s.id] = s
-        self.next_ship = cfg.START["drones"] + 1
-        self.stock = {"ice": cfg.START["ice"], "ni": cfg.START["ni"], "fe": cfg.START["fe"],
+        self.next_ship = self.k("START")["drones"] + 1
+        self.stock = {"ice": self.k("START")["ice"], "ni": self.k("START")["ni"], "fe": self.k("START")["fe"],
                       "alloy_fe": 0, "alloy_ni": 0, "slag": 0}
         self.yard = []  # chunks waiting for the furnace
         self.stock_built = {"ni": 0, "fe": 0}  # metal standing as furnaces and loops
@@ -176,6 +176,10 @@ class World:
     # -- orders
     def set_task(self, sid, task):
         ship = self.ships[sid]
+        top = self.k("CHUNK_MAX")
+        if self.since("5.1") and task.get("chunk", 0) > top:
+            # the parser refuses these with the reason; only direct API callers reach here
+            task = dict(task, chunk=top)
         ship.task = task
         ship.cruise = float(task.get("cruise", 0.0))
         if ship.at is None:  # retarget in flight
@@ -183,6 +187,23 @@ class World:
                 ship.dest = HOME
             elif task["do"] == "haul" and ship.cargo is None and ship.dest != HOME:
                 ship.dest = task["rock"]
+
+    def cancel_build(self, kind):
+        """5.1: drop the newest build of `kind` (or every one, for 'all') that is
+        still waiting for metal. Casting has spent the metal; that one stands."""
+        n = 0
+        for i in range(len(self.builds) - 1, -1, -1):
+            b = self.builds[i]
+            if b["stage"] == "wait" and kind in ("all", b["kind"]):
+                self.builds.pop(i)
+                self.emit("build_cancelled", item=b["kind"])
+                n += 1
+                if kind != "all":
+                    break
+        if not n:
+            self.emit("cancel_missed", item=kind, why="nothing of that kind is waiting for metal; "
+                      "a build that has started casting stands")
+        return n
 
     def queue_build(self, kind):
         self.builds.append({"kind": kind, "stage": "wait", "left": 0.0})
@@ -222,7 +243,7 @@ class World:
         self.stock["ice"] += ice
         self.ledger["ice_skimmed"] += ice
         self.t = t + dt
-        if self.mode == "race" and self.stock["ni"] >= cfg.TARGET_NI:
+        if self.mode == "race" and self.stock["ni"] >= self.k("TARGET_NI"):
             self.over = {"winner": "P", "by": "target", "t": self.t}
             self.emit("target_reached", ni_t=tonnes(self.stock["ni"]))
 
@@ -240,7 +261,8 @@ class World:
         task = ship.task
         if ship.at is None:
             used0 = ship.exhaust
-            arrived, phase, d, v = flight.step(ship, self.body(ship.dest), t, dt)
+            arrived, phase, d, v = flight.step(ship, self.body(ship.dest), t, dt,
+                                                heavy_aware=self.since("5.1"))
             if arrived:
                 ship.at, ship.phase = ship.dest, None
                 ship.thrust_a = (0.0, 0.0)
@@ -339,7 +361,7 @@ class World:
                     continue
                 g = min(alloy, cfg.REFINE_BATCH)
                 share = take(st, g, ("alloy_fe", "alloy_ni"))
-                hours = tonnes(g) / cfg.REFINE_T_PER_H
+                hours = tonnes(g) / self.k("REFINE_T_PER_H")
                 self.refineries[i] = {"fe": share["alloy_fe"], "ni": share["alloy_ni"],
                                       "left": hours * cfg.HOUR}
                 self.emit("refining", loop=loop, alloy_t=tonnes(g), moves=[["alloy", loop, g]])
@@ -356,7 +378,7 @@ class World:
         if not self.builds:
             return
         b = self.builds[0]
-        spec = cfg.BUILDS[b["kind"]]
+        spec = self.k("BUILDS")[b["kind"]]
         st = self.stock
         if b["stage"] == "wait":
             if st["ni"] >= spec["ni"] and st["fe"] >= spec["fe"]:
@@ -394,8 +416,15 @@ class World:
         s = Ship(f"D{self.next_ship}", b["kind"])
         self.next_ship += 1
         self.ships[s.id] = s
-        self.emit("assembled", item=b["kind"], ship=s.id,
-                  moves=[["foundry", s.id, s.dry]])
+        moves = [["foundry", s.id, s.dry]]
+        # 5.1: a drone costs more than its hull; the rest stands as its berth
+        # (dock, cradle, tooling) at RING, so every gram stays booked.
+        berth_ni, berth_fe = b["ni"] - s.dry_ni, b["fe"] - s.dry_fe
+        if berth_ni or berth_fe:
+            self.stock_built["ni"] += berth_ni
+            self.stock_built["fe"] += berth_fe
+            moves.append(["foundry", "built", berth_ni + berth_fe])
+        self.emit("assembled", item=b["kind"], ship=s.id, moves=moves)
 
     # -- views
     def ship_pos(self, ship):
@@ -417,6 +446,15 @@ class World:
                 if k in self.MASS_KEYS and v:
                     h[k] = h.get(k, 0) + v
         return {k: v for k, v in out.items() if v}
+
+    def k(self, name):
+        """A rules-dependent constant: the newest override at or before this
+        world's rules (so 5.2 inherits 5.1's), else cfg's module constant."""
+        mine = rules_key(self.rules)
+        for r in reversed(KNOWN_RULES):
+            if rules_key(r) <= mine and name in cfg.BY_RULES.get(r, {}):
+                return cfg.BY_RULES[r][name]
+        return getattr(cfg, name)
 
     def since(self, rules):
         """Gate for behaviour added in `rules`: `if w.since("5.1"): ...`.

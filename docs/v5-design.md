@@ -59,6 +59,12 @@ And: ⟪ gofor int grams ⟫. All mass is integer grams.
 → Tapes store parsed orders, so the report and the parser stay free to change. Anything that changes what happens bumps `RULES`.
 → CI runs the suite on Linux and macOS, on Python 3.11 and 3.13. The bet that both platforms replay identically was logged at 90% and **won** on the first run (PR #1).
 → **Version policy.** Rules 5.0 is pre-release until PR #1 merges. Until then, behaviour changes regenerate the two tapes instead of gating. From the merge on, 5.0 is frozen. Any change to what happens bumps `RULES` (5.1, ...), is gated on `world.rules` the way v4's `live()` gates on `s.v`, and keeps the old path reachable so every v5 tape replays. `Match.replay` will then accept any rules it knows, not only the current one.
+→ **5.1** (2026-12-01, from the first six-seat playtest). These are all gated, and every 5.0 tape replays unchanged.
+  - Heavy-aware routing: a weak drive keeps further out from the giant (`flight.keep_out`, `HEAVY_SHARE` ⚑ 0.3).
+  - A 400 t chunk cap. The parser explains it with laden g against the giant's pull.
+  - `cancel → kind|all` for builds still waiting for metal.
+  - The rebalance in `cfg.BY_RULES["5.1"]`: target 2,000 t, one starting drone, builds about 3× dearer. A drone's cost beyond its hull stands as its berth in `built`.
+  - Tape `09` is the rule seat under 5.1. It wins at rouse 19. Each later ruleset is a new key in `KNOWN_RULES` and `BY_RULES`, and it freezes at merge.
 {branch_end:TAPES}
 
 {branch:DOOR|seats sit down through a narrow surface}

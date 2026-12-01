@@ -19,8 +19,13 @@ def ship_mass(ship):
     return (ship.dry + ship.prop + ship.cargo_mass) / 1000.0
 
 
-def step(ship, rail, t, dt):
-    """Advance one flying ship by dt toward `rail`. Returns (arrived, phase, d, v_rel)."""
+def step(ship, rail, t, dt, heavy_aware=False):
+    """Advance one flying ship by dt toward `rail`. Returns (arrived, phase, d, v_rel).
+
+    heavy_aware (rules 5.1+): the keep-out radius grows for a weak drive. A
+    straight chase can only cancel differential gravity it has the thrust
+    for, so a heavy hauler must stay out where the giant's extra pull is a
+    fraction of its drive; else it falls in with fuel aboard (5.0, tape 08)."""
     tx, ty, tvx, tvy = rail.state(t)
     rx, ry = ship.x - tx, ship.y - ty
     rvx, rvy = ship.vx - tvx, ship.vy - tvy
@@ -52,7 +57,8 @@ def step(ship, rail, t, dt):
         ship.vy += gy * h
         return False, phase, d, vrel
 
-    if blocked(ship.x, ship.y, tx, ty):
+    keep = keep_out(a_max, tx, ty) if heavy_aware else cfg.SAFE_R
+    if blocked(ship.x, ship.y, tx, ty, keep):
         # The giant is in the way: ride the ring around it. The reference is
         # local circular velocity; on top of that, hold a radius well clear of
         # the giant and run tangentially toward the target, with feed-forward
@@ -63,8 +69,8 @@ def step(ship, rail, t, dt):
         vc = sqrt(cfg.GM / rs)
         rt = sqrt(tx * tx + ty * ty)
         r_hold = rs if rs > rt else rt
-        if r_hold < cfg.SAFE_R * 1.3:
-            r_hold = cfg.SAFE_R * 1.3
+        if r_hold < keep * 1.3:
+            r_hold = keep * 1.3
         # midpoint of the short way round; the long way's is opposite
         short = 1.0 if x * ty - y * tx >= 0.0 else -1.0
         mx, my = erx + tx / rt, ery + ty / rt
@@ -163,7 +169,15 @@ def hypot2(x, y):
     return sqrt(x * x + y * y)
 
 
-def blocked(sx, sy, tx, ty):
+def keep_out(a_max, tx, ty):
+    """Radius inside which the giant's pull exceeds the target's by more than
+    HEAVY_SHARE of the drive: sqrt(GM / (g_target + share * a)). Never below SAFE_R."""
+    g_t = cfg.GM / (tx * tx + ty * ty)
+    r = sqrt(cfg.GM / (g_t + cfg.HEAVY_SHARE * a_max))
+    return r if r > cfg.SAFE_R else cfg.SAFE_R
+
+
+def blocked(sx, sy, tx, ty, keep=None):
     """True if the straight line from ship to target passes too near the giant."""
     dx, dy = tx - sx, ty - sy
     dd = dx * dx + dy * dy
@@ -173,7 +187,8 @@ def blocked(sx, sy, tx, ty):
     if u <= 0.0 or u >= 1.0:
         return False
     px, py = sx + u * dx, sy + u * dy
-    return px * px + py * py < cfg.SAFE_R * cfg.SAFE_R
+    k = cfg.SAFE_R if keep is None else keep
+    return px * px + py * py < k * k
 
 
 def brachistochrone_h(d, a):
