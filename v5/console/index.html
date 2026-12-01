@@ -1,4 +1,5 @@
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Same Nickel works console</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -180,15 +181,18 @@ function ingest(text,tape,label){
  const spans={};for(const id of fids){const S=[];let cur=null;for(const f of FR){const x=f.furnaces.find(q=>q.id===id);if(!x)continue;if(!cur||cur.stage!==x.stage){if(cur)cur.t1=f.t;cur={stage:x.stage,t0:f.t,t1:null};S.push(cur)}}if(cur)cur.t1=FR[FR.length-1].t;spans[id]=S}
  const lit=[];let c=null;for(const f of FR){if(!c||c.lit!==f.lit){if(c)c.t1=f.t;c={lit:f.lit,t0:f.t,t1:null};lit.push(c)}}if(c)c.t1=FR[FR.length-1].t;
  const tmax=Math.max(FR[FR.length-1].t,EV.length?EV[EV.length-1].t:0);
- const replies=tape&&tape.seed===sys.seed?tape.replies:null;
- return{sys,FR,EV,END,rail,ships,fids,spans,lit,tmax,tape:replies?tape:null,replies:replies||[],label};
+ const okTape=tape&&Array.isArray(tape.replies)&&tape.seed===sys.seed,mismatch=!!tape&&!okTape;
+ const replies=okTape?tape.replies.map(r=>({...r,rouse:Math.max(0,Math.floor(+r.rouse||0)),orders:r.orders||{}})):null;
+ if(okTape){tape={...tape,seats:tape.seats&&typeof tape.seats==='object'?tape.seats:{},hash:String(tape.hash||''),summaries:Array.isArray(tape.summaries)?tape.summaries:[]}}
+ if(!FR.length)throw new Error('the stream has no frames');
+ return{sys,FR,EV,END,rail,ships,fids,spans,lit,tmax,tape:replies?tape:null,replies:replies||[],label,mismatch};
 }
 async function loadBundled(id){
  $('#sub').textContent='loading the stream…';
  const [s,t]=await Promise.all([fetch(`data/${id}.jsonl`).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}),fetch(`data/${id}.json`).then(r=>r.ok?r.json():null).catch(()=>null)]);
  start(ingest(s,t,id));
 }
-function start(d){D=d;T=0;sel=null;fsel=d.fids[0]||'F1';dsel=null;lastTTY=-2;lastLed='';resize();$('#scrub').max=d.tmax;buildViews();buildStrip();renderHeader();setPreset('system');paint(true)}
+function start(d){D=d;T=0;sel=null;fsel=d.fids[0]||'F1';dsel=null;lastTTY=-2;lastLed='';lastD='';lastF='';lastInsp='';prevVals={};resize();$('#scrub').max=d.tmax;buildViews();buildStrip();renderHeader();setPreset('system');paint(true)}
 
 // ---------- interpolation ----------
 function fi(t){const F=D.FR;let lo=0,hi=F.length-1;if(t<F[0].t)return 0;while(lo<hi){const m=(lo+hi+1)>>1;if(F[m].t<=t)lo=m;else hi=m-1}return lo}
@@ -224,7 +228,7 @@ function glow(x,y,r,col,a,g=ctx){const q=g.createRadialGradient(x,y,0,x,y,r);q.a
 // ---------- the plot ----------
 const cv=$('#cv'),ctx=cv.getContext('2d'),plotEl=$('#plot');let W=1,H=1,DPR=1;
 const cam={anchor:null,pan:[0,0],scale:1e6,anim:null};
-function anchorPos(t){if(!cam.anchor)return null;if(D.rail[cam.anchor])return rpos(cam.anchor,t);const s=ship(cam.anchor,t);return s?s.p:null}
+function anchorPos(t){if(!cam.anchor)return null;if(D.rail[cam.anchor])return rpos(cam.anchor,t);const s=ship(cam.anchor,t);return s?s.p:rpos(D.sys.station.id,t)}
 function viewRot(t){const A=anchorPos(t);return A?Math.PI/2-Math.atan2(A[1],A[0]):0}
 function toView(P,t){const A=anchorPos(t);if(!A)return P;const x=P[0]-A[0],y=P[1]-A[1],th=Math.PI/2-Math.atan2(A[1],A[0]),c=Math.cos(th),s=Math.sin(th);return[x*c-y*s,x*s+y*c]}
 function W2S(P,t=T){const V=toView(P,t);return[W/2+(V[0]-cam.pan[0])/cam.scale,H/2-(V[1]-cam.pan[1])/cam.scale]}
@@ -233,7 +237,8 @@ function text(s,x,y,col,al='left',size=13,g=ctx){g.font=`500 ${size}px "IBM Plex
 let PICK=[];
 const SLOT=id=>{const n=parseInt(id.slice(1))||1;return 5000+(n-1)*6500};  // GUESS: the stream gives no works layout
 const WORKS={hub:[0,0],yard:[0,-2600],slag:[-2400,-2600],ref:[2600,-2600]};
-const MF=3000; // GUESS focal length of the 4 km film dish
+const MF=3000;
+const MR=()=>D.sys.furnace&&D.sys.furnace.mirror_r||2000; // GUESS focal length of the 4 km film dish
 
 function draw(){
  const t=T,sys=D.sys,sc=cam.scale;PICK=[];
@@ -284,7 +289,7 @@ function drawWorks(t,RP,f0){const sc=cam.scale;if(sc>2e3){const hot=f0.furnaces.
  const L=v=>W2S([RP[0]+v[0],RP[1]+v[1]]);
  for(const f of f0.furnaces){const y=SLOT(f.id),fp=L([2000,y]),ft=furnaceAt(f.id,t);
   // dish: a parabola, vertex down-sun, the furnace at its focus
-  const pts=[];for(let k=-10;k<=10;k++){const yy=k/10*2000;pts.push(L([2000-MF+yy*yy/(4*MF),y+yy]))}
+  const pts=[];for(let k=-10;k<=10;k++){const yy=k/10*MR();pts.push(L([2000-MF+yy*yy/(4*MF),y+yy]))}
   const beam=ft.focus*(f0.lit?1:0);if(beam>0){ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(255,226,160,${.10+.12*beam})`;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);ctx.lineTo(fp[0],fp[1]);ctx.lineTo(pts[20][0],pts[20][1]);ctx.fill();ctx.globalCompositeOperation='source-over'}
   ctx.strokeStyle=f0.lit?'#e6eef4':'#5b6670';ctx.lineWidth=Math.max(1.5,12/sc);ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
   pickAdd('dish-'+f.id,pts[10][0],pts[10][1],10);
@@ -374,10 +379,10 @@ function renderInspect(force){const el=$('#inspect');if(!sel){el.hidden=true;ret
   h=`<h3>${esc(sel)}</h3><p class="k">torch drone · ${s.at?'docked at '+esc(s.at):'bound for '+esc(s.to)+(s.phase?' · '+esc(s.phase):' · '+'manoeuvring')}</p><table class="drum">${s.at?'':rel}${row('Reaction mass (ice)',G(s.prop_g)+' g')}${row('Cargo',G(s.cargo_g)+' g')}${row('Thrust','4.2 MN, 2 000 km/s exhaust')}</table><p class="note">Speeds are differenced from 10-minute frames, so they lag a burn. Double-click to ride along.</p>`}
  else if(D.rail[sel]&&D.rail[sel].kind==='rock'){const r=D.rail[sel].info,m=r.pool.slag+r.pool.fe+r.pool.ni,P=rpos(sel,t),RP=rpos(D.sys.station.id,t);
   h=`<h3>${esc(sel)}</h3><p class="k">M-type moonlet on a circular rail</p><table class="drum">${row('Mass at the start',G(m)+' g')}${row('Metal fraction',Math.round(r.metal*1000)/10+' %')}${row('Nickel in the metal',Math.round(r.ni*1000)/10+' %')}${row('Nickel at the start',G(r.pool.ni)+' g')}${row('Orbit radius',fmtL(D.rail[sel].radius))}${row('Period',t1(TAU/D.rail[sel].n/3600)+' h')}${row('Range from RING',fmtL(Math.hypot(P[0]-RP[0],P[1]-RP[1])))}</table><p class="note">The stream gives each rock's pool at the start only; what has been cut since is in the teleprinter.</p>`}
- else if(sel===D.sys.station.id){const f0=D.FR[fi(t)];h=`<h3>RING</h3><p class="k">the probe's station · ${f0.lit?'in sunlight':"in the giant's shadow"}</p><table class="drum">${row('Orbit radius',fmtL(D.rail[sel].radius))}${row('Period',t1(TAU/D.rail[sel].n/3600)+' h')}${row('Spin furnaces',f0.furnaces.length)}${row('Chunks in the yard',f0.yard)}</table><p class="note">Double-click to go down to the works.</p>`}
+ else if(sel===D.sys.station.id){const f0=D.FR[fi(t)];h=`<h3>RING</h3><p class="k">the probe's station · ${f0.lit?'in sunlight':"in the giant's shadow"}</p><table class="drum">${row('Orbit radius',fmtL(D.rail[sel].radius))}${row('Period',t1(TAU/D.rail[sel].n/3600)+' h')}${row('Spin furnaces',f0.furnaces.length)}${row('Chunks in the yard',Number(f0.yard))}</table><p class="note">Double-click to go down to the works.</p>`}
  else if(sel==='GIANT'){const g=D.sys.giant;h=`<h3>The giant</h3><p class="k">seen from above its pole</p><table class="drum">${row('Radius',fmtL(g.radius))}${row('GM',g.GM.toExponential(4)+' m³/s²')}</table><p class="note">The dark band behind it is its shadow, the same cylinder the engine uses: anything inside is unlit, mirrors included.</p>`}
  else if(D.fids.includes(sel)||sel.startsWith('dish-')){const id=sel.replace('dish-','');h=`<h3>${esc(id)} and its dish</h3><p class="k">vacuum spin furnace at RING</p><table class="drum">${row('Dish','4 km film, radius '+G(D.sys.furnace.mirror_r)+' m')}${row('Disc thickness',D.sys.furnace.disc_thick+' m')}</table><p class="note">Layout here is a guess: the stream does not place the works. The foundry camera follows this furnace.</p>`}
- else if(sel==='yard'||sel==='slag'||sel==='ref'){const f0=D.FR[fi(t)];h=sel==='yard'?`<h3>Yard</h3><p class="k">${f0.yard} chunks waiting for a cradle</p><p class="note">The stream counts chunks here but not their mass.</p>`:sel==='slag'?`<h3>Slag heap</h3><p class="k">${G(f0.stock_g.slag)} g</p><p class="note">Hub slag scooped from the discs. Drawn as a ball at 3 t/m³ (a guess).</p>`:`<h3>Mond loops</h3><p class="k">carbonyl refining, 20 t batches</p><p class="note">Alloy in, nickel and iron out. A loop glows while a batch runs.</p>`}
+ else if(sel==='yard'||sel==='slag'||sel==='ref'){const f0=D.FR[fi(t)];h=sel==='yard'?`<h3>Yard</h3><p class="k">${Number(f0.yard)} chunks waiting for a cradle</p><p class="note">The stream counts chunks here but not their mass.</p>`:sel==='slag'?`<h3>Slag heap</h3><p class="k">${G(f0.stock_g.slag)} g</p><p class="note">Hub slag scooped from the discs. Drawn as a ball at 3 t/m³ (a guess).</p>`:`<h3>Mond loops</h3><p class="k">carbonyl refining, 20 t batches</p><p class="note">Alloy in, nickel and iron out. A loop glows while a batch runs.</p>`}
  else{el.hidden=true;return}
  h+=`<div style="margin-top:8px;text-align:right"><button type="button" data-close>Close</button></div>`;
  if(force||h!==lastInsp){el.innerHTML=h;lastInsp=h}el.hidden=false}
@@ -389,7 +394,7 @@ const STAGE={idle:'Cradle empty, waiting for a chunk from the yard.',spin:'Chunk
 let lastF='';
 function drawScope(){const t=T,f=furnaceAt(fsel,t);sx.setTransform(DPR,0,0,DPR,0,0);sx.fillStyle='#050607';sx.fillRect(0,0,SW,SH);
  const f0=D.FR[fi(t)];
- if(!f){sx.fillStyle='#55636c';sx.font='14px "IBM Plex Sans Condensed",sans-serif';sx.textAlign='center';sx.fillText(`${fsel} not built yet`,SW/2,SH/2);$('#osd').textContent='';$('#osd2').textContent='';return}
+ if(!f){$('#stage').textContent=`${fsel} is not built yet at this time.`;$('#fread').innerHTML='';$('#stageBar').style.width='0';lastF='';sx.fillStyle='#55636c';sx.font='14px "IBM Plex Sans Condensed",sans-serif';sx.textAlign='center';sx.fillText(`${fsel} not built yet`,SW/2,SH/2);$('#osd').textContent='';$('#osd2').textContent='';return}
  // the dish's light pours in from one side when it is on the disc
  const beam=f.focus*(f0.lit?1:0);if(beam>0){const g=sx.createLinearGradient(0,0,SW*.7,0);g.addColorStop(0,`rgba(255,226,160,${.22*beam})`);g.addColorStop(1,'rgba(255,226,160,0)');sx.fillStyle=g;sx.fillRect(0,0,SW,SH)}
  const ppm=Math.min(SW,SH)*.4/6.2;drawDisc(sx,SW/2,SH/2+6,ppm,fsel,f,t);
@@ -414,11 +419,11 @@ function renderLedger(){const f=D.FR[fi(T)],st=f.stock_g;
  const rows=[['Refined nickel',st.ni,'ni'],['Refined iron',st.fe],['Alloy waiting for the Mond loops',st.alloy_ni+st.alloy_fe],['Slag heap',st.slag],['In the spin furnaces',furn],['Chunks aboard drones',cargo],['Ice in drone tanks',prop],['Ice at RING',st.ice],['Cast into new plant',built]];
  const known=rows.reduce((a,r)=>a+r[1],0),rest=f.mass_g-known;
  const ok=D.FR.slice(0,fi(T)+1).every(x=>x.mass_g===D.FR[0].mass_g&&x.ni_g===D.FR[0].ni_g);
- const key=rows.map(r=>r[1]).join()+ok;if(key===lastLed)return;lastLed=key;
+ const key=rows.map(r=>r[1]).join()+ok+(T>=D.FR[D.FR.length-1].t);if(key===lastLed)return;lastLed=key;
  $('#ledger').innerHTML=rows.map(([k,v,c])=>`<tr><td>${esc(k)}</td><td class="${c||''}${prevVals[k]!==undefined&&prevVals[k]!==v?' chg':''}">${G(v)}</td></tr>`).join('')+
   `<tr><td>Elsewhere: rock in place, yard, exhaust</td><td>${G(rest)}</td></tr><tr class="sum"><td>All matter in play</td><td>${G(f.mass_g)}</td></tr>`;
  prevVals=Object.fromEntries(rows.map(r=>[r[0],r[1]]));
- const goal=300e6,k=clamp(st.ni/goal,0,1);$('#goal i').style.width=(k*100)+'%';$('#goal span').textContent=`${t1(st.ni/1e6)} of 300 t refined nickel banked`;
+ const won=lastEv(T,e=>e.kind==='target_reached'),niShown=won&&T>=D.FR[D.FR.length-1].t?Math.max(st.ni,Math.round(won.ni_t*1e6)):st.ni;const goal=300e6,k=clamp(niShown/goal,0,1);$('#goal i').style.width=(k*100)+'%';$('#goal span').textContent=`${t1(niShown/1e6)} of 300 t refined nickel banked`;
  $('#seal2').innerHTML=ok?`<span class="ok">Same nickel:</span> ${G(f.ni_g)} g of nickel in play, unchanged in every frame so far. The total mass has not moved by a gram either.`:`<span style="color:var(--warn)">The totals moved.</span> A frame's mass or nickel differs from the first frame.`}
 
 // ---------- dispatches ----------
@@ -427,8 +432,8 @@ let lastD='';
 function renderDispatch(){const tabs=D.replies.map(r=>`<button type="button" data-d="${r.rouse}" aria-pressed="${(dsel??curDispatch(T)?.rouse)===r.rouse}"${r.rouse*ROUSE_S>T?' disabled':''}>Day ${r.rouse+1}</button>`).join('');
  if(tabs!==$('#dtabs').dataset.h){$('#dtabs').innerHTML=tabs;$('#dtabs').dataset.h=tabs}
  $('#dcount').textContent=D.tape?`${D.replies.length} replies on the tape · seat ${Object.entries(D.tape.seats).map(([k,v])=>k+' is '+(v==='mind'?'a mind':'the '+v+' seat')).join(', ')}`:'';
- const r=dsel!=null?D.replies.find(x=>x.rouse===dsel):curDispatch(T);const key=(r?r.rouse:'-')+'|'+!!D.tape+'|'+$('#disp').dataset.raw;if(key===lastD)return;lastD=key;
- if(!D.tape){$('#disp').innerHTML='<p class="note" style="margin:0">No tape loaded with this stream, and the stream itself carries no replies. Load the tape (.json) beside it to read the seat\'s orders.</p>';return}
+ const r=dsel!=null?D.replies.find(x=>x.rouse===dsel):curDispatch(T);const key=D.label+'|'+(r?r.rouse:'-')+'|'+!!D.tape+'|'+$('#disp').dataset.raw;if(key===lastD)return;lastD=key;
+ if(!D.tape){$('#disp').innerHTML=D.mismatch?'<p class="note" style="margin:0">That tape is for a different seed or has no replies, so it was set aside.</p>':'<p class="note" style="margin:0">No tape loaded with this stream, and the stream itself carries no replies. Load the tape (.json) beside it to read the seat\'s orders.</p>';return}
  if(!r){$('#disp').innerHTML='<p class="note" style="margin:0">The first reply arrives at T+000:00.</p>';return}
  const o=r.orders,sum=D.tape.summaries&&r.rouse>0?D.tape.summaries[r.rouse-1]:null;
  const tasks=Object.entries(o.tasks||{}).map(([d,x])=>`<li>${esc(d)} → ${esc(x.do)}${x.rock?' '+esc(x.rock):''}${Object.entries(x).filter(([k])=>!['do','rock'].includes(k)).map(([k,v])=>` ${esc(k)}=${esc(v)}`).join('')}</li>`).join('');
@@ -462,7 +467,7 @@ function renderTTY(){const i=ei(T);if(i===lastTTY)return;lastTTY=i;const from=Ma
 $('#raw').addEventListener('click',()=>{rawTTY=!rawTTY;$('#raw').setAttribute('aria-pressed',rawTTY);lastTTY=-2});
 
 // ---------- header, seal, strip ----------
-function renderHeader(){const s=D.sys,e=D.END;$('#sub').textContent=`seed ${s.seed} · ${s.mode} to 300 t of refined nickel · rules ${s.rules}${e&&e.over?` · ${e.over.by==='target'?'target reached':'ended ('+esc(e.over.by)+')'} at T+${fmtT(e.over.t)}`:''}`;
+function renderHeader(){const s=D.sys,e=D.END;$('#sub').textContent=`seed ${s.seed} · ${s.mode} to 300 t of refined nickel · rules ${s.rules}${e&&e.over?` · ${e.over.by==='target'?'target reached':'ended ('+e.over.by+')'} at T+${fmtT(e.over.t)}`:''}`;
  const seal=$('#seal'),v=e&&e.verified,chain=D.tape&&D.tape.summaries?D.tape.summaries.map(x=>x.hash.slice(0,4)).join('›'):'';
  seal.className='seal'+(v?'':' bad');seal.innerHTML=`<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.5" fill="none" stroke="${v?'#79d3a3':'#ff8a6b'}" stroke-width="1.5"/>${v?'<path d="M6.5 11.5l3 3 6-7" fill="none" stroke="#79d3a3" stroke-width="2"/>':'<path d="M7 7l8 8M15 7l-8 8" stroke="#ff8a6b" stroke-width="2"/>'}</svg><span title="checked by the sn5 replay that cut this stream"><b>${v?'Tape verified':'Not verified'}</b>${chain?` · day hashes ${esc(chain)}`:''}${D.tape?` · final ${esc(D.tape.hash.slice(0,8))}`:''}</span>`}
 const strip=$('#strip'),stx=strip.getContext('2d');
@@ -479,7 +484,7 @@ $('#scrub').addEventListener('input',e=>{T=+e.target.value;dsel=null});
 $('#prevD').addEventListener('click',()=>{const r=[...D.replies].reverse().find(x=>x.rouse*ROUSE_S<T-60);T=r?r.rouse*ROUSE_S+1:0});
 $('#nextD').addEventListener('click',()=>{const r=D.replies.find(x=>x.rouse*ROUSE_S>T+1);if(r)T=r.rouse*ROUSE_S+1});
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;if(e.code==='Space'){e.preventDefault();$('#play').click()}if(e.key==='ArrowRight')T=Math.min(D.tmax,T+600);if(e.key==='ArrowLeft')T=Math.max(0,T-600)});
-$('#pick').addEventListener('change',e=>loadBundled(e.target.value).catch(err=>$('#sub').textContent='could not load: '+err.message));
+$('#pick').addEventListener('change',e=>{loop.err=0;return loadBundled(e.target.value).catch(err=>$('#sub').textContent='could not load: '+err.message)});
 $('#loadBtn').addEventListener('click',()=>$('#file').click());
 async function loadFiles(files){let s=null,t=null,name='';for(const f of files){const txt=await f.text();if(f.name.endsWith('.jsonl')){s=txt;name=f.name}else{try{const j=JSON.parse(txt);if(j.replies)t=j}catch(_){}}}
  if(!s){$('#sub').textContent='That was not a stream. Pick the .jsonl that sn5 stream printed.';return}try{start(ingest(s,t,name))}catch(err){$('#sub').textContent='Could not read it: '+err.message}}
@@ -490,11 +495,10 @@ const ro=new ResizeObserver(()=>{resize();lastF=''});ro.observe(plotEl);ro.obser
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let last=performance.now(),tick=0;
 function paint(force){draw();drawScope();if(force||tick%6===0){renderLedger();renderTTY();renderDispatch();buildFtabs();renderClock();subtitle();renderInspect();if(tick%60===0)buildViews()}}
-function loop(now){const dt=Math.min(.1,(now-last)/1e3);last=now;tick++;
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1e3);last=now;tick++;try{
  if(D){if(playing){T=Math.min(D.tmax,T+dt*warp);if(T>=D.tmax)playing=false}
   const f=D.FR[fi(T)],spinning=f.furnaces.some(x=>x.id===fsel&&x.stage!=='idle');if(spinning&&!reduce)spinA+=dt*.9;
-  paint(false)}
- requestAnimationFrame(loop)}
+  paint(false)}}catch(err){if(!loop.err){loop.err=1;$('#sub').textContent='The console hit a problem drawing this stream: '+err.message}}}
 (async()=>{try{const idx=await fetch('data/index.json').then(r=>r.json());$('#pick').innerHTML=idx.slice().reverse().map(x=>`<option value="${esc(x.id)}">Seed ${esc(x.seed)} · seat P is ${Object.values(x.seats)[0]==='mind'?'a mind':'the rule seat'}</option>`).join('');await loadBundled($('#pick').value);T=0}catch(err){$('#sub').textContent='Could not load the bundled streams ('+err.message+'). Load one with the button.'}requestAnimationFrame(loop)})();
 }
 </script>
