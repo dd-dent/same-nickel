@@ -40,6 +40,7 @@ def step(ship, rail, t, dt):
     if a_max <= 0.0:
         # Dry tank: no guidance, no thrust, just a ballistic coast.
         ax = ay = 0.0
+        ship.thrust_a = (0.0, 0.0)
         phase = COAST
         h = 0.5 * dt
         ship.vx += gsx * h
@@ -136,6 +137,7 @@ def step(ship, rail, t, dt):
         ax, ay, a, grams = ax * k, ay * k, a * k, ship.prop
     ship.prop -= grams
     ship.exhaust += grams
+    ship.thrust_a = (ax, ay)  # a view for spectators; not state, not hashed
     along = (ax - ffx) * ux + (ay - ffy) * uy
     if along > 0.2 * spare:
         phase = ACCEL

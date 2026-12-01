@@ -1,15 +1,56 @@
 """The spectator stream: evidence of the world, as JSON lines.
 
-One `system` header (everything that moves on rails, so a viewer can draw
-orbits itself), then `frame` lines at a fixed cadence (where the ships are,
-what each furnace is doing, the stockpiles) interleaved with `event` lines
-in time order. Built by replaying a tape, so it costs the server nothing
-and any tape can be watched after the fact.
+Line types, in time order after the header:
+
+- `system`   once: the giant, its shadow, every rail, rock pools, the works
+             layout at RING. A viewer draws orbits itself from rails.
+- `report`   at each rouse, per seat: the exact text the seat was shown.
+- `reply`    at each rouse, per seat: what it answered (register, parsed
+             orders, log, note, feedback, raw).
+- `plan`     when a ship departs and after each rouse for ships in flight:
+             a dry run of the guidance from the ship's current state, with
+             the flip time, the arrival time and the path every 120 s.
+- `event`    the world's evidence, with `moves: [[from, to, grams]]` on
+             anything that moves mass.
+- `frame`    at a fixed cadence: ships (position, velocity, thrust vector,
+             phase, cargo, ice), furnaces (stage, T, timers), stocks, and the
+             conservation totals.
+- `ledger`   hourly: every holder's pool in grams, plus ice skimmed, so a
+             viewer can fold it to the gram.
+- `rouse`    after each rouse: the recorded summary with its state hash.
+- `end`      whether the replay verified, and how the match ended.
+
+Built by replaying a tape, so it costs the server nothing and any tape can
+be watched after the fact. Nothing here is state: changing it needs no
+rules bump.
 """
 
-from . import RULES, cfg
+import copy
+
+from . import RULES, cfg, flight
+from .dialect import report
 from .match import Match
 from .world import World
+
+PLAN_EVERY = 120.0
+PLAN_MAX_H = 14.0
+
+
+def works_layout():
+    """Where the works sit around RING, in RING's local frame: metres along
+    the outward radial and along prograde. Presentational: the engine does
+    not use positions inside the station. New furnaces and loops extend the
+    pattern."""
+    return {
+        "frame": "RING local: [radial_out_m, prograde_m]",
+        "furnace": {"first": [8_000.0, 0.0], "step": [0.0, 10_000.0],
+                    "note": "each cradle sits at its mirror's focus; dish 4 km across"},
+        "refinery": {"first": [-3_000.0, -2_000.0], "step": [0.0, -2_000.0]},
+        "yard": [0.0, -3_000.0],
+        "slag_heap": [0.0, 3_000.0],
+        "skimmer": [-6_000.0, 0.0],
+        "dock": [0.0, 0.0],
+    }
 
 
 def system_header(world):
@@ -17,47 +58,123 @@ def system_header(world):
         "type": "system", "rules": RULES, "seed": world.seed, "mode": world.mode,
         "units": {"length": "m", "time": "s", "mass": "g (integers; *_t fields are tonnes for reading)"},
         "giant": {"GM": cfg.GM, "radius": cfg.R_GIANT}, "sun_dir": [1.0, 0.0],
+        "shadow": {"kind": "cylinder", "axis": [-1.0, 0.0], "radius": cfg.R_GIANT},
         "station": {"id": "RING", "rail": world.station.to_json()},
         "rocks": [r.to_json() for r in world.rocks.values()],
-        "furnace": {"mirror_r": cfg.MIRROR_R, "disc_thick": cfg.DISC_THICK},
+        "furnace": {"mirror_r": cfg.MIRROR_R, "disc_thick": cfg.DISC_THICK,
+                    "T_slag": cfg.T_SLAG, "T_metal": cfg.T_METAL, "T_harvest": cfg.HARVEST_T},
+        "works": works_layout(),
+        "rouse_h": cfg.ROUSE_H, "dt": cfg.DT,
     }
 
 
 def frame(world):
+    from .system import sunlit
     ships = []
     for s in world.ships.values():
         x, y = world.ship_pos(s)
-        ships.append({"id": s.id, "x": x, "y": y, "at": s.at, "to": s.dest, "phase": s.phase,
+        vx, vy = world.ship_vel(s)
+        ships.append({"id": s.id, "x": x, "y": y, "vx": vx, "vy": vy,
+                      "ax": s.thrust_a[0], "ay": s.thrust_a[1], "lit": sunlit(x, y),
+                      "at": s.at, "to": s.dest, "phase": s.phase, "route": s.route,
+                      "cruise": s.cruise, "task": s.task,
                       "cargo_g": s.cargo_mass, "prop_g": s.prop})
     furn = []
     for f in world.furnaces:
         temp, fs, fm = f.state()
-        furn.append({"id": f.id, "stage": f.stage, "T": temp, "focus": f.focus,
-                     "slag_g": f.slag, "metal_g": f.fe + f.ni,
-                     "molten": [fs, fm], "disc_r": f.disc_radius() if f.stage != "idle" else 0.0})
-    st = dict(world.stock)
+        furn.append({"id": f.id, "stage": f.stage, "chunk": f.chunk_id, "T": temp, "focus": f.focus,
+                     "slag_g": f.slag, "metal_g": f.fe + f.ni, "molten": [fs, fm],
+                     "disc_r": f.disc_radius() if f.stage != "idle" else 0.0,
+                     "timer_s": f.timer, "elapsed_s": f.elapsed, "start": f.start})
+    loops = [{"id": f"R{i + 1}", "busy": bool(r), "left_s": r["left"] if r else 0.0,
+              "alloy_g": (r["fe"] + r["ni"]) if r else 0} for i, r in enumerate(world.refineries)]
     return {"type": "frame", "t": world.t, "lit": world.lit, "ships": ships,
-            "furnaces": furn, "stock_g": st, "built_g": dict(world.stock_built),
+            "furnaces": furn, "refineries": loops, "builds": world.builds,
+            "stock_g": dict(world.stock), "built_g": dict(world.stock_built),
             "yard": len(world.yard), "mass_g": world.mass_total(), "ni_g": world.nickel_total()}
 
 
-def stream(tape, every_s=600.0):
+def plan(world, ship, t0):
+    """Dry-run the guidance on a copy of the ship. Pure view: the world is untouched."""
+    s = copy.copy(ship)
+    rail = world.body(s.dest)
+    t = t0
+    pts = [[t, s.x, s.y]]
+    seen, since, phase_was, t_flip = None, t, None, None
+    nxt = t + PLAN_EVERY
+    while t < t0 + PLAN_MAX_H * cfg.HOUR:
+        arrived, phase, d, v = flight.step(s, rail, t, cfg.DT)
+        t += cfg.DT
+        if arrived:
+            pts.append([t, s.x, s.y])
+            return {"type": "plan", "t": t0, "ship": ship.id, "to": ship.dest,
+                    "t_flip": t_flip, "t_arrive": t, "ice_g": ship.prop - s.prop,
+                    "route": s.route, "path": pts}
+        if phase != seen:
+            seen, since = phase, t
+        elif phase != phase_was and t - since >= cfg.PHASE_HOLD:
+            if phase == flight.DECEL and phase_was is not None and t_flip is None:
+                t_flip = since
+            phase_was = phase
+        if t >= nxt:
+            pts.append([t, s.x, s.y])
+            nxt += PLAN_EVERY
+    return {"type": "plan", "t": t0, "ship": ship.id, "to": ship.dest, "t_flip": t_flip,
+            "t_arrive": None, "ice_g": ship.prop - s.prop, "route": s.route, "path": pts}
+
+
+def stream(tape, every_s=600.0, ledger_s=3600.0):
     out = []
-    state = {"next": 0.0, "ev": 0}
+    st = {"next": 0.0, "ledger": 0.0, "ev": 0, "replan": False}
+
+    def flush_events(w):
+        planned = set()
+        for e in w.events[st["ev"]:]:
+            out.append({"type": "event", **e})
+            if e["kind"] == "depart" and e["ship"] in w.ships:
+                s = w.ships[e["ship"]]
+                if s.at is None:
+                    out.append(plan(w, s, e["t"]))
+                    planned.add(s.id)
+        st["ev"] = len(w.events)
+        return planned
 
     def observe(w):
-        if w.t >= state["next"]:
-            for e in w.events[state["ev"]:]:
-                out.append({"type": "event", **e})
-            state["ev"] = len(w.events)
+        planned = flush_events(w)
+        if st["replan"]:
+            st["replan"] = False
+            for s in w.ships.values():
+                if s.at is None and s.id not in planned:
+                    out.append(plan(w, s, w.t))
+        if w.t >= st["next"]:
             out.append(frame(w))
-            state["next"] = w.t + every_s
+            st["next"] = w.t + every_s
+        if w.t >= st["ledger"]:
+            out.append({"type": "ledger", "t": w.t, "holders": w.holders(),
+                        "ice_skimmed_g": w.ledger["ice_skimmed"], "mass_g": w.mass_total()})
+            st["ledger"] = w.t + ledger_s
 
-    m, problems = Match.replay(tape, observer=observe)
+    def on_rouse(m, replies):
+        w = m.world
+        flush_events(w)
+        if m.summaries:
+            out.append({"type": "rouse", "t": w.t, "rouse": m.rouse, **m.summaries[-1]})
+        for r in replies:
+            out.append({"type": "report", "t": w.t, "rouse": m.rouse, "seat": r["seat"],
+                        "text": report(w, r["seat"], m.notes.get(r["seat"]))})
+            o = r["orders"]
+            out.append({"type": "reply", "t": w.t, "rouse": m.rouse, "seat": r["seat"],
+                        "register": o.get("register"), "orders": {k: o.get(k) for k in
+                        ("tasks", "builds", "furnace")}, "log": o.get("log"),
+                        "note": o.get("note"), "feedback": o.get("feedback"), "raw": r["raw"]})
+        st["replan"] = True
+
+    m, problems = Match.replay(tape, observer=observe, on_rouse=on_rouse)
     if m is None:
         raise ValueError(problems)
-    for e in m.world.events[state["ev"]:]:
-        out.append({"type": "event", **e})
+    flush_events(m.world)
+    if m.summaries:
+        out.append({"type": "rouse", "t": m.world.t, "rouse": m.rouse, **m.summaries[-1]})
     out.insert(0, system_header(World(tape["seed"], tape["mode"])))
     out.append({"type": "end", "verified": not problems, "problems": problems, **m.status()})
     return out

@@ -49,3 +49,31 @@ def test_stream_frames_carry_exact_conservation(tmp_path):
     frames = [x for x in stream(tape, every_s=7200.0) if x["type"] == "frame"]
     assert len({f["mass_g"] for f in frames}) == 1
     assert len({f["ni_g"] for f in frames}) == 1
+
+
+def test_stream_is_self_contained_for_a_viewer(tmp_path):
+    import json
+    from pathlib import Path
+    tape = json.loads((Path(__file__).parents[1] / "tapes" / "02-seed2026-race-claude.json").read_text())
+    lines = stream(tape)
+    kinds = {x["type"] for x in lines}
+    assert {"system", "report", "reply", "plan", "event", "frame", "ledger", "rouse", "end"} <= kinds
+    assert lines[0]["works"]["furnace"]["first"]
+    reps = [x for x in lines if x["type"] == "reply"]
+    assert len(reps) == len(tape["replies"]) and reps[0]["raw"] == tape["replies"][0]["raw"]
+    rouses = [x for x in lines if x["type"] == "rouse"]
+    assert [r["hash"] for r in rouses] == [s["hash"] for s in tape["summaries"]]
+    f = next(x for x in lines if x["type"] == "frame" and any(s["at"] is None for s in x["ships"]))
+    s = next(s for s in f["ships"] if s["at"] is None)
+    assert "vx" in s and "ax" in s
+    # a plan from a departure predicts the real arrival to within a few minutes
+    arrivals = {}
+    for x in lines:
+        if x["type"] == "event" and x["kind"] == "arrive":
+            arrivals.setdefault(x["ship"], []).append(x["t"])
+    p = next(x for x in lines if x["type"] == "plan")
+    real = min(t for t in arrivals[p["ship"]] if t >= p["t"])
+    assert abs(p["t_arrive"] - real) <= 600.0
+    for led in (x for x in lines if x["type"] == "ledger"):
+        total = sum(sum(h.values()) for h in led["holders"].values())
+        assert total - led["ice_skimmed_g"] == led["mass_g"]

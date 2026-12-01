@@ -114,7 +114,7 @@ class Match:
                 "events": len(self.world.events)}
 
     @classmethod
-    def replay(cls, tape, observer=None):
+    def replay(cls, tape, observer=None, on_rouse=None):
         """Rebuild a match from a tape's parsed orders. Returns (match, problems)."""
         if tape.get("rules") != RULES:
             return None, [f"tape rules {tape.get('rules')} != engine {RULES}"]
@@ -129,6 +129,8 @@ class Match:
         for r in tape["replies"]:
             by_rouse.setdefault(r["rouse"], []).append(r)
         while not m.done and m.rouse in by_rouse:
+            if on_rouse:
+                on_rouse(m, by_rouse[m.rouse])
             for r in by_rouse[m.rouse]:
                 m.pending[r["seat"]] = (r["orders"], r["raw"])
             m._advance_replay()

@@ -61,6 +61,7 @@ class Ship:
         self.phase_seen = None
         self.route = 0.0  # +1 prograde, -1 retrograde when riding round the giant
         self.phase_since = 0.0
+        self.thrust_a = (0.0, 0.0)  # last commanded acceleration; a view, not in to_json
 
     @property
     def dry(self):
@@ -240,6 +241,7 @@ class World:
             arrived, phase, d, v = flight.step(ship, self.body(ship.dest), t, dt)
             if arrived:
                 ship.at, ship.phase = ship.dest, None
+                ship.thrust_a = (0.0, 0.0)
                 self.emit("arrive", ship=ship.id, at=ship.at,
                           hours=(t - ship.leg_start) / cfg.HOUR, prop_t=tonnes(ship.prop))
                 return
@@ -398,6 +400,21 @@ class World:
         if ship.at is None:
             return ship.x, ship.y
         return self.body(ship.at).pos(self.t)
+
+    def ship_vel(self, ship):
+        if ship.at is None:
+            return ship.vx, ship.vy
+        return self.body(ship.at).vel(self.t)
+
+    def holders(self):
+        """Every pool by holder, summed per holder: a ledger a viewer can fold."""
+        out = {}
+        for where, pool in self._holdings():
+            h = out.setdefault(where, {})
+            for k, v in pool.items():
+                if k in self.MASS_KEYS and v:
+                    h[k] = h.get(k, 0) + v
+        return {k: v for k, v in out.items() if v}
 
     def to_json(self):
         return {
