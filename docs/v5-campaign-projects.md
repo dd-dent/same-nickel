@@ -122,6 +122,7 @@ graph LR
   FURN -- heat --> REFORM
   REFORM -- CO make-up --> LOOP
   SIP -- H2, NH3 --> FUEL
+  SIP -. same physics .- HSIP[hive: skimming spitter]
 ```
 
 ## T1: rules 5.3
@@ -241,6 +242,21 @@ graph LR
 → **Shows:** a long ellipse dipping behind the giant's limb every 6.6 h, a plasma sheath on each pass, and a tanker coming home frosted.
 {branch_end:SIP}
 
+### The hive sips too: the skimming spitter
+
+> "inexplicable flashes on darkside. also sounds of someone blowing raspberries. sending probe for closer look"
+> (Ambi, 2026-12-01)
+
+{branch:HIVE_SIP|a late hive option, never the default}
+→ **The idea:** ants dive to the cloud tops, scoop NH₃, CH₄ and hydrogen, and spit pellets to make up the drag. Every pass is a reentry flare plus a hot burn. It's the hive's loudest act, and possibly the probe's first sighting of anything alive.
+→ **One correction from the physics.** The gas arrives at about 18.8 km/s relative and pellets leave at 3 km/s, so cancelling the drag of 1 kg scooped takes **about 6.3 kg of pellets thrown**. If the pellets are the scooped volatiles frozen on the climb out, every pass loses more than it gains. So divers carry **rock pellets down** (slag and iron, the hive's own waste) and bring **volatiles home**. The sip is a trade: about 6 t of slag for each tonne of volatiles. That's no free lunch, but it's worth it to a hive whose ice the probe's skimmer is draining.
+→ **Getting there is the hard part.** Dropping periapsis to the cloud tops from a rock at 92 Mm takes about 2.4 km/s, and from RING's radius about 2.9 km/s. Coming home takes the same again. A round trip is 4.8–5.8 km/s, a mass ratio of **4.9–6.9** at 3 km/s. 2a cohorts carry at most 1.5× their dry mass in pellets, which buys about 2.75 km/s. That reaches the giant but can't get back. So diving needs a **diver load** of about 5–8× dry mass, a hive choice that only a fat, slag-rich nest can afford. That's why it's late and never the default.
+→ **Thrust is spread over the orbit.** At 0.01 g, a cohort makes up about 2.3 km/s per 5.9–6.6 h orbit. Drag only bites at periapsis, so the burn can happen anywhere on the loop. Pellets cap the sip at roughly **a tenth of the cohort's mass per pass** ⚑, which puts a 100 t cohort at about 10 t per pass.
+→ **The signature.** Scooping 10 t in a 200 s pass deposits about **10 GW** at the intake, most of it into a plasma sheath. Against the giant's night side, that is a **flash that every sensor with a line of sight sees**: the inexplicable flash. The spitting afterwards is a 1.6 MW-class waste-heat burn, the raspberry. A probe that has never seen an ant sees *something* dive into the giant every six hours and come back.
+→ **Losses.** Some ants burn up on every pass ⚑ (a few % of the cohort, more on a deep pass). The giant keeps their grams, and the ledger counts them the way it counts a lost drone. A pass that goes too deep loses the cohort.
+→ **Rules:** gated with the hive under a later ruleset (after 2c), behind a hive weight like `{state:weighted|forage M-07[0.7]|dive[0.3]|}`. It reuses `flight.crawl_step` and the probe's SIP numbers, so the two animals' sips are the same physics at different scales.
+{branch_end:HIVE_SIP}
+
 ## T4: later, the campaign's far end
 
 {branch:LATE|each of these is a campaign, not a build}
@@ -278,6 +294,7 @@ Each of these is allowed. The first seat to find one gets credited in the devlog
 - **Time cooling to the shadow.** Seats already start melts at dawn. Starting the cool at dusk is the same trick run backwards.
 - **Use the mirror as a weapon** (after C3 opens). The physics limits it: a 4 km mirror's spot is 2 × distance × 4.9×10⁻⁴, about 1 km wide at 1 Mm, which is about 200 W/m². That is a weapon only at close range. The Kzinti lesson applies to torches, not mirrors.
 - **Decoy the hive with a tug** that reads like a big spitter cohort (call 3).
+- **Watch the hive's dives** and learn where NEST is from where the divers climb back to. The flash is in line of sight, and so is the return burn.
 - **Fly the sip retrograde** for fun: it meets the gas at about 39 km/s instead of 19. Legal, and fatal. The console will show why.
 - **Starve the hive's ice** by skimming hard near NEST. Ice is contested under C2.
 
