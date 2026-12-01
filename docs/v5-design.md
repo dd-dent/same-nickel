@@ -35,7 +35,7 @@ And: ⟪ gofor int grams ⟫. All mass is integer grams.
 → Melting points: slag 1,500 K, metal 1,800 K, each with latent heat. Held molten for 0.5 h, the metal settles to the rim (`disc_formed`).
 → Cooled to between the two melting points, the rim freezes while the hub is still liquid, and the slag is scooped (`slag_scooped`). Cooled to 1,100 K, the rim is cut (`nickel_harvested`).
 → In shadow the mirror is dark and the melt radiates. A disc caught by dusk before it settles can freeze (`froze`) and has to be cooked again. `furnace → start[dawn]` waits for sunrise.
-→ ⚑ Mirror radius 2 km (a 4 km thin film, about 150 MW at 9.5 AU). At this distance a 120 m mirror would take weeks per melt. Either the mirrors are huge or the system moves sunward. I chose huge mirrors because it keeps Saturn. It is a design lever, and flagged as one.
+→ ⚑ Mirror radius 2 km (a 4 km thin film, about 150 MW at 9.5 AU). At this distance a 120 m mirror would take weeks per melt. Either the mirrors are huge or the system moves sunward. I chose huge mirrors because it keeps Saturn. Ambi, 2026-12-01: ⟪ keep ⟫.
 → Model caveats: the disc has one bulk temperature, so "rim frozen, hub liquid" is a state machine keyed on the two melting points, not a computed gradient. Spin-up energy ignores the sphere-to-disc change in inertia (it is about 100 s either way).
 → A 400 t chunk takes about 1.5 to 3.5 h to melt, depending on where the shadow falls. A full cycle is about 9 to 11 h.
 {branch_end:FURNACE}
@@ -87,4 +87,5 @@ And: ⟪ gofor int grams ⟫. All mass is integer grams.
 - **Bets and Brier.** Not yet. `log`, `note`, register and `{branch:F}` are recorded.
 - **A clock.** Rouses advance when every seat has replied. A real-time cadence belongs in the server.
 - **Report digest plus queries,** once the field outgrows one prompt.
-- **The page** (Ambi's call 4). The stream is shaped for a static viewer: orbits from rails, ships from frames, discs from furnace frames, a scrub bar with logs as subtitles.
+- **Iron sinks.** Each chunk leaves about ten times as much iron as nickel. Ambi: ⟪ everything that feasibly can, including making new probes. maybe ant barter if ants and probe make peace. or just let it pile up. space is big. ⟫ So: iron-heavy builds, a probe that builds probes, and barter if the hive and the probe ever make peace. Letting it pile up stays legal.
+- **The page** (Ambi's call 4). Ambi: ⟪ a blend. observatory nailed the furnace ⟫. That means a blended viewer that takes the observatory prototype's furnace view and feeds it from `sn5 stream`. The stream is shaped for a static viewer: orbits from rails, ships from frames, discs from furnace frames, a scrub bar with logs as subtitles.
