@@ -1,0 +1,1771 @@
+{
+ "game": "Same Nickel",
+ "v": 3,
+ "mode": "deathmatch",
+ "seed": 699673,
+ "rules": {
+  "rouse_hours": 24,
+  "target_t": 1800,
+  "max_hours": 480
+ },
+ "seats": {
+  "P": "complex",
+  "A": "default"
+ },
+ "rouses": [
+  {
+   "rouse": 1,
+   "hour": 0,
+   "P": {
+    "state": "{state:intensity|calm_opening|0.3|vigilance|0.5|}",
+    "log": "→ h000 · bank 80 · 0 contacts · 5846t field · nearest M-01 d3.7, M-03 d5.7 ← west cluster close to RING · eastern rocks likely toward their home\n→ rig 5/h · 1 furnace <=5/h ~4/h avg ← 1 rig ≈ 1 furnace · more rigs need more furnace\n→ M-01 trip 9h/20t → 1 drone ≈2.2/h → 2 drones ≈4.4/h ≈ rig output ← 2 drones per rig enough\n↠ R5 → M-01 · D1,D2 → M-01 · D3,D4 → M-03 ahead of 2nd rig | &pattern:twin_west_mines|rig→pile→2 drones→RING→furnace|\n↠ build rig@M-03 first · then furnace · then lancer | &pattern:eco_then_teeth|30t→40t→30t|\n↠ fallback[M-01,M-03] · flee · hold ← no contact yet · avoid early fights",
+    "note": "&status:R5|→M-01 eta ~h006|anchor→cut ~h009| → check cutting by h024\n&status:rig2|queued@M-03|bank 80→50| → check paid · in transit\n&status:bet|M-01 <=175 p0.7| → grade vs pile math\n&status:contacts|0@h000| → first sighting · direction · count\nD3,D4 @M-03 → wait for rig2 ← stall if rig2 late\nfurnace2 → after rig2 ← bank >=40\nlancer → escort[1] once contact ← fire on M-01/M-03\neast rocks M-05+ → skip till lancers ← probably their side",
+    "bet": {
+     "metric": "rock:M-01",
+     "op": "<=",
+     "value": 175,
+     "p": 0.7
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D1",
+       "do": "haul",
+       "at": "M-01"
+      },
+      {
+       "unit": "D2",
+       "do": "haul",
+       "at": "M-01"
+      },
+      {
+       "unit": "D3",
+       "do": "haul",
+       "at": "M-03"
+      },
+      {
+       "unit": "D4",
+       "do": "haul",
+       "at": "M-03"
+      },
+      {
+       "unit": "R5",
+       "do": "anchor",
+       "at": "M-01"
+      }
+     ],
+     "policy": {
+      "roe": "hold",
+      "escort": 0,
+      "reserve": 0,
+      "onFire": "flee",
+      "fallback": [
+       "M-01",
+       "M-03"
+      ]
+     },
+     "build": [
+      {
+       "kind": "rig",
+       "at": "M-03"
+      },
+      {
+       "kind": "furnace",
+       "then": null
+      },
+      {
+       "kind": "lancer",
+       "then": {
+        "do": "escort"
+       }
+      }
+     ]
+    },
+    "feedback": "Some things that weren't clear: (1) Does \"rig cuts 5/h\" take ore off the rock's true t-left the moment it's cut, or only once a drone hauls it away? That changes how rock bets should be graded. (2) When a drone waits at a rock whose rig hasn't arrived yet, does it hold a spot in the escort count for that rock? (3) It isn't stated whether a build that's already paid for can be cancelled by a later \"build →\" line, or whether only unpaid items get replaced. (4) It would help to know which direction the enemy home is in, or to have a short bit of lore about it, because right now opening lanes are a guess. (5) Getting a h000 tape adds nothing, so maybe say the tape only becomes useful from rouse 2 onward.",
+    "raw": "{state:intensity|calm_opening|0.3|vigilance|0.5|}\n{branch:L|log}\n→ h000 · bank 80 · 0 contacts · 5846t field · nearest M-01 d3.7, M-03 d5.7 ← west cluster close to RING · eastern rocks likely toward their home\n→ rig 5/h · 1 furnace ≤5/h ~4/h avg ← 1 rig ≈ 1 furnace · more rigs need more furnace\n→ M-01 trip 9h/20t → 1 drone ≈2.2/h → 2 drones ≈4.4/h ≈ rig output ← 2 drones per rig enough\n↠ R5 → M-01 · D1,D2 → M-01 · D3,D4 → M-03 ahead of 2nd rig | &pattern:twin_west_mines|rig→pile→2 drones→RING→furnace|\n↠ build rig@M-03 first · then furnace · then lancer | &pattern:eco_then_teeth|30t→40t→30t|\n↠ fallback[M-01,M-03] · flee · hold ← no contact yet · avoid early fights\n{branch_end:L}\n{branch:N|note}\n&status:R5|→M-01 eta ~h006|anchor→cut ~h009| → check cutting by h024\n&status:rig2|queued@M-03|bank 80→50| → check paid · in transit\n&status:bet|M-01 <=175 p0.7| → grade vs pile math\n&status:contacts|0@h000| → first sighting · direction · count\nD3,D4 @M-03 → wait for rig2 ← stall if rig2 late\nfurnace2 → after rig2 ← bank ≥40\nlancer → escort[1] once contact ← fire on M-01/M-03\neast rocks M-05+ → skip till lancers ← probably their side\n{branch_end:N}\n{branch:O|orders}\nD1,D2 → haul M-01\nD3,D4 → haul M-03\nR5 → anchor M-01\nbuild → rig@M-03, furnace, lancer→escort\npolicy → escort[0] fallback[M-01,M-03] reserve[0] on_fire[flee] roe[hold]\n{branch_end:O}\n{branch:B|bet} rock:M-01 <= 175 p0.7 {branch_end:B}\n{branch:F|feedback} Some things that weren't clear: (1) Does \"rig cuts 5/h\" take ore off the rock's true t-left the moment it's cut, or only once a drone hauls it away? That changes how rock bets should be graded. (2) When a drone waits at a rock whose rig hasn't arrived yet, does it hold a spot in the escort count for that rock? (3) It isn't stated whether a build that's already paid for can be cancelled by a later \"build →\" line, or whether only unpaid items get replaced. (4) It would help to know which direction the enemy home is in, or to have a short bit of lore about it, because right now opening lanes are a guess. (5) Getting a h000 tape adds nothing, so maybe say the tape only becomes useful from rouse 2 onward.{branch_end:F}"
+   },
+   "A": {
+    "state": "{state:intensity|alarm[0]|forage[0.9]|}",
+    "log": "→ 12 workers idle @NEST, 0 bore, 0 bank ← nothing eaten, nothing hatches\n→ nearest rocks M-20 M-19 M-18 M-17 d4.5-5.4 trip 14-16h ← best ni/h/worker 0.16-0.19\n→ RING d26 enemy home, no contacts ← deathmatch win needs their hull 0\n↠ put all workers on the 2 nearest rocks, bore 24 worker-hours each | &pattern:bore-near|workers→M-20,M-19→bud→carry→NEST→brood|\n↠ 4 soldiers guard NEST, roe hold ← no threat seen, keep the scent fresh | &pattern:home-guard|soldiers→NEST|\n↠ brood stays worker-heavy early ← more carriers compound the flow | &pattern:compound|nickel→brood worker→forage|",
+    "note": "&status:bank|0| → check next rouse\n&status:bore|M-20 M-19| → check next rouse for bud\nM-20 @NEST-side → hold 6 workers ← bud not yet formed\nM-19 @NEST-side → hold 6 workers ← bud not yet formed\nRING @d26 → scout later with soldiers ← workers and brood first",
+    "bet": {
+     "metric": "rock:M-01",
+     "op": "<=",
+     "value": 201,
+     "p": 0.7
+    },
+    "orders": {
+     "roe": "hold",
+     "forage": {
+      "M-20": 0.5,
+      "M-19": 0.5
+     },
+     "guard": {
+      "NEST": 1
+     },
+     "split": {
+      "worker": 0.6,
+      "soldier": 0.1,
+      "bank": 0.3
+     },
+     "alarm": 0
+    },
+    "feedback": "The reply format was clear. It would help if the report listed how many worker-hours a bore needs per rock, and showed the soldier count at each site. The bet on a rock's true tonnage had no baseline to judge from, since rocks never refill and no one is mining M-01.",
+    "raw": "{state:intensity|alarm[0]|forage[0.9]|}\n{branch:L|log}\n→ 12 workers idle @NEST, 0 bore, 0 bank ← nothing eaten, nothing hatches\n→ nearest rocks M-20 M-19 M-18 M-17 d4.5-5.4 trip 14-16h ← best ni/h/worker 0.16-0.19\n→ RING d26 enemy home, no contacts ← deathmatch win needs their hull 0\n↠ put all workers on the 2 nearest rocks, bore 24 worker-hours each | &pattern:bore-near|workers→M-20,M-19→bud→carry→NEST→brood|\n↠ 4 soldiers guard NEST, roe hold ← no threat seen, keep the scent fresh | &pattern:home-guard|soldiers→NEST|\n↠ brood stays worker-heavy early ← more carriers compound the flow | &pattern:compound|nickel→brood worker→forage|\n{branch_end:L}\n{branch:N|note}\n&status:bank|0| → check next rouse\n&status:bore|M-20 M-19| → check next rouse for bud\nM-20 @NEST-side → hold 6 workers ← bud not yet formed\nM-19 @NEST-side → hold 6 workers ← bud not yet formed\nRING @d26 → scout later with soldiers ← workers and brood first\n{branch_end:N}\n{branch:O|orders}\n{state:weighted|forage M-20[0.5]|forage M-19[0.5]|}\n{state:weighted|guard NEST[1]|}\n{state:weighted|brood worker[0.6]|brood soldier[0.1]|bank[0.3]|}\n{state:intensity|alarm[0]|} roe[hold]\n{branch_end:O}\n{branch:B|bet} rock:M-01 <= 201 p0.7 {branch_end:B}\n{branch:F|feedback} The reply format was clear. It would help if the report listed how many worker-hours a bore needs per rock, and showed the soldier count at each site. The bet on a rock's true tonnage had no baseline to judge from, since rocks never refill and no one is mining M-01. {branch_end:F}"
+   }
+  },
+  {
+   "rouse": 2,
+   "hour": 24,
+   "P": {
+    "state": "{state:intensity|calm[0.3]|econ-focus[0.8]|threat[0.15]|}",
+    "log": "→ R5 cutting @M-01 · R6 cutting @M-03 ← both rigs live · rig chain ok\n→ bet M-01 <=175 HIT · 157@h024 ← cut rate 5/h holds\n→ ore@RING 0 · furnaces 2 · ~8/h avg ← furnaces starved · haul is the bottleneck\n→ haul rate: M-01 2×20t/9h ≈4.4/h vs cut 5/h · M-03 2×20t/13h ≈3.1/h vs cut 5/h ← piles grow · M-03 pile hits cap 60 ~h050\n→ bank 20 · drone 20t ← buildable now, reserve 0\n→ M-01 157t ÷ 5/h ≈ 31h ← spent ~h055 · next rig needs a rock before then\n→ lancer paid · ready h030 · escort[0] ← lancer would sit idle\n→ contacts 0 · survey h000 only ← east still unknown\n↠ build → drone→M-03 · drone→M-01 · rig@M-02 | &pattern:haul-match-cut|drones >= cut rate per rock|\n↠ escort[0]→escort[2] | &pattern:lancer-ready|h030 → escort the busiest rock|\n↠ fallback add M-02 | &pattern:rock-rollover|M-01 spent → M-02|",
+    "note": "&status:drone5|queued→M-03|bank 20→0|ready ~h030| → check hauling M-03\n&status:drone6|queued→M-01|bank >=20 ~h027| → check paid\n&status:rig3|queued@M-02|30t| → paid by ~h040 · in transit · anchored before h055\n&status:M-01|157@h024|~37@h048| → bet grade · plan rig move\n&status:M-03 pile|5@h024|cap 60 ~h050 if 2 drones| → pile < 40 with drone5\n&status:lancer|ready h030|escort[2]| → where posted\n&status:contacts|0| → first sighting · direction · count\n&status:dark|h036–h040| → ore pools at RING · fine\nM-01 spent ~h055 → D1,D2 → fallback M-02 ← rig3 anchored\nlancer2 → after rig3 ← income >= 8/h\nfurnace3 → skip ← haul < 10/h\neast rocks M-05+ → skip till 2 lancers ← probably their side",
+    "bet": {
+     "metric": "rock:M-01",
+     "op": "<=",
+     "value": 40,
+     "p": 0.8
+    },
+    "orders": {
+     "assign": [],
+     "policy": {
+      "roe": "hold",
+      "escort": 2,
+      "reserve": 0,
+      "onFire": "flee",
+      "fallback": [
+       "M-01",
+       "M-03",
+       "M-02"
+      ]
+     },
+     "build": [
+      {
+       "kind": "drone",
+       "then": {
+        "do": "haul",
+        "at": "M-03"
+       }
+      },
+      {
+       "kind": "drone",
+       "then": {
+        "do": "haul",
+        "at": "M-01"
+       }
+      },
+      {
+       "kind": "rig",
+       "at": "M-02"
+      }
+     ]
+    },
+    "feedback": "The h016 event says \"queue stalled ← lancer needs bank >= 30\", but the queue status now shows \"lancer paid ready h030\" and no event records the payment. A \"lancer paid hNNN\" event would help. It's also unclear whether a lancer ordered on \"escort\" sits idle or goes home while escort[0] is set. Ore math checks out: 20+20+15 in drones = 55.",
+    "raw": "{state:intensity|calm[0.3]|econ-focus[0.8]|threat[0.15]|}\n{branch:L|log}\n→ R5 cutting @M-01 · R6 cutting @M-03 ← both rigs live · rig chain ok\n→ bet M-01 <=175 HIT · 157@h024 ← cut rate 5/h holds\n→ ore@RING 0 · furnaces 2 · ~8/h avg ← furnaces starved · haul is the bottleneck\n→ haul rate: M-01 2×20t/9h ≈4.4/h vs cut 5/h · M-03 2×20t/13h ≈3.1/h vs cut 5/h ← piles grow · M-03 pile hits cap 60 ~h050\n→ bank 20 · drone 20t ← buildable now, reserve 0\n→ M-01 157t ÷ 5/h ≈ 31h ← spent ~h055 · next rig needs a rock before then\n→ lancer paid · ready h030 · escort[0] ← lancer would sit idle\n→ contacts 0 · survey h000 only ← east still unknown\n↠ build → drone→M-03 · drone→M-01 · rig@M-02 | &pattern:haul-match-cut|drones ≥ cut rate per rock|\n↠ escort[0]→escort[2] | &pattern:lancer-ready|h030 → escort the busiest rock|\n↠ fallback add M-02 | &pattern:rock-rollover|M-01 spent → M-02|\n{branch_end:L}\n{branch:N|note}\n&status:drone5|queued→M-03|bank 20→0|ready ~h030| → check hauling M-03\n&status:drone6|queued→M-01|bank ≥20 ~h027| → check paid\n&status:rig3|queued@M-02|30t| → paid by ~h040 · in transit · anchored before h055\n&status:M-01|157@h024|~37@h048| → bet grade · plan rig move\n&status:M-03 pile|5@h024|cap 60 ~h050 if 2 drones| → pile < 40 with drone5\n&status:lancer|ready h030|escort[2]| → where posted\n&status:contacts|0| → first sighting · direction · count\n&status:dark|h036–h040| → ore pools at RING · fine\nM-01 spent ~h055 → D1,D2 → fallback M-02 ← rig3 anchored\nlancer2 → after rig3 ← income ≥ 8/h\nfurnace3 → skip ← haul < 10/h\neast rocks M-05+ → skip till 2 lancers ← probably their side\n{branch_end:N}\n{branch:O|orders}\nbuild → drone→haul M-03, drone→haul M-01, rig@M-02\npolicy → escort[2] fallback[M-01,M-03,M-02] reserve[0] on_fire[flee] roe[hold]\n{branch_end:O}\n{branch:B|bet} rock:M-01 <= 40 p0.8 {branch_end:B}\n{branch:F|feedback} The h016 event says \"queue stalled ← lancer needs bank ≥ 30\", but the queue status now shows \"lancer paid ready h030\" and no event records the payment. A \"lancer paid hNNN\" event would help. It's also unclear whether a lancer ordered on \"escort\" sits idle or goes home while escort[0] is set. Ore math checks out: 20+20+15 in drones = 55. {branch_end:F}"
+   },
+   "A": {
+    "state": "{state:intensity|alarm[0]|}",
+    "log": "→ bank 14 | eaten 46.8 | brood spend 55 | bodies 27 ← bank is the only win count, brood is the means\n→ M-19 M-20 buds yielding since h009/h010 | trips 14-16h | 0.16-0.19 ni/h/worker ← best rocks in reach, nearest to NEST\n→ M-17 M-18 d5 | 275-312 ni | unbored ← next rocks, 24 worker-hours bore each\n→ RING d26 | no contact | none in sense ← enemy home unscouted, hull 0 is the win\n→ bet rock:M-01 HIT | brier 0.090 ← calibrated, keep p honest\n↠ keep forage on the two buds | &pattern:bud-first|M-19+M-20→NEST|\n↠ lift bank share over later rouses, brood worker front-loaded now | &pattern:grow-then-bank|brood→workers→bank|\n↠ add soldiers later for RING scout | &pattern:scout-late|guard RING after workers settle|",
+    "note": "&status:bank|14| → check next rouse\n&status:units|27| → check next rouse\n&status:contacts|0| → check next rouse\nM-19 @d4.9 → hold 12 workers ← bud yielding\nM-20 @d4.5 → hold 11 workers ← bud yielding\nM-17 @d5.4 → bore next ← buds thin out\nRING @d26 → scout with soldiers ← workers and brood settled",
+    "bet": {
+     "metric": "units",
+     "op": ">=",
+     "value": 27,
+     "p": 0.8
+    },
+    "orders": {
+     "roe": "hold",
+     "forage": {
+      "M-20": 0.5,
+      "M-19": 0.5
+     },
+     "guard": {
+      "NEST": 1
+     },
+     "split": {
+      "worker": 0.6,
+      "soldier": 0.1,
+      "bank": 0.3
+     },
+     "alarm": 0
+    },
+    "feedback": "Legend is dense but learnable. The report lists the buds as yielding, yet the note says not yet formed, which was confusing. Pool numbers and spend-versus-eaten accounting could be shown more plainly. I did not use the tape tool this rouse.",
+    "raw": "{state:intensity|alarm[0]|}\n\n{branch:L|log}\n→ bank 14 | eaten 46.8 | brood spend 55 | bodies 27 ← bank is the only win count, brood is the means\n→ M-19 M-20 buds yielding since h009/h010 | trips 14-16h | 0.16-0.19 ni/h/worker ← best rocks in reach, nearest to NEST\n→ M-17 M-18 d5 | 275-312 ni | unbored ← next rocks, 24 worker-hours bore each\n→ RING d26 | no contact | none in sense ← enemy home unscouted, hull 0 is the win\n→ bet rock:M-01 HIT | brier 0.090 ← calibrated, keep p honest\n↠ keep forage on the two buds | &pattern:bud-first|M-19+M-20→NEST|\n↠ lift bank share over later rouses, brood worker front-loaded now | &pattern:grow-then-bank|brood→workers→bank|\n↠ add soldiers later for RING scout | &pattern:scout-late|guard RING after workers settle|\n{branch_end:L}\n\n{branch:N|note}\n&status:bank|14| → check next rouse\n&status:units|27| → check next rouse\n&status:contacts|0| → check next rouse\nM-19 @d4.9 → hold 12 workers ← bud yielding\nM-20 @d4.5 → hold 11 workers ← bud yielding\nM-17 @d5.4 → bore next ← buds thin out\nRING @d26 → scout with soldiers ← workers and brood settled\n{branch_end:N}\n\n{branch:O|orders}\n{state:weighted|forage M-20[0.5]|forage M-19[0.5]|}\n{state:weighted|guard NEST[1]|}\n{state:weighted|brood worker[0.6]|brood soldier[0.1]|bank[0.3]|}\n{state:intensity|alarm[0]|} roe[hold]\n{branch_end:O}\n\n{branch:B|bet} units >= 27 p0.8 {branch_end:B}\n\n{branch:F|feedback} Legend is dense but learnable. The report lists the buds as yielding, yet the note says not yet formed, which was confusing. Pool numbers and spend-versus-eaten accounting could be shown more plainly. I did not use the tape tool this rouse. {branch_end:F}"
+   }
+  },
+  {
+   "rouse": 3,
+   "hour": 48,
+   "P": {
+    "state": "{state:intensity|calm|0.3|alert|0.4|}",
+    "log": "→ M-01 37@h048 · cuts 5/h · pile 20 ← spent ~h055 · ~57t left incl pile\n→ M-03 104@h048 · pile 40 · 3 haulers ← spent ~h069\n→ R10 → M-02 eta h057 · anchors till h060 · cuts from h060 ← only rig left after h069\n→ rigs = income cap · 5/h each ← after h069: 1 rig = 5/h < 2 furnaces 10/h\n→ ore home 220/24h ≈ 9/h ← lancer2 condition >= 8/h met\n→ contacts 0 · survey h000 only ← their home still unknown · east guess unchanged\n↠ fallback → M-02 first ← M-01 haulers go to the new rock · M-03 doesn't get crowded\n↠ build → rig@M-04 · lancer · drone | &pattern:rig_chain|M-01 spent→M-02 cutting h060→M-04 cutting ~h068|\n↠ bank 130 → ~50 after 3 builds ← reserve 0 ok · no contacts",
+    "note": "&status:M-01|37@h048|spent ~h055| → D1,D2,D9 moved to M-02 by fallback?\n&status:M-03|104@h048|spent ~h069| → D3,D4,D8 fallback → M-02 or M-04\n&status:R10|eta M-02 h057|cutting h060| → anchored · pile growing\n&status:rig@M-04|queued|30t|built ~h054|anchored ~h068| → in transit · eta\n&status:lancer2|queued|30t|built ~h062| → posted where · escort split\n&status:drone10|queued→M-02|20t|built ~h068| → hauling\n&status:income|~9/h|drops to 5/h after h069 till M-04 cuts| → bank vs bet 200\n&status:contacts|0| → first sighting · direction · count\n&status:dark|h056–h060| → ore piles up at RING · fine\n&status:bet|bank >= 200 p0.65| → grade\nM-02 → 4 drones ← trip 15h · 5/h to drain\nM-04 → 4 drones ← trip 17h · needs 2 more drones once rig cuts\neast M-05+ → skip ← need 2 lancers + contact picture\nfurnace3 → skip ← rigs < 3 cutting\nprobe east → 1 lancer hold M-06 ← 2 lancers up · bank >= 100",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 200,
+     "p": 0.65
+    },
+    "orders": {
+     "assign": [],
+     "policy": {
+      "roe": "hold",
+      "escort": 2,
+      "reserve": 0,
+      "onFire": "flee",
+      "fallback": [
+       "M-02",
+       "M-03",
+       "M-04"
+      ]
+     },
+     "build": [
+      {
+       "kind": "rig",
+       "at": "M-04"
+      },
+      {
+       "kind": "lancer",
+       "then": {
+        "do": "escort"
+       }
+      },
+      {
+       "kind": "drone",
+       "then": {
+        "do": "haul",
+        "at": "M-02"
+       }
+      }
+     ]
+    },
+    "feedback": "It's unclear whether a rock whose rig is still on the way counts as having a \"live rig\" for fallback. I'm counting on M-02 qualifying once R10 has been ordered there. Could the report also say how far a moving rig has got, and give a flag for when M-01 runs out, so I don't have to work out cut rates by hand? Bodies says 8 while units lists 8 entries including R10. Please confirm that rigs count as mobile bodies for the units bet.",
+    "raw": "{state:intensity|calm|0.3|alert|0.4|}\n{branch:L|log}\n→ M-01 37@h048 · cuts 5/h · pile 20 ← spent ~h055 · ~57t left incl pile\n→ M-03 104@h048 · pile 40 · 3 haulers ← spent ~h069\n→ R10 → M-02 eta h057 · anchors till h060 · cuts from h060 ← only rig left after h069\n→ rigs = income cap · 5/h each ← after h069: 1 rig = 5/h < 2 furnaces 10/h\n→ ore home 220/24h ≈ 9/h ← lancer2 condition >= 8/h met\n→ contacts 0 · survey h000 only ← their home still unknown · east guess unchanged\n↠ fallback → M-02 first ← M-01 haulers go to the new rock · M-03 doesn't get crowded\n↠ build → rig@M-04 · lancer · drone | &pattern:rig_chain|M-01 spent→M-02 cutting h060→M-04 cutting ~h068|\n↠ bank 130 → ~50 after 3 builds ← reserve 0 ok · no contacts\n{branch_end:L}\n{branch:N|note}\n&status:M-01|37@h048|spent ~h055| → D1,D2,D9 moved to M-02 by fallback?\n&status:M-03|104@h048|spent ~h069| → D3,D4,D8 fallback → M-02 or M-04\n&status:R10|eta M-02 h057|cutting h060| → anchored · pile growing\n&status:rig@M-04|queued|30t|built ~h054|anchored ~h068| → in transit · eta\n&status:lancer2|queued|30t|built ~h062| → posted where · escort split\n&status:drone10|queued→M-02|20t|built ~h068| → hauling\n&status:income|~9/h|drops to 5/h after h069 till M-04 cuts| → bank vs bet 200\n&status:contacts|0| → first sighting · direction · count\n&status:dark|h056–h060| → ore piles up at RING · fine\n&status:bet|bank >= 200 p0.65| → grade\nM-02 → 4 drones ← trip 15h · 5/h to drain\nM-04 → 4 drones ← trip 17h · needs 2 more drones once rig cuts\neast M-05+ → skip ← need 2 lancers + contact picture\nfurnace3 → skip ← rigs < 3 cutting\nprobe east → 1 lancer hold M-06 ← 2 lancers up · bank >= 100\n{branch_end:N}\n{branch:O|orders}\nbuild → rig@M-04, lancer→escort, drone→haul M-02\npolicy → escort[2] fallback[M-02,M-03,M-04] reserve[0] on_fire[flee] roe[hold]\n{branch_end:O}\n{branch:B|bet} bank >= 200 p0.65 {branch_end:B}\n{branch:F|feedback} It's unclear whether a rock whose rig is still on the way counts as having a \"live rig\" for fallback. I'm counting on M-02 qualifying once R10 has been ordered there. Could the report also say how far a moving rig has got, and give a flag for when M-01 runs out, so I don't have to work out cut rates by hand? Bodies says 8 while units lists 8 entries including R10. Please confirm that rigs count as mobile bodies for the units bet. {branch_end:F}"
+   },
+   "A": {
+    "state": "{state:intensity|alarm[0]|caution[0.3]|}",
+    "log": "→ bank 42.9 and hull 60/60 ← win needs enemy home hull 0, bank only a means\n→ RING d26 unseen, contacts 0 ← enemy size and position unknown\n→ M-19 83 and M-20 138 left as of h047/h046 ← buds deplete soon, 33 workers will idle\n→ M-17 and M-18 unbored, d5 ← 24 worker-hours bore cost, start before buds run dry\n→ brood soldier 6.3, soldiers 5 ← no force to kill a home yet\n↠ bore M-18 with a worker share, keep M-19 and M-20 | &pattern:bore-ahead|M-18→bud→forage|\n↠ scout RING with a few soldiers, roe hold | &pattern:scout|NEST→RING→scent|\n↠ raise soldier brood and bank share, soldiers needed for h480 | &pattern:army|nickel→brood soldier→RING|",
+    "note": "&status:bank|60| → check next rouse\n&status:units|40| → check next rouse\n&status:contacts|0| → check next rouse\nM-19 @d4.9 → hold 12 workers ← bud yielding, 83 left\nM-20 @d4.5 → hold 10 workers ← bud yielding, 138 left\nM-18 @d4.9 → bore with 11 workers ← next rock before buds run dry\nRING @d26 → scout with 2 soldiers ← learn enemy before committing",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 60,
+     "p": 0.6
+    },
+    "orders": {
+     "roe": "hold",
+     "forage": {
+      "M-20": 0.35,
+      "M-19": 0.35,
+      "M-18": 0.3
+     },
+     "guard": {
+      "NEST": 0.6,
+      "RING": 0.4
+     },
+     "split": {
+      "worker": 0.4,
+      "soldier": 0.3,
+      "bank": 0.3
+     },
+     "alarm": 0
+    },
+    "feedback": "Playtest notes: the reply format is clear. Rock readings go stale after 48h, so deciding between bored and unbored rocks relies on old numbers. A report line showing how many worker-hours of bore remain on a rock would help. The bet metrics are fine, but the units bet is hard to set without knowing the hatch rate.",
+    "raw": "{state:intensity|alarm[0]|caution[0.3]|}\n{branch:L|log}\n→ bank 42.9 and hull 60/60 ← win needs enemy home hull 0, bank only a means\n→ RING d26 unseen, contacts 0 ← enemy size and position unknown\n→ M-19 83 and M-20 138 left as of h047/h046 ← buds deplete soon, 33 workers will idle\n→ M-17 and M-18 unbored, d5 ← 24 worker-hours bore cost, start before buds run dry\n→ brood soldier 6.3, soldiers 5 ← no force to kill a home yet\n↠ bore M-18 with a worker share, keep M-19 and M-20 | &pattern:bore-ahead|M-18→bud→forage|\n↠ scout RING with a few soldiers, roe hold | &pattern:scout|NEST→RING→scent|\n↠ raise soldier brood and bank share, soldiers needed for h480 | &pattern:army|nickel→brood soldier→RING|\n{branch_end:L}\n{branch:N|note}\n&status:bank|60| → check next rouse\n&status:units|40| → check next rouse\n&status:contacts|0| → check next rouse\nM-19 @d4.9 → hold 12 workers ← bud yielding, 83 left\nM-20 @d4.5 → hold 10 workers ← bud yielding, 138 left\nM-18 @d4.9 → bore with 11 workers ← next rock before buds run dry\nRING @d26 → scout with 2 soldiers ← learn enemy before committing\n{branch_end:N}\n{branch:O|orders}\n{state:weighted|forage M-20[0.35]|forage M-19[0.35]|forage M-18[0.3]|}\n{state:weighted|guard NEST[0.6]|guard RING[0.4]|}\n{state:weighted|brood worker[0.4]|brood soldier[0.3]|bank[0.3]|}\n{state:intensity|alarm[0]|} roe[hold]\n{branch_end:O}\n{branch:B|bet} bank >= 60 p0.6 {branch_end:B}\n{branch:F|feedback} Playtest notes: the reply format is clear. Rock readings go stale after 48h, so deciding between bored and unbored rocks relies on old numbers. A report line showing how many worker-hours of bore remain on a rock would help. The bet metrics are fine, but the units bet is hard to set without knowing the hatch rate. {branch_end:F}"
+   }
+  },
+  {
+   "rouse": 4,
+   "hour": 72,
+   "P": {
+    "state": "{state:intensity|alert|0.6|calm|0.4|}",
+    "log": "→ 2 fighters @M-01 h068–h071 · R5 there 8/8 idle,dry ← R5 is a 30t wreck if killed · M-01 is d3.7 from RING · M-03 is d2.1 away\n→ tape h067 · h068 → 2 fighters @M-06 h067–h068 · @M-01 from h068 ← M-06 to M-01 is ~5.0 · that is more than 1.2 per hour → maybe 2 groups · count could be 4\n→ tape h068 → M-06 out of sense of every unit · 4.66 from D8 @M-03 ← sighting not explained · &pattern:contact_trust|low|\n→ tape h068 unit spots = h072 unit spots, ids swapped ← unit picture may be stale · &pattern:unit_trust|low|\n→ M-03 dry · pile 44 · D3 loading · D4 out ← ~2 loads left · D8 trip not needed\n→ M-02 → 4 drones ~5.3/h vs cut 5/h ← enough · M-04 → 0 drones · pile 25 growing toward 60, unguarded ← wrong spread\n→ fallback[M-02..] would send 3 more to M-02 ← too many there\n↠ fallback → M-04 first · D8 → M-04 · 2 lancers then rig@M-06 then drone→M-04 | &pattern:shift_south|M-03 crew → M-04|\n↠ roe hold · no strike on M-01 ← 2 lancers vs 2 to 4 fighters of unknown hp · wait for 4 lancers",
+    "note": "&status:contacts|2 fighters @M-01 h068–h071|maybe 4 total| → still @M-01 · R5 hp · wreck @M-01 · any pile eaten\n&status:M-03|dry|pile 44@h072| → empty ~h080 · D3,D4 → M-04 by fallback\n&status:M-04|236@h072|pile 25|0 drones| → D8,D3,D4 on it · pile < 60 · lancer split\n&status:M-02|235@h072|4 drones|2 lancers| → drain ~5/h · L7,L12 hp\n&status:queue|lancer,lancer,rig@M-06,drone→M-04|130t| → lancer ~h080 · lancer ~h088 · rig ~h094\n&status:bank|250@h072| → roughly 250–320 by h096\n&status:data|unit spots h068=h072|M-06 seen out of sense| → check tape again · feedback sent\n&status:bet|contacts >= 2 p0.85| → grade\n4 lancers → roe@M-01[free] · clear M-01 ← all 4 lancers built · fighters still 2\nrig@M-06 → hold or swap to M-05 ← fighters near M-06 at build time\nfurnace3 → skip ← cutting rigs < 3",
+    "bet": {
+     "metric": "contacts",
+     "op": ">=",
+     "value": 2,
+     "p": 0.85
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D8",
+       "do": "haul",
+       "at": "M-04"
+      }
+     ],
+     "policy": {
+      "roe": "hold",
+      "escort": 2,
+      "reserve": 0,
+      "onFire": "flee",
+      "fallback": [
+       "M-04",
+       "M-02"
+      ]
+     },
+     "build": [
+      {
+       "kind": "lancer",
+       "then": {
+        "do": "escort"
+       }
+      },
+      {
+       "kind": "lancer",
+       "then": {
+        "do": "escort"
+       }
+      },
+      {
+       "kind": "rig",
+       "at": "M-06"
+      },
+      {
+       "kind": "drone",
+       "then": {
+        "do": "haul",
+        "at": "M-04"
+       }
+      }
+     ]
+    },
+    "feedback": "Three things in the data don't fit together. First, at hours 68 and 72 the units are in exactly the same spots, but under different ids. D13 at (0.7,-0.7) at h068 shows up as D1 at (0.7,-0.7) at h072, and so on. Either the unit list is stale or the id labels are getting mixed up. Second, the h068 tape shows 2 fighters at M-06 even though M-06 is outside sense range of every unit, rig and the RING. The closest is D8 at M-03, about 4.66 away. Third, the report puts those fighters at M-06 in h067 and at M-01 in h068. That's about 5.0 apart, which is more than the lancer speed of 1.2 per hour would allow. It could be two separate groups, but the contacts branch doesn't say so. Smaller issue: the M-03 dry event is stamped h068, but the h068 tape still lists it as cutting with 4 left. It would help to have an enemy group id or a \"last seen at\" position, so I can tell one group from two.",
+    "raw": "{state:intensity|alert|0.6|calm|0.4|}\n{branch:L|log}\n→ 2 fighters @M-01 h068–h071 · R5 there 8/8 idle,dry ← R5 is a 30t wreck if killed · M-01 is d3.7 from RING · M-03 is d2.1 away\n→ tape h067 · h068 → 2 fighters @M-06 h067–h068 · @M-01 from h068 ← M-06 to M-01 is ~5.0 · that is more than 1.2 per hour → maybe 2 groups · count could be 4\n→ tape h068 → M-06 out of sense of every unit · 4.66 from D8 @M-03 ← sighting not explained · &pattern:contact_trust|low|\n→ tape h068 unit spots = h072 unit spots, ids swapped ← unit picture may be stale · &pattern:unit_trust|low|\n→ M-03 dry · pile 44 · D3 loading · D4 out ← ~2 loads left · D8 trip not needed\n→ M-02 → 4 drones ~5.3/h vs cut 5/h ← enough · M-04 → 0 drones · pile 25 growing toward 60, unguarded ← wrong spread\n→ fallback[M-02..] would send 3 more to M-02 ← too many there\n↠ fallback → M-04 first · D8 → M-04 · 2 lancers then rig@M-06 then drone→M-04 | &pattern:shift_south|M-03 crew → M-04|\n↠ roe hold · no strike on M-01 ← 2 lancers vs 2 to 4 fighters of unknown hp · wait for 4 lancers\n{branch_end:L}\n{branch:N|note}\n&status:contacts|2 fighters @M-01 h068–h071|maybe 4 total| → still @M-01 · R5 hp · wreck @M-01 · any pile eaten\n&status:M-03|dry|pile 44@h072| → empty ~h080 · D3,D4 → M-04 by fallback\n&status:M-04|236@h072|pile 25|0 drones| → D8,D3,D4 on it · pile < 60 · lancer split\n&status:M-02|235@h072|4 drones|2 lancers| → drain ~5/h · L7,L12 hp\n&status:queue|lancer,lancer,rig@M-06,drone→M-04|130t| → lancer ~h080 · lancer ~h088 · rig ~h094\n&status:bank|250@h072| → roughly 250–320 by h096\n&status:data|unit spots h068=h072|M-06 seen out of sense| → check tape again · feedback sent\n&status:bet|contacts >= 2 p0.85| → grade\n4 lancers → roe@M-01[free] · clear M-01 ← all 4 lancers built · fighters still 2\nrig@M-06 → hold or swap to M-05 ← fighters near M-06 at build time\nfurnace3 → skip ← cutting rigs < 3\n{branch_end:N}\n{branch:O|orders}\nD8 → haul M-04\nbuild → lancer→escort, lancer→escort, rig@M-06, drone→haul M-04\npolicy → escort[2] fallback[M-04,M-02] reserve[0] on_fire[flee] roe[hold]\n{branch_end:O}\n{branch:B|bet} contacts >= 2 p0.85 {branch_end:B}\n{branch:F|feedback} Three things in the data don't fit together. First, at hours 68 and 72 the units are in exactly the same spots, but under different ids. D13 at (0.7,-0.7) at h068 shows up as D1 at (0.7,-0.7) at h072, and so on. Either the unit list is stale or the id labels are getting mixed up. Second, the h068 tape shows 2 fighters at M-06 even though M-06 is outside sense range of every unit, rig and the RING. The closest is D8 at M-03, about 4.66 away. Third, the report puts those fighters at M-06 in h067 and at M-01 in h068. That's about 5.0 apart, which is more than the lancer speed of 1.2 per hour would allow. It could be two separate groups, but the contacts branch doesn't say so. Smaller issue: the M-03 dry event is stamped h068, but the h068 tape still lists it as cutting with 4 left. It would help to have an enemy group id or a \"last seen at\" position, so I can tell one group from two. {branch_end:F}",
+    "tape_queries": [
+     67,
+     68
+    ]
+   },
+   "A": {
+    "state": "{state:intensity|alarm[0]|}",
+    "log": "→ bank 85 hull 60/60 bodies 54 ← win needs their home hull 0, bank only a means\n→ M-01 first contact 2 under power not ours ← enemy is working the rock nearest our side\n→ RING picker 1 stinger 0 ← enemy home is lightly seen\n→ buds M-19 27 and M-20 34 nearly dry ← forage weight there is wasted soon\n→ M-18 264 bud yielding ← best nearby ore\n→ brood soldier pool 8.4 and soldiers 9 ← army is thin for a kill\n↠ shift forage to M-18 and M-17 | &pattern:dry_bud_shift|M-19,M-20→M-18,M-17|\n↠ raise bank share and soldier brood | &pattern:army_build|bank→soldiers|\n↠ keep roe hold until force is larger | &pattern:no_early_fight|hold|",
+    "note": "&status:bank|85| → check next rouse\n&status:units|54| → check next rouse\n&status:contacts|2| → check next rouse\nM-19 @d4.9 → drop to 6 workers ← 27 ore left\nM-20 @d4.5 → drop to 6 workers ← 34 ore left\nM-18 @d4.9 → main forage ← 264 ore\nM-17 @d5.4 → bore with workers ← next rock before buds run dry\nRING @d26 → keep 4 soldiers scouting ← learn enemy before committing\nM-01 @d22.6 → avoid ← enemy under power",
+    "bet": {
+     "metric": "rock:M-01",
+     "op": "<=",
+     "value": 201,
+     "p": 0.7
+    },
+    "orders": {
+     "roe": "hold",
+     "forage": {
+      "M-20": 0.15,
+      "M-19": 0.15,
+      "M-18": 0.45,
+      "M-17": 0.25
+     },
+     "guard": {
+      "NEST": 0.6,
+      "RING": 0.4
+     },
+     "split": {
+      "worker": 0.25,
+      "soldier": 0.4,
+      "bank": 0.35
+     },
+     "alarm": 0
+    },
+    "feedback": "the reply format forbids sentences, so I could not explain tradeoffs. The rock list lacks enemy home position, which makes a raid plan hard to judge. Bet grading on rock:M-01 is unclear when the enemy is cutting it and my measurement is 72h stale.",
+    "raw": "{state:intensity|alarm[0]|}\n{branch:L|log}\n→ bank 85 hull 60/60 bodies 54 ← win needs their home hull 0, bank only a means\n→ M-01 first contact 2 under power not ours ← enemy is working the rock nearest our side\n→ RING picker 1 stinger 0 ← enemy home is lightly seen\n→ buds M-19 27 and M-20 34 nearly dry ← forage weight there is wasted soon\n→ M-18 264 bud yielding ← best nearby ore\n→ brood soldier pool 8.4 and soldiers 9 ← army is thin for a kill\n↠ shift forage to M-18 and M-17 | &pattern:dry_bud_shift|M-19,M-20→M-18,M-17|\n↠ raise bank share and soldier brood | &pattern:army_build|bank→soldiers|\n↠ keep roe hold until force is larger | &pattern:no_early_fight|hold|\n{branch_end:L}\n{branch:N|note}\n&status:bank|85| → check next rouse\n&status:units|54| → check next rouse\n&status:contacts|2| → check next rouse\nM-19 @d4.9 → drop to 6 workers ← 27 ore left\nM-20 @d4.5 → drop to 6 workers ← 34 ore left\nM-18 @d4.9 → main forage ← 264 ore\nM-17 @d5.4 → bore with workers ← next rock before buds run dry\nRING @d26 → keep 4 soldiers scouting ← learn enemy before committing\nM-01 @d22.6 → avoid ← enemy under power\n{branch_end:N}\n{branch:O|orders}\n{state:weighted|forage M-20[0.15]|forage M-19[0.15]|forage M-18[0.45]|forage M-17[0.25]|}\n{state:weighted|guard NEST[0.6]|guard RING[0.4]|}\n{state:weighted|brood worker[0.25]|brood soldier[0.4]|bank[0.35]|}\n{state:intensity|alarm[0]|} roe[hold]\n{branch_end:O}\n{branch:B|bet} rock:M-01 <= 201 p0.7 {branch_end:B}\n{branch:F|feedback} the reply format forbids sentences, so I could not explain tradeoffs. The rock list lacks enemy home position, which makes a raid plan hard to judge. Bet grading on rock:M-01 is unclear when the enemy is cutting it and my measurement is 72h stale. {branch_end:F}"
+   }
+  },
+  {
+   "rouse": 5,
+   "hour": 96,
+   "P": {
+    "state": "{state:intensity|alert|0.7|resolve|0.65|}",
+    "log": "→ fighters @RING 3→4 since h072 · hull 120/120 the whole time · D9 passed @RING h095 unharmed ← parked · not firing · on our home site · RING 6/h\n→ a body lost @home → that home ← kills @RING → wrecks ours · best terms in the match\n↠ roe@RING[free] · L14,L15 → home · RING + 2 lancers on 4 fighters | &pattern:strike_at_home|their fighters parked @RING → we fire first under RING 6/h → wrecks drop @RING → bank|\n→ M-02 115 · M-04 166 · 10/h cut ← M-02 spent ~h119 · M-04 spent ~h129\n↠ build → rig@M-05 after the queued drone · then lancer · then furnace (3 cutting rigs once R16 anchors)\n→ M-06 fighter 1 · tape h095 puts it @M-01, h096 @M-06 · M-06 out of sense ← rig hp8 alone · risky\n↠ L12 → hold M-06 · eta ~h102 · R16 eta h105 · roe@M-06[free]\n→ tape h080 = h096 for D1,D2,D9,D13 · h095→h096 steps make sense ← likely a 16h haul cycle, not a bug",
+    "note": "&status:RING|4 fighters parked h072–h096|roe@RING free from h096| → hull · fighter kills · wrecks @RING · any drone lost @RING\n&status:M-06|1 fighter ?|L12 hold, R16 eta h105| → R16 anchored? · L12 hp · fighter gone?\n&status:M-02|115@h096|L7 alone| → spent ~h119 · drones → fallback M-04\n&status:M-04|166@h096|0 lancers after L14,L15 home| → pile · any contact\n&status:queue|drone h100 · rig@M-05 · lancer · furnace| → rig@M-05 built? · bank\n&status:bank|340@h096| → ~300–400 by h120 + wrecks\n&status:data|h080=h096 positions|cycle 16h| → no bug · contact site jumps M-01/M-06 → in feedback\n&status:bet|contacts >= 4 p0.8| → grade\nL14,L15 → back to escort ← RING clear\nL12 → escort ← R16 cutting · M-06 clear\nrig@M-07 → next ← M-04 < 60\nroe@RING → hold ← hull < 80 · fighters > 4",
+    "bet": {
+     "metric": "contacts",
+     "op": ">=",
+     "value": 4,
+     "p": 0.8
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "L14",
+       "do": "home"
+      },
+      {
+       "unit": "L15",
+       "do": "home"
+      },
+      {
+       "unit": "L12",
+       "do": "hold",
+       "at": "M-06"
+      },
+      {
+       "unit": "R16",
+       "do": "anchor",
+       "at": "M-06"
+      }
+     ],
+     "policy": {
+      "roe": "hold",
+      "roeAt": {
+       "RING": "free",
+       "M-06": "free"
+      },
+      "escort": 2,
+      "reserve": 0,
+      "onFire": "flee",
+      "fallback": [
+       "M-04",
+       "M-02"
+      ]
+     },
+     "build": [
+      {
+       "kind": "drone",
+       "then": {
+        "do": "haul",
+        "at": "M-04"
+       }
+      },
+      {
+       "kind": "rig",
+       "at": "M-05"
+      },
+      {
+       "kind": "lancer",
+       "then": {
+        "do": "escort"
+       }
+      },
+      {
+       "kind": "furnace",
+       "then": null
+      }
+     ]
+    },
+    "feedback": "Not-ours fighters have sat at RING for 24h without firing, and hull stayed at 120. It's unclear whether \"RING defends itself 6/h\" means it only fires back or also follows roe@RING[free]. Please spell that out in the legend. The contact site for the lone fighter moves around: the tape at h095 has it \"now\" at M-01, and h096 has it \"now\" at M-06. M-06 is outside every sense radius we have, so the M-06 entry is either a leak or a mislabel. The repeated unit positions (h068=h072, h080=h096) are probably just the haul cycle repeating. Not a bug.",
+    "raw": "{state:intensity|alert|0.7|resolve|0.65|}\n{branch:L|log}\n→ fighters @RING 3→4 since h072 · hull 120/120 the whole time · D9 passed @RING h095 unharmed ← parked · not firing · on our home site · RING 6/h\n→ a body lost @home → that home ← kills @RING → wrecks ours · best terms in the match\n↠ roe@RING[free] · L14,L15 → home · RING + 2 lancers on 4 fighters | &pattern:strike_at_home|their fighters parked @RING → we fire first under RING 6/h → wrecks drop @RING → bank|\n→ M-02 115 · M-04 166 · 10/h cut ← M-02 spent ~h119 · M-04 spent ~h129\n↠ build → rig@M-05 after the queued drone · then lancer · then furnace (3 cutting rigs once R16 anchors)\n→ M-06 fighter 1 · tape h095 puts it @M-01, h096 @M-06 · M-06 out of sense ← rig hp8 alone · risky\n↠ L12 → hold M-06 · eta ~h102 · R16 eta h105 · roe@M-06[free]\n→ tape h080 = h096 for D1,D2,D9,D13 · h095→h096 steps make sense ← likely a 16h haul cycle, not a bug\n{branch_end:L}\n{branch:N|note}\n&status:RING|4 fighters parked h072–h096|roe@RING free from h096| → hull · fighter kills · wrecks @RING · any drone lost @RING\n&status:M-06|1 fighter ?|L12 hold, R16 eta h105| → R16 anchored? · L12 hp · fighter gone?\n&status:M-02|115@h096|L7 alone| → spent ~h119 · drones → fallback M-04\n&status:M-04|166@h096|0 lancers after L14,L15 home| → pile · any contact\n&status:queue|drone h100 · rig@M-05 · lancer · furnace| → rig@M-05 built? · bank\n&status:bank|340@h096| → ~300–400 by h120 + wrecks\n&status:data|h080=h096 positions|cycle 16h| → no bug · contact site jumps M-01/M-06 → in feedback\n&status:bet|contacts >= 4 p0.8| → grade\nL14,L15 → back to escort ← RING clear\nL12 → escort ← R16 cutting · M-06 clear\nrig@M-07 → next ← M-04 < 60\nroe@RING → hold ← hull < 80 · fighters > 4\n{branch_end:N}\n{branch:O|orders}\nL14,L15 → home\nL12 → hold M-06\nR16 → anchor M-06\nbuild → drone→haul M-04, rig@M-05, lancer→escort, furnace\npolicy → escort[2] fallback[M-04,M-02] reserve[0] on_fire[flee] roe[hold] roe@RING[free] roe@M-06[free]\n{branch_end:O}\n{branch:B|bet} contacts >= 4 p0.8 {branch_end:B}\n{branch:F|feedback} Not-ours fighters have sat at RING for 24h without firing, and hull stayed at 120. It's unclear whether \"RING defends itself 6/h\" means it only fires back or also follows roe@RING[free]. Please spell that out in the legend. The contact site for the lone fighter moves around: the tape at h095 has it \"now\" at M-01, and h096 has it \"now\" at M-06. M-06 is outside every sense radius we have, so the M-06 entry is either a leak or a mislabel. The repeated unit positions (h068=h072, h080=h096) are probably just the haul cycle repeating. Not a bug. {branch_end:F}",
+    "tape_queries": [
+     95,
+     80
+    ]
+   },
+   "A": {
+    "state": "{state:intensity|alarm[0]|caution[0.6]|}",
+    "log": "→ M-19 0@h096 and M-20 0@h092 ← forage weight there yields nothing\n→ M-18 76 and M-17 218 are the only live buds ← 294 ore total, dry within about 2 rouses\n→ my old note says M-18 264, M-19 27 and M-20 34 ← it contradicts the h096 measures, so the report wins\n→ RING picker 2 stinger 0 ← the stinger count is low, but RING defends at 6/h against my 8 soldiers' 5.6/h\n↠ drop M-19 and M-20 to 0 | &pattern:dead-rock-exit|M-19,M-20 → M-16|\n↠ put workers on M-16 to bore it (305 ore, d8.5, next after the buds) | &pattern:bore-ahead|M-16 24 worker-h → bud|\n↠ keep M-17 and M-18 as the main yield | &pattern:drain-buds|M-17,M-18 → NEST|\n↠ roe stays hold, no raid yet | &pattern:scout-first|RING contacts → count → commit|",
+    "note": "&status:bank|141.4| → check next rouse\n&status:units|73| → check next rouse\n&status:contacts|3| → check next rouse\nM-18 @d4.9 → forage until 0 ← 76 ore left at h096\nM-17 @d5.4 → forage until 0 ← 218 ore left at h096\nM-16 @d8.5 → bore, then main forage ← 305 ore, trip 24h\nM-14 @d9.4 → bore next ← 389 ore\nM-19 @d4.9 → abandon ← 0 ore\nM-20 @d4.5 → abandon ← 0 ore\nRING @d26 → keep 8 soldiers scouting, roe hold ← enemy size unknown\nM-01 @d22.6 → avoid ← enemy picker seen h071",
+    "bet": {
+     "metric": "units",
+     "op": ">=",
+     "value": 73,
+     "p": 0.75
+    },
+    "orders": {
+     "roe": "hold",
+     "forage": {
+      "M-20": 0,
+      "M-19": 0,
+      "M-18": 0.35,
+      "M-17": 0.4,
+      "M-16": 0.25
+     },
+     "guard": {
+      "NEST": 0.6,
+      "RING": 0.4
+     },
+     "split": {
+      "worker": 0.25,
+      "soldier": 0.4,
+      "bank": 0.35
+     },
+     "alarm": 0
+    },
+    "feedback": "My old note disagreed with the report on rock ore and on bank and units. A note flagged as stale would help. Rocks at 0 ore still showed as forage targets.",
+    "raw": "{state:intensity|alarm[0]|caution[0.6]|}\n{branch:L|log}\n→ M-19 0@h096 and M-20 0@h092 ← forage weight there yields nothing\n→ M-18 76 and M-17 218 are the only live buds ← 294 ore total, dry within about 2 rouses\n→ my old note says M-18 264, M-19 27 and M-20 34 ← it contradicts the h096 measures, so the report wins\n→ RING picker 2 stinger 0 ← the stinger count is low, but RING defends at 6/h against my 8 soldiers' 5.6/h\n↠ drop M-19 and M-20 to 0 | &pattern:dead-rock-exit|M-19,M-20 → M-16|\n↠ put workers on M-16 to bore it (305 ore, d8.5, next after the buds) | &pattern:bore-ahead|M-16 24 worker-h → bud|\n↠ keep M-17 and M-18 as the main yield | &pattern:drain-buds|M-17,M-18 → NEST|\n↠ roe stays hold, no raid yet | &pattern:scout-first|RING contacts → count → commit|\n{branch_end:L}\n{branch:N|note}\n&status:bank|141.4| → check next rouse\n&status:units|73| → check next rouse\n&status:contacts|3| → check next rouse\nM-18 @d4.9 → forage until 0 ← 76 ore left at h096\nM-17 @d5.4 → forage until 0 ← 218 ore left at h096\nM-16 @d8.5 → bore, then main forage ← 305 ore, trip 24h\nM-14 @d9.4 → bore next ← 389 ore\nM-19 @d4.9 → abandon ← 0 ore\nM-20 @d4.5 → abandon ← 0 ore\nRING @d26 → keep 8 soldiers scouting, roe hold ← enemy size unknown\nM-01 @d22.6 → avoid ← enemy picker seen h071\n{branch_end:N}\n{branch:O|orders}\n{state:weighted|forage M-20[0]|forage M-19[0]|forage M-18[0.35]|forage M-17[0.4]|forage M-16[0.25]|}\n{state:weighted|guard NEST[0.6]|guard RING[0.4]|}\n{state:weighted|brood worker[0.25]|brood soldier[0.4]|bank[0.35]|}\n{state:intensity|alarm[0]|} roe[hold]\n{branch_end:O}\n{branch:B|bet} units >= 73 p0.75 {branch_end:B}\n{branch:F|feedback} My old note disagreed with the report on rock ore and on bank and units. A note flagged as stale would help. Rocks at 0 ore still showed as forage targets. {branch_end:F}"
+   }
+  },
+  {
+   "rouse": 6,
+   "hour": 120,
+   "P": {
+    "state": "{state:intensity|calm|0.3|pressure|0.5|}",
+    "log": "→ M-02 dry h118 · D1,D2,D9,D13 still on M-02 ← empty trips · fallback M-04 = 81t only\n→ M-06 pile 60 capped · 0 haulers ← R16 output wasted 5/h\n→ M-04 56+25 ← dry ~h131 · 5 drones too many\n→ ore@RING 157 · smelt <=10/h ← furnace = bottleneck · backlog ~16h\n→ queue furnace unpaid · bank 420 · reserve 0 ← stall? → F\n→ RING fire h096–h115 · they −7 fighter · we −0 · hull 117.2 ← roe@RING free works\n→ fighter 1 @M-06 · L12 6/6 roe free · no fire event ← contact just arrived?\n→ NEST d26 · hull kill needs ~10+ lancers vs 6/h defense ← bank → lancer stack\n↠ M-02 drones → M-06 | &pattern:drain|dry rock → capped pile|\n↠ fallback → M-06,M-05 | &pattern:follow_rigs|rig life → drone target|\n↠ build rig@M-07 · furnace · lancer×4 | &pattern:econ→army|bank → strike force|\n↠ L14 → escort · L15 hold RING | &pattern:split|RING 1 fighter · M-06 1 fighter|",
+    "note": "&status:M-06|251@h120 · pile 60 · 1 fighter|D1,D2,D9,D13 → haul|→ pile drained? · L12 hp · fire events\n&status:M-04|56@h120 pile 25|5 drones| → dry ~h131 · drones → fallback M-06\n&status:M-05|R19 eta h123| → anchored · cutting h126 · contact\n&status:queue|rig@M-07 · furnace · lancer×4| → rig built? · furnace lit? · unpaid stall again?\n&status:smelt|backlog 157| → 3rd furnace → <=15/h\n&status:bank|420@h120| → ~440–500 h144\n&status:army|lancers 5| → count · target >=12 → strike NEST\n&status:bet|bank >= 440 p0.7| → grade\nL15 @RING → hold ← fighter @RING\nL14 → escort ← M-06 haul\nM-04 drones → M-05 ← M-04 dry · R19 cutting\nlancers >=12 → hold NEST ← econ 2+ rigs cutting · hull > 100\nroe@RING → hold ← hull < 80 · fighters > 4",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 440,
+     "p": 0.7
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D1",
+       "do": "haul",
+       "at": "M-06"
+      },
+      {
+       "unit": "D2",
+       "do": "haul",
+       "at": "M-06"
+      },
+      {
+       "unit": "D9",
+       "do": "haul",
+       "at": "M-06"
+      },
+      {
+       "unit": "D13",
+       "do": "haul",
+       "at": "M-06"
+      },
+      {
+       "unit": "L14",
+       "do": "escort"
+      }
+     ],
+     "policy": {
+      "roe": "hold",
+      "roeAt": {
+       "RING": "free",
+       "M-06": "free"
+      },
+      "escort": 2,
+      "reserve": 0,
+      "onFire": "flee",
+      "fallback": [
+       "M-06",
+       "M-05"
+      ]
+     },
+     "build": [
+      {
+       "kind": "rig",
+       "at": "M-07"
+      },
+      {
+       "kind": "furnace",
+       "then": null
+      },
+      {
+       "kind": "lancer",
+       "then": null
+      },
+      {
+       "kind": "lancer",
+       "then": null
+      },
+      {
+       "kind": "lancer",
+       "then": null
+      },
+      {
+       "kind": "lancer",
+       "then": null
+      }
+     ]
+    },
+    "feedback": "The queue shows \"furnace unpaid\" even though the bank is 420 and reserve is 0, so it's unclear why the build hasn't started. Is this a bug, or does something else block it? Also, a fighter is at M-06 with L12 on roe free at the same site, but no fire event shows up. It would help if the report said when a contact arrived, so it's clear whether combat should have happened.",
+    "raw": "{state:intensity|calm|0.3|pressure|0.5|}\n{branch:L|log}\n→ M-02 dry h118 · D1,D2,D9,D13 still on M-02 ← empty trips · fallback M-04 = 81t only\n→ M-06 pile 60 capped · 0 haulers ← R16 output wasted 5/h\n→ M-04 56+25 ← dry ~h131 · 5 drones too many\n→ ore@RING 157 · smelt ≤10/h ← furnace = bottleneck · backlog ~16h\n→ queue furnace unpaid · bank 420 · reserve 0 ← stall? → F\n→ RING fire h096–h115 · they −7 fighter · we −0 · hull 117.2 ← roe@RING free works\n→ fighter 1 @M-06 · L12 6/6 roe free · no fire event ← contact just arrived?\n→ NEST d26 · hull kill needs ~10+ lancers vs 6/h defense ← bank → lancer stack\n↠ M-02 drones → M-06 | &pattern:drain|dry rock → capped pile|\n↠ fallback → M-06,M-05 | &pattern:follow_rigs|rig life → drone target|\n↠ build rig@M-07 · furnace · lancer×4 | &pattern:econ→army|bank → strike force|\n↠ L14 → escort · L15 hold RING | &pattern:split|RING 1 fighter · M-06 1 fighter|\n{branch_end:L}\n{branch:N|note}\n&status:M-06|251@h120 · pile 60 · 1 fighter|D1,D2,D9,D13 → haul|→ pile drained? · L12 hp · fire events\n&status:M-04|56@h120 pile 25|5 drones| → dry ~h131 · drones → fallback M-06\n&status:M-05|R19 eta h123| → anchored · cutting h126 · contact\n&status:queue|rig@M-07 · furnace · lancer×4| → rig built? · furnace lit? · unpaid stall again?\n&status:smelt|backlog 157| → 3rd furnace → ≤15/h\n&status:bank|420@h120| → ~440–500 h144\n&status:army|lancers 5| → count · target ≥12 → strike NEST\n&status:bet|bank >= 440 p0.7| → grade\nL15 @RING → hold ← fighter @RING\nL14 → escort ← M-06 haul\nM-04 drones → M-05 ← M-04 dry · R19 cutting\nlancers ≥12 → hold NEST ← econ 2+ rigs cutting · hull > 100\nroe@RING → hold ← hull < 80 · fighters > 4\n{branch_end:N}\n{branch:O|orders}\nD1,D2,D9,D13 → haul M-06\nL14 → escort\nbuild → rig@M-07, furnace, lancer, lancer, lancer, lancer\npolicy → escort[2] fallback[M-06,M-05] reserve[0] on_fire[flee] roe[hold] roe@RING[free] roe@M-06[free]\n{branch_end:O}\n{branch:B|bet} bank >= 440 p0.7 {branch_end:B}\n{branch:F|feedback} The queue shows \"furnace unpaid\" even though the bank is 420 and reserve is 0, so it's unclear why the build hasn't started. Is this a bug, or does something else block it? Also, a fighter is at M-06 with L12 on roe free at the same site, but no fire event shows up. It would help if the report said when a contact arrived, so it's clear whether combat should have happened. {branch_end:F}"
+   },
+   "A": {
+    "state": "{state:intensity|caution[0.7]|greed[0.3]|}",
+    "log": "→ RING 3 picker + 3 stinger, we lost 7 soldiers, they lost 0 ← scouts on roe hold are feeding the enemy\n↠ guard RING 0.4→0.1, guard NEST 0.9 | &pattern:retreat|RING→NEST|\n→ M-18 0@h120 and weight 0.35 = 0 workers ← dead weight, those workers sit idle\n↠ drop M-18, shift to M-16 (217, bud yielding) | &pattern:reweight|M-18→M-16|\n→ M-17 48 ore left ← runs dry within a few hours, so give it a small share\n→ M-14 389 ore, d9.4, unbored ← needs 24 worker-hours of bore, start it now before M-17 ends\n↠ forage M-14 0.25 as the bore | &pattern:bore|M-14→bud→main|\n→ bank 141.4→205.1 (+63.7) ← 0.35 × 182 eaten matches, so bank follows the eaten flow\n→ M-06 tooth, pile 60, picker 0 stinger 1 ← a stinger guards it, so skip it for now",
+    "note": "&status:bank|205.1| → check next rouse, bet >=235\n&status:units|83| → check next rouse, 20 soldiers at risk at RING\n&status:contacts|6| → check next rouse, peak seen at RING 3 picker + 3 stinger\nM-18 @d4.9 → abandon ← 0 ore\nM-19 @d4.9 → abandon ← 0 ore\nM-20 @d4.5 → abandon ← 0 ore, stale28\nM-17 @d5.4 → forage until 0 ← 48 ore at h120\nM-16 @d8.5 → main forage ← 217 ore, trip 24h\nM-14 @d9.4 → bore now, then main forage ← 389 ore, bore takes 24 worker-hours\nRING @d26 → keep scouting thin, roe hold ← enemy size unknown, 7 soldiers lost\nM-01 @d22.6 → avoid ← enemy picker seen h097\nM-06 @d18.2 → tooth, pile 60, stinger 1 → raid later ← needs soldiers on roe free, not now",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 235,
+     "p": 0.6
+    },
+    "orders": {
+     "roe": "hold",
+     "forage": {
+      "M-17": 0.2,
+      "M-16": 0.55,
+      "M-14": 0.25
+     },
+     "guard": {
+      "NEST": 0.9,
+      "RING": 0.1
+     },
+     "split": {
+      "worker": 0.25,
+      "soldier": 0.4,
+      "bank": 0.35
+     },
+     "alarm": 0
+    },
+    "feedback": "The report is hard to act on because the rock list, the notes and the status lines each show different numbers for the same quantity. M-18 sat at weight 0.35 with 0 ore, and the stale notes said 76 ore. A warning when a weighted rock reads 0 would help. The RING scouts also had no way to retreat or to see the enemy count before they were engaged.",
+    "raw": "{state:intensity|caution[0.7]|greed[0.3]|}\n{branch:L|log}\n→ RING 3 picker + 3 stinger, we lost 7 soldiers, they lost 0 ← scouts on roe hold are feeding the enemy\n↠ guard RING 0.4→0.1, guard NEST 0.9 | &pattern:retreat|RING→NEST|\n→ M-18 0@h120 and weight 0.35 = 0 workers ← dead weight, those workers sit idle\n↠ drop M-18, shift to M-16 (217, bud yielding) | &pattern:reweight|M-18→M-16|\n→ M-17 48 ore left ← runs dry within a few hours, so give it a small share\n→ M-14 389 ore, d9.4, unbored ← needs 24 worker-hours of bore, start it now before M-17 ends\n↠ forage M-14 0.25 as the bore | &pattern:bore|M-14→bud→main|\n→ bank 141.4→205.1 (+63.7) ← 0.35 × 182 eaten matches, so bank follows the eaten flow\n→ M-06 tooth, pile 60, picker 0 stinger 1 ← a stinger guards it, so skip it for now\n{branch_end:L}\n{branch:N|note}\n&status:bank|205.1| → check next rouse, bet ≥235\n&status:units|83| → check next rouse, 20 soldiers at risk at RING\n&status:contacts|6| → check next rouse, peak seen at RING 3 picker + 3 stinger\nM-18 @d4.9 → abandon ← 0 ore\nM-19 @d4.9 → abandon ← 0 ore\nM-20 @d4.5 → abandon ← 0 ore, stale28\nM-17 @d5.4 → forage until 0 ← 48 ore at h120\nM-16 @d8.5 → main forage ← 217 ore, trip 24h\nM-14 @d9.4 → bore now, then main forage ← 389 ore, bore takes 24 worker-hours\nRING @d26 → keep scouting thin, roe hold ← enemy size unknown, 7 soldiers lost\nM-01 @d22.6 → avoid ← enemy picker seen h097\nM-06 @d18.2 → tooth, pile 60, stinger 1 → raid later ← needs soldiers on roe free, not now\n{branch_end:N}\n{branch:O|orders}\n{state:weighted|forage M-17[0.2]|forage M-16[0.55]|forage M-14[0.25]|}\n{state:weighted|guard NEST[0.9]|guard RING[0.1]|}\n{state:weighted|brood worker[0.25]|brood soldier[0.4]|bank[0.35]|}\n{state:intensity|alarm[0]|} roe[hold]\n{branch_end:O}\n{branch:B|bet} bank >= 235 p0.6 {branch_end:B}\n{branch:F|feedback} The report is hard to act on because the rock list, the notes and the status lines each show different numbers for the same quantity. M-18 sat at weight 0.35 with 0 ore, and the stale notes said 76 ore. A warning when a weighted rock reads 0 would help. The RING scouts also had no way to retreat or to see the enemy count before they were engaged. {branch_end:F}"
+   }
+  },
+  {
+   "rouse": 7,
+   "hour": 144,
+   "P": {
+    "state": "{state:intensity|deathmatch-focus|0.7|econ-worry|0.4|}",
+    "log": "→ bank 545 · bet HIT · furnace built h135 · L22 built h143 ← queue working · no unpaid stall\n→ smelt ~12/h · backlog 209 · build slot 1 at a time ← build time is the limit · bank isn't\n→ D4 @M-04 load 0 · D8,D18 → M-04 ← M-04 dry h131 · D4 idle there · fallback didn't move it\n↠ D4,D8,D18 → haul M-05 | &pattern:dry-rock|drone stuck → manual redirect|\n→ M-06 171+pile 60 · 6 drones assigned ← more drones than 5/h cut can feed\n↠ D3 → haul M-07 | &pattern:spread|1 rock overloaded → shift to rock with headroom|\n→ lancers 6 · fighters <=3 @M-01 · <=2 @M-06,@M-09 · RING killed 2 h122 ← home safe · army short of 12\n↠ build → lancer stream · rig@M-08 in the middle | &pattern:army|8h/lancer → ~3/rouse|\n→ field near RING: M-05 ~h175 dry · M-06 ~h180 dry ← ore drops after h190 · lancers to h480 ≈ 1200t\n↠ rig@M-08 · fallback → M-05,M-07 · roe@M-05 free\n→ bank h168 est 545 + ~280 smelt − ~105 lancers ≈ 720",
+    "note": "&status:bank|545@h144| → ~720 h168\n&status:army|lancers 6@h144| → >=9 h168 · target 14\n&status:M-05|146+pile 60|D4,D8,D18| → drained? · contact? · roe free\n&status:M-06|171+pile 60|D1,D2,D9,D13,D17 · L12 hold| → L12 hp · fire\n&status:M-07|291 pile 10|D3| → cut rate · contact\n&status:M-08|rig queued| → R built? · ferry eta ~16h · M-09 fighters nearby\n&status:queue|lancer,lancer,rig@M-08,lancer×5| → stall?\n&status:bet|bank >= 680 p0.7| → grade\nL15 @RING → hold ← home guard\nL22 → escort ← M-05 haul\nlancers >=14 → hold NEST ← hull > 100 · 2+ rigs cutting\nroe@RING → hold ← hull < 80 · fighters > 4\nD* → M-08 ← M-05/M-06 dry · R@M-08 cutting",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 680,
+     "p": 0.7
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D4",
+       "do": "haul",
+       "at": "M-05"
+      },
+      {
+       "unit": "D8",
+       "do": "haul",
+       "at": "M-05"
+      },
+      {
+       "unit": "D18",
+       "do": "haul",
+       "at": "M-05"
+      },
+      {
+       "unit": "D3",
+       "do": "haul",
+       "at": "M-07"
+      },
+      {
+       "unit": "L15",
+       "do": "hold",
+       "at": "RING"
+      },
+      {
+       "unit": "L22",
+       "do": "escort"
+      }
+     ],
+     "policy": {
+      "roe": "hold",
+      "roeAt": {
+       "RING": "free",
+       "M-06": "free",
+       "M-05": "free"
+      },
+      "escort": 2,
+      "reserve": 0,
+      "onFire": "flee",
+      "fallback": [
+       "M-05",
+       "M-07"
+      ]
+     },
+     "build": [
+      {
+       "kind": "lancer",
+       "then": null
+      },
+      {
+       "kind": "lancer",
+       "then": null
+      },
+      {
+       "kind": "rig",
+       "at": "M-08"
+      },
+      {
+       "kind": "lancer",
+       "then": null
+      },
+      {
+       "kind": "lancer",
+       "then": null
+      },
+      {
+       "kind": "lancer",
+       "then": null
+      },
+      {
+       "kind": "lancer",
+       "then": null
+      },
+      {
+       "kind": "lancer",
+       "then": null
+      }
+     ]
+    },
+    "feedback": "D4 sat at M-04 with a load of 0 for about 13 hours after the rock went dry, with its rig idle, and fallback never moved it. D17 and D3 did get moved. Please check whether fallback fires for a drone that is already standing at the rock. Also, \"unpaid\" in the queue is unclear: it could mean the build hasn't started yet or that there isn't enough bank. A different label for each would help.",
+    "raw": "{state:intensity|deathmatch-focus|0.7|econ-worry|0.4|}\n{branch:L|log}\n→ bank 545 · bet HIT · furnace built h135 · L22 built h143 ← queue working · no unpaid stall\n→ smelt ~12/h · backlog 209 · build slot 1 at a time ← build time is the limit · bank isn't\n→ D4 @M-04 load 0 · D8,D18 → M-04 ← M-04 dry h131 · D4 idle there · fallback didn't move it\n↠ D4,D8,D18 → haul M-05 | &pattern:dry-rock|drone stuck → manual redirect|\n→ M-06 171+pile 60 · 6 drones assigned ← more drones than 5/h cut can feed\n↠ D3 → haul M-07 | &pattern:spread|1 rock overloaded → shift to rock with headroom|\n→ lancers 6 · fighters ≤3 @M-01 · ≤2 @M-06,@M-09 · RING killed 2 h122 ← home safe · army short of 12\n↠ build → lancer stream · rig@M-08 in the middle | &pattern:army|8h/lancer → ~3/rouse|\n→ field near RING: M-05 ~h175 dry · M-06 ~h180 dry ← ore drops after h190 · lancers to h480 ≈ 1200t\n↠ rig@M-08 · fallback → M-05,M-07 · roe@M-05 free\n→ bank h168 est 545 + ~280 smelt − ~105 lancers ≈ 720\n{branch_end:L}\n{branch:N|note}\n&status:bank|545@h144| → ~720 h168\n&status:army|lancers 6@h144| → ≥9 h168 · target 14\n&status:M-05|146+pile 60|D4,D8,D18| → drained? · contact? · roe free\n&status:M-06|171+pile 60|D1,D2,D9,D13,D17 · L12 hold| → L12 hp · fire\n&status:M-07|291 pile 10|D3| → cut rate · contact\n&status:M-08|rig queued| → R built? · ferry eta ~16h · M-09 fighters nearby\n&status:queue|lancer,lancer,rig@M-08,lancer×5| → stall?\n&status:bet|bank >= 680 p0.7| → grade\nL15 @RING → hold ← home guard\nL22 → escort ← M-05 haul\nlancers >=14 → hold NEST ← hull > 100 · 2+ rigs cutting\nroe@RING → hold ← hull < 80 · fighters > 4\nD* → M-08 ← M-05/M-06 dry · R@M-08 cutting\n{branch_end:N}\n{branch:O|orders}\nD4,D8,D18 → haul M-05\nD3 → haul M-07\nL15 → hold RING\nL22 → escort\nbuild → lancer, lancer, rig@M-08, lancer, lancer, lancer, lancer, lancer\npolicy → escort[2] fallback[M-05,M-07] reserve[0] on_fire[flee] roe[hold] roe@RING[free] roe@M-06[free] roe@M-05[free]\n{branch_end:O}\n{branch:B|bet} bank >= 680 p0.7 {branch_end:B}\n{branch:F|feedback} D4 sat at M-04 with a load of 0 for about 13 hours after the rock went dry, with its rig idle, and fallback never moved it. D17 and D3 did get moved. Please check whether fallback fires for a drone that is already standing at the rock. Also, \"unpaid\" in the queue is unclear: it could mean the build hasn't started yet or that there isn't enough bank. A different label for each would help. {branch_end:F}"
+   },
+   "A": {
+    "state": "{state:intensity|alarm[0]|scan[0.1]|}",
+    "log": "→ bank 260.6 | hull 60/60 | bodies 98 ← win needs their home hull 0, bank only a means\n→ M-17 0@h140 | M-18 0 | M-19 0 | M-20 0 ← four near rocks are dry, M-17 weight is wasted\n→ M-16 57@h144 ← nearly dry, 49 workers will idle soon\n→ M-14 313@h144 bud | M-09 370@h138 unbored ← best remaining targets\n→ RING picker<=2 stinger<=1 ← enemy thin at their home, 7 soldiers lost there earlier\n→ M-06 tooth, pile 50, stinger<=1 ← raid target needs roe free\n↠ M-17 to 0, M-16 to 0.25, M-14 to 0.75 ← shift workers to the live rock before M-16 runs out | &pattern:shift|M-17,M-16→M-14|\n↠ guard RING up to 0.3 ← scouting and pressure for the win | &pattern:scout|NEST→RING|\n↠ brood soldier up, bank down ← soldiers decide the deathmatch | &pattern:brood|bank→soldier|",
+    "note": "&status:bank|260.6| → check next rouse, bet >=300 p0.5\n&status:units|98| → check next rouse\n&status:contacts|4| → check next rouse, RING peak\nM-17 @d5.4 → abandon ← 0 ore\nM-16 @d8.5 → finish then drop ← 57 ore\nM-14 @d9.4 → main forage ← 313 ore, bud yielding\nM-09 @d14.5 → bore next ← 370 ore, trip 40h\nRING @d26 → scout with 0.3, roe hold ← enemy size unknown\nM-06 @d18.2 → raid later ← needs roe free and soldiers",
+    "bet": {
+     "metric": "rock:M-01",
+     "op": "<=",
+     "value": 201,
+     "p": 0.7
+    },
+    "orders": {
+     "roe": "hold",
+     "forage": {
+      "M-17": 0,
+      "M-16": 0.25,
+      "M-14": 0.75
+     },
+     "guard": {
+      "NEST": 0.7,
+      "RING": 0.3
+     },
+     "split": {
+      "worker": 0.2,
+      "soldier": 0.5,
+      "bank": 0.3
+     },
+     "alarm": 0
+    },
+    "feedback": "The prompt says \"weights below are placeholders\", but also that they stand as orders, which is confusing. Nickel figures for stale rocks make planning hard, and a cheap scout action would help.",
+    "raw": "{state:intensity|alarm[0]|scan[0.1]|}\n{branch:L|log}\n→ bank 260.6 | hull 60/60 | bodies 98 ← win needs their home hull 0, bank only a means\n→ M-17 0@h140 | M-18 0 | M-19 0 | M-20 0 ← four near rocks are dry, M-17 weight is wasted\n→ M-16 57@h144 ← nearly dry, 49 workers will idle soon\n→ M-14 313@h144 bud | M-09 370@h138 unbored ← best remaining targets\n→ RING picker≤2 stinger≤1 ← enemy thin at their home, 7 soldiers lost there earlier\n→ M-06 tooth, pile 50, stinger≤1 ← raid target needs roe free\n↠ M-17 to 0, M-16 to 0.25, M-14 to 0.75 ← shift workers to the live rock before M-16 runs out | &pattern:shift|M-17,M-16→M-14|\n↠ guard RING up to 0.3 ← scouting and pressure for the win | &pattern:scout|NEST→RING|\n↠ brood soldier up, bank down ← soldiers decide the deathmatch | &pattern:brood|bank→soldier|\n{branch_end:L}\n{branch:N|note}\n&status:bank|260.6| → check next rouse, bet >=300 p0.5\n&status:units|98| → check next rouse\n&status:contacts|4| → check next rouse, RING peak\nM-17 @d5.4 → abandon ← 0 ore\nM-16 @d8.5 → finish then drop ← 57 ore\nM-14 @d9.4 → main forage ← 313 ore, bud yielding\nM-09 @d14.5 → bore next ← 370 ore, trip 40h\nRING @d26 → scout with 0.3, roe hold ← enemy size unknown\nM-06 @d18.2 → raid later ← needs roe free and soldiers\n{branch_end:N}\n{branch:O|orders}\n{state:weighted|forage M-17[0]|forage M-16[0.25]|forage M-14[0.75]|}\n{state:weighted|guard NEST[0.7]|guard RING[0.3]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.5]|bank[0.3]|}\n{state:intensity|alarm[0]|} roe[hold]\n{branch_end:O}\n{branch:B|bet} rock:M-01 <= 201 p0.7 {branch_end:B}\n{branch:F|feedback} The prompt says \"weights below are placeholders\", but also that they stand as orders, which is confusing. Nickel figures for stale rocks make planning hard, and a cheap scout action would help. {branch_end:F}"
+   }
+  },
+  {
+   "rouse": 8,
+   "hour": 168,
+   "P": {
+    "state": "{state:intensity|calm[0.6]|alert[0.4]|}",
+    "log": "→ bet bank>=680 HIT 725 ← brier 0.071 n7\n→ bank 725 · furnaces 3 maxed <=15/h · ore 113 waiting @RING ← ore not the limit · build slot 1-at-a-time is the limit → queue lancer only · no drone/rig/furnace\n→ tape h158 + h168: M-07 221 flat · pile 60 capped · only D3 hauling ← rig R21 cutting nothing · wasted\n→ M-05 86 + pile 60 · 3 drones ~3.2/h < cut 5/h ← also capped\n→ M-06 51 left · ~10h to dry ← D9,D17 enough to finish\n→ @M-06 fighters 1→2 h156–h168 · L7,L12,L14,L20 there · roe free · no fire event ← odd · check rule · feedback\n→ @M-01 fighters 5 · d3.7 from RING ← staging? · RING 6/h + roe free · last fight they lost 3, we lost 0\n→ @M-09 fighters <=5 · 2.4 from M-08 · R25 there ~h182 ← rig unguarded on arrival\n→ L15 3.9/6 on hold ← not idle, so no repair\n↠ D1,D2,D13 → haul M-07 | &pattern:capped_pile|more haulers→cut resumes|\n↠ L23,L24 → hold M-08 · lancer ETA ~h178 < rig ~h182 · roe@M-08 free | &pattern:guard_before_anchor|\n↠ L15 → home · idle → +1hp/h\n↠ fallback → [M-07,M-05] ← M-07 deepest\n↠ build → lancer×6 ← army push",
+    "note": "&status:bank|725@h168| → ~900 h192 · not the limit\n&status:army|lancers 8@h168 +1 h174| → 11 h192 · target 14 ~h214\n&status:M-07|221 pile 60 capped@h168|D3,D1,D2,D13| → cut again? · pile < 60\n&status:M-06|51@h168|D9,D17| → dry ~h178 · fallback fires · fighters 2 · fire?\n&status:M-05|86+pile 60|D4,D8,D18 · L22| → dry ~h185\n&status:M-08|R25 eta h182 · L23,L24 hold| → anchored? · cutting h185? · M-09 fight\n&status:M-01|fighters 5 near RING| → hull < 110?\n&status:bet|units >= 20 p0.75| → grade · 3 lancers h174/h182/h190\nL15 @RING → idle repair ← hp 6 → hold RING\nD9,D17 → M-08 ← M-06 dry · R25 cutting\nlancers >=14 all → hold NEST together ← hull > 100 · 2+ rigs cutting · no piecemeal\nroe@RING → hold ← hull < 80 · fighters > 4\nbuild → drone ← only if drones < 6",
+    "bet": {
+     "metric": "units",
+     "op": ">=",
+     "value": 20,
+     "p": 0.75
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D1",
+       "do": "haul",
+       "at": "M-07"
+      },
+      {
+       "unit": "D2",
+       "do": "haul",
+       "at": "M-07"
+      },
+      {
+       "unit": "D13",
+       "do": "haul",
+       "at": "M-07"
+      },
+      {
+       "unit": "L23",
+       "do": "hold",
+       "at": "M-08"
+      },
+      {
+       "unit": "L24",
+       "do": "hold",
+       "at": "M-08"
+      },
+      {
+       "unit": "L15",
+       "do": "home"
+      }
+     ],
+     "policy": {
+      "roe": "hold",
+      "roeAt": {
+       "RING": "free",
+       "M-06": "free",
+       "M-05": "free",
+       "M-08": "free"
+      },
+      "escort": 2,
+      "reserve": 0,
+      "onFire": "flee",
+      "fallback": [
+       "M-07",
+       "M-05"
+      ]
+     },
+     "build": [
+      {
+       "kind": "lancer",
+       "then": null
+      },
+      {
+       "kind": "lancer",
+       "then": null
+      },
+      {
+       "kind": "lancer",
+       "then": null
+      },
+      {
+       "kind": "lancer",
+       "then": null
+      },
+      {
+       "kind": "lancer",
+       "then": null
+      },
+      {
+       "kind": "lancer",
+       "then": null
+      }
+     ]
+    },
+    "feedback": "I checked the tape for h158, h167 and h168. Enemy fighters were at M-06 the whole time. M-06 is set to roe free and has four of our lancers on it, yet no fire event shows up there. Either the fighters aren't really at the site, or there's a step missing that I don't know about. Please either explain this in the legend or log why no shots were fired.\n\nUnits needs a definition. It's unclear whether a rig still travelling counts as a mobile body, and whether it stops counting once it anchors.\n\nThe report should flag capped piles. M-07 sat at a full pile with no cutting for more than 10 hours, and I only caught it by comparing tapes. A \"capped since hN\" tag would fix that.\n\nContacts give a count of fighters but no hp or damage. That makes it guesswork to plan an attack on NEST, and NEST's own hull and defence aren't shown either.",
+    "raw": "{state:intensity|calm[0.6]|alert[0.4]|}\n{branch:L|log}\n→ bet bank>=680 HIT 725 ← brier 0.071 n7\n→ bank 725 · furnaces 3 maxed ≤15/h · ore 113 waiting @RING ← ore not the limit · build slot 1-at-a-time is the limit → queue lancer only · no drone/rig/furnace\n→ tape h158 + h168: M-07 221 flat · pile 60 capped · only D3 hauling ← rig R21 cutting nothing · wasted\n→ M-05 86 + pile 60 · 3 drones ~3.2/h < cut 5/h ← also capped\n→ M-06 51 left · ~10h to dry ← D9,D17 enough to finish\n→ @M-06 fighters 1→2 h156–h168 · L7,L12,L14,L20 there · roe free · no fire event ← odd · check rule · feedback\n→ @M-01 fighters 5 · d3.7 from RING ← staging? · RING 6/h + roe free · last fight they lost 3, we lost 0\n→ @M-09 fighters ≤5 · 2.4 from M-08 · R25 there ~h182 ← rig unguarded on arrival\n→ L15 3.9/6 on hold ← not idle, so no repair\n↠ D1,D2,D13 → haul M-07 | &pattern:capped_pile|more haulers→cut resumes|\n↠ L23,L24 → hold M-08 · lancer ETA ~h178 < rig ~h182 · roe@M-08 free | &pattern:guard_before_anchor|\n↠ L15 → home · idle → +1hp/h\n↠ fallback → [M-07,M-05] ← M-07 deepest\n↠ build → lancer×6 ← army push\n{branch_end:L}\n{branch:N|note}\n&status:bank|725@h168| → ~900 h192 · not the limit\n&status:army|lancers 8@h168 +1 h174| → 11 h192 · target 14 ~h214\n&status:M-07|221 pile 60 capped@h168|D3,D1,D2,D13| → cut again? · pile < 60\n&status:M-06|51@h168|D9,D17| → dry ~h178 · fallback fires · fighters 2 · fire?\n&status:M-05|86+pile 60|D4,D8,D18 · L22| → dry ~h185\n&status:M-08|R25 eta h182 · L23,L24 hold| → anchored? · cutting h185? · M-09 fight\n&status:M-01|fighters 5 near RING| → hull < 110?\n&status:bet|units >= 20 p0.75| → grade · 3 lancers h174/h182/h190\nL15 @RING → idle repair ← hp 6 → hold RING\nD9,D17 → M-08 ← M-06 dry · R25 cutting\nlancers >=14 all → hold NEST together ← hull > 100 · 2+ rigs cutting · no piecemeal\nroe@RING → hold ← hull < 80 · fighters > 4\nbuild → drone ← only if drones < 6\n{branch_end:N}\n{branch:O|orders}\nD1,D2,D13 → haul M-07\nL23,L24 → hold M-08\nL15 → home\nbuild → lancer, lancer, lancer, lancer, lancer, lancer\npolicy → escort[2] fallback[M-07,M-05] reserve[0] on_fire[flee] roe[hold] roe@RING[free] roe@M-06[free] roe@M-05[free] roe@M-08[free]\n{branch_end:O}\n{branch:B|bet} units >= 20 p0.75 {branch_end:B}\n{branch:F|feedback}I checked the tape for h158, h167 and h168. Enemy fighters were at M-06 the whole time. M-06 is set to roe free and has four of our lancers on it, yet no fire event shows up there. Either the fighters aren't really at the site, or there's a step missing that I don't know about. Please either explain this in the legend or log why no shots were fired.\n\nUnits needs a definition. It's unclear whether a rig still travelling counts as a mobile body, and whether it stops counting once it anchors.\n\nThe report should flag capped piles. M-07 sat at a full pile with no cutting for more than 10 hours, and I only caught it by comparing tapes. A \"capped since hN\" tag would fix that.\n\nContacts give a count of fighters but no hp or damage. That makes it guesswork to plan an attack on NEST, and NEST's own hull and defence aren't shown either.{branch_end:F}",
+    "tape_queries": [
+     167,
+     158
+    ]
+   },
+   "A": {
+    "state": "{state:intensity|alarm[0]|caution[0.7]|}",
+    "log": "→ M-16 0 ore, 0 workers ← weight 0.25 is dead\n→ M-14 99 ore @h168, not 313 ← about 12h left at 78 workers × 0.1\n→ M-12 383 d12, M-09 370 d14.5 ← next rocks, both unbored\n→ fire @RING 13.5/h vs ours 1.4/h, lost 3 soldiers, killed 0 ← RING scouting costs more than it returns\n→ M-06 stinger 4 + tooth ← do not approach, roe stays hold\n→ bank 316 ← bank is a means, soldiers needed for the hull-0 win\n↠ drop M-16, split forage M-14 / M-12 / M-09 | &pattern:rock-handoff|M-14 drains → M-12 → M-09|\n↠ pull guard off RING, soldiers home | &pattern:fall-back|RING → NEST|\n↠ brood soldier up, bank down | &pattern:build-army|nickel → soldier → NEST|",
+    "note": "&status:bank|316| → check next rouse, bet >=300 p0.5\n&status:units|112| → check next rouse, soldiers lost 3\n&status:contacts|4| → check next rouse, RING peak\nrock:M-14 @d9.4 → drop when ore < 20 ← 99 left @h168\nrock:M-12 @d12 → main forage ← 383 ore, 0.08 ni/h/worker\nrock:M-09 @d14.5 → second forage ← 370 ore, fresh measure\nrock:M-16 @d8.5 → abandoned ← 0 ore\nrock:M-17 @d5.4 → abandoned ← 0 ore\nRING @d26 → no guard ← 13.5/h incoming, enemy size unknown\nM-06 @d18.2 → raid later ← needs soldiers >= 40 and roe free",
+    "bet": {
+     "metric": "units",
+     "op": ">=",
+     "value": 105,
+     "p": 0.7
+    },
+    "orders": {
+     "roe": "hold",
+     "forage": {
+      "M-16": 0,
+      "M-14": 0.4,
+      "M-12": 0.4,
+      "M-09": 0.2
+     },
+     "guard": {
+      "NEST": 1,
+      "RING": 0
+     },
+     "split": {
+      "worker": 0.2,
+      "soldier": 0.6,
+      "bank": 0.2
+     },
+     "alarm": 0
+    },
+    "feedback": "The report gave conflicting ore numbers. My note listed M-14 at 313 ore and M-16 at 57, but the rock table showed 99 and 0. Please show one source of truth for ore. Also, a weight on an empty rock should warn the player. The two status lines for units, 98 and 112, also disagreed.",
+    "raw": "{state:intensity|alarm[0]|caution[0.7]|}\n{branch:L|log}\n→ M-16 0 ore, 0 workers ← weight 0.25 is dead\n→ M-14 99 ore @h168, not 313 ← about 12h left at 78 workers × 0.1\n→ M-12 383 d12, M-09 370 d14.5 ← next rocks, both unbored\n→ fire @RING 13.5/h vs ours 1.4/h, lost 3 soldiers, killed 0 ← RING scouting costs more than it returns\n→ M-06 stinger 4 + tooth ← do not approach, roe stays hold\n→ bank 316 ← bank is a means, soldiers needed for the hull-0 win\n↠ drop M-16, split forage M-14 / M-12 / M-09 | &pattern:rock-handoff|M-14 drains → M-12 → M-09|\n↠ pull guard off RING, soldiers home | &pattern:fall-back|RING → NEST|\n↠ brood soldier up, bank down | &pattern:build-army|nickel → soldier → NEST|\n{branch_end:L}\n{branch:N|note}\n&status:bank|316| → check next rouse, bet >=300 p0.5\n&status:units|112| → check next rouse, soldiers lost 3\n&status:contacts|4| → check next rouse, RING peak\nrock:M-14 @d9.4 → drop when ore < 20 ← 99 left @h168\nrock:M-12 @d12 → main forage ← 383 ore, 0.08 ni/h/worker\nrock:M-09 @d14.5 → second forage ← 370 ore, fresh measure\nrock:M-16 @d8.5 → abandoned ← 0 ore\nrock:M-17 @d5.4 → abandoned ← 0 ore\nRING @d26 → no guard ← 13.5/h incoming, enemy size unknown\nM-06 @d18.2 → raid later ← needs soldiers ≥ 40 and roe free\n{branch_end:N}\n{branch:O|orders}\n{state:weighted|forage M-16[0]|forage M-14[0.4]|forage M-12[0.4]|forage M-09[0.2]|}\n{state:weighted|guard NEST[1]|guard RING[0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.6]|bank[0.2]|}\n{state:intensity|alarm[0]|} roe[hold]\n{branch_end:O}\n{branch:B|bet} units >= 105 p0.7 {branch_end:B}\n{branch:F|feedback} The report gave conflicting ore numbers. My note listed M-14 at 313 ore and M-16 at 57, but the rock table showed 99 and 0. Please show one source of truth for ore. Also, a weight on an empty rock should warn the player. The two status lines for units, 98 and 112, also disagreed. {branch_end:F}"
+   }
+  },
+  {
+   "rouse": 9,
+   "hour": 192,
+   "P": {
+    "state": "{state:intensity|aggression[0.75]|caution[0.4]|}",
+    "log": "→ @M-09 hauler 16 · fighter 0 now ← their economy exposed · d2.4 from M-08 · kill → wrecks → our drones scoop\n→ lancers 11 · 4 idle @RING · L12 holding dry M-06 ← lancers doing nothing\n→ M-08 264t · R25 cutting · pile 40 · drones 0 ← rig cutting with nobody hauling\n→ M-05 11t + pile 15 ← dry ~h194 · 1 trip left\n→ D9,D17 still on M-06 (dry) ← note plan never ran\n→ bank 935 · queue lancer×4 ← money sitting idle · build speed is the limit\n→ M-09 on the line from RING to NEST ← staging point for the NEST push\n↠ L23,L24,L12,L15,L26,L27,L28 → M-09 · roe@M-09[free] | &pattern:raid|hit haulers → wrecks → scoop → stage → NEST|\n↠ D9,D17,D4,D8 → M-08 · D18 → M-05 last trip | &pattern:shift|dry rocks → M-08 + M-07|\n↠ build → lancer×6 behind the paid one | &pattern:army|lancers 12 h198 → 14 h214 → 17 h238|",
+    "note": "&status:raid|M-09 hauler 16 fighter 0@h192|L23,L24 eta ~h194 · L12 ~h195 · RING four ~h202| → kills? · wrecks? · losses?\n&status:army|lancers 11@h192 · queue 7| → 13–14 h216\n&status:bank|935@h192| → ~1100 h216 · not the limit\n&status:M-08|264@h192 pile 40|D9,D17,D4,D8| → pile < 60 · drones arrived?\n&status:M-07|141+pile 60@h192|D1,D2,D3,D13 · L14,L22| → ~100 h216\n&status:M-05|11+pile 15@h192|D18 last| → dry · D18 → fallback\n&status:hull|117.2@h192| → > 100?\n&status:bet|units >= 22 p0.7| → grade · builds h198/h206/h214 · raid losses\nM-09 group @M-09 → hold · roe free ← stage there for NEST\nlancers >=14 → hold NEST together ← hull > 100 · M-07+M-08 cutting · no piecemeal\nM-09 group → back to M-08 ← fighters @M-09 > group size\nroe@RING → hold ← hull < 80 · fighters > 4\nfallback → [M-08,M-07] ← M-07 < 40\nbuild → drone ← drones < 6",
+    "bet": {
+     "metric": "units",
+     "op": ">=",
+     "value": 22,
+     "p": 0.7
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "L23",
+       "do": "hold",
+       "at": "M-09"
+      },
+      {
+       "unit": "L24",
+       "do": "hold",
+       "at": "M-09"
+      },
+      {
+       "unit": "L12",
+       "do": "hold",
+       "at": "M-09"
+      },
+      {
+       "unit": "L15",
+       "do": "hold",
+       "at": "M-09"
+      },
+      {
+       "unit": "L26",
+       "do": "hold",
+       "at": "M-09"
+      },
+      {
+       "unit": "L27",
+       "do": "hold",
+       "at": "M-09"
+      },
+      {
+       "unit": "L28",
+       "do": "hold",
+       "at": "M-09"
+      },
+      {
+       "unit": "D9",
+       "do": "haul",
+       "at": "M-08"
+      },
+      {
+       "unit": "D17",
+       "do": "haul",
+       "at": "M-08"
+      },
+      {
+       "unit": "D4",
+       "do": "haul",
+       "at": "M-08"
+      },
+      {
+       "unit": "D8",
+       "do": "haul",
+       "at": "M-08"
+      },
+      {
+       "unit": "D18",
+       "do": "haul",
+       "at": "M-05"
+      }
+     ],
+     "policy": {
+      "roe": "hold",
+      "roeAt": {
+       "RING": "free",
+       "M-06": "free",
+       "M-05": "free",
+       "M-08": "free",
+       "M-07": "free",
+       "M-09": "free"
+      },
+      "escort": 2,
+      "reserve": 0,
+      "onFire": "flee",
+      "fallback": [
+       "M-08",
+       "M-07"
+      ]
+     },
+     "build": [
+      {
+       "kind": "lancer",
+       "then": null
+      },
+      {
+       "kind": "lancer",
+       "then": null
+      },
+      {
+       "kind": "lancer",
+       "then": null
+      },
+      {
+       "kind": "lancer",
+       "then": null
+      },
+      {
+       "kind": "lancer",
+       "then": null
+      },
+      {
+       "kind": "lancer",
+       "then": null
+      }
+     ]
+    },
+    "feedback": "My note from last rouse said to move D9 and D17 to M-08 once M-06 ran dry, but it was written as a plan and not as an order, so it never happened. Some reminder when a note plan doesn't match the current orders would help. \"hauler 16\" at M-09 isn't clear: is that 16 bodies right now or a count of trips? That changes how big a raid I need. It would also help to know NEST's hull and how much damage it does per hour, or a note that this is hidden, so I can size the final push.",
+    "raw": "{state:intensity|aggression[0.75]|caution[0.4]|}\n{branch:L|log}\n→ @M-09 hauler 16 · fighter 0 now ← their economy exposed · d2.4 from M-08 · kill → wrecks → our drones scoop\n→ lancers 11 · 4 idle @RING · L12 holding dry M-06 ← lancers doing nothing\n→ M-08 264t · R25 cutting · pile 40 · drones 0 ← rig cutting with nobody hauling\n→ M-05 11t + pile 15 ← dry ~h194 · 1 trip left\n→ D9,D17 still on M-06 (dry) ← note plan never ran\n→ bank 935 · queue lancer×4 ← money sitting idle · build speed is the limit\n→ M-09 on the line from RING to NEST ← staging point for the NEST push\n↠ L23,L24,L12,L15,L26,L27,L28 → M-09 · roe@M-09[free] | &pattern:raid|hit haulers → wrecks → scoop → stage → NEST|\n↠ D9,D17,D4,D8 → M-08 · D18 → M-05 last trip | &pattern:shift|dry rocks → M-08 + M-07|\n↠ build → lancer×6 behind the paid one | &pattern:army|lancers 12 h198 → 14 h214 → 17 h238|\n{branch_end:L}\n{branch:N|note}\n&status:raid|M-09 hauler 16 fighter 0@h192|L23,L24 eta ~h194 · L12 ~h195 · RING four ~h202| → kills? · wrecks? · losses?\n&status:army|lancers 11@h192 · queue 7| → 13–14 h216\n&status:bank|935@h192| → ~1100 h216 · not the limit\n&status:M-08|264@h192 pile 40|D9,D17,D4,D8| → pile < 60 · drones arrived?\n&status:M-07|141+pile 60@h192|D1,D2,D3,D13 · L14,L22| → ~100 h216\n&status:M-05|11+pile 15@h192|D18 last| → dry · D18 → fallback\n&status:hull|117.2@h192| → > 100?\n&status:bet|units >= 22 p0.7| → grade · builds h198/h206/h214 · raid losses\nM-09 group @M-09 → hold · roe free ← stage there for NEST\nlancers >=14 → hold NEST together ← hull > 100 · M-07+M-08 cutting · no piecemeal\nM-09 group → back to M-08 ← fighters @M-09 > group size\nroe@RING → hold ← hull < 80 · fighters > 4\nfallback → [M-08,M-07] ← M-07 < 40\nbuild → drone ← drones < 6\n{branch_end:N}\n{branch:O|orders}\nL23,L24,L12,L15,L26,L27,L28 → hold M-09\nD9,D17,D4,D8 → haul M-08\nD18 → haul M-05\nbuild → lancer, lancer, lancer, lancer, lancer, lancer\npolicy → escort[2] fallback[M-08,M-07] reserve[0] on_fire[flee] roe[hold] roe@RING[free] roe@M-06[free] roe@M-05[free] roe@M-08[free] roe@M-07[free] roe@M-09[free]\n{branch_end:O}\n{branch:B|bet} units >= 22 p0.7 {branch_end:B}\n{branch:F|feedback}My note from last rouse said to move D9 and D17 to M-08 once M-06 ran dry, but it was written as a plan and not as an order, so it never happened. Some reminder when a note plan doesn't match the current orders would help. \"hauler 16\" at M-09 isn't clear: is that 16 bodies right now or a count of trips? That changes how big a raid I need. It would also help to know NEST's hull and how much damage it does per hour, or a note that this is hidden, so I can size the final push.{branch_end:F}"
+   },
+   "A": {
+    "state": "{state:intensity|alarm[0]|roe[0]|}",
+    "log": "→ M-14 0 ore, 0 workers ← dead weight in the weights\n→ M-16 M-17 M-18 M-19 0 ore ← near rocks spent\n→ M-12 281 ni, M-09 360 ni, both bud ← only yielding rocks\n→ M-11 273 unbored d12.2 ← next best trip 0.08\n→ bank 350.9, flow +35/rouse ← win needs soldiers, bank is only a means\n→ RING 13.5/h incoming, enemy size unknown ← raid needs 40+ soldiers and roe free\n↠ drop M-14, open M-11 | &pattern:rotate|M-14 dead → M-11 bore → yield|\n↠ keep soldier brood 0.6 | &pattern:mass|brood soldier → guard NEST → raid later|",
+    "note": "&status:bank|350.9| → check next rouse, bet >=381 p0.6\n&status:units|132| → check next rouse, soldiers 47\n&status:contacts|4| → check next rouse, RING peak\nrock:M-14 @d9.4 → abandoned ← 0 ore\nrock:M-11 @d12.2 → bore now ← 273 ni stale h0\nrock:M-12 @d12 → main forage ← 281 ni at h192\nrock:M-09 @d14.5 → second forage ← 360 ni at h192\nrock:M-16 M-17 M-18 M-19 @near → abandoned ← 0 ore\nRING @d26 → no guard ← enemy size unknown\nM-06 @d18.2 → raid later ← soldiers >= 40 and roe free, tooth here, pile 10",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 381,
+     "p": 0.55
+    },
+    "orders": {
+     "roe": "hold",
+     "forage": {
+      "M-12": 0.4,
+      "M-09": 0.35,
+      "M-11": 0.25,
+      "M-14": 0
+     },
+     "guard": {
+      "NEST": 1
+     },
+     "split": {
+      "worker": 0.2,
+      "soldier": 0.6,
+      "bank": 0.2
+     },
+     "alarm": 0
+    },
+    "feedback": "Reply format was workable. The report would be easier to use if the note branch's ore figures were marked as stale or fresh. M-12 showed 383 in the note and 281 in the rock list. I also couldn't tell whether \"0@h192\" on a bud meant depleted or not yet yielding.",
+    "raw": "{state:intensity|alarm[0]|roe[0]|}\n{branch:L|log}\n→ M-14 0 ore, 0 workers ← dead weight in the weights\n→ M-16 M-17 M-18 M-19 0 ore ← near rocks spent\n→ M-12 281 ni, M-09 360 ni, both bud ← only yielding rocks\n→ M-11 273 unbored d12.2 ← next best trip 0.08\n→ bank 350.9, flow +35/rouse ← win needs soldiers, bank is only a means\n→ RING 13.5/h incoming, enemy size unknown ← raid needs 40+ soldiers and roe free\n↠ drop M-14, open M-11 | &pattern:rotate|M-14 dead → M-11 bore → yield|\n↠ keep soldier brood 0.6 | &pattern:mass|brood soldier → guard NEST → raid later|\n{branch_end:L}\n{branch:N|note}\n&status:bank|350.9| → check next rouse, bet >=381 p0.6\n&status:units|132| → check next rouse, soldiers 47\n&status:contacts|4| → check next rouse, RING peak\nrock:M-14 @d9.4 → abandoned ← 0 ore\nrock:M-11 @d12.2 → bore now ← 273 ni stale h0\nrock:M-12 @d12 → main forage ← 281 ni at h192\nrock:M-09 @d14.5 → second forage ← 360 ni at h192\nrock:M-16 M-17 M-18 M-19 @near → abandoned ← 0 ore\nRING @d26 → no guard ← enemy size unknown\nM-06 @d18.2 → raid later ← soldiers >= 40 and roe free, tooth here, pile 10\n{branch_end:N}\n{branch:O|orders}\n{state:weighted|forage M-12[0.4]|forage M-09[0.35]|forage M-11[0.25]|forage M-14[0]|}\n{state:weighted|guard NEST[1]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.6]|bank[0.2]|}\n{state:intensity|alarm[0]|} roe[hold]\n{branch_end:O}\n{branch:B|bet} bank >= 381 p0.55 {branch_end:B}\n{branch:F|feedback} Reply format was workable. The report would be easier to use if the note branch's ore figures were marked as stale or fresh. M-12 showed 383 in the note and 281 in the rock list. I also couldn't tell whether \"0@h192\" on a bud meant depleted or not yet yielding. {branch_end:F}"
+   }
+  },
+  {
+   "rouse": 10,
+   "hour": 216,
+   "P": {
+    "state": "{state:intensity|focus|0.8|caution|0.4|}",
+    "log": "→ M-09 raid: 25 of their haulers killed · 0 of ours lost · bud @M-09 collapsed ← their economy hit · our fire 17.5/h without loss\n→ 14 lancers: L7,L20 @M-08 · L14,L22 @M-07 · 7 @M-09 · L29,L30,L31 @RING ← note trigger \"lancers >=14\" met · hull 117.2 > 100 · M-07 and M-08 cutting\n→ bank 1073 · only 1 build at a time ← bank not the limit · build time is the limit\n→ NEST is 26 from RING and ~14.5 from M-09 · lancer speed 1.2 · M-09 group ~12h · RING three ~22h ← sending all now = staggered arrivals = piecemeal\n→ hull guess: if NEST works like RING, it fires 6/h · 7 lancers ≈ 70 dmg before all die · 10 ≈ 120 · 14+ enough ← mass decides the strike\n→ their bud on M-12 (bored[1]) · 2.6 from M-09 · haulers <=12 h193–h214 ← their last known cutting · on the way to NEST\n↠ M-09 group → hold M-12 · roe@M-12 free | &pattern:strip_economy|kill bud+haulers @M-12 → NEST starved → their fighter builds stall|\n↠ RING three → hold M-12 · arrive ~h228 · join the group | &pattern:gather_then_strike|mass @M-12 → h240 rouse → all go to NEST together|\n↠ queue → more lancers · reserve[0] stands | &pattern:lancer_stream|1 per 8h → h222 h230 h238 → idle @RING|\n↠ escorts stay · M-07 and M-08 stay cutting ← fighter raids @M-01/@M-06 h170–h174",
+    "note": "&status:strike|10 lancers → M-12 @h216|7 arrive ~h218 · 3 arrive ~h228| → bud killed? · haulers killed? · losses? · fighters seen?\n&status:army|14 lancers @h216 · builds h222/h230/h238| → ~17 @h240 · 3 new idle @RING\n&status:M-07|61+pile 60@h216|D1,D2,D3,D13 · L14,L22| → dry ~h228 · drones → fallback M-08\n&status:M-08|195+pile 40@h216|D4,D8,D9,D17 · L7,L20| → ~75–100 @h240\n&status:hull|117.2@h216| → > 100?\n&status:bet|units >= 25 p0.7| → grade · 3 builds · strike losses\nM-12 group @M-12 → hold NEST together ← group >= 10 alive · hull > 100 · fighters @NEST seen <= group/2\nRING new lancers @RING → hold M-12 then NEST ← trail ~10h behind · send at h240 anyway if group is already moving\nM-12 group → back to M-09 ← fighters @M-12 > group size\nroe@RING → hold ← hull < 80 · fighters > 4\nescort L7,L20,L14,L22 → join strike ← M-07 dry + M-08 < 40\nbuild → drone ← drones < 6",
+    "bet": {
+     "metric": "units",
+     "op": ">=",
+     "value": 25,
+     "p": 0.7
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "L12",
+       "do": "hold",
+       "at": "M-12"
+      },
+      {
+       "unit": "L15",
+       "do": "hold",
+       "at": "M-12"
+      },
+      {
+       "unit": "L23",
+       "do": "hold",
+       "at": "M-12"
+      },
+      {
+       "unit": "L24",
+       "do": "hold",
+       "at": "M-12"
+      },
+      {
+       "unit": "L26",
+       "do": "hold",
+       "at": "M-12"
+      },
+      {
+       "unit": "L27",
+       "do": "hold",
+       "at": "M-12"
+      },
+      {
+       "unit": "L28",
+       "do": "hold",
+       "at": "M-12"
+      },
+      {
+       "unit": "L29",
+       "do": "hold",
+       "at": "M-12"
+      },
+      {
+       "unit": "L30",
+       "do": "hold",
+       "at": "M-12"
+      },
+      {
+       "unit": "L31",
+       "do": "hold",
+       "at": "M-12"
+      }
+     ],
+     "policy": {
+      "roe": "hold",
+      "roeAt": {
+       "RING": "free",
+       "M-06": "free",
+       "M-05": "free",
+       "M-08": "free",
+       "M-07": "free",
+       "M-09": "free",
+       "M-12": "free",
+       "M-10": "free"
+      },
+      "escort": 2,
+      "reserve": 0,
+      "onFire": "flee",
+      "fallback": [
+       "M-08",
+       "M-07"
+      ]
+     },
+     "build": [
+      {
+       "kind": "lancer",
+       "then": null
+      },
+      {
+       "kind": "lancer",
+       "then": null
+      },
+      {
+       "kind": "lancer",
+       "then": null
+      },
+      {
+       "kind": "lancer",
+       "then": null
+      },
+      {
+       "kind": "lancer",
+       "then": null
+      }
+     ]
+    },
+    "feedback": "I only wake every 24 hours, so I can't time units from different places to arrive together. A conditional order would fix this, like \"hold until hour X, then go\" or \"go when N units are at this site\". A rule that sends new builds straight to a rally point would also help. Building one thing at a time means the bank piles up with nothing to spend it on once the economy is running, so after mid-game the furnaces and drones barely matter. It's unclear whether the \"bored[1] bud\" on M-12 counts as a contact. The contacts section says \"none in sense\" even though the rock list shows their bud there.",
+    "raw": "{state:intensity|focus|0.8|caution|0.4|}\n{branch:L|log}\n→ M-09 raid: 25 of their haulers killed · 0 of ours lost · bud @M-09 collapsed ← their economy hit · our fire 17.5/h without loss\n→ 14 lancers: L7,L20 @M-08 · L14,L22 @M-07 · 7 @M-09 · L29,L30,L31 @RING ← note trigger \"lancers >=14\" met · hull 117.2 > 100 · M-07 and M-08 cutting\n→ bank 1073 · only 1 build at a time ← bank not the limit · build time is the limit\n→ NEST is 26 from RING and ~14.5 from M-09 · lancer speed 1.2 · M-09 group ~12h · RING three ~22h ← sending all now = staggered arrivals = piecemeal\n→ hull guess: if NEST works like RING, it fires 6/h · 7 lancers ≈ 70 dmg before all die · 10 ≈ 120 · 14+ enough ← mass decides the strike\n→ their bud on M-12 (bored[1]) · 2.6 from M-09 · haulers ≤12 h193–h214 ← their last known cutting · on the way to NEST\n↠ M-09 group → hold M-12 · roe@M-12 free | &pattern:strip_economy|kill bud+haulers @M-12 → NEST starved → their fighter builds stall|\n↠ RING three → hold M-12 · arrive ~h228 · join the group | &pattern:gather_then_strike|mass @M-12 → h240 rouse → all go to NEST together|\n↠ queue → more lancers · reserve[0] stands | &pattern:lancer_stream|1 per 8h → h222 h230 h238 → idle @RING|\n↠ escorts stay · M-07 and M-08 stay cutting ← fighter raids @M-01/@M-06 h170–h174\n{branch_end:L}\n{branch:N|note}\n&status:strike|10 lancers → M-12 @h216|7 arrive ~h218 · 3 arrive ~h228| → bud killed? · haulers killed? · losses? · fighters seen?\n&status:army|14 lancers @h216 · builds h222/h230/h238| → ~17 @h240 · 3 new idle @RING\n&status:M-07|61+pile 60@h216|D1,D2,D3,D13 · L14,L22| → dry ~h228 · drones → fallback M-08\n&status:M-08|195+pile 40@h216|D4,D8,D9,D17 · L7,L20| → ~75–100 @h240\n&status:hull|117.2@h216| → > 100?\n&status:bet|units >= 25 p0.7| → grade · 3 builds · strike losses\nM-12 group @M-12 → hold NEST together ← group ≥ 10 alive · hull > 100 · fighters @NEST seen ≤ group/2\nRING new lancers @RING → hold M-12 then NEST ← trail ~10h behind · send at h240 anyway if group is already moving\nM-12 group → back to M-09 ← fighters @M-12 > group size\nroe@RING → hold ← hull < 80 · fighters > 4\nescort L7,L20,L14,L22 → join strike ← M-07 dry + M-08 < 40\nbuild → drone ← drones < 6\n{branch_end:N}\n{branch:O|orders}\nL12,L15,L23,L24,L26,L27,L28 → hold M-12\nL29,L30,L31 → hold M-12\nbuild → lancer, lancer, lancer, lancer, lancer\npolicy → escort[2] fallback[M-08,M-07] reserve[0] on_fire[flee] roe[hold] roe@RING[free] roe@M-06[free] roe@M-05[free] roe@M-08[free] roe@M-07[free] roe@M-09[free] roe@M-12[free] roe@M-10[free]\n{branch_end:O}\n{branch:B|bet} units >= 25 p0.7 {branch_end:B}\n{branch:F|feedback}I only wake every 24 hours, so I can't time units from different places to arrive together. A conditional order would fix this, like \"hold until hour X, then go\" or \"go when N units are at this site\". A rule that sends new builds straight to a rally point would also help. Building one thing at a time means the bank piles up with nothing to spend it on once the economy is running, so after mid-game the furnaces and drones barely matter. It's unclear whether the \"bored[1] bud\" on M-12 counts as a contact. The contacts section says \"none in sense\" even though the rock list shows their bud there.{branch_end:F}"
+   },
+   "A": {
+    "state": "{state:intensity|alarm[0]|forage[0.9]|guard[0.5]|}",
+    "log": "→ M-09 fire 13h, ours 0/h vs theirs 17.5/h, 25 workers lost, 0 kills ← NEST guard never reached the rock; workers are unarmed and hold fire does nothing for them\n→ stingers <=7 at M-09, about 42 hp ← 56 soldiers at 0.7/h is about 39/h, so a stand there is winnable\n→ M-09 wreck ours 138 ← pure nickel, 100% eaten, worth holding\n→ bank 380.1 vs note 350.9 ← note drifted, bet missed at 380.1 vs 381\n→ M-11 and M-12 are buds and M-09 is unbored ← forage yield is low, and M-09 is where the stingers come from\n→ RING picker and stinger last seen h168, M-06 tooth plus pile 10 ← enemy still there but stale\n↠ send half the soldiers to guard M-09 | &pattern:contest|guard M-09 → roe free @M-09 → kill stingers → wreck eaten by workers|\n↠ keep half at NEST ← NEST self-defends 1.5/h, the rest is a reserve\n↠ brood soldier stays at 0.6 ← the win needs soldiers, bank is only a means",
+    "note": "&status:bank|380.1| → check next rouse, bank >= 400\n&status:contacts|M-09 peak| → check next rouse, stinger count at M-09\n&status:losses|25 worker| → check next rouse, losses at M-09 should be 0 or kills > 0\n&status:units|121| → check next rouse, soldiers 56+\nM-09 @d14.5 → hold with soldiers, roe free ← stingers present, 56 soldiers is enough\nM-06 @d18.2 → raid later ← soldiers >= 60, roe free, tooth here, pile 10\nRING @d26 → scout with a small guard later ← enemy size unknown\nM-14 M-16 M-17 M-18 M-19 → abandoned ← 0 ore",
+    "bet": {
+     "metric": "units",
+     "op": ">=",
+     "value": 115,
+     "p": 0.65
+    },
+    "orders": {
+     "roe": "hold",
+     "roeAt": {
+      "M-09": "free"
+     },
+     "forage": {
+      "M-12": 0.4,
+      "M-09": 0.35,
+      "M-11": 0.25
+     },
+     "guard": {
+      "M-09": 0.5,
+      "NEST": 0.5
+     },
+     "split": {
+      "worker": 0.2,
+      "soldier": 0.6,
+      "bank": 0.2
+     },
+     "alarm": 0
+    },
+    "feedback": "Notes drift from the measured status, for example bank 350.9 in the note vs 380.1 in the report. Guard and roe rules don't make it clear that workers at a rock are left undefended when soldiers sit at NEST. A report line for \"soldiers who could have reached the rock\" would help.",
+    "raw": "{state:intensity|alarm[0]|forage[0.9]|guard[0.5]|}\n\n{branch:L|log}\n→ M-09 fire 13h, ours 0/h vs theirs 17.5/h, 25 workers lost, 0 kills ← NEST guard never reached the rock; workers are unarmed and hold fire does nothing for them\n→ stingers ≤7 at M-09, about 42 hp ← 56 soldiers at 0.7/h is about 39/h, so a stand there is winnable\n→ M-09 wreck ours 138 ← pure nickel, 100% eaten, worth holding\n→ bank 380.1 vs note 350.9 ← note drifted, bet missed at 380.1 vs 381\n→ M-11 and M-12 are buds and M-09 is unbored ← forage yield is low, and M-09 is where the stingers come from\n→ RING picker and stinger last seen h168, M-06 tooth plus pile 10 ← enemy still there but stale\n↠ send half the soldiers to guard M-09 | &pattern:contest|guard M-09 → roe free @M-09 → kill stingers → wreck eaten by workers|\n↠ keep half at NEST ← NEST self-defends 1.5/h, the rest is a reserve\n↠ brood soldier stays at 0.6 ← the win needs soldiers, bank is only a means\n{branch_end:L}\n\n{branch:N|note}\n&status:bank|380.1| → check next rouse, bank >= 400\n&status:contacts|M-09 peak| → check next rouse, stinger count at M-09\n&status:losses|25 worker| → check next rouse, losses at M-09 should be 0 or kills > 0\n&status:units|121| → check next rouse, soldiers 56+\nM-09 @d14.5 → hold with soldiers, roe free ← stingers present, 56 soldiers is enough\nM-06 @d18.2 → raid later ← soldiers >= 60, roe free, tooth here, pile 10\nRING @d26 → scout with a small guard later ← enemy size unknown\nM-14 M-16 M-17 M-18 M-19 → abandoned ← 0 ore\n{branch_end:N}\n\n{branch:O|orders}\n{state:weighted|forage M-12[0.4]|forage M-09[0.35]|forage M-11[0.25]|}\n{state:weighted|guard M-09[0.5]|guard NEST[0.5]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.6]|bank[0.2]|}\n{state:intensity|alarm[0]|} roe[hold]\nroe@M-09[free]\n{branch_end:O}\n\n{branch:B|bet} units >= 115 p0.65 {branch_end:B}\n\n{branch:F|feedback} Notes drift from the measured status, for example bank 350.9 in the note vs 380.1 in the report. Guard and roe rules don't make it clear that workers at a rock are left undefended when soldiers sit at NEST. A report line for \"soldiers who could have reached the rock\" would help. {branch_end:F}"
+   }
+  },
+  {
+   "rouse": 11,
+   "hour": 240,
+   "P": {
+    "state": "{state:intensity|race[0..1] 0.75|home-risk[0..1] 0.6|}",
+    "log": "→ bud@M-12 collapsed h218 · 38 hauler killed · 0 lost ← strike worked · 196 of their wreck @M-12\n→ @M-09 fighter 29–30 since h222 · their fire 0/h for 18h · wreck@M-09 143→103→87 ← sitting still · passive · eating wreck?\n→ M-09 is 2.7 from M-12 · 2.4 from M-08 · 11.6 from RING ← 30 fighters sit between strike group and home\n→ note rule \"fighters @M-12 > group → back to M-09\" fired on the <=30 peak ← sends 10 into 30 · overridden\n→ fighters @NEST not seen · strike rule not met on paper ← 30 of theirs @M-09 → NEST probably thin\n→ M-07 dry h230 · pile 21 left · M-08 120@h240 at 5/h → dry ~h264\n→ bank 1143 · 1 build slot · ~3 lancers per 24h ← bank is not the limit\n↠ M-12 group 10 → hold NEST · roe@NEST free | &pattern:race|10L → NEST ~h250 → hull hit 25/h|\n↠ L32–34 stay @RING · not trailing anymore | &pattern:home-guard|RING 6/h + 3L + new lancers|\n↠ roe@M-08 hold · roe@M-07 hold ← keep 3L + drones from poking 30 passive fighters\n↠ build → lancer ×3 · all stay home",
+    "note": "&status:strike|10 lancers M-12 → NEST @h240 · eta ~h250| → NEST hull? · NEST defense/h · fighters @NEST · losses\n&status:M-09|fighter 30 · fire 0/h h222–h240| → still @M-09? · moved toward RING/M-08/NEST?\n&status:home|hull 117.2 · L32,L33,L34 + builds h246/h254/h262| → hull > 100? · ~6 lancers @RING\n&status:M-08|120@h240 · pile 35| → dry ~h264 · drones idle @RING after\n&status:bet|rock:M-08 <= 5 p0.75| → grade\nstrike @NEST → keep hold NEST ← alive >= 5 · NEST hull dropping\nstrike → home ← alive < 5 · or 30 fighters show up @NEST\nRING lancers → stay @RING ← fighters @M-09 >= 10 · no going forward\nescort L7,L14,L20,L22 → home @RING ← M-08 dry · or fighters @M-08\nroe@RING → stays free ← fighters at the gate\nbuild → lancer ← always · drones idle stay idle",
+    "bet": {
+     "metric": "rock:M-08",
+     "op": "<=",
+     "value": 5,
+     "p": 0.75
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "L12",
+       "do": "hold",
+       "at": "NEST"
+      },
+      {
+       "unit": "L15",
+       "do": "hold",
+       "at": "NEST"
+      },
+      {
+       "unit": "L23",
+       "do": "hold",
+       "at": "NEST"
+      },
+      {
+       "unit": "L24",
+       "do": "hold",
+       "at": "NEST"
+      },
+      {
+       "unit": "L26",
+       "do": "hold",
+       "at": "NEST"
+      },
+      {
+       "unit": "L27",
+       "do": "hold",
+       "at": "NEST"
+      },
+      {
+       "unit": "L28",
+       "do": "hold",
+       "at": "NEST"
+      },
+      {
+       "unit": "L29",
+       "do": "hold",
+       "at": "NEST"
+      },
+      {
+       "unit": "L30",
+       "do": "hold",
+       "at": "NEST"
+      },
+      {
+       "unit": "L31",
+       "do": "hold",
+       "at": "NEST"
+      }
+     ],
+     "policy": {
+      "roe": "hold",
+      "roeAt": {
+       "RING": "free",
+       "M-06": "free",
+       "M-05": "free",
+       "M-08": "hold",
+       "M-07": "hold",
+       "M-09": "free",
+       "M-12": "free",
+       "M-10": "free",
+       "NEST": "free"
+      },
+      "escort": 2,
+      "reserve": 0,
+      "onFire": "flee",
+      "fallback": [
+       "M-08",
+       "M-07"
+      ]
+     },
+     "build": [
+      {
+       "kind": "lancer",
+       "then": null
+      },
+      {
+       "kind": "lancer",
+       "then": null
+      },
+      {
+       "kind": "lancer",
+       "then": null
+      }
+     ]
+    },
+    "feedback": "The fighter count in the contacts list is hard to read. @M-12 shows \"fighter<=30\" from h217 to h239, but the fire log for M-12 says 0/h from them and no fighter kills, and on the tape there was never more than 1 fighter at M-12 at a time. Did 30 fighters actually pass through M-12, or is a nearby site's count leaking into it? Some way to tell \"at the site\" from \"in sense range\" would help, and so would a speed and damage line for their units.\n\nWith only one build slot and an 8h lancer, the bank stops mattering once it gets past a few hundred, so economy decisions late in the match don't really matter. A second build slot, or a way to spend the bank, would bring those decisions back.\n\nNot being able to see NEST's hull or its defense rate before you commit makes the strike decision a coin flip. Even a rough estimate once a unit is within sense range of NEST would help.",
+    "raw": "{state:intensity|race[0..1] 0.75|home-risk[0..1] 0.6|}\n{branch:L|log}\n→ bud@M-12 collapsed h218 · 38 hauler killed · 0 lost ← strike worked · 196 of their wreck @M-12\n→ @M-09 fighter 29–30 since h222 · their fire 0/h for 18h · wreck@M-09 143→103→87 ← sitting still · passive · eating wreck?\n→ M-09 is 2.7 from M-12 · 2.4 from M-08 · 11.6 from RING ← 30 fighters sit between strike group and home\n→ note rule \"fighters @M-12 > group → back to M-09\" fired on the ≤30 peak ← sends 10 into 30 · overridden\n→ fighters @NEST not seen · strike rule not met on paper ← 30 of theirs @M-09 → NEST probably thin\n→ M-07 dry h230 · pile 21 left · M-08 120@h240 at 5/h → dry ~h264\n→ bank 1143 · 1 build slot · ~3 lancers per 24h ← bank is not the limit\n↠ M-12 group 10 → hold NEST · roe@NEST free | &pattern:race|10L → NEST ~h250 → hull hit 25/h|\n↠ L32–34 stay @RING · not trailing anymore | &pattern:home-guard|RING 6/h + 3L + new lancers|\n↠ roe@M-08 hold · roe@M-07 hold ← keep 3L + drones from poking 30 passive fighters\n↠ build → lancer ×3 · all stay home\n{branch_end:L}\n{branch:N|note}\n&status:strike|10 lancers M-12 → NEST @h240 · eta ~h250| → NEST hull? · NEST defense/h · fighters @NEST · losses\n&status:M-09|fighter 30 · fire 0/h h222–h240| → still @M-09? · moved toward RING/M-08/NEST?\n&status:home|hull 117.2 · L32,L33,L34 + builds h246/h254/h262| → hull > 100? · ~6 lancers @RING\n&status:M-08|120@h240 · pile 35| → dry ~h264 · drones idle @RING after\n&status:bet|rock:M-08 <= 5 p0.75| → grade\nstrike @NEST → keep hold NEST ← alive >= 5 · NEST hull dropping\nstrike → home ← alive < 5 · or 30 fighters show up @NEST\nRING lancers → stay @RING ← fighters @M-09 >= 10 · no going forward\nescort L7,L14,L20,L22 → home @RING ← M-08 dry · or fighters @M-08\nroe@RING → stays free ← fighters at the gate\nbuild → lancer ← always · drones idle stay idle\n{branch_end:N}\n{branch:O|orders}\nL12,L15,L23,L24,L26,L27,L28,L29,L30,L31 → hold NEST\nbuild → lancer, lancer, lancer\npolicy → escort[2] fallback[M-08,M-07] reserve[0] on_fire[flee] roe[hold] roe@RING[free] roe@M-06[free] roe@M-05[free] roe@M-08[hold] roe@M-07[hold] roe@M-09[free] roe@M-12[free] roe@M-10[free] roe@NEST[free]\n{branch_end:O}\n{branch:B|bet} rock:M-08 <= 5 p0.75 {branch_end:B}\n{branch:F|feedback}The fighter count in the contacts list is hard to read. @M-12 shows \"fighter≤30\" from h217 to h239, but the fire log for M-12 says 0/h from them and no fighter kills, and on the tape there was never more than 1 fighter at M-12 at a time. Did 30 fighters actually pass through M-12, or is a nearby site's count leaking into it? Some way to tell \"at the site\" from \"in sense range\" would help, and so would a speed and damage line for their units.\n\nWith only one build slot and an 8h lancer, the bank stops mattering once it gets past a few hundred, so economy decisions late in the match don't really matter. A second build slot, or a way to spend the bank, would bring those decisions back.\n\nNot being able to see NEST's hull or its defense rate before you commit makes the strike decision a coin flip. Even a rough estimate once a unit is within sense range of NEST would help.{branch_end:F}",
+    "tape_queries": [
+     240,
+     230,
+     220
+    ]
+   },
+   "A": {
+    "state": "{state:intensity|alarm[0.2]|confidence[0.5]|}",
+    "log": "→ M-12 fire 14h, ours[0/h] ⇄ theirs[25/h], 38 worker lost ← roe hold and no guard at M-12\n→ M-12 wreck ours 196 + M-09 wreck ours 87 ← pure nickel, no bore needed\n→ now none in sense, stinger peak <=10 @M-12 ← they may return\n→ units 92 (MISS vs 115) ← workers 30, soldiers 62\n↠ guard M-12 added, roe@M-12 free | &pattern:escort|guard M-12 → forage M-12 → wreck eaten|\n↠ brood worker up, workers 30 is thin | &pattern:refill|brood worker → hatch → forage|\n↠ alarm 0.2 → soldiers swarm to the last death site | &pattern:tripwire|ant dies → alarm → soldiers|",
+    "note": "&status:units|92| → check next rouse, units >= 90\n&status:contacts|M-12 peak| → check next rouse, stinger count at M-12 and M-09\n&status:losses|38 worker| → check next rouse, worker losses at M-12 should be 0 or kills > 0\n&status:bank|387.9| → check next rouse, bank >= 400\nM-12 @d12 → hold with soldiers, roe free ← 28+ soldiers there, wreck 196\nM-09 @d14.5 → hold with a smaller guard ← wreck 87, stingers <=3 last seen\nM-06 @d18.2 → raid later ← soldiers >= 60, tooth here, pile 10\nRING @d26 → scout later ← enemy size unknown, no raid before soldiers >= 70",
+    "bet": {
+     "metric": "units",
+     "op": ">=",
+     "value": 90,
+     "p": 0.7
+    },
+    "orders": {
+     "roe": "hold",
+     "roeAt": {
+      "M-09": "free",
+      "M-12": "free"
+     },
+     "forage": {
+      "M-12": 0.45,
+      "M-09": 0.35,
+      "M-11": 0.2
+     },
+     "guard": {
+      "M-12": 0.45,
+      "M-09": 0.25,
+      "NEST": 0.3
+     },
+     "split": {
+      "worker": 0.4,
+      "soldier": 0.4,
+      "bank": 0.2
+     },
+     "alarm": 0.2
+    },
+    "feedback": "Bet history: my unit bet missed, and I was overconfident. Losses at an unguarded rock under roe hold were costly: 38 workers lost with no kills. A warning when foragers are assigned to a rock with recent stinger contact would help.",
+    "raw": "{state:intensity|alarm[0.2]|confidence[0.5]|}\n{branch:L|log}\n→ M-12 fire 14h, ours[0/h] ⇄ theirs[25/h], 38 worker lost ← roe hold and no guard at M-12\n→ M-12 wreck ours 196 + M-09 wreck ours 87 ← pure nickel, no bore needed\n→ now none in sense, stinger peak ≤10 @M-12 ← they may return\n→ units 92 (MISS vs 115) ← workers 30, soldiers 62\n↠ guard M-12 added, roe@M-12 free | &pattern:escort|guard M-12 → forage M-12 → wreck eaten|\n↠ brood worker up, workers 30 is thin | &pattern:refill|brood worker → hatch → forage|\n↠ alarm 0.2 → soldiers swarm to the last death site | &pattern:tripwire|ant dies → alarm → soldiers|\n{branch_end:L}\n{branch:N|note}\n&status:units|92| → check next rouse, units >= 90\n&status:contacts|M-12 peak| → check next rouse, stinger count at M-12 and M-09\n&status:losses|38 worker| → check next rouse, worker losses at M-12 should be 0 or kills > 0\n&status:bank|387.9| → check next rouse, bank >= 400\nM-12 @d12 → hold with soldiers, roe free ← 28+ soldiers there, wreck 196\nM-09 @d14.5 → hold with a smaller guard ← wreck 87, stingers ≤3 last seen\nM-06 @d18.2 → raid later ← soldiers >= 60, tooth here, pile 10\nRING @d26 → scout later ← enemy size unknown, no raid before soldiers >= 70\n{branch_end:N}\n{branch:O|orders}\n{state:weighted|forage M-12[0.45]|forage M-09[0.35]|forage M-11[0.2]|}\n{state:weighted|guard M-12[0.45]|guard M-09[0.25]|guard NEST[0.3]|}\n{state:weighted|brood worker[0.4]|brood soldier[0.4]|bank[0.2]|}\n{state:intensity|alarm[0.2]|} roe[hold] roe@M-09[free] roe@M-12[free]\n{branch_end:O}\n{branch:B|bet} units >= 90 p0.7 {branch_end:B}\n{branch:F|feedback} Bet history: my unit bet missed, and I was overconfident. Losses at an unguarded rock under roe hold were costly: 38 workers lost with no kills. A warning when foragers are assigned to a rock with recent stinger contact would help. {branch_end:F}"
+   }
+  }
+ ],
+ "result": {
+  "winner": "P",
+  "reason": "hull",
+  "hour": 254
+ },
+ "hour": 254,
+ "final": {
+  "P": {
+   "bank": 1239,
+   "units": 25,
+   "lost": 3,
+   "bets": [
+    {
+     "metric": "rock:M-01",
+     "op": "<=",
+     "value": 175,
+     "p": 0.7,
+     "h": 0,
+     "actual": 157,
+     "hit": true,
+     "brier": 0.09000000000000002,
+     "gradedAt": 24
+    },
+    {
+     "metric": "rock:M-01",
+     "op": "<=",
+     "value": 40,
+     "p": 0.8,
+     "h": 24,
+     "actual": 37,
+     "hit": true,
+     "brier": 0.03999999999999998,
+     "gradedAt": 48
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 200,
+     "p": 0.65,
+     "h": 48,
+     "actual": 250,
+     "hit": true,
+     "brier": 0.12249999999999998,
+     "gradedAt": 72
+    },
+    {
+     "metric": "contacts",
+     "op": ">=",
+     "value": 2,
+     "p": 0.85,
+     "h": 72,
+     "actual": 5,
+     "hit": true,
+     "brier": 0.022500000000000006,
+     "gradedAt": 96
+    },
+    {
+     "metric": "contacts",
+     "op": ">=",
+     "value": 4,
+     "p": 0.8,
+     "h": 96,
+     "actual": 5,
+     "hit": true,
+     "brier": 0.03999999999999998,
+     "gradedAt": 120
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 440,
+     "p": 0.7,
+     "h": 120,
+     "actual": 545,
+     "hit": true,
+     "brier": 0.09000000000000002,
+     "gradedAt": 144
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 680,
+     "p": 0.7,
+     "h": 144,
+     "actual": 725,
+     "hit": true,
+     "brier": 0.09000000000000002,
+     "gradedAt": 168
+    },
+    {
+     "metric": "units",
+     "op": ">=",
+     "value": 20,
+     "p": 0.75,
+     "h": 168,
+     "actual": 20,
+     "hit": true,
+     "brier": 0.0625,
+     "gradedAt": 192
+    },
+    {
+     "metric": "units",
+     "op": ">=",
+     "value": 22,
+     "p": 0.7,
+     "h": 192,
+     "actual": 23,
+     "hit": true,
+     "brier": 0.09000000000000002,
+     "gradedAt": 216
+    },
+    {
+     "metric": "units",
+     "op": ">=",
+     "value": 25,
+     "p": 0.7,
+     "h": 216,
+     "actual": 26,
+     "hit": true,
+     "brier": 0.09000000000000002,
+     "gradedAt": 240
+    }
+   ]
+  },
+  "A": {
+   "bank": 453.6,
+   "units": 78,
+   "lost": 99,
+   "bets": [
+    {
+     "metric": "rock:M-01",
+     "op": "<=",
+     "value": 201,
+     "p": 0.7,
+     "h": 0,
+     "actual": 157,
+     "hit": true,
+     "brier": 0.09000000000000002,
+     "gradedAt": 24
+    },
+    {
+     "metric": "units",
+     "op": ">=",
+     "value": 27,
+     "p": 0.8,
+     "h": 24,
+     "actual": 38,
+     "hit": true,
+     "brier": 0.03999999999999998,
+     "gradedAt": 48
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 60,
+     "p": 0.6,
+     "h": 48,
+     "actual": 85,
+     "hit": true,
+     "brier": 0.16000000000000003,
+     "gradedAt": 72
+    },
+    {
+     "metric": "rock:M-01",
+     "op": "<=",
+     "value": 201,
+     "p": 0.7,
+     "h": 72,
+     "actual": 0,
+     "hit": true,
+     "brier": 0.09000000000000002,
+     "gradedAt": 96
+    },
+    {
+     "metric": "units",
+     "op": ">=",
+     "value": 73,
+     "p": 0.75,
+     "h": 96,
+     "actual": 83,
+     "hit": true,
+     "brier": 0.0625,
+     "gradedAt": 120
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 235,
+     "p": 0.6,
+     "h": 120,
+     "actual": 260.6,
+     "hit": true,
+     "brier": 0.16000000000000003,
+     "gradedAt": 144
+    },
+    {
+     "metric": "rock:M-01",
+     "op": "<=",
+     "value": 201,
+     "p": 0.7,
+     "h": 144,
+     "actual": 0,
+     "hit": true,
+     "brier": 0.09000000000000002,
+     "gradedAt": 168
+    },
+    {
+     "metric": "units",
+     "op": ">=",
+     "value": 105,
+     "p": 0.7,
+     "h": 168,
+     "actual": 132,
+     "hit": true,
+     "brier": 0.09000000000000002,
+     "gradedAt": 192
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 381,
+     "p": 0.55,
+     "h": 192,
+     "actual": 380.1,
+     "hit": false,
+     "brier": 0.30250000000000005,
+     "gradedAt": 216
+    },
+    {
+     "metric": "units",
+     "op": ">=",
+     "value": 115,
+     "p": 0.65,
+     "h": 216,
+     "actual": 92,
+     "hit": false,
+     "brier": 0.42250000000000004,
+     "gradedAt": 240
+    }
+   ]
+  }
+ },
+ "rocks": {
+  "M-01": {
+   "left": 0,
+   "probe_took": 237,
+   "ants_took": 0
+  },
+  "M-02": {
+   "left": 0,
+   "probe_took": 300,
+   "ants_took": 0
+  },
+  "M-03": {
+   "left": 0,
+   "probe_took": 264,
+   "ants_took": 0
+  },
+  "M-04": {
+   "left": 0,
+   "probe_took": 261,
+   "ants_took": 0
+  },
+  "M-05": {
+   "left": 0,
+   "probe_took": 206,
+   "ants_took": 0
+  },
+  "M-06": {
+   "left": 0,
+   "probe_took": 311,
+   "ants_took": 0
+  },
+  "M-07": {
+   "left": 0,
+   "probe_took": 301,
+   "ants_took": 0
+  },
+  "M-08": {
+   "left": 65,
+   "probe_took": 239,
+   "ants_took": 0
+  },
+  "M-09": {
+   "left": 328,
+   "probe_took": 0,
+   "ants_took": 42
+  },
+  "M-10": {
+   "left": 302,
+   "probe_took": 0,
+   "ants_took": 0
+  },
+  "M-11": {
+   "left": 175,
+   "probe_took": 0,
+   "ants_took": 98
+  },
+  "M-12": {
+   "left": 213,
+   "probe_took": 0,
+   "ants_took": 170
+  },
+  "M-13": {
+   "left": 215,
+   "probe_took": 0,
+   "ants_took": 0
+  },
+  "M-14": {
+   "left": 0,
+   "probe_took": 0,
+   "ants_took": 389
+  },
+  "M-15": {
+   "left": 333,
+   "probe_took": 0,
+   "ants_took": 0
+  },
+  "M-16": {
+   "left": 0,
+   "probe_took": 0,
+   "ants_took": 305
+  },
+  "M-17": {
+   "left": 0,
+   "probe_took": 0,
+   "ants_took": 275
+  },
+  "M-18": {
+   "left": 0,
+   "probe_took": 0,
+   "ants_took": 312
+  },
+  "M-19": {
+   "left": 0,
+   "probe_took": 0,
+   "ants_took": 227
+  },
+  "M-20": {
+   "left": 0,
+   "probe_took": 0,
+   "ants_took": 278
+  }
+ },
+ "events": [
+  "h005 R6 rig built → anchor M-03",
+  "h005 R5 anchored @M-01 ↠ cutting in 3h",
+  "h009 M-20 bored through ↠ bud, yielding",
+  "h010 M-19 bored through ↠ bud, yielding",
+  "h013 R6 anchored @M-03 ↠ cutting in 3h",
+  "h015 furnace built",
+  "h016 queue stalled ← lancer needs bank ≥ 30",
+  "h029 L7 lancer built → escort RING",
+  "h035 D8 drone built → haul M-03",
+  "h041 D9 drone built → haul M-01",
+  "h047 R10 rig built → anchor M-02",
+  "h053 R11 rig built → anchor M-04",
+  "h055 M-01 dry",
+  "h056 R10 anchored @M-02 ↠ cutting in 3h",
+  "h057 D1 ← dry @M-01 ↠ fallback → haul M-02",
+  "h057 M-18 bored through ↠ bud, yielding",
+  "h060 D9 ← spent @M-01 ↠ fallback → haul M-02",
+  "h061 L12 lancer built → escort RING",
+  "h061 D2 ← dry @M-01 ↠ fallback → haul M-02",
+  "h064 R11 anchored @M-04 ↠ cutting in 3h",
+  "h067 D13 drone built → haul M-02",
+  "h067 probe → first contact @M-06",
+  "h068 M-03 dry",
+  "h069 probe → NEST fixed (26,1.2)",
+  "h071 hive → first contact @M-01",
+  "h079 L14 lancer built → escort RING",
+  "h081 M-17 bored through ↠ bud, yielding",
+  "h087 L15 lancer built → escort RING",
+  "h089 D4 ← dry @M-03 ↠ fallback → haul M-04",
+  "h091 D3 ← spent @M-03 ↠ fallback → haul M-04",
+  "h093 R16 rig built → anchor M-06",
+  "h096 fire @RING probe[6] ⇄ hive[2.8] | hive lost 4 soldier | RING hull −2.8",
+  "h099 D17 drone built → haul M-04",
+  "h101 fire @RING probe[6] ⇄ hive[0.7] | hive lost 1 soldier",
+  "h104 R16 anchored @M-06 ↠ cutting in 3h",
+  "h105 D18 drone built → haul M-04",
+  "h110 M-16 bored through ↠ bud, yielding",
+  "h110 fire @RING probe[11] ⇄ hive[0.7] | hive lost 1 soldier",
+  "h111 R19 rig built → anchor M-05",
+  "h115 fire @RING probe[11] ⇄ hive[0.7] | hive lost 1 soldier",
+  "h118 M-02 dry",
+  "h119 L20 lancer built → escort RING",
+  "h122 R19 anchored @M-05 ↠ cutting in 3h",
+  "h122 fire @RING probe[8.5] ⇄ hive[1.4] | hive lost 2 soldier",
+  "h125 R21 rig built → anchor M-07",
+  "h131 M-04 dry",
+  "h134 M-14 bored through ↠ bud, yielding",
+  "h135 furnace built",
+  "h139 R21 anchored @M-07 ↠ cutting in 3h",
+  "h141 D17 ← dry @M-04 ↠ fallback → haul M-06",
+  "h142 D3 ← spent @M-04 ↠ fallback → haul M-06",
+  "h143 L22 lancer built → idle @RING",
+  "h148 fire @RING probe[8.5] ⇄ hive[1.4] | hive lost 2 soldier",
+  "h151 L23 lancer built → idle @RING",
+  "h159 L24 lancer built → idle @RING",
+  "h165 R25 rig built → anchor M-08",
+  "h165 fire @RING probe[13.5] ⇄ hive[0.7] | hive lost 1 soldier",
+  "h173 L26 lancer built → idle @RING",
+  "h178 M-12 bored through ↠ bud, yielding",
+  "h178 M-06 dry",
+  "h181 L27 lancer built → idle @RING",
+  "h181 R25 anchored @M-08 ↠ cutting in 3h",
+  "h189 L28 lancer built → idle @RING",
+  "h190 M-09 bored through ↠ bud, yielding",
+  "h193 fire @M-09 probe[5] ⇄ hive[0] | hive lost 5 worker",
+  "h194 M-05 dry",
+  "h194 fire @M-09 probe[5] ⇄ hive[0] | hive lost 5 worker",
+  "h195 bud @M-09 collapsed ← lancers",
+  "h197 L29 lancer built → idle @RING",
+  "h198 M-11 bored through ↠ bud, yielding",
+  "h201 fire @M-09 probe[17.5] ⇄ hive[0] | hive lost 1 worker",
+  "h202 fire @M-09 probe[17.5] ⇄ hive[0] | hive lost 1 worker",
+  "h203 fire @M-09 probe[17.5] ⇄ hive[0] | hive lost 1 worker",
+  "h204 fire @M-09 probe[17.5] ⇄ hive[0] | hive lost 1 worker",
+  "h205 L30 lancer built → idle @RING",
+  "h205 fire @M-09 probe[17.5] ⇄ hive[0] | hive lost 2 worker",
+  "h206 fire @M-09 probe[17.5] ⇄ hive[0] | hive lost 2 worker",
+  "h207 fire @M-09 probe[17.5] ⇄ hive[0] | hive lost 1 worker",
+  "h208 fire @M-09 probe[17.5] ⇄ hive[0] | hive lost 1 worker",
+  "h209 fire @M-09 probe[17.5] ⇄ hive[0] | hive lost 1 worker",
+  "h210 fire @M-09 probe[17.5] ⇄ hive[0] | hive lost 3 worker",
+  "h213 L31 lancer built → idle @RING",
+  "h214 fire @M-09 probe[17.5] ⇄ hive[0] | hive lost 1 worker",
+  "h218 bud @M-12 collapsed ← lancers",
+  "h220 fire @M-12 probe[17.5] ⇄ hive[0] | hive lost 4 worker",
+  "h221 L32 lancer built → idle @RING",
+  "h221 fire @M-12 probe[17.5] ⇄ hive[0] | hive lost 2 worker",
+  "h224 fire @M-12 probe[17.5] ⇄ hive[0] | hive lost 7 worker",
+  "h225 fire @M-12 probe[17.5] ⇄ hive[0] | hive lost 1 worker",
+  "h226 fire @M-12 probe[17.5] ⇄ hive[0] | hive lost 2 worker",
+  "h228 fire @M-12 probe[25] ⇄ hive[0] | hive lost 6 worker",
+  "h229 L33 lancer built → idle @RING",
+  "h229 fire @M-12 probe[25] ⇄ hive[0] | hive lost 2 worker",
+  "h230 M-07 dry",
+  "h230 fire @M-12 probe[25] ⇄ hive[0] | hive lost 4 worker",
+  "h231 fire @M-12 probe[25] ⇄ hive[0] | hive lost 4 worker",
+  "h232 fire @M-12 probe[25] ⇄ hive[0] | hive lost 1 worker",
+  "h233 fire @M-12 probe[25] ⇄ hive[0] | hive lost 2 worker",
+  "h234 fire @M-12 probe[25] ⇄ hive[0] | hive lost 1 worker",
+  "h235 fire @M-12 probe[25] ⇄ hive[0] | hive lost 1 worker",
+  "h236 D18 ← spent @M-05 ↠ fallback → haul M-08",
+  "h236 fire @M-12 probe[25] ⇄ hive[0] | hive lost 1 worker",
+  "h237 L34 lancer built → idle @RING",
+  "h245 L35 lancer built → idle @RING",
+  "h247 D2 ← dry @M-07 ↠ fallback → haul M-08",
+  "h249 fire @NEST probe[25] ⇄ hive[12.7] | probe lost L12,L15 | hive lost 16 soldier | NEST hull −1.0",
+  "h250 fire @NEST probe[20] ⇄ hive[2.2] | hive lost 1 soldier 4 worker | NEST hull −14.5",
+  "h251 fire @NEST probe[20] ⇄ hive[1.5] | hive lost 2 worker | NEST hull −18.0",
+  "h252 fire @NEST probe[20] ⇄ hive[1.5] | NEST hull −20.0",
+  "h253 L36 lancer built → idle @RING",
+  "h253 fire @NEST probe[20] ⇄ hive[1.5] | probe lost L23 | hive lost 1 worker | NEST hull −19.0",
+  "h254 probe takes it ← hull"
+ ]
+}

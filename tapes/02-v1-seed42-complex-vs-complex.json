@@ -1,0 +1,1276 @@
+{
+ "game": "Same Nickel",
+ "seed": 42,
+ "rules": {
+  "rouse_hours": 12,
+  "target_t": 300,
+  "max_hours": 216
+ },
+ "seats": {
+  "P": "complex",
+  "A": "complex"
+ },
+ "rouses": [
+  {
+   "rouse": 1,
+   "hour": 0,
+   "P": {
+    "log": "Quiet system, nine nickel-iron rocks, and nothing under power but me. The furnace is my real limit: it turns out about 2.4 t/h of nickel averaged over the shadow cycle, and three drones on the nearest rock (M-01) already bring in more ore than that. So I'm sending three drones to M-01 and one to M-02, and spending my first spare nickel on a second furnace. After that come two more drones so the ore keeps up with both furnaces.",
+    "note": "Rouse 1 (h0): D1-D3 mining M-01 (77t, nearest, 1 t/h each). D4 mining M-02. Build queue: furnace, then drone to M-02, then drone to M-03. One furnace makes about 2.4 t/h averaged. With two furnaces I need about 4.8 t/h of ore, so roughly 6 drones on near rocks. M-01 should run out around h25-30; move those drones to M-02/M-03. If ore piles up at RING, build a third furnace instead of drones. Watch contacts: none at h0. If any show up, think about a lancer and roe.",
+    "bet": {
+     "metric": "bank",
+     "op": "<=",
+     "value": 39,
+     "p": 0.8
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D1",
+       "do": "mine",
+       "at": "M-01"
+      },
+      {
+       "unit": "D2",
+       "do": "mine",
+       "at": "M-01"
+      },
+      {
+       "unit": "D3",
+       "do": "mine",
+       "at": "M-01"
+      },
+      {
+       "unit": "D4",
+       "do": "mine",
+       "at": "M-02"
+      }
+     ],
+     "build": [
+      "furnace",
+      {
+       "kind": "drone",
+       "then": {
+        "do": "mine",
+        "at": "M-02"
+       }
+      },
+      {
+       "kind": "drone",
+       "then": {
+        "do": "mine",
+        "at": "M-03"
+       }
+      }
+     ],
+     "roe": "hold",
+     "withdraw": true
+    },
+    "feedback": "It would help if the report said whether drones on the same rock can cut at the same time or have to wait their turn. That changes how many drones a rock can take. It would also help to show the projected smelting backlog in hours, not just the tonnes of ore waiting."
+   },
+   "A": {
+    "log": "Hour zero. The near rocks are quiet and there is nothing bright in range, so the swarm goes out to feed. Most of the workers go to the closest rocks, M-09 and M-07. M-08 gets the leftovers. Every bit of nickel goes into more workers while there is still time for them to pay themselves back. One soldier waits at each of the two main rocks and two stay home. They fire only if fired on, because I'm not going to start a fight with something I can't see yet.",
+    "note": "R1 h0: trails M-09 8w+1s, M-07 8w+1s, M-08 6w, 2s held at NEST. Brood all workers (about 30 h to pay back), switch to soldiers if stingers show up. Bet: M-09 <=140 at h12 (expect about 135). Watch: contacts near M-07/M-09, worker losses. Rocks near RING (M-01 to M-03) are likely contested, avoid them. Stop worker brood around h150, too late to pay back. Target 300; raise income to 3+ t/h banked.",
+    "bet": {
+     "metric": "rock:M-09",
+     "op": "<=",
+     "value": 140,
+     "p": 0.75
+    },
+    "orders": {
+     "trails": [
+      {
+       "at": "M-09",
+       "workers": 8,
+       "soldiers": 1
+      },
+      {
+       "at": "M-07",
+       "workers": 8,
+       "soldiers": 1
+      },
+      {
+       "at": "M-08",
+       "workers": 6,
+       "soldiers": 0
+      }
+     ],
+     "brood": [
+      "worker",
+      "worker",
+      "worker",
+      "worker",
+      "worker",
+      "worker",
+      "worker",
+      "worker",
+      "worker",
+      "worker"
+     ],
+     "roe": "hold"
+    },
+    "feedback": "It was clear the 'h per 4 t load' number includes flying both ways and cutting, which made planning easy. It would help to show how much banked nickel each rock makes per worker per hour (after the 60%), and to say whether a rock can be cut by several workers at once without them slowing each other down. The 'contacts' bet metric doesn't say if it counts things only inside my sensor range or the true count. Also, the soldier roe only offers hold or free. A setting where soldiers guard the workers on their trail would be more natural."
+   }
+  },
+  {
+   "rouse": 2,
+   "hour": 12,
+   "P": {
+    "log": "Nothing unusual. M-01 dropped from 77 t to 47 t and the ore pile went from 0 to 31 t, which is exactly what my own four drones brought back on their first trips. The tape confirms nobody else was involved, and still no contacts. Ore is arriving faster than one furnace can smelt it, so the second furnace stays at the front of the queue. The bank is 1 t short of paying for it (39 of 40) and should get there within the hour.",
+    "note": "Rouse 2 (h12): no contacts so far. The 30 t gone from M-01 by h12 was all us (I checked the tape). 31 t of ore queued at RING. Furnace #2 should get paid ~h13 and finish ~h23, then the drone for M-02 and the drone for M-03 (20 t each). M-01 at 47 t: 3 drones take 30 t a round trip, so it's empty by about h30. Then move D1-D3 to M-02/M-03. If ore at RING goes over ~40 t with 2 furnaces running, build furnace #3 before more drones. If anything shows up, think about a lancer.",
+    "bet": {
+     "metric": "bank",
+     "op": "<=",
+     "value": 15,
+     "p": 0.7
+    },
+    "orders": {
+     "roe": "hold",
+     "withdraw": true
+    },
+    "feedback": "'Since you last woke' only listed the h000 stall. It didn't mention drone deliveries or the first smelting, so I had to rebuild where the 31 t of ore and the drop in M-01 came from by hand, using the tape. An event line for deliveries and smelting starts would help, as would the build queue showing how far the bank is from paying (here 39/40).",
+    "tape_queries": [
+     0,
+     6,
+     9,
+     12
+    ]
+   },
+   "A": {
+    "log": "The first loads are still on their way in. Sixty-four tonnes of ore are in the haulers, cut cleanly from M-09 and M-07, so the bank reads empty for now. Nothing bright has come within our senses, so the swarm keeps quietly growing workers and sends the new ones out to the deep rock at M-08. M-07 is thin, about 62 t left, so the swarm will drain it fast and then move on.",
+    "note": "R2 h12: 64t ore in transit at h12, so about 38t banked by h14-16. M-07 has about 62t left, empty around h40, then move its workers to M-08/M-05. Watch for M-09 or M-07 dropping faster than our cut (32t per 8-worker round): that means someone else is mining. No contacts yet. Brood is 8 workers then 2 soldiers. Bet: units>=25 at h24. Report doesn't show ore in transit, so work it out from rock drops. Stop worker brood around h150. Avoid M-01 to M-03 (near RING).",
+    "bet": {
+     "metric": "units",
+     "op": ">=",
+     "value": 25,
+     "p": 0.72
+    },
+    "orders": {
+     "trails": [
+      {
+       "at": "M-09",
+       "workers": 10,
+       "soldiers": 1
+      },
+      {
+       "at": "M-07",
+       "workers": 8,
+       "soldiers": 1
+      },
+      {
+       "at": "M-08",
+       "workers": 8,
+       "soldiers": 1
+      }
+     ],
+     "brood": [
+      "worker",
+      "worker",
+      "worker",
+      "worker",
+      "worker",
+      "worker",
+      "worker",
+      "worker",
+      "soldier",
+      "soldier"
+     ],
+     "roe": "hold"
+    },
+    "feedback": "Please show ore in transit (tonnes and expected arrival hour). With bank 0 at h12 I had to use the tape to check that nothing was wrong: M-09 went 167 to 135 and M-07 went 94 to 62, exactly our 32t each. Also say whether '14 h per load' counts from the first launch, since that decides when the first income lands. A planned hatch that is waiting on the bank could be marked as 'waiting for funds'.",
+    "tape_queries": [
+     0,
+     11
+    ]
+   }
+  },
+  {
+   "rouse": 3,
+   "hour": 24,
+   "P": {
+    "log": "Hour 24, still no contacts. I checked the tape at hours 0, 12 and 20 and the numbers add up. Every tonne that left M-01 (77 down to 17) and M-02 (103 down to 83) was cut by our own drones, and the ore and bank totals match smelting plus the furnace and drone payments. M-01 only has about 17 t left, so I'm sending D3 over to M-03 now and leaving D1 and D2 to finish M-01. More drones are the real bottleneck at this point. So I'm queuing a third drone for M-05, which will also let us see the eastern rocks that haven't been measured since hour 0. After that comes furnace #3.",
+    "note": "Rouse 3 (h24): tape checked h0/h12/h20. All rock loss is ours, no contacts so far. M-01 was 17 t at h24. D1 and D2 should empty it around h29, and they may then fly back to an empty rock, so reassign them to M-02. D3 is moving to M-03. Queue: drone→M-02 (done ~h29), drone→M-03, drone→M-05 (it will also see M-06 and M-07), then furnace #3. I expect bank around 35-45 at h36 with 6 units. If M-05/06/07 come back lower than the h0 figures, someone else is mining there: consider a lancer.",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 30,
+     "p": 0.72
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D1",
+       "do": "mine",
+       "at": "M-01"
+      },
+      {
+       "unit": "D2",
+       "do": "mine",
+       "at": "M-01"
+      },
+      {
+       "unit": "D3",
+       "do": "mine",
+       "at": "M-03"
+      }
+     ],
+     "build": [
+      {
+       "kind": "drone",
+       "then": {
+        "do": "mine",
+        "at": "M-03"
+       }
+      },
+      {
+       "kind": "drone",
+       "then": {
+        "do": "mine",
+        "at": "M-05"
+       }
+      },
+      "furnace"
+     ],
+     "roe": "hold",
+     "withdraw": true
+    },
+    "feedback": "1) The tape at h20 has 'rouse 3 of 18' in its header, but h20 came before this rouse. That's confusing when you're trying to match a tape to a rouse. 2) Please document what a 'mine' order does once its rock reaches 0 t (does the drone idle, go home, or keep shuttling?). Also say whether reassigning a drone halfway through cutting keeps or drops the ore it has already cut. I had to plan around both questions without knowing. 3) A line in the report showing ore expected to arrive in the next 12 h would make furnace-vs-drone decisions much easier than redoing the math by hand.",
+    "tape_queries": [
+     0,
+     20,
+     12
+    ]
+   },
+   "A": {
+    "log": "The field is quiet: none of the bright ones have come within reach of my senses, and my 23 cutters are working the three nearest rocks. M-09 lost 40 t in the last six hours, which is about as much as my ten cutters there could take, so I can't yet say whether someone else is eating it. The bank is low because nearly all the nickel went into new brood. Workers pay for themselves well before the end, so I'm hatching more of them, dropping the queued soldiers to one, and laying trails toward M-05 and M-06 for when M-07 runs out.",
+    "note": "R3 h24: bank 3.4 (all spent on brood). Rocks h24: M-09 95, M-07 54, M-08 141, M-05 176, M-06 126. M-09 fell 135 to 95 between h18 and h24, which is the most 10 workers can take. If M-09 falls more than 40 t per 14 h, or M-07 more than 32, someone else is mining. M-07 runs out around h45-50; then move its workers to M-05/M-06. Our ore is about 6.5 t/h, roughly 3.9 t/h banked. Stop worker brood around h150. Stay away from M-01 to M-04 (near RING). No contacts yet.",
+    "bet": {
+     "metric": "units",
+     "op": ">=",
+     "value": 31,
+     "p": 0.68
+    },
+    "orders": {
+     "trails": [
+      {
+       "at": "M-09",
+       "workers": 10,
+       "soldiers": 1
+      },
+      {
+       "at": "M-07",
+       "workers": 8,
+       "soldiers": 1
+      },
+      {
+       "at": "M-08",
+       "workers": 8,
+       "soldiers": 1
+      },
+      {
+       "at": "M-05",
+       "workers": 6,
+       "soldiers": 0
+      },
+      {
+       "at": "M-06",
+       "workers": 4,
+       "soldiers": 0
+      }
+     ],
+     "brood": [
+      "worker",
+      "worker",
+      "worker",
+      "worker",
+      "worker",
+      "worker",
+      "worker",
+      "worker",
+      "soldier"
+     ],
+     "roe": "hold"
+    },
+    "feedback": "1) The report doesn't show ore in transit, how much was spent on brood, or what was banked since the last rouse. So the main way to tell if a rival is mining is to work it out by hand from tape history. A short line like 'banked X, spent Y since last rouse' would help a lot. 2) The tape at hour 18 calls itself 'rouse 3 of 18', but rouse 3 is hour 24. It looks like the tape labels every hour with the next rouse number. 3) M-07 dropped only 8 t over a stretch when 8 workers could have taken up to 32. A per-rock 'loads taken by you' count would separate slow timing from a mistake. 4) The 'per worker' rates look like round-trip only and may ignore the 2 h of cutting; it would help to say so.",
+    "tape_queries": [
+     12,
+     18
+    ]
+   }
+  },
+  {
+   "rouse": 4,
+   "hour": 36,
+   "P": {
+    "log": "Hour 36, and RING is in shadow, so both furnaces are idle for now. I checked the tape for hours 0, 24 and 30. Every tonne missing from M-02 and M-03 matches what our drones carried, M-04 still reads its full 150 t, and nothing else has shown up on sensors. M-01 is mined out, so D1 goes to M-03 and D2 to M-02. Smelting is now the limit: 7 drones bring in about 5.7 t/h of ore, but the furnaces only average 4.8 t/h. So furnace #3 goes ahead of any new drones, and two more drones come after it.",
+    "note": "Rouse 4 (h36): tape h0/h24/h30 checked. All rock loss is ours, no contacts. Drones: D2,D4,D5 on M-02 (63 t, empty ~h55, then move them to M-03/M-04). D1,D3,D6 on M-03 (124 t). D7 due ~h41, goes to M-05 and can see M-06/M-07. Queue: furnace (~h50) → drone M-03 → drone M-04. Ore runs ahead of smelting, so think about furnace #4 (each furnace needs ~3.3 drones). Bank should be ~25-35 at h48. If M-05, M-06 or M-07 read below 176/126/94 before we mine them, someone else is here: build a lancer.",
+    "bet": {
+     "metric": "rock:M-05",
+     "op": ">=",
+     "value": 165,
+     "p": 0.85
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D1",
+       "do": "mine",
+       "at": "M-03"
+      },
+      {
+       "unit": "D2",
+       "do": "mine",
+       "at": "M-02"
+      }
+     ],
+     "build": [
+      "furnace",
+      {
+       "kind": "drone",
+       "then": {
+        "do": "mine",
+        "at": "M-03"
+       }
+      },
+      {
+       "kind": "drone",
+       "then": {
+        "do": "mine",
+        "at": "M-04"
+       }
+      }
+     ],
+     "roe": "hold",
+     "withdraw": true
+    },
+    "feedback": "1) The report shows 'furnaces working now: 2' during shadow, even though neither can smelt then. It should say 'built: 2, smelting: 0 (shadow until h40)'. 2) Please put each rock's h0 tonnage next to its current reading. Checking for outside mining is the main reason to use the tape, and right now that takes several calls. 3) A '5 h left' build seemed to finish an hour early (D6 was ready at h34, not h35), so either the countdown or the commission timing is off by one. Showing an expected completion hour in the build queue would fix that. 4) A line showing ore in versus smelting capacity, plus how long the ore queue is, would make the furnace bottleneck obvious without doing the sums by hand.",
+    "tape_queries": [
+     0,
+     30,
+     24
+    ]
+   },
+   "A": {
+    "log": "The hive counts 31 workers on four rocks and no bright ones anywhere in range. M-09 lost 36 t between hour 30 and hour 36, which fits a single trip by all ten of our own cutters, so nothing else is eating there yet. The rocks on our side hold only about 300 t of nickel in total, so the hive is hatching five more workers to strip M-05 and M-06 before anything from RING can reach them. The spare soldier stays out of the brood.",
+    "note": "R4 h36: bank 16.2. Rocks h36: M-09 59, M-07 30, M-08 121, M-05 176, M-06 126. Mining comes in bursts once per round trip, so judge each rock over a whole 14-16 h cycle. Our side holds about 512 t ore, about 307 banked, which is tight. M-07 should hit 0 by h48: drop its trail and move those 8 to M-05/M-06. Later, M-04 is the contested rock. Stop worker brood around h120-150, since the rocks run out before the workers do. No contacts yet. Soldiers stay at 4.",
+    "bet": {
+     "metric": "rock:M-07",
+     "op": "<=",
+     "value": 6,
+     "p": 0.7
+    },
+    "orders": {
+     "trails": [
+      {
+       "at": "M-09",
+       "workers": 10,
+       "soldiers": 1
+      },
+      {
+       "at": "M-07",
+       "workers": 8,
+       "soldiers": 1
+      },
+      {
+       "at": "M-08",
+       "workers": 8,
+       "soldiers": 1
+      },
+      {
+       "at": "M-05",
+       "workers": 8,
+       "soldiers": 0
+      },
+      {
+       "at": "M-06",
+       "workers": 6,
+       "soldiers": 0
+      }
+     ],
+     "brood": [
+      "worker",
+      "worker",
+      "worker",
+      "worker",
+      "worker"
+     ],
+     "roe": "hold"
+    },
+    "feedback": "Rock counts drop in steps, once each time a group of workers arrives, so a 12-hour change can read as one big burst or as nothing. Last rouse that led me to a wrong 'most 10 workers can take' rule. It would help if the report showed each rock's last few measurements with times, or how many of our workers cut there since the last rouse. Two smaller things: the tape at h30 is labeled 'rouse 4 of 18', which looks off by one. And the brood shown at h24 doesn't match the brood seen at h30, which makes it hard to tell what got ordered when.",
+    "tape_queries": [
+     30,
+     24
+    ]
+   }
+  },
+  {
+   "rouse": 5,
+   "hour": 48,
+   "P": {
+    "log": "We're not alone any more. Something based at NEST is mining hard from the far side: it has already emptied M-07 and taken 28 t from M-05, with six haulers and one fighter seen. I'm treating this as a race for rock rather than a fight. The third furnace comes online at h51, which should get through the ore queue, so all new building goes into drones on M-04, the biggest rock near us that nobody else is cutting. Rules of engagement stay on 'hold' and drones still run home if fired on. I'll only pay 30 t for a lancer if their fighter actually goes after us.",
+    "note": "Rouse 5 (h48): a rival from NEST (12,0.3) is mining M-05/M-06/M-07 with ~6 haulers and 1 fighter, but no shots fired yet. M-07 is empty. They'll likely eat M-06/M-08/M-09 and then move inward. Furnace #3 done h51, so 3 furnaces at ~7.2 t/h avg should outpace ore. Queue: drone→M-04, drone→M-04. M-02 (33 t) will be empty ~h60: move D2/D4/D5 to M-04 (or M-03). Watch D7 at M-05. If our drones take damage or the fighter moves to M-03/M-04, build a lancer to hold there. Bet: units>=8 at h60.",
+    "bet": {
+     "metric": "units",
+     "op": ">=",
+     "value": 8,
+     "p": 0.8
+    },
+    "orders": {
+     "build": [
+      {
+       "kind": "drone",
+       "then": {
+        "do": "mine",
+        "at": "M-04"
+       }
+      },
+      {
+       "kind": "drone",
+       "then": {
+        "do": "mine",
+        "at": "M-04"
+       }
+      }
+     ],
+     "roe": "hold",
+     "withdraw": true
+    },
+    "feedback": "Things that would help: (1) the report could give each queued build an estimated start hour, so I don't have to work out when the bank can pay; (2) contact lines could note whether a contact is heading toward RING or away from it, so I can judge threat without opening the tape; (3) the '⚠ went missing' warning could say when the loss happened, since M-05 went from 'possibly stale' to measured in one step; (4) one-line mining and smelt projections for the next 12 h would make bank bets about skill, not arithmetic."
+   },
+   "A": {
+    "log": "The swarm has finished M-07 down to bare rock, and a single bright picker has been cutting at M-05 since h044. It took about 5 t that was ours to take. It has no sting, and our soldiers stay on hold. We are not starting a war over 5 t when we haven't seen a single stinger. The freed workers go to the rocks with the most nickel left, a new set of workers hatches to win more of the shared field, and a soldier moves to watch M-05.",
+    "note": "R5 h48: bank 34.4. Rocks at h48: M-09 55, M-08 89, M-05 143 (a RING picker took 5 t, seen h044-047), M-06 124, M-07 0. M-01 to M-04 last measured at h000, about 464 t. We need about 443 t more ore to win. If stingers or a 2nd picker show up, think about roe free or more soldiers. M-04 trail is opened (w6) to measure it and claim it. Keep hatching workers until about h130. M-09 runs dry around h66: move its trail to M-04 or M-06 then. Bet: units >= 44.",
+    "bet": {
+     "metric": "units",
+     "op": ">=",
+     "value": 44,
+     "p": 0.72
+    },
+    "orders": {
+     "trails": [
+      {
+       "at": "M-09",
+       "workers": 10,
+       "soldiers": 1
+      },
+      {
+       "at": "M-08",
+       "workers": 10,
+       "soldiers": 1
+      },
+      {
+       "at": "M-05",
+       "workers": 12,
+       "soldiers": 2
+      },
+      {
+       "at": "M-06",
+       "workers": 10,
+       "soldiers": 0
+      },
+      {
+       "at": "M-04",
+       "workers": 6,
+       "soldiers": 0
+      }
+     ],
+     "brood": [
+      "worker",
+      "worker",
+      "worker",
+      "worker",
+      "worker",
+      "worker",
+      "worker",
+      "worker"
+     ],
+     "roe": "hold"
+    },
+    "feedback": "The M-07 trail was laid at w8, but no workers are shown on it, and the 4 workers on no trail don't match the 8 it should have had. Please show ants that are flying home or have been pulled off a trail as their own line, so the count adds up. The '5 t went missing' flag is excellent. It would help even more if it said over which hours the loss happened and what our own cutting was. Also, roe applies to every site at once. Letting it be set per site would make holding back at one rock, while defending elsewhere, a real choice."
+   }
+  },
+  {
+   "rouse": 6,
+   "hour": 60,
+   "P": {
+    "log": "M-02 is down to its last 3 t, so I'm moving its drones elsewhere. D2 goes to M-03, the nearest rock with ore left (64 t). D4 and D5 go to M-04, which has 150 t and nobody else on it. The ore pile at home will take the three furnaces about six hours to work through, and the drone fleet brings in a little less than the furnaces can handle. So more drones still pay off, and they also help me take the inner rocks before the NEST miners work their way in. Their haulers have been taking nickel from M-05 but haven't fired a shot, so I'm keeping the guns on hold-fire and not spending 30 t on a lancer yet.",
+    "note": "Rouse 6 (h60): rival from NEST (12,0.3), ~6 haulers + 1 fighter, works M-05 to M-08, took 4 t from M-05, no shots yet. M-01, M-02 and M-07 are empty. M-03 (64 t) has D1, D2, D3, D6 on it and will run dry ~h80: at h72 plan to send them to M-04 or M-05. M-04: D4, D5, D8, plus 2 queued drones. D7 is at M-05 near the rival. If any drone takes damage, build a lancer and hold. Expect bank ~105 at h72. Stop building drones around h100. Win needs 300.",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 95,
+     "p": 0.7
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D2",
+       "do": "mine",
+       "at": "M-03"
+      },
+      {
+       "unit": "D4",
+       "do": "mine",
+       "at": "M-04"
+      },
+      {
+       "unit": "D5",
+       "do": "mine",
+       "at": "M-04"
+      }
+     ],
+     "build": [
+      {
+       "kind": "drone",
+       "then": {
+        "do": "mine",
+        "at": "M-04"
+       }
+      }
+     ],
+     "roe": "hold",
+     "withdraw": true
+    },
+    "feedback": "I can't tell what a drone on a 'mine' order does when its rock hits 0 t partway through a cycle. Does it go home empty, wait there, or keep flying back and forth for nothing? Spelling that out, or flagging drones assigned to empty rocks, would save me guessing about where to send them. It would also help to show when each drone is due back at RING, because I had to work out ore arrivals by hand to make the bank bet."
+   },
+   "A": {
+    "log": "Since I last surfaced, one of their pickers has been at M-05 twice, at h044–046 and again at h048–049, and the field reads about 5 t lighter there than our own cutting explains. My soldiers stood by and did nothing, because they were told to fire only if fired on. They will now fire on anything that isn't ours. M-09 is almost eaten, so I'm moving most of its workers to the untouched M-04 and hatching more workers while the bank can pay.",
+    "note": "R6 h60: bank 59.2. Rocks h60: M-09 15, M-08 53, M-05 118, M-06 108. M-01..04 last measured h000 (~464 t). Need ~400 t more ore. Their picker visited M-05 h044-049 and took ~5 t. Roe set to free at h60, so watch for stingers or their soldiers coming back at us. Over 12h the bank grew ~2 t/h AFTER paying for brood. M-09 is dry by about h64: drop its trail and put its workers on M-04/M-06. Keep hatching workers until about h130. Bet: units >= 55.",
+    "bet": {
+     "metric": "units",
+     "op": ">=",
+     "value": 55,
+     "p": 0.8
+    },
+    "orders": {
+     "trails": [
+      {
+       "at": "M-09",
+       "workers": 4,
+       "soldiers": 1
+      },
+      {
+       "at": "M-08",
+       "workers": 10,
+       "soldiers": 1
+      },
+      {
+       "at": "M-05",
+       "workers": 12,
+       "soldiers": 2
+      },
+      {
+       "at": "M-06",
+       "workers": 12,
+       "soldiers": 0
+      },
+      {
+       "at": "M-04",
+       "workers": 12,
+       "soldiers": 0
+      }
+     ],
+     "brood": [
+      "worker",
+      "worker",
+      "worker",
+      "worker",
+      "worker",
+      "worker",
+      "worker",
+      "worker",
+      "soldier"
+     ],
+     "roe": "free"
+    },
+    "feedback": "1) The 5 t missing warning on M-05 is the same one the h049 tape shows, so I can't tell if it's new theft or the old one carried forward. Please date it, e.g. 'missing between hX and hY'. 2) The note I carried over said M-05 was 143 at h48 and the picker was seen h044-047. The tape says 152 at h47, 136 at h49, and the picker was there h044-046 and h048. If the note's numbers are going to drift, an automatic rock-history line in the report would help. 3) The bank change mixes ore coming in with brood spending. One line, 'delivered X t ore, spent Y t brood', would make it much easier to plan the economy. 4) The brood showed 'empty' with 59 t banked, and it wasn't clear if that was on purpose or the queue had just run out.",
+    "tape_queries": [
+     47,
+     49
+    ]
+   }
+  },
+  {
+   "rouse": 7,
+   "hour": 72,
+   "P": {
+    "log": "The rival from NEST is cutting through the field quickly. M-04 went from 150 t to 83 t in eleven hours, and 32 t of that wasn't us. M-03 has only 24 t left, so D3 and D6 will take what's there. I'm sending D1, D2 and D7 out to M-09: it's big and nobody has looked at it since hour 0. When D7 pulled back at hour 61 it still had full hull and nothing has fired on us since, so I'm not building a lancer. I'm putting every tonne into the bank instead, because ore supply is what limits us now, not furnaces or drones.",
+    "note": "Rouse 7 (h72): at h72 the bank was 114 with 23 t of ore waiting; I expect about 180 at h84 and a win around h100–110 if ore keeps coming. I'm supply-limited, so build nothing unless shot at. M-03 (24 t) gets D3 and D6 and runs dry about h80; send them to M-09 or M-06 at h84. M-04 (83 t) is shared with 8 rival haulers and may run dry about h86; D4, D5, D8, D9, D10 are on it. D1, D2 and D7 go to M-09 (167 t, last seen h0) and should arrive about h80. 2 rival fighters guard M-05; D7 broke off there at h61 with no damage. M-01, M-02 and M-07 are empty.",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 170,
+     "p": 0.7
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D1",
+       "do": "mine",
+       "at": "M-09"
+      },
+      {
+       "unit": "D2",
+       "do": "mine",
+       "at": "M-09"
+      },
+      {
+       "unit": "D7",
+       "do": "mine",
+       "at": "M-09"
+      }
+     ],
+     "build": [],
+     "roe": "hold",
+     "withdraw": true
+    },
+    "feedback": "1) At h061 the report said D7 broke off 'under fire from 2 fighter-classes', but the tape shows it at 3/3 hp then and now. Please say whether shots were fired and missed, or whether being outgunned is enough to trigger withdraw. I had to check the tape to see whether my 'build a lancer if hit' rule applied. 2) It would help to know what a mining drone does when its rock hits 0 t: idle there, come home, or keep shuttling? I'm sending drones to rocks I expect to run dry before my next rouse. 3) The 'went missing' totals add up over different stretches of time for each rock. Showing the rival's take per hour for each rock would make it much easier to plan the race.",
+    "tape_queries": [
+     61,
+     72,
+     60
+    ]
+   },
+   "A": {
+    "log": "Our near rocks are still giving ore steadily, but the bright ones have stripped M-03 down to 24 t. In the last six hours they took about 25 t from M-04, which is the rock we are working ourselves. So I'm sending soldiers out under roe free to kill their unarmed pickers at M-04 and M-03. From M-03 the soldiers can also take the first fresh reading of M-02 since hour 0. The empty M-09 trail is gone, and its idle workers go to M-04 and M-02.",
+    "note": "R7 h72: bank 73, which was 50.8 at h66. Rocks h72: M-04 83 (128 at h66, they took ~25 t in 6h), M-05 86, M-06 76, M-08 33, M-03 24 (5 pickers stripping it). M-01 77 and M-02 103 are from h000 and probably lower. Need ~378 t ore. Sent soldiers to kill pickers at M-04/M-03; soldiers at M-03 should re-measure M-02. Watch for stingers answering. M-08 is dry by ~h85: move its 10 workers to M-02/M-06. Bet: bank>=80.",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 80,
+     "p": 0.6
+    },
+    "orders": {
+     "trails": [
+      {
+       "at": "M-04",
+       "workers": 14,
+       "soldiers": 3
+      },
+      {
+       "at": "M-03",
+       "workers": 0,
+       "soldiers": 2
+      },
+      {
+       "at": "M-05",
+       "workers": 12,
+       "soldiers": 1
+      },
+      {
+       "at": "M-06",
+       "workers": 12,
+       "soldiers": 0
+      },
+      {
+       "at": "M-08",
+       "workers": 10,
+       "soldiers": 1
+      },
+      {
+       "at": "M-02",
+       "workers": 6,
+       "soldiers": 0
+      }
+     ],
+     "brood": [
+      "worker",
+      "worker",
+      "soldier",
+      "worker",
+      "worker",
+      "soldier"
+     ],
+     "roe": "free"
+    },
+    "feedback": "1) The 'went missing' warning adds up from the last time a rock was measured, which can be hour 0. On M-04 that hid how fast it's being lost now: 128 to 83 t between h66 and h72, about 25 t of it theirs. I only found that by pulling the tape. Per-interval loss since the last rouse would be far more useful. 2) The report doesn't flag trails on empty rocks. M-09 was 0 t but still had a w4/s1 trail, and 6 workers and 1 soldier were idle without the report saying why. A one-line 'trail on dry rock' warning would help. 3) The bank line can't be split into income and brood spend. A 'banked +X, spent Y on brood' line would make bank bets less of a guess.",
+    "tape_queries": [
+     60,
+     66,
+     72
+    ]
+   }
+  },
+  {
+   "rouse": 8,
+   "hour": 84,
+   "P": {
+    "log": "The other side is stripping the field quickly. M-09's 167 t disappeared before my three drones reached it, M-02 is empty, and three of their fighters are chasing my drones off M-04, which has 49 t left. Nobody has hurt my drones yet. Rather than fight for scraps, I'm sending all ten drones to the two far rocks where I haven't seen fighters: five to M-06 and five to M-08. I'm building nothing, because every tonne I spend comes out of the 300 I need to win. No new ore can come back for about 18 hours, so expect the bank to stall at about 192 t, then rise again from roughly h105.",
+    "note": "Rouse 8 (h84): bank 182, ore 10, so about 192 at h96 with no new ore. Sent D3, D4, D5, D6 and D9 to M-06 (96 t, stale from h62) and D1, D2, D7, D8 and D10 to M-08 (141 t, stale from h0). First loads due about h102–h108. Rival fighters guard M-04 (3), M-05 (1), M-03 (1) and M-09 (1); stay away. M-01, M-02, M-07 and M-09 are empty and M-03 has 4 t. If M-06 or M-08 turns out to be empty or guarded on re-measure, move those drones to the other rock. Still building nothing. Need about 108 t more ore.",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 190,
+     "p": 0.93
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D3",
+       "do": "mine",
+       "at": "M-06"
+      },
+      {
+       "unit": "D4",
+       "do": "mine",
+       "at": "M-06"
+      },
+      {
+       "unit": "D5",
+       "do": "mine",
+       "at": "M-06"
+      },
+      {
+       "unit": "D6",
+       "do": "mine",
+       "at": "M-06"
+      },
+      {
+       "unit": "D9",
+       "do": "mine",
+       "at": "M-06"
+      },
+      {
+       "unit": "D1",
+       "do": "mine",
+       "at": "M-08"
+      },
+      {
+       "unit": "D2",
+       "do": "mine",
+       "at": "M-08"
+      },
+      {
+       "unit": "D7",
+       "do": "mine",
+       "at": "M-08"
+      },
+      {
+       "unit": "D8",
+       "do": "mine",
+       "at": "M-08"
+      },
+      {
+       "unit": "D10",
+       "do": "mine",
+       "at": "M-08"
+      }
+     ],
+     "build": [],
+     "roe": "hold",
+     "withdraw": true
+    },
+    "feedback": "1) The report never shows rival fighter stats (damage, hp, speed), so I can't tell whether a lancer would win or just die. That makes 'build to fight' a blind guess. Showing fighter stats after first contact would help. 2) Drones that arrive at a rock that's already empty go 'home, no task' and lose a whole round trip. An optional fallback rock for each mine order would fix this. 3) My last note was wrong about M-09 and M-03 (their tonnage was 84 h old). The report could flag when a rock in an assigned order hasn't been measured for more than 24 h. 4) The 'contacts' bet metric is clear, but it would help to know whether NEST counts as a powered contact.",
+    "tape_queries": [
+     83
+    ]
+   },
+   "A": {
+    "log": "The near rocks are gone and the bright pickers have stripped M-01, M-02 and most of M-03. Only about 160 t is left in the whole field, so no queen will launch this match. It comes down to the bigger bank at the end. I'm crowding every free worker onto M-04, M-05 and M-06 to eat them before the pickers can, pulling my soldiers back from the nearly empty M-03, and spending nothing on brood, because every hatch takes nickel out of the bank.",
+    "note": "R8 h84: bank 116.2, up 43 from h72. 300 can't be reached: the rocks hold ~160 t (M-04 49, M-05 58, M-06 40, M-08 9, M-03 4), which banks ~96 more, so ~212 at most. Goal is the bigger bank at h216: no brood, eat fast, deny pickers. Pickers still at M-03 (2) and M-04 (1) even with roe free and 3 soldiers at M-04. Check the tape to see whether soldiers fire at all. When M-08 runs dry, move its workers to M-05/M-06. Bet: bank>=145.",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 145,
+     "p": 0.7
+    },
+    "orders": {
+     "trails": [
+      {
+       "at": "M-04",
+       "workers": 18,
+       "soldiers": 3
+      },
+      {
+       "at": "M-05",
+       "workers": 16,
+       "soldiers": 2
+      },
+      {
+       "at": "M-06",
+       "workers": 14,
+       "soldiers": 1
+      },
+      {
+       "at": "M-08",
+       "workers": 6,
+       "soldiers": 1
+      }
+     ],
+     "brood": [],
+     "roe": "free"
+    },
+    "feedback": "Two things. First, the report gives 300 t as the goal but never shows the total tonnage left in the field. I had to add up the rocks myself to see that 300 can't be reached anymore, which changes the whole plan. A line saying 'field remaining: X t, max reachable bank: Y' would help. Second, combat is hard to read. Pickers have stayed at M-04 for 12 hours with 3 soldiers on that trail and roe set to free, and the report says 'nothing to report'. I can't tell whether my soldiers fired, missed, never got there, or whether pickers are out of range. A short combat summary (shots fired, damage done) would make the soldier orders easier to judge."
+   }
+  },
+  {
+   "rouse": 9,
+   "hour": 96,
+   "P": {
+    "log": "The rivals have stripped the field. M-08's 141 t vanished before my drones got there, and a fighter chased my crews off M-06. That leaves only about 90 t across M-03, M-04, M-05 and M-06, and their haulers are still cutting. I'm not building lancers or more drones: if nobody reaches 300 t, the bigger bank wins, so every tonne I spend counts against me. Instead I'm sending all ten drones back out to grab what's left. Withdraw stays on, so if a fighter turns up they run home, and losing a drone doesn't touch the bank.",
+    "note": "Rouse 9 (h96): bank 192, ore 0. A lot of rival haulers came from NEST (12,0.3) and stripped M-08 and most of the field. Left: M-04 45 t (h85, old reading, 10 haulers and 3 fighters were there), M-05 22 t (h94, guarded), M-06 20 t (h93, 1 fighter), M-03 4 t. Sent D1/D2/D7/D8 to M-04, D3/D6/D10 to M-06, D4/D5 to M-05, D9 to M-03, withdraw on. First ore about h109-112. Build nothing: we're probably racing for the bigger bank now, so don't spend. If a rock reads 0 or is guarded, move its drones to whatever rock is left.",
+    "bet": {
+     "metric": "bank",
+     "op": "<=",
+     "value": 195,
+     "p": 0.92
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D1",
+       "do": "mine",
+       "at": "M-04"
+      },
+      {
+       "unit": "D2",
+       "do": "mine",
+       "at": "M-04"
+      },
+      {
+       "unit": "D7",
+       "do": "mine",
+       "at": "M-04"
+      },
+      {
+       "unit": "D8",
+       "do": "mine",
+       "at": "M-04"
+      },
+      {
+       "unit": "D3",
+       "do": "mine",
+       "at": "M-06"
+      },
+      {
+       "unit": "D6",
+       "do": "mine",
+       "at": "M-06"
+      },
+      {
+       "unit": "D10",
+       "do": "mine",
+       "at": "M-06"
+      },
+      {
+       "unit": "D4",
+       "do": "mine",
+       "at": "M-05"
+      },
+      {
+       "unit": "D5",
+       "do": "mine",
+       "at": "M-05"
+      },
+      {
+       "unit": "D9",
+       "do": "mine",
+       "at": "M-03"
+      }
+     ],
+     "build": [],
+     "roe": "hold",
+     "withdraw": true
+    },
+    "feedback": "1) The game ends on 'bigger bank wins', but I can never see the other bank, so I'm guessing blind about whether to spend on lancers. Even a rough estimate from how many hauler loads we've seen would help me decide. 2) The report never gives fighter stats (hp, damage, speed), so I can't tell whether one or two lancers could clear a rock with a single fighter on it. 3) The arrival survey said nothing else was under power, yet NEST and its fleet were obviously there. If that's on purpose, saying the survey only covered sensor range would be fairer. 4) The missing-tonnage warnings are really useful. Showing when each loss happened would help too, so I can tell a rock that's being cut right now from one that was emptied long ago."
+   },
+   "A": {
+    "log": "The field is almost gone. Of the near rocks only M-05 (22 t), M-06 (12 t) and a 4 t crumb at M-03 are left, and the bright ones' pickers have been chewing on them right next to my soldiers. M-04 is empty, so I'm moving its 18 workers and 3 soldiers onto the last rocks to strip them before the pickers do. No more brood: a new ant costs more than it could ever carry home now.",
+    "note": "R9 h96: bank 186.4 (up 70 in 12h). Left at h96: M-05 22, M-06 12, M-03 4 = 38 t, so ~23 banked plus what's in transit. Final bank should be ~205-215. 300 is out of reach. No brood. Pickers stayed at M-05 (6-8) and M-06 through h86-93 with soldiers there on roe free, and no fights were reported. Soldiers may not shoot pickers, or kills may just not show. Once all rocks hit 0, think about a RING raid only if it can cut their bank. That's unknown, and their home has a defence.",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 200,
+     "p": 0.7
+    },
+    "orders": {
+     "trails": [
+      {
+       "at": "M-05",
+       "workers": 22,
+       "soldiers": 5
+      },
+      {
+       "at": "M-06",
+       "workers": 14,
+       "soldiers": 2
+      },
+      {
+       "at": "M-03",
+       "workers": 2,
+       "soldiers": 0
+      }
+     ],
+     "brood": [],
+     "roe": "free"
+    },
+    "feedback": "1) I can't tell whether my soldiers on roe free ever fired at the pickers sitting on their rock. The tape at h89 and h93 shows 6-8 pickers at M-05 with 2 soldiers there, and the report says 'nothing to report'. Please add a combat line, even 'no shots fired' or 'picker took X dmg', so I can tell whether stingers-only targeting, range, or timing is the cause. 2) A line for ore in transit would help (tonnes carried right now that haven't reached NEST). Without it, predicting the bank means guessing at shuttle phases. 3) Sightings show picker counts per rock but not how much each rock lost to them. A 'rock fell X t, of which mine Y t' line would show how much the pickers are taking from me.",
+    "tape_queries": [
+     89,
+     93
+    ]
+   }
+  },
+  {
+   "rouse": 10,
+   "hour": 108,
+   "P": {
+    "log": "The field is empty. Every rock reads 0 t, and rocks never refill. The rival from NEST took the last 45 t at M-04 and the rest at M-05 and M-06 before most of our drones arrived, so only 4 t from M-03 made it home. That leaves our bank at 196 t, short of the 300 t win. Building anything would only shrink the bank, so I'm parking the fleet at RING, spending nothing, and letting this end on bank size.",
+    "note": "Rouse 10 (h108): FIELD IS MINED OUT. All rocks read 0 (M-09 0 at h87). Bank 196, ore 0, nothing in transit. 10 drones home, healthy. No win at 300 is possible now; it comes down to the bigger bank at h216 or when the field ends. DO NOT BUILD: builds come out of the bank and only lower our score. Keep everyone home, roe hold, withdraw true. The NEST rival (12,0.3) had about 7 fighters; it's not worth a fight. Only act if a new rock or reading appears.",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 196,
+     "p": 0.97
+    },
+    "orders": {
+     "build": [],
+     "roe": "hold",
+     "withdraw": true
+    },
+    "feedback": "1) The report never says when the field is fully mined out. Every rock reads 0 and we have nothing in transit, but I can't tell if the game is now just waiting on the rival's cargo or running to h216. A line saying 'end condition: waiting on X' would help. 2) Last rouse my note said M-04 had 45 t, but that reading was 23 h old and the rock was gone by the time drones got there. Flagging old readings as stale only kicks in at around 21 h, which seems too late in a contested field. 3) The setup says the survey found 'nothing else under power,' yet a NEST with dozens of haulers appeared. It might help to hint early that a rival can show up. 4) Once mining is over, the only choice left is 'don't build,' so the late rouses have nothing to decide. Some late-game way to spend nickel (raids, trading, salvage) would keep them interesting."
+   },
+   "A": {
+    "log": "The field is eaten. M-05, M-06, M-07, M-08 and M-09 read empty, and the two workers I sent to M-03 came home, so I think that rock is gone too. All 56 workers are resting at NEST with 239.2 t in the bank. 300 t is out of reach, so I'm hatching nothing that would cost nickel. I'm sending all 7 soldiers to RING as a raid and probe. They cost the bank nothing, and I want to know whether their home can be hurt at all.",
+    "note": "R10 h108: bank 239.2. That's final unless M-03 still had ore (it read 4 t at h097; its 2 workers came home and the trail looked dropped, so probably 0). 300 can't be reached and the field is done. Don't spend on brood: every t spent lowers the bank for the 'bigger bank' ending. All 7 soldiers sent to RING (12 h away, arrive ~h120). Next time check: did they get there, what defence/stingers did they see, any losses, and did their bank or behaviour seem to change? If the raid does nothing or they all die, set roe hold and wait.",
+    "bet": {
+     "metric": "bank",
+     "op": "<=",
+     "value": 242,
+     "p": 0.9
+    },
+    "orders": {
+     "trails": [
+      {
+       "at": "RING",
+       "workers": 0,
+       "soldiers": 7
+      }
+     ],
+     "brood": [],
+     "roe": "free"
+    },
+    "feedback": "1) 'trails laid' still shows M-05 w22, M-06 w14 and M-03 w2 even though every worker is listed on no trail. It would help to mark trails as empty or dead once their rock hits 0. 2) M-03's 4 t reading is old, but its workers came home with no explanation. A line like 'trail M-03 emptied at hNNN, rock 0' would clear that up. 3) The 'field eaten, nothing in transit' ending needs a status line saying whether it has triggered or how close it is. As it stands I can't tell if the match is effectively over. 4) Soldiers on roe free shared rocks with pickers for many hours and no fights were ever reported. Please say whether soldiers attack pickers, and log kills and losses. 5) Without any hint about the other bank, the late game is blind. Even a rough number ('their bank is ahead/behind') would make the raid-or-wait choice meaningful.",
+    "tape_queries": [
+     108,
+     100
+    ]
+   }
+  }
+ ],
+ "result": {
+  "winner": "A",
+  "reason": "dry",
+  "hour": 111
+ },
+ "hour": 111,
+ "final": {
+  "P": {
+   "bank": 196,
+   "units": 10,
+   "lost": 0,
+   "bets": [
+    {
+     "metric": "bank",
+     "op": "<=",
+     "value": 39,
+     "p": 0.8,
+     "h": 0,
+     "actual": 39,
+     "hit": true,
+     "brier": 0.03999999999999998,
+     "gradedAt": 12
+    },
+    {
+     "metric": "bank",
+     "op": "<=",
+     "value": 15,
+     "p": 0.7,
+     "h": 12,
+     "actual": 9,
+     "hit": true,
+     "brier": 0.09000000000000002,
+     "gradedAt": 24
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 30,
+     "p": 0.72,
+     "h": 24,
+     "actual": 39,
+     "hit": true,
+     "brier": 0.07840000000000001,
+     "gradedAt": 36
+    },
+    {
+     "metric": "rock:M-05",
+     "op": ">=",
+     "value": 165,
+     "p": 0.85,
+     "h": 36,
+     "actual": 143,
+     "hit": false,
+     "brier": 0.7224999999999999,
+     "gradedAt": 48
+    },
+    {
+     "metric": "units",
+     "op": ">=",
+     "value": 8,
+     "p": 0.8,
+     "h": 48,
+     "actual": 8,
+     "hit": true,
+     "brier": 0.03999999999999998,
+     "gradedAt": 60
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 95,
+     "p": 0.7,
+     "h": 60,
+     "actual": 114,
+     "hit": true,
+     "brier": 0.09000000000000002,
+     "gradedAt": 72
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 170,
+     "p": 0.7,
+     "h": 72,
+     "actual": 182,
+     "hit": true,
+     "brier": 0.09000000000000002,
+     "gradedAt": 84
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 190,
+     "p": 0.93,
+     "h": 84,
+     "actual": 192,
+     "hit": true,
+     "brier": 0.004899999999999993,
+     "gradedAt": 96
+    },
+    {
+     "metric": "bank",
+     "op": "<=",
+     "value": 195,
+     "p": 0.92,
+     "h": 96,
+     "actual": 196,
+     "hit": false,
+     "brier": 0.8464,
+     "gradedAt": 108
+    }
+   ]
+  },
+  "A": {
+   "bank": 257.2,
+   "units": 63,
+   "lost": 0,
+   "bets": [
+    {
+     "metric": "rock:M-09",
+     "op": "<=",
+     "value": 140,
+     "p": 0.75,
+     "h": 0,
+     "actual": 135,
+     "hit": true,
+     "brier": 0.0625,
+     "gradedAt": 12
+    },
+    {
+     "metric": "units",
+     "op": ">=",
+     "value": 25,
+     "p": 0.72,
+     "h": 12,
+     "actual": 27,
+     "hit": true,
+     "brier": 0.07840000000000001,
+     "gradedAt": 24
+    },
+    {
+     "metric": "units",
+     "op": ">=",
+     "value": 31,
+     "p": 0.68,
+     "h": 24,
+     "actual": 35,
+     "hit": true,
+     "brier": 0.10239999999999996,
+     "gradedAt": 36
+    },
+    {
+     "metric": "rock:M-07",
+     "op": "<=",
+     "value": 6,
+     "p": 0.7,
+     "h": 36,
+     "actual": 0,
+     "hit": true,
+     "brier": 0.09000000000000002,
+     "gradedAt": 48
+    },
+    {
+     "metric": "units",
+     "op": ">=",
+     "value": 44,
+     "p": 0.72,
+     "h": 48,
+     "actual": 48,
+     "hit": true,
+     "brier": 0.07840000000000001,
+     "gradedAt": 60
+    },
+    {
+     "metric": "units",
+     "op": ">=",
+     "value": 55,
+     "p": 0.8,
+     "h": 60,
+     "actual": 57,
+     "hit": true,
+     "brier": 0.03999999999999998,
+     "gradedAt": 72
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 80,
+     "p": 0.6,
+     "h": 72,
+     "actual": 116.2,
+     "hit": true,
+     "brier": 0.16000000000000003,
+     "gradedAt": 84
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 145,
+     "p": 0.7,
+     "h": 84,
+     "actual": 186.4,
+     "hit": true,
+     "brier": 0.09000000000000002,
+     "gradedAt": 96
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 200,
+     "p": 0.7,
+     "h": 96,
+     "actual": 239.2,
+     "hit": true,
+     "brier": 0.09000000000000002,
+     "gradedAt": 108
+    }
+   ]
+  }
+ },
+ "rocks": {
+  "M-01": {
+   "left": 0,
+   "probe_took": 77,
+   "ants_took": 0
+  },
+  "M-02": {
+   "left": 0,
+   "probe_took": 100,
+   "ants_took": 3
+  },
+  "M-03": {
+   "left": 0,
+   "probe_took": 134,
+   "ants_took": 0
+  },
+  "M-04": {
+   "left": 0,
+   "probe_took": 45,
+   "ants_took": 105
+  },
+  "M-05": {
+   "left": 0,
+   "probe_took": 10,
+   "ants_took": 166
+  },
+  "M-06": {
+   "left": 0,
+   "probe_took": 0,
+   "ants_took": 126
+  },
+  "M-07": {
+   "left": 0,
+   "probe_took": 0,
+   "ants_took": 94
+  },
+  "M-08": {
+   "left": 0,
+   "probe_took": 0,
+   "ants_took": 141
+  },
+  "M-09": {
+   "left": 0,
+   "probe_took": 0,
+   "ants_took": 167
+  }
+ },
+ "events": [
+  "h000 Build queue stalled: furnace needs 40 t banked.",
+  "h022 Furnace commissioned.",
+  "h025 M-01 is mined out.",
+  "h028 D5 (drone) commissioned, sent to mine M-02.",
+  "h029 D1 came home idle: M-01 is mined out.",
+  "h029 D2 came home idle: M-01 is mined out.",
+  "h034 D6 (drone) commissioned, sent to mine M-03.",
+  "h040 D7 (drone) commissioned, sent to mine M-05.",
+  "h043 M-07 is mined out.",
+  "h044 The probe first sights the other side near M-05.",
+  "h044 The ants first sight the other side near M-05.",
+  "h046 The probe resolves the nest at (12, 0.3).",
+  "h050 Furnace commissioned.",
+  "h056 D8 (drone) commissioned, sent to mine M-04.",
+  "h061 D7 broke off from M-05 under fire from 2 soldiers, heading for RING.",
+  "h062 D9 (drone) commissioned, sent to mine M-04.",
+  "h063 M-09 is mined out.",
+  "h068 D10 (drone) commissioned, sent to mine M-04.",
+  "h075 D10 broke off from M-04 under fire from 2 soldiers, heading for RING.",
+  "h078 D1 came home idle: M-09 is mined out.",
+  "h078 D2 came home idle: M-09 is mined out.",
+  "h078 D7 came home idle: M-09 is mined out.",
+  "h078 D8 broke off from M-04 under fire from 3 soldiers, heading for RING.",
+  "h082 M-02 is mined out.",
+  "h082 D4 broke off from M-04 under fire from 3 soldiers, heading for RING.",
+  "h088 M-08 is mined out.",
+  "h089 D4, D5, D9 broke off from M-06 under fire from 1 soldier, heading for RING.",
+  "h090 D1 came home idle: M-08 is mined out.",
+  "h090 D2 came home idle: M-08 is mined out.",
+  "h090 D7 came home idle: M-08 is mined out.",
+  "h090 D8 came home idle: M-08 is mined out.",
+  "h090 D3, D6 broke off from M-06 under fire from 1 soldier, heading for RING.",
+  "h091 D10 came home idle: M-08 is mined out.",
+  "h092 M-04 is mined out.",
+  "h099 D1 came home idle: M-04 is mined out.",
+  "h099 D2 came home idle: M-04 is mined out.",
+  "h099 D7 came home idle: M-04 is mined out.",
+  "h099 D8 came home idle: M-04 is mined out.",
+  "h100 M-06 is mined out.",
+  "h100 M-03 is mined out.",
+  "h100 D10 came home idle: M-06 is mined out.",
+  "h100 D4, D5 broke off from M-05 under fire from 5 soldiers, heading for RING.",
+  "h100 D3, D6 broke off from M-06 under fire from 1 soldier, heading for RING.",
+  "h101 M-05 is mined out.",
+  "h105 D9 came home idle: M-03 is mined out.",
+  "h111 The ants take it (dry)."
+ ]
+}

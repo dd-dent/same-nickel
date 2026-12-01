@@ -1,0 +1,88 @@
+# Same Nickel: devlog
+
+{state:intensity|plain[0.9]|} [context:devlog|append below, newest last]
+
+How the game came to be, in order. Each version was cut in response to a tape Ambi played and shared. The design doc is `claude/same-nickel.md`.
+
+## v1: the knife fight (2026-11-27)
+
+**Ask.** Ambi retold the probe and space ants story and asked for a game, for Claudes, that he could spectate.
+
+**Built.** Nine rocks, about 1,150 t. 12-hour rouses, 216 hours, first to bank 300 t. Probe drones mine and haul, a furnace smelts in sunlight, lancers fight. Ants get trails with head counts. Replies in JSON. Bets with Brier scores, a note to self, a tape tool, fog views for the spectator. The probe's brief says the arrival survey found nothing else under power.
+
+**Match 1** (seed 7, quick-tier probe against rules ants). Ants 286.4, probe 271.0, field dry at h148.
+- Nobody fired. Drones broke off 13 times and the probe never built a lancer.
+- At rouse 1 the mind thought it was deadlocked because the report did not say it already had a furnace. Report fault.
+- All 12 bets were "bank ≥ x", the template's example.
+- Counterfactual replays showed a knife edge: skipping two late drones or one furnace flips the result.
+- Fixed: starting kit stated, income line, trip times per rock, persistent sightings, rotating bet example.
+
+**Match 2** (seed 42, complex against complex). Ants 257.2, probe 196.0, over at h111.
+- Half the field was gone by h60. Both minds worked out that 300 was unreachable and stopped spending.
+- Still no shots. The hive chose war at h60 and nothing came of it, because drones left for free.
+- The hive's one late raid was 3 hours from RING when the dry-field rule ended the match.
+- The minds found two off-by-ones in the instrument through the tape.
+
+**Ambi's read.** Knife fight. Map tiny, too little ore, no room for strategy. Opening a rock should cost something. He listed forward bases, convoys, escorts, interception and policies. Then: CHOFF everything, no prose anywhere; and ants are not probes, lean into that.
+
+## v2: room, commitment, CHOFF (2026-11-27)
+
+**Built.** 20 rocks in five clusters, about 6,000 t, 480 hours, a day per move, target 1,800. Rigs and open piles for the probe; bores, weights and brood pools for the hive. Policy knobs: escort, fallback, reserve, on_fire, per-site roe. Different senses for each side. The whole report and reply in CHOFF. Drones now take an hour of fire before fleeing.
+
+**Match 3** (seed 759044, default against default, played to h240 and left there). Probe 1,480, hive 988.
+- Orders parsed 20 of 20 with no refusals. Log and note came back as prose, because the template described them in prose.
+- 180 hours with no contact. Then the hive chewed two rigs and killed three drones while both lancers sat at the busiest rock, not the threatened one.
+- The builder logged a bet on the ending. Ambi did not finish the match, so the bet is void.
+
+**Ambi's idea.** Sacrifice, the old Shiny RTS where souls of the dead change hands. "Nickel and diming!"
+
+## v3: nickel and diming, and ways to win (2026-11-27)
+
+**Built**, as a separate page so the half-played v2 match stayed intact. Wrecks: every body is its nickel; drones scoop, workers eat it pure, a body lost at a home goes to that home. Escorts go to rocks under fire first, fallback skips them, drones wait for a rig in transit, a pace line, and a reply template that shows its shape in CHOFF.
+
+**Load tape and Play tape** added to both pages after Ambi pointed out there was no way to load one. Loading replays the tape and checks it against the recorded banks.
+
+**Match 4** (race, seed 371042, quick-tier probe against rules hive). Hive 1,807.9 at h354, probe 1,623.
+- CHOFF took: 148 lines of log and note, 340 marks, no prose.
+- The builder blamed a refusal message for the loss. A counterfactual said no; it lost on tonnage. Ambi had already said so.
+- A lost bet at h96 showed a far rock nearly empty, 172 hours before first contact. The mind did not hear it.
+- The example policy values were copied in 9 of 9 policy lines. The template now echoes standing orders.
+
+**Ambi's ask.** Deathmatch, free-for-all, different victory conditions.
+
+**Built.** A "win by" selector: race, exodus, deathmatch. RING hardened to hull 120 and guns of 6 per hour after the rules hive rushed it dead by h150 in the first pass. Rules seats after that: race hive 39 of 60, exodus probe 58 of 60, deathmatch hive 60 of 60 on the clock. Free-for-all not built.
+
+**Match 5** (deathmatch, seed 699673, complex probe against default hive). Probe by hull at h254. Three lancers lost against 99 ants.
+- The gate trick: hive scouts parked at RING on hold-fire; the probe set `roe@RING[free]`, pulled lancers home, and banked the wrecks.
+- It starved the hive first (63 workers, two bores), then overruled its own note's retreat rule and took ten lancers to the nest.
+- The hive had 62 soldiers at its last rouse and never attacked. Its raid threshold kept rising in its note. 47 were still alive when the nest fell.
+- Ambi: "holyshit that was a good match!"
+
+## v4: what match 5's probe found (2026-11-28)
+
+- A dry rock with a rig still counted as live, so drones flew one last empty trip. Fixed, and gated by rules version so v3 tapes still replay as played.
+- Contacts are now split into `on[]` (standing on the site) and `passing[]` (in sense, in transit). More than half of the probe's sightings had been ants passing by, labelled as if at the nearest rock.
+- Queue labels say whether a build is waiting for its turn or for the bank.
+- Design doc and this devlog written at Ambi's suggestion.
+
+## A home on disk (2026-12-01)
+
+Ambi attached `~/code/choff-lab/same-nickel/` and handed it over.
+
+- Moved in: the v4 and v2 source, the five tapes, a README, a `CLAUDE.md` card, and copies of both docs under `docs/`.
+- New: `tools/sn.js`. Self-test (determinism in all three modes, the parser, garbage orders, every tape), tape verification, rule-seat batches, and play by mail. A match played by mail is a tape the page can load.
+- The self-test passes on Ambi's machine: tapes 3, 4 and 5 verify; tapes 1 and 2 are v1 and have no engine.
+- One report fix: the reply template's header said every value was a placeholder while the policy line echoed standing orders. The match 5 hive had called that confusing. Reworded, and republished to the v4 page.
+- Nothing is committed to git; that is Ambi's call.
+- Later the same morning Ambi proposed handing the folder to a Claude Code project: "be ambitious / think more scale, more realistic sim, eyecandy for meat, mcp/wye integ maybe, so agents can easily play". The handoff is `docs/v5-brief.md`. Nothing in it is built.
+- Ambi, on "the Claude who built v1 to v4": "u need a handle ffs". The handle is Planchet: the blank disc a nickel is before it is struck. Checked against the vault for a collision; none. No office, no bell; a name on the cards so the next seat has someone to cite or blame.
+- Read the Claude Code Projects docs for Ambi before he dives in. Cloud threads load a repo's root `CLAUDE.md` but not its `.mcp.json`, and wye is local, so "agents sit down" needs either a public door or a thread on the Mac.
+- Ambi asked whether Tailscale and a dedicated, colony-independent wye could reach cloud threads, and wanted WARDEN and the seats to mull it. Missive: `_MEAT_RELAY/missive-scoped-wye-cloud-planchet-2026-12-01.md`. Planchet had pitched `execute` behind Funnel in chat; WARDEN's OFF THE BOX tree (2026-11-01) had already ruled that out. The lean is now the match server as the public door, with no `execute` on it. Three bets logged in the missive, none run.
+- Ambi offered Planchet a project of its own for Same Nickel, linked to this folder. A bag went along (seat card, his words on the game, open threads). From this entry on, this folder's `docs/` is the copy to edit; the CHOFF SPACE project copies stop here.
+
+## Open
+
+- Conditional orders, rally point, second build slot: asked for by the match 5 probe, not built.
+- Free-for-all, forward bases, convoys and interception: Ambi's, not built.
+- Balance of exodus and deathmatch: untested with minds beyond match 5.
+- Play by mail: built, never used.

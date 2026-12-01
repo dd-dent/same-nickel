@@ -1,0 +1,1635 @@
+{
+ "game": "Same Nickel",
+ "v": 3,
+ "seed": 371042,
+ "rules": {
+  "rouse_hours": 24,
+  "target_t": 1800,
+  "max_hours": 480
+ },
+ "seats": {
+  "P": "quick",
+  "A": "script"
+ },
+ "rouses": [
+  {
+   "rouse": 1,
+   "hour": 0,
+   "P": {
+    "state": "{state:intensity|0.3|0.6|}",
+    "log": "→ bank 80 · 4 drones 3/3 · rig R5 8/8 at RING · 0 ore · no rock worked ← no income yet, bank needs 1720 more\n→ R5 to M-01 first (d3.6) · drones to M-01 · build queue opens | &pattern:seed|ore-chain|",
+    "note": "&status:bank|80/1800| → h024 bank above 80 ← first rig must anchor and cut\nM-01 @RING → rig R5 anchors, drones wait for pile ← rig still ferrying\nM-02 @RING → next rig builds when bank pays 30 ← reserve[20] holds the line",
+    "bet": {
+     "metric": "rock:M-01",
+     "op": "<=",
+     "value": 230,
+     "p": 0.7
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D1",
+       "do": "haul",
+       "at": "M-01"
+      },
+      {
+       "unit": "D2",
+       "do": "haul",
+       "at": "M-01"
+      },
+      {
+       "unit": "D3",
+       "do": "haul",
+       "at": "M-01"
+      },
+      {
+       "unit": "D4",
+       "do": "haul",
+       "at": "M-01"
+      },
+      {
+       "unit": "R5",
+       "do": "anchor",
+       "at": "M-01"
+      }
+     ],
+     "policy": {
+      "roe": "hold",
+      "roeAt": {
+       "M-02": "free"
+      },
+      "escort": 3,
+      "reserve": 20,
+      "onFire": "flee",
+      "fallback": [
+       "M-02",
+       "M-01"
+      ]
+     },
+     "build": [
+      {
+       "kind": "rig",
+       "at": "M-02"
+      },
+      {
+       "kind": "drone",
+       "then": {
+        "do": "haul",
+        "at": "M-02"
+       }
+      },
+      {
+       "kind": "lancer",
+       "then": {
+        "do": "escort"
+       }
+      },
+      {
+       "kind": "furnace",
+       "then": null
+      }
+     ]
+    },
+    "feedback": "Rig cut vs pile cap 60: unclear whether cutting halts when pile is full or keeps eating rock. Trip figures per rock look consistent with d×2+overhead. Ok to proceed.",
+    "raw": "{state:intensity|0.3|0.6|}\n{branch:L|log}\n→ bank 80 · 4 drones 3/3 · rig R5 8/8 at RING · 0 ore · no rock worked ← no income yet, bank needs 1720 more\n↠ R5 to M-01 first (d3.6) · drones to M-01 · build queue opens | &pattern:seed|ore-chain|\n{branch_end:L}\n{branch:N|note}\n&status:bank|80/1800| → h024 bank above 80 ← first rig must anchor and cut\nM-01 @RING → rig R5 anchors, drones wait for pile ← rig still ferrying\nM-02 @RING → next rig builds when bank pays 30 ← reserve[20] holds the line\n{branch_end:N}\n{branch:O|orders}\nD1,D2 → haul M-01\nD3,D4 → haul M-01\nR5 → anchor M-01\nbuild → rig@M-02, drone→haul M-02, lancer→escort, furnace\npolicy → escort[3] fallback[M-02,M-01] reserve[20] on_fire[flee] roe[hold] roe@M-02[free]\n{branch_end:O}\n{branch:B|bet} rock:M-01 <= 230 p0.7 {branch_end:B}\n{branch:F|feedback}\nRig cut vs pile cap 60: unclear whether cutting halts when pile is full or keeps eating rock. Trip figures per rock look consistent with d×2+overhead. Ok to proceed.\n{branch_end:F}"
+   },
+   "A": {
+    "state": "",
+    "log": "",
+    "note": "",
+    "bet": null,
+    "orders": {
+     "forage": {
+      "M-19": 0.5063291139240507,
+      "M-20": 0.4936708860759494
+     },
+     "guard": {
+      "NEST": 0.5,
+      "M-19": 0.5
+     },
+     "split": {
+      "worker": 0.55,
+      "soldier": 0.05,
+      "bank": 0.39999999999999997
+     },
+     "alarm": 0.5,
+     "roe": "free",
+     "roeAt": {}
+    }
+   }
+  },
+  {
+   "rouse": 2,
+   "hour": 24,
+   "P": {
+    "state": "{state:intensity|caution[0..1]|0.4|pace[0..1]|0.6|}",
+    "log": "→ bank 50 flat, -30 since rouse, no gain ← target 1800 unreachable at this rate\n→ ore 20@RING unsmelted, furnace 1 lit ~4/h ← smelt is the bottleneck\n→ D4 idle @M-01 pile 5, load 0 ← rig R5 pile too thin to feed 4 drones\n→ D4 → M-02 pile 25 | &pattern:pile-split|flow ore home 40 spent 50 pile eaten 0|",
+    "note": "&status:bank|50/1800| → h048 bank >= 80 ← lancer paid, reserve[20] holding\n&status:queue|lancer→escort|furnace| → h036 furnace starts ← bank pays\nM-01 @RING → D1,D2 keep hauling, D4 off ← pile 5 can't feed 3\nM-02 @RING → D4 + D7 haul ← pile 25 refills rig cut 5/h",
+    "bet": {
+     "metric": "units",
+     "op": ">=",
+     "value": 5,
+     "p": 0.8
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D4",
+       "do": "haul",
+       "at": "M-02"
+      }
+     ],
+     "policy": {},
+     "build": [
+      {
+       "kind": "lancer",
+       "then": {
+        "do": "escort"
+       }
+      },
+      {
+       "kind": "furnace",
+       "then": null
+      }
+     ]
+    },
+    "feedback": "",
+    "raw": "{state:intensity|caution[0..1]|0.4|pace[0..1]|0.6|}\n{branch:L|log}\n→ bank 50 flat, -30 since rouse, no gain ← target 1800 unreachable at this rate\n→ ore 20@RING unsmelted, furnace 1 lit ~4/h ← smelt is the bottleneck\n→ D4 idle @M-01 pile 5, load 0 ← rig R5 pile too thin to feed 4 drones\n↠ D4 → M-02 pile 25 | &pattern:pile-split|flow ore home 40 spent 50 pile eaten 0|\n{branch_end:L}\n{branch:N|note}\n&status:bank|50/1800| → h048 bank ≥ 80 ← lancer paid, reserve[20] holding\n&status:queue|lancer→escort|furnace| → h036 furnace starts ← bank pays\nM-01 @RING → D1,D2 keep hauling, D4 off ← pile 5 can't feed 3\nM-02 @RING → D4 + D7 haul ← pile 25 refills rig cut 5/h\n{branch_end:N}\n{branch:O|orders}\nD4 → haul M-02\nbuild → lancer→escort, furnace\n{branch_end:O}\n{branch:B|bet} units >= 5 p0.8 {branch_end:B}"
+   },
+   "A": {
+    "state": "",
+    "log": "",
+    "note": "",
+    "bet": null,
+    "orders": {
+     "forage": {
+      "M-19": 0.3650026838432636,
+      "M-20": 0.355877616747182,
+      "M-18": 0.27911969940955456
+     },
+     "guard": {
+      "NEST": 0.5,
+      "M-19": 0.5
+     },
+     "split": {
+      "worker": 0.55,
+      "soldier": 0.05,
+      "bank": 0.39999999999999997
+     },
+     "alarm": 0.5,
+     "roe": "free",
+     "roeAt": {}
+    }
+   }
+  },
+  {
+   "rouse": 3,
+   "hour": 48,
+   "P": {
+    "state": "{state:intensity|steady[0.4]|watchful[0.6]|}",
+    "log": "→ bank 115 flat, pace +65/rouse, short of 1800 ← need faster ore-to-bank flow\n→ M-02 pile 60 capped, rig R6 cutting, D4 loading 0/20 ← pile is exposed and idle haulers waste trips\n→ M-01 pile 5, rig R5 cutting ← D1 D2 hauling, D4 pulled off, correct\n→ no contacts in sense, escort idle ← no threat, lancer L8 can stay on RING\n→ queue drone for M-02 haul, keep policy | &pattern:haul-idle-capacity|ore home 220/rouse|",
+    "note": "&status:bank|115/1800| → h060 bank >= 145 ← bet check\n&status:queue|drone→haul M-02| → h060 drone built\n&status:M-02|pile 60 cap| → h060 pile below 40 ← D4 D7 hauling, refill rate 5/h\nM-01 @RING → D1 D2 haul until pile under 5 ← rig cuts 5/h, pile empties\nD4 @M-02 → haul M-02 ← pile full, load 20 per trip",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 145,
+     "p": 0.6
+    },
+    "orders": {
+     "assign": [],
+     "policy": {
+      "roe": "hold",
+      "roeAt": {
+       "M-02": "free"
+      },
+      "escort": 3,
+      "reserve": 20,
+      "onFire": "flee",
+      "fallback": [
+       "M-02",
+       "M-01"
+      ]
+     },
+     "build": [
+      {
+       "kind": "drone",
+       "then": {
+        "do": "haul",
+        "at": "M-02"
+       }
+      }
+     ]
+    },
+    "feedback": "",
+    "raw": "{state:intensity|steady[0.4]|watchful[0.6]|}\n{branch:L|log}\n→ bank 115 flat, pace +65/rouse, short of 1800 ← need faster ore-to-bank flow\n→ M-02 pile 60 capped, rig R6 cutting, D4 loading 0/20 ← pile is exposed and idle haulers waste trips\n→ M-01 pile 5, rig R5 cutting ← D1 D2 hauling, D4 pulled off, correct\n→ no contacts in sense, escort idle ← no threat, lancer L8 can stay on RING\n↠ queue drone for M-02 haul, keep policy | &pattern:haul-idle-capacity|ore home 220/rouse|\n{branch_end:L}\n{branch:N|note}\n&status:bank|115/1800| → h060 bank >= 145 ← bet check\n&status:queue|drone→haul M-02| → h060 drone built\n&status:M-02|pile 60 cap| → h060 pile below 40 ← D4 D7 hauling, refill rate 5/h\nM-01 @RING → D1 D2 haul until pile under 5 ← rig cuts 5/h, pile empties\nD4 @M-02 → haul M-02 ← pile full, load 20 per trip\n{branch_end:N}\n{branch:O|orders}\nbuild → drone→haul M-02\npolicy → escort[3] fallback[M-02,M-01] reserve[20] on_fire[flee] roe[hold] roe@M-02[free]\n{branch_end:O}\n{branch:B|bet} bank >= 145 p0.6 {branch_end:B}\n{branch:F|feedback} {branch_end:F}"
+   },
+   "A": {
+    "state": "",
+    "log": "",
+    "note": "",
+    "bet": null,
+    "orders": {
+     "forage": {
+      "M-19": 0.30024485208525675,
+      "M-20": 0.2927387307831253,
+      "M-18": 0.22959900453578458,
+      "M-17": 0.17741741259583352
+     },
+     "guard": {
+      "NEST": 0.5,
+      "M-19": 0.5
+     },
+     "split": {
+      "worker": 0.55,
+      "soldier": 0.05,
+      "bank": 0.39999999999999997
+     },
+     "alarm": 0.5,
+     "roe": "free",
+     "roeAt": {}
+    }
+   }
+  },
+  {
+   "rouse": 4,
+   "hour": 72,
+   "P": {
+    "state": "{state:intensity|watchful[0..1]=0.6|cautious[0..1]=0.4|}",
+    "log": "→ M-01 dry at h064, rig R5 idle, pile 0 ← D2 still routed there, wasting a trip\n→ M-02 rig R6 cutting 5/h, pile 30 of 60, five drones on it ← ore supply capped at 5/h, extra haulers only queue\n→ M-03 247t, no rig ← next rig site\n→ D2 → home @RING | &pattern:rock-spent-reroute|bank 295→340 est|\n→ build → rig@M-03 | &pattern:new-rig-for-fresh-rock|ore 127 covers furnace capacity|",
+    "note": "&status:bank|295/1800| → h080 bank >= 340 (rig costs 30t)\n&status:M-03|rig building| → h084 rig anchored, cutting 5/h\n&status:D2|home| → h080 idle @RING, reassign to M-03 when pile starts\nM-02 @M-02 → cut 5/h, haulers D1 D3 D4 D7 D9 ← pile above 20\nM-01 @RING → dry, no rig work ← rock spent, leave R5 idle",
+    "bet": {
+     "metric": "rock:M-20",
+     "op": ">=",
+     "value": 340,
+     "p": 0.9
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D2",
+       "do": "home"
+      }
+     ],
+     "policy": {},
+     "build": [
+      {
+       "kind": "rig",
+       "at": "M-03"
+      }
+     ]
+    },
+    "feedback": "",
+    "raw": "{state:intensity|watchful[0..1]=0.6|cautious[0..1]=0.4|}\n{branch:L|log}\n→ M-01 dry at h064, rig R5 idle, pile 0 ← D2 still routed there, wasting a trip\n→ M-02 rig R6 cutting 5/h, pile 30 of 60, five drones on it ← ore supply capped at 5/h, extra haulers only queue\n→ M-03 247t, no rig ← next rig site\n↠ D2 → home @RING | &pattern:rock-spent-reroute|bank 295→340 est|\n↠ build → rig@M-03 | &pattern:new-rig-for-fresh-rock|ore 127 covers furnace capacity|\n{branch_end:L}\n{branch:N|note}\n&status:bank|295/1800| → h080 bank ≥ 340 (rig costs 30t)\n&status:M-03|rig building| → h084 rig anchored, cutting 5/h\n&status:D2|home| → h080 idle @RING, reassign to M-03 when pile starts\nM-02 @M-02 → cut 5/h, haulers D1 D3 D4 D7 D9 ← pile above 20\nM-01 @RING → dry, no rig work ← rock spent, leave R5 idle\n{branch_end:N}\n{branch:O|orders}\nD2 → home\nbuild → rig@M-03\n{branch_end:O}\n{branch:B|bet} rock:M-20 >= 340 p0.9 {branch_end:B}"
+   },
+   "A": {
+    "state": "",
+    "log": "",
+    "note": "",
+    "bet": null,
+    "orders": {
+     "forage": {
+      "M-20": 0.2710625207568212,
+      "M-18": 0.21259805549554608,
+      "M-17": 0.16428031561019468,
+      "M-16": 0.12607559104968427,
+      "M-15": 0.11534575351354094,
+      "M-14": 0.11063776357421273
+     },
+     "guard": {
+      "NEST": 0.5,
+      "M-20": 0.5
+     },
+     "split": {
+      "worker": 0.55,
+      "soldier": 0.05,
+      "bank": 0.39999999999999997
+     },
+     "alarm": 0.5,
+     "roe": "free",
+     "roeAt": {}
+    }
+   }
+  },
+  {
+   "rouse": 5,
+   "hour": 96,
+   "P": {
+    "state": "{state:intensity|pressure[0..1] 0.7|steady[0..1] 0.4|}",
+    "log": "→ M-02 0 ni, spent, 5 drones and 1 lancer still hauling it ← fallback idle path not triggered\n→ M-03 207 ni, rig cutting, pile 40 ← only live rock with ore\n→ R5 idle @M-01, rock 0 ni ← no ore to cut there\n→ R6 anchor → M-04 (280 ni, d4 from R6) | &pattern:rock-spent-relocate|rig move ~6h, anchor 3h|\n→ haulers D1 D3 D4 D7 D9 → M-03 | &pattern:pile-follow|haul ~13h trip|\n→ policy fallback[M-03,M-04] | &pattern:fallback-live-rock|hourly|",
+    "note": "&status:bank|465/1800| → h120 bank >= 700 ← build cost paid, rig move\n&status:M-03|cutting 5/h pile 40| → h120 pile >= 60 cap ← haul rate check\n&status:M-04|rig R6 en route| → h110 R6 anchored ← ferry time\nM-03 @M-03 → haul pile to cap 60, escort L8 ← pile 60\nR5 @M-01 → idle, rig stays ← no rock in reach",
+    "bet": {
+     "metric": "rock:M-03",
+     "op": ">=",
+     "value": 100,
+     "p": 0.7
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D1",
+       "do": "haul",
+       "at": "M-03"
+      },
+      {
+       "unit": "D3",
+       "do": "haul",
+       "at": "M-03"
+      },
+      {
+       "unit": "D4",
+       "do": "haul",
+       "at": "M-03"
+      },
+      {
+       "unit": "D7",
+       "do": "haul",
+       "at": "M-03"
+      },
+      {
+       "unit": "D9",
+       "do": "haul",
+       "at": "M-03"
+      },
+      {
+       "unit": "L8",
+       "do": "escort"
+      },
+      {
+       "unit": "R6",
+       "do": "anchor",
+       "at": "M-04"
+      }
+     ],
+     "policy": {
+      "roe": "hold",
+      "roeAt": {
+       "M-03": "free"
+      },
+      "escort": 3,
+      "reserve": 20,
+      "onFire": "flee",
+      "fallback": [
+       "M-03",
+       "M-04"
+      ]
+     },
+     "build": [
+      {
+       "kind": "rig",
+       "at": "M-06"
+      }
+     ]
+    },
+    "feedback": "",
+    "raw": "{state:intensity|pressure[0..1] 0.7|steady[0..1] 0.4|}\n{branch:L|log}\n→ M-02 0 ni, spent, 5 drones and 1 lancer still hauling it ← fallback idle path not triggered\n→ M-03 207 ni, rig cutting, pile 40 ← only live rock with ore\n→ R5 idle @M-01, rock 0 ni ← no ore to cut there\n↠ R6 anchor → M-04 (280 ni, d4 from R6) | &pattern:rock-spent-relocate|rig move ~6h, anchor 3h|\n↠ haulers D1 D3 D4 D7 D9 → M-03 | &pattern:pile-follow|haul ~13h trip|\n↠ policy fallback[M-03,M-04] | &pattern:fallback-live-rock|hourly|\n{branch_end:L}\n{branch:N|note}\n&status:bank|465/1800| → h120 bank >= 700 ← build cost paid, rig move\n&status:M-03|cutting 5/h pile 40| → h120 pile >= 60 cap ← haul rate check\n&status:M-04|rig R6 en route| → h110 R6 anchored ← ferry time\nM-03 @M-03 → haul pile to cap 60, escort L8 ← pile 60\nR5 @M-01 → idle, rig stays ← no rock in reach\n{branch_end:N}\n{branch:O|orders}\nD1,D3,D4,D7,D9 → haul M-03\nL8 → escort\nR6 → anchor M-04\nbuild → rig@M-06\npolicy → escort[3] fallback[M-03,M-04] reserve[20] on_fire[flee] roe[hold] roe@M-03[free]\n{branch_end:O}\n{branch:B|bet} rock:M-03 >= 100 p0.7 {branch_end:B}"
+   },
+   "A": {
+    "state": "",
+    "log": "",
+    "note": "",
+    "bet": null,
+    "orders": {
+     "forage": {
+      "M-20": 0.2710625207568212,
+      "M-18": 0.21259805549554608,
+      "M-17": 0.16428031561019468,
+      "M-16": 0.12607559104968427,
+      "M-15": 0.11534575351354094,
+      "M-14": 0.11063776357421273
+     },
+     "guard": {
+      "NEST": 0.5,
+      "M-20": 0.5
+     },
+     "split": {
+      "worker": 0.1,
+      "soldier": 0.05,
+      "bank": 0.85
+     },
+     "alarm": 0.5,
+     "roe": "free",
+     "roeAt": {}
+    }
+   }
+  },
+  {
+   "rouse": 6,
+   "hour": 120,
+   "P": {
+    "state": "{state:intensity|steady[0..1]|0.4|}",
+    "log": "→ R5 idle at M-01 dry, M-04 at 280 ni uncut, R6 idle dry at M-02 ← ore sits unmined where a rig can reach\n→ M-03 pile 40 cutting 5/h, 5 drones hauling, L8 escorting ← cap 60 near\n→ R5 anchor M-04 | &pattern:relocate-rig|flow ore home 160 → 170+|",
+    "note": "&status:bank|595/1800| → h130 bank >= 650 ← rig move and haul income\n&status:M-04|R5 en route ~6h| → h126 R5 anchored ← ferry time\n&status:M-03|pile 40 cap 60| → h130 pile >= 55 ← drone rate holding\nR6 @M-02 → anchor M-04 ← only if R5 stalls, M-02 holds 0 ni",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 650,
+     "p": 0.6
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "R5",
+       "do": "anchor",
+       "at": "M-04"
+      }
+     ],
+     "policy": {}
+    },
+    "feedback": "",
+    "raw": "{state:intensity|steady[0..1]|0.4|}\n{branch:L|log}\n→ R5 idle at M-01 dry, M-04 at 280 ni uncut, R6 idle dry at M-02 ← ore sits unmined where a rig can reach\n→ M-03 pile 40 cutting 5/h, 5 drones hauling, L8 escorting ← cap 60 near\n↠ R5 anchor M-04 | &pattern:relocate-rig|flow ore home 160 → 170+|\n{branch_end:L}\n{branch:N|note}\n&status:bank|595/1800| → h130 bank >= 650 ← rig move and haul income\n&status:M-04|R5 en route ~6h| → h126 R5 anchored ← ferry time\n&status:M-03|pile 40 cap 60| → h130 pile >= 55 ← drone rate holding\nR6 @M-02 → anchor M-04 ← only if R5 stalls, M-02 holds 0 ni\n{branch_end:N}\n{branch:O|orders}\nR5 → anchor M-04\n{branch_end:O}\n{branch:B|bet} bank >= 650 p0.6 {branch_end:B}"
+   },
+   "A": {
+    "state": "",
+    "log": "",
+    "note": "",
+    "bet": null,
+    "orders": {
+     "forage": {
+      "M-17": 0.23233390927536032,
+      "M-16": 0.17830276758341607,
+      "M-15": 0.16312806395929555,
+      "M-14": 0.15646977563442632,
+      "M-13": 0.14198183344605353,
+      "M-12": 0.12778365010144818
+     },
+     "guard": {
+      "NEST": 0.5,
+      "M-17": 0.5
+     },
+     "split": {
+      "worker": 0.1,
+      "soldier": 0.05,
+      "bank": 0.85
+     },
+     "alarm": 0.5,
+     "roe": "free",
+     "roeAt": {}
+    }
+   }
+  },
+  {
+   "rouse": 7,
+   "hour": 144,
+   "P": {
+    "state": "{state:intensity|urgency|0.6|patience|0.4|}",
+    "log": "→ M-03 dry, D1 D3 D7 idle or hauling a spent rock, bank 782 ← income stalled, 4 drones and lancer waste trips\n→ M-04 280 ni, no rig, not fired on ← best live rock for the pile\n→ R5 sits on dry M-01, R6 idle dry M-02 ← R6 is the only free rig to move\n→ R6 → M-04 ferry ~6h, drones and L8 redirect to M-04 | &pattern:rig-relocate|ore home resumes ~h152|",
+    "note": "&status:bank|782/1800| → h150 bank >= 900 ← haul from M-04 starts paying\n&status:M-04|R6 ferry ~6h, no rig yet| → h152 R6 anchored M-04 ← ferry arrival\n&status:M-03|dry, abandoned| → h150 no drone at M-03 ← spent rock check\nR5 @M-01 → idle ← dry rig, stays for good\nD2,D7 @RING → haul M-04 ← M-04 has no rig yet, drones carry first ore",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 900,
+     "p": 0.5
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D1",
+       "do": "haul",
+       "at": "M-04"
+      },
+      {
+       "unit": "D2",
+       "do": "haul",
+       "at": "M-04"
+      },
+      {
+       "unit": "D3",
+       "do": "haul",
+       "at": "M-04"
+      },
+      {
+       "unit": "D7",
+       "do": "haul",
+       "at": "M-04"
+      },
+      {
+       "unit": "D4",
+       "do": "home"
+      },
+      {
+       "unit": "D9",
+       "do": "home"
+      },
+      {
+       "unit": "R6",
+       "do": "anchor",
+       "at": "M-04"
+      },
+      {
+       "unit": "L8",
+       "do": "escort"
+      }
+     ],
+     "policy": {
+      "roe": "hold",
+      "escort": 3,
+      "reserve": 20,
+      "onFire": "flee",
+      "fallback": [
+       "M-04",
+       "M-06"
+      ]
+     },
+     "build": [
+      {
+       "kind": "drone",
+       "then": {
+        "do": "haul",
+        "at": "M-04"
+       }
+      },
+      {
+       "kind": "lancer",
+       "then": {
+        "do": "escort"
+       }
+      }
+     ]
+    },
+    "feedback": "",
+    "raw": "{state:intensity|urgency|0.6|patience|0.4|}\n{branch:L|log}\n→ M-03 dry, D1 D3 D7 idle or hauling a spent rock, bank 782 ← income stalled, 4 drones and lancer waste trips\n→ M-04 280 ni, no rig, not fired on ← best live rock for the pile\n→ R5 sits on dry M-01, R6 idle dry M-02 ← R6 is the only free rig to move\n↠ R6 → M-04 ferry ~6h, drones and L8 redirect to M-04 | &pattern:rig-relocate|ore home resumes ~h152|\n{branch_end:L}\n{branch:N|note}\n&status:bank|782/1800| → h150 bank >= 900 ← haul from M-04 starts paying\n&status:M-04|R6 ferry ~6h, no rig yet| → h152 R6 anchored M-04 ← ferry arrival\n&status:M-03|dry, abandoned| → h150 no drone at M-03 ← spent rock check\nR5 @M-01 → idle ← dry rig, stays for good\nD2,D7 @RING → haul M-04 ← M-04 has no rig yet, drones carry first ore\n{branch_end:N}\n{branch:O|orders}\nD1,D2,D3,D7 → haul M-04\nD4,D9 → home ← finish cargo, then leave M-03\nR6 → anchor M-04\nL8 → escort\nbuild → drone→haul M-04, lancer→escort\npolicy → escort[3] fallback[M-04,M-06] reserve[20] on_fire[flee] roe[hold]\n{branch_end:O}\n{branch:B|bet} bank >= 900 p0.5 {branch_end:B}"
+   },
+   "A": {
+    "state": "",
+    "log": "",
+    "note": "",
+    "bet": null,
+    "orders": {
+     "forage": {
+      "M-16": 0.20173806412762305,
+      "M-15": 0.1845688671805913,
+      "M-14": 0.17703544403036306,
+      "M-13": 0.16064327328681094,
+      "M-12": 0.14457894595812984,
+      "M-11": 0.1314354054164817
+     },
+     "guard": {
+      "NEST": 0.5,
+      "M-16": 0.5
+     },
+     "split": {
+      "worker": 0.1,
+      "soldier": 0.05,
+      "bank": 0.85
+     },
+     "alarm": 0.5,
+     "roe": "free",
+     "roeAt": {}
+    }
+   }
+  },
+  {
+   "rouse": 8,
+   "hour": 168,
+   "P": {
+    "state": "{state:intensity|0.45|0.30|}",
+    "log": "→ bank 814 of 1800, +32 per rouse, short of target at h480 ← target gap\n→ M-04 no rig, 280 ore sitting unhauled, 3 drones fell back to M-06 ← fallback loop\n→ M-01,M-02,M-03 rigs dry, rigs cannot move ← 3 rigs idle\n→ D4,D9 idle @RING, queue empty ← free drones\n→ D4,D9 → haul M-06 | &pattern:fallback-crowd|ore home +92/rouse|\n→ build → rig@M-04 | &pattern:rig-relocate|rig 30t 6h, bank pays|",
+    "note": "&status:bank|814/1800| → h176 bank >= 880 ← M-06 haul continues\n&status:M-04|no rig, rig queued| → h186 rig anchored M-04 ← queue paid\n&status:M-06|pile 45, 2 lancers| → h176 pile below 20 ← escort stays\n&status:M-07..M-20|stale h000| → next rouse remeasure ← sense only\nR5,R6,R10 @M-01,M-02,M-03 → idle ← dry, stays for good",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 880,
+     "p": 0.55
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D4",
+       "do": "haul",
+       "at": "M-06"
+      },
+      {
+       "unit": "D9",
+       "do": "haul",
+       "at": "M-06"
+      }
+     ],
+     "policy": {},
+     "build": [
+      {
+       "kind": "rig",
+       "at": "M-04"
+      }
+     ]
+    },
+    "feedback": "Rigs cannot be re-anchored, so three dry rigs are dead bank weight; a rig-move order would help. The fallback log repeats every hour for M-04 and is noisy.",
+    "raw": "{state:intensity|0.45|0.30|}\n{branch:L|log}\n→ bank 814 of 1800, +32 per rouse, short of target at h480 ← target gap\n→ M-04 no rig, 280 ore sitting unhauled, 3 drones fell back to M-06 ← fallback loop\n→ M-01,M-02,M-03 rigs dry, rigs cannot move ← 3 rigs idle\n→ D4,D9 idle @RING, queue empty ← free drones\n↠ D4,D9 → haul M-06 | &pattern:fallback-crowd|ore home +92/rouse|\n↠ build → rig@M-04 | &pattern:rig-relocate|rig 30t 6h, bank pays|\n{branch_end:L}\n{branch:N|note}\n&status:bank|814/1800| → h176 bank >= 880 ← M-06 haul continues\n&status:M-04|no rig, rig queued| → h186 rig anchored M-04 ← queue paid\n&status:M-06|pile 45, 2 lancers| → h176 pile below 20 ← escort stays\n&status:M-07..M-20|stale h000| → next rouse remeasure ← sense only\nR5,R6,R10 @M-01,M-02,M-03 → idle ← dry, stays for good\n{branch_end:N}\n{branch:O|orders}\nD4,D9 → haul M-06\nbuild → rig@M-04\n{branch_end:O}\n{branch:B|bet} bank >= 880 p0.55 {branch_end:B}\n{branch:F|feedback} Rigs cannot be re-anchored, so three dry rigs are dead bank weight; a rig-move order would help. The fallback log repeats every hour for M-04 and is noisy. {branch_end:F}"
+   },
+   "A": {
+    "state": "",
+    "log": "",
+    "note": "",
+    "bet": null,
+    "orders": {
+     "forage": {
+      "M-16": 0.20173806412762305,
+      "M-15": 0.1845688671805913,
+      "M-14": 0.17703544403036306,
+      "M-13": 0.16064327328681094,
+      "M-12": 0.14457894595812984,
+      "M-11": 0.1314354054164817
+     },
+     "guard": {
+      "NEST": 0.5,
+      "M-16": 0.5
+     },
+     "split": {
+      "worker": 0.1,
+      "soldier": 0.05,
+      "bank": 0.85
+     },
+     "alarm": 0.5,
+     "roe": "free",
+     "roeAt": {}
+    }
+   }
+  },
+  {
+   "rouse": 9,
+   "hour": 192,
+   "P": {
+    "state": "{state:intensity|steady|0.4|watch|0.2|}",
+    "log": "→ bank 914 +100 since rouse ← on pace for 1800 by h405\n→ M-06 pile 20 ore 112 left ← nearly spent, drones idle soon\n→ M-04 rig cutting pile 30 ore 250 ← best fed rock\n→ M-05 297 ore no rig d8.1 ← closest unrigged ore\n→ contacts none in sense ← no threat on field\n→ D1 D2 D3 to M-04, rig build for M-05, policy kept | &pattern:spread-off-spent-rock|ore-home 120/rouse|",
+    "note": "&status:bank|914/1800| → h200 bank >= 944\n&status:M-06|pile 20, 112 left| → h200 pile below 20 ← fallback to M-04\n&status:M-05|297 ore, no rig| → h198 rig anchored ← build queued\n&status:M-04|pile 30, 250 left| → h200 pile stable ← 3 drones added\n&status:R5,R6,R10|dry, idle at M-01..M-03| → stays ← no ore in reach\nM-06 @M-06 → haul until spent ← ore left 112\nM-05 @M-05 → rig then drones ← bank pays rig",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 944,
+     "p": 0.6
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D1",
+       "do": "haul",
+       "at": "M-04"
+      },
+      {
+       "unit": "D2",
+       "do": "haul",
+       "at": "M-04"
+      },
+      {
+       "unit": "D3",
+       "do": "haul",
+       "at": "M-04"
+      }
+     ],
+     "policy": {
+      "roe": "hold",
+      "roeAt": {
+       "M-03": "free"
+      },
+      "escort": 3,
+      "reserve": 20,
+      "onFire": "flee",
+      "fallback": [
+       "M-05",
+       "M-04",
+       "M-08"
+      ]
+     },
+     "build": [
+      {
+       "kind": "rig",
+       "at": "M-05"
+      },
+      {
+       "kind": "lancer",
+       "then": {
+        "do": "escort"
+       }
+      }
+     ]
+    },
+    "feedback": "",
+    "raw": "{state:intensity|steady|0.4|watch|0.2|}\n{branch:L|log}\n→ bank 914 +100 since rouse ← on pace for 1800 by h405\n→ M-06 pile 20 ore 112 left ← nearly spent, drones idle soon\n→ M-04 rig cutting pile 30 ore 250 ← best fed rock\n→ M-05 297 ore no rig d8.1 ← closest unrigged ore\n→ contacts none in sense ← no threat on field\n↠ D1 D2 D3 to M-04, rig build for M-05, policy kept | &pattern:spread-off-spent-rock|ore-home 120/rouse|\n{branch_end:L}\n{branch:N|note}\n&status:bank|914/1800| → h200 bank >= 944\n&status:M-06|pile 20, 112 left| → h200 pile below 20 ← fallback to M-04\n&status:M-05|297 ore, no rig| → h198 rig anchored ← build queued\n&status:M-04|pile 30, 250 left| → h200 pile stable ← 3 drones added\n&status:R5,R6,R10|dry, idle at M-01..M-03| → stays ← no ore in reach\nM-06 @M-06 → haul until spent ← ore left 112\nM-05 @M-05 → rig then drones ← bank pays rig\n{branch_end:N}\n{branch:O|orders}\nD1,D2,D3 → haul M-04\nbuild → rig@M-05, lancer→escort\npolicy → escort[3] fallback[M-05,M-04,M-08] reserve[20] on_fire[flee] roe[hold] roe@M-03[free]\n{branch_end:O}\n{branch:B|bet} bank >= 944 p0.6 {branch_end:B}"
+   },
+   "A": {
+    "state": "",
+    "log": "",
+    "note": "",
+    "bet": null,
+    "orders": {
+     "forage": {
+      "M-16": 0.20173806412762305,
+      "M-15": 0.1845688671805913,
+      "M-14": 0.17703544403036306,
+      "M-13": 0.16064327328681094,
+      "M-12": 0.14457894595812984,
+      "M-11": 0.1314354054164817
+     },
+     "guard": {
+      "NEST": 0.5,
+      "M-16": 0.5
+     },
+     "split": {
+      "worker": 0.1,
+      "soldier": 0.05,
+      "bank": 0.85
+     },
+     "alarm": 0.5,
+     "roe": "free",
+     "roeAt": {}
+    }
+   }
+  },
+  {
+   "rouse": 10,
+   "hour": 216,
+   "P": {
+    "state": "{state:intensity|watch|0.3|hold|0.5|}",
+    "log": "→ bank 1004 vs h216 pace +90/rouse ← on track for h429, margin to 1800 thin\n→ M-06 dry rig R11 idle, pile 52 unhauled ← ore reachable, rock spent\n→ M-04 cutting, pile 20, 140 true left ← fallback holds\n→ pile 52 at M-06 hauled by D7,D12 | &pattern:spent-rock-drain|ore home +40/h|",
+    "note": "&status:bank|1004/1800| → h240 bank >= 1050\n&status:M-06|pile 52, dry| → h230 pile 0 ← fallback to M-04\n&status:M-04|pile 20, 140 left| → h230 pile stable ← 2 drones added\n&status:M-05|rig cutting, 272 left| → h230 pile rising ← escort L8 covers\nD1,D2,D3 @M-04 → haul until pile clear ← pile above 10\nD4,D9 @M-06 → haul M-04 ← M-06 pile 0\nD7,D12 @M-06 → haul M-06 ← pile above 0\nL8,L13 @M-06 → escort ← haulers present",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 1050,
+     "p": 0.6
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D4",
+       "do": "haul",
+       "at": "M-04"
+      },
+      {
+       "unit": "D9",
+       "do": "haul",
+       "at": "M-04"
+      }
+     ],
+     "policy": {
+      "roe": "hold",
+      "roeAt": {
+       "M-03": "free"
+      },
+      "escort": 3,
+      "reserve": 20,
+      "onFire": "flee",
+      "fallback": [
+       "M-04",
+       "M-05",
+       "M-01"
+      ]
+     },
+     "build": [
+      {
+       "kind": "drone",
+       "then": {
+        "do": "haul",
+        "at": "M-04"
+       }
+      },
+      {
+       "kind": "furnace",
+       "then": null
+      }
+     ]
+    },
+    "feedback": "",
+    "raw": "{state:intensity|watch|0.3|hold|0.5|}\n{branch:L|log}\n→ bank 1004 vs h216 pace +90/rouse ← on track for h429, margin to 1800 thin\n→ M-06 dry rig R11 idle, pile 52 unhauled ← ore reachable, rock spent\n→ M-04 cutting, pile 20, 140 true left ← fallback holds\n↠ pile 52 at M-06 hauled by D7,D12 | &pattern:spent-rock-drain|ore home +40/h|\n{branch_end:L}\n{branch:N|note}\n&status:bank|1004/1800| → h240 bank >= 1050\n&status:M-06|pile 52, dry| → h230 pile 0 ← fallback to M-04\n&status:M-04|pile 20, 140 left| → h230 pile stable ← 2 drones added\n&status:M-05|rig cutting, 272 left| → h230 pile rising ← escort L8 covers\nD1,D2,D3 @M-04 → haul until pile clear ← pile above 10\nD4,D9 @M-06 → haul M-04 ← M-06 pile 0\nD7,D12 @M-06 → haul M-06 ← pile above 0\nL8,L13 @M-06 → escort ← haulers present\n{branch_end:N}\n{branch:O|orders}\nD4,D9 → haul M-04\nbuild → drone→haul M-04, furnace\npolicy → escort[3] fallback[M-04,M-05,M-01] reserve[20] on_fire[flee] roe[hold] roe@M-03[free]\n{branch_end:O}\n{branch:B|bet} bank >= 1050 p0.6 {branch_end:B}"
+   },
+   "A": {
+    "state": "",
+    "log": "",
+    "note": "",
+    "bet": null,
+    "orders": {
+     "forage": {
+      "M-14": 0.2046302607951297,
+      "M-13": 0.1856830144252103,
+      "M-12": 0.16711471298268926,
+      "M-11": 0.15192246634789933,
+      "M-09": 0.14637785078775703,
+      "M-10": 0.14427169466131445
+     },
+     "guard": {
+      "NEST": 0.5,
+      "M-14": 0.5
+     },
+     "split": {
+      "worker": 0.1,
+      "soldier": 0.05,
+      "bank": 0.85
+     },
+     "alarm": 0.5,
+     "roe": "free",
+     "roeAt": {}
+    }
+   }
+  },
+  {
+   "rouse": 11,
+   "hour": 240,
+   "P": {
+    "state": "{state:intensity|focus 0.7|caution 0.5|}",
+    "log": "→ bank 1094 +90/24h ← need +706 by h480, pace lands near h429\n→ M-04 pile 20 rig R14 cutting, 20 left ← spent soon, drones there go idle\n→ M-05 pile 60 capped, 237 left, rig cutting ← exposed pile, haul it now\n→ M-01 M-02 M-03 M-06 rigs idle dry, rocks 0 ← rigs stuck, rocks never refill\n→ M-07 291, M-08 385 unrigged ← best free ore in reach\n→ rig@M-08, drone→haul M-08 | &pattern:expand-cut|ore→RING→furnace→bank|",
+    "note": "&status:bank|1094/1800| → h264 bank >= 1200\n&status:M-05|pile 60, 237 left| → h264 pile cleared by D1-D3 ← else add drone\n&status:M-08|rig queued| → h264 rig ferrying ← fallback if M-05 fired on\n&status:M-04|20 left| → h264 spent ← drones shift to M-05\nD1,D2,D3 @M-04 → haul M-05 ← M-04 spent\nD9 @M-04 → haul M-04 ← last 20 ore\nL13 @M-04 → escort ← follows haulers to M-05",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 1200,
+     "p": 0.6
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D1",
+       "do": "haul",
+       "at": "M-05"
+      },
+      {
+       "unit": "D2",
+       "do": "haul",
+       "at": "M-05"
+      },
+      {
+       "unit": "D3",
+       "do": "haul",
+       "at": "M-05"
+      },
+      {
+       "unit": "D9",
+       "do": "haul",
+       "at": "M-04"
+      },
+      {
+       "unit": "L13",
+       "do": "escort"
+      }
+     ],
+     "policy": {
+      "roe": "hold",
+      "roeAt": {
+       "M-03": "free"
+      },
+      "escort": 3,
+      "reserve": 20,
+      "onFire": "flee",
+      "fallback": [
+       "M-05",
+       "M-08",
+       "M-07"
+      ]
+     },
+     "build": [
+      {
+       "kind": "rig",
+       "at": "M-08"
+      },
+      {
+       "kind": "drone",
+       "then": {
+        "do": "haul",
+        "at": "M-08"
+       }
+      }
+     ]
+    },
+    "feedback": "",
+    "raw": "{state:intensity|focus 0.7|caution 0.5|}\n{branch:L|log}\n→ bank 1094 +90/24h ← need +706 by h480, pace lands near h429\n→ M-04 pile 20 rig R14 cutting, 20 left ← spent soon, drones there go idle\n→ M-05 pile 60 capped, 237 left, rig cutting ← exposed pile, haul it now\n→ M-01 M-02 M-03 M-06 rigs idle dry, rocks 0 ← rigs stuck, rocks never refill\n→ M-07 291, M-08 385 unrigged ← best free ore in reach\n↠ rig@M-08, drone→haul M-08 | &pattern:expand-cut|ore→RING→furnace→bank|\n{branch_end:L}\n{branch:N|note}\n&status:bank|1094/1800| → h264 bank >= 1200\n&status:M-05|pile 60, 237 left| → h264 pile cleared by D1-D3 ← else add drone\n&status:M-08|rig queued| → h264 rig ferrying ← fallback if M-05 fired on\n&status:M-04|20 left| → h264 spent ← drones shift to M-05\nD1,D2,D3 @M-04 → haul M-05 ← M-04 spent\nD9 @M-04 → haul M-04 ← last 20 ore\nL13 @M-04 → escort ← follows haulers to M-05\n{branch_end:N}\n{branch:O|orders}\nD1,D2,D3 → haul M-05\nD9 → haul M-04\nL13 → escort\nbuild → rig@M-08, drone→haul M-08\npolicy → escort[3] fallback[M-05,M-08,M-07] reserve[20] on_fire[flee] roe[hold] roe@M-03[free]\n{branch_end:O}\n{branch:B|bet} bank >= 1200 p0.6 {branch_end:B}"
+   },
+   "A": {
+    "state": "",
+    "log": "",
+    "note": "",
+    "bet": null,
+    "orders": {
+     "forage": {
+      "M-14": 0.2046302607951297,
+      "M-13": 0.1856830144252103,
+      "M-12": 0.16711471298268926,
+      "M-11": 0.15192246634789933,
+      "M-09": 0.14637785078775703,
+      "M-10": 0.14427169466131445
+     },
+     "guard": {
+      "NEST": 0.5,
+      "M-14": 0.5
+     },
+     "split": {
+      "worker": 0.1,
+      "soldier": 0.05,
+      "bank": 0.85
+     },
+     "alarm": 0.5,
+     "roe": "free",
+     "roeAt": {}
+    }
+   }
+  },
+  {
+   "rouse": 12,
+   "hour": 264,
+   "P": {
+    "state": "{state:intensity|build|0.4|watch|0.2|}",
+    "log": "→ bank 1256 +162/24h ← target 1800 @h345 at current pace\n→ M-04 spent, dry drones rerouted to M-05 ← fallback working\n→ M-05 pile 60 capped, 152 left, R15 cutting ← main ore source\n→ M-08 R18 cutting since h260 ← second source\n→ M-07 291 ore, no rig ← unharvested\n→ contacts none, survey clear ← no threat\n→ queue rig@M-07, drone, furnace ← 3 rigs at 15/h exceed 3 furnaces lit\n| &pattern:spread-rigs|ore home 172/24h|",
+    "note": "&status:bank|1256/1800| → h288 bank >= 1380\n&status:M-05|pile 60 capped, 152 left| → h288 drones emptying pile\n&status:M-07|291, no rig| → h276 rig ferrying\n&status:M-08|R18 cutting| → h288 cutting\nD1,D2,D3 @M-05 → haul M-05 ← M-04 spent\nD9 @M-05 → haul M-05 ← M-04 spent",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 1380,
+     "p": 0.6
+    },
+    "orders": {
+     "assign": [],
+     "policy": {},
+     "build": [
+      {
+       "kind": "rig",
+       "at": "M-07"
+      },
+      {
+       "kind": "drone",
+       "then": {
+        "do": "haul",
+        "at": "M-07"
+       }
+      },
+      {
+       "kind": "furnace",
+       "then": null
+      }
+     ]
+    },
+    "feedback": "",
+    "raw": "{state:intensity|build|0.4|watch|0.2|}\n\n{branch:L|log}\n→ bank 1256 +162/24h ← target 1800 @h345 at current pace\n→ M-04 spent, dry drones rerouted to M-05 ← fallback working\n→ M-05 pile 60 capped, 152 left, R15 cutting ← main ore source\n→ M-08 R18 cutting since h260 ← second source\n→ M-07 291 ore, no rig ← unharvested\n→ contacts none, survey clear ← no threat\n↠ queue rig@M-07, drone, furnace ← 3 rigs at 15/h exceed 3 furnaces lit\n| &pattern:spread-rigs|ore home 172/24h|\n{branch_end:L}\n\n{branch:N|note}\n&status:bank|1256/1800| → h288 bank >= 1380\n&status:M-05|pile 60 capped, 152 left| → h288 drones emptying pile\n&status:M-07|291, no rig| → h276 rig ferrying\n&status:M-08|R18 cutting| → h288 cutting\nD1,D2,D3 @M-05 → haul M-05 ← M-04 spent\nD9 @M-05 → haul M-05 ← M-04 spent\n{branch_end:N}\n\n{branch:O|orders}\nbuild → rig@M-07, drone→haul M-07, furnace\n{branch_end:O}\n\n{branch:B|bet} bank >= 1380 p0.6 {branch_end:B}\n\n{branch:F|feedback}{branch_end:F}"
+   },
+   "A": {
+    "state": "",
+    "log": "",
+    "note": "",
+    "bet": null,
+    "orders": {
+     "forage": {
+      "M-12": 0.19476058997405718,
+      "M-11": 0.17705508179459745,
+      "M-09": 0.17059321749552459,
+      "M-10": 0.1681386388265242,
+      "M-08": 0.1460704424805429,
+      "M-07": 0.14338202942875378
+     },
+     "guard": {
+      "NEST": 0.5,
+      "M-12": 0.5
+     },
+     "split": {
+      "worker": 0,
+      "soldier": 0,
+      "bank": 1
+     },
+     "alarm": 0.5,
+     "roe": "free",
+     "roeAt": {}
+    }
+   }
+  },
+  {
+   "rouse": 13,
+   "hour": 288,
+   "P": {
+    "state": "{state:intensity|watchful 0.6|cautious 0.4|}",
+    "log": "→ bank 1326 vs bet 1380 MISS ← pace +70 per rouse, target h451 holds\n→ M-05 pile 60 capped 152 left, 3 lancers on escort ← drones emptying, hauler load fine\n→ NEST (26,0.3) hauler 13 @M-09, hauler 2 @M-07 ← east pressure rising, M-07 rig R20 exposed\n→ M-10..M-20 stale since h000 ← blind east rocks, 4009t unverified\n→ keep escort[3] fallback as is, add lancer | &pattern:nest_pressure|ore home 160/rouse|",
+    "note": "&status:bank|1326/1800| → next rouse bank >= 1380\n&status:M-05|pile 152 left| → next rouse pile < 100\n&status:M-07|R20 cutting, not-ours hauler 2| → next rouse no fighters\nM-09 @east → no drones sent ← hauler 13 nest-side, avoid fight",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 1380,
+     "p": 0.65
+    },
+    "orders": {
+     "assign": [],
+     "policy": {},
+     "build": [
+      {
+       "kind": "lancer",
+       "then": {
+        "do": "escort"
+       }
+      }
+     ]
+    },
+    "feedback": "tape gives own picture only, stale rocks east need a sense ping",
+    "raw": "{state:intensity|watchful 0.6|cautious 0.4|}\n{branch:L|log}\n→ bank 1326 vs bet 1380 MISS ← pace +70 per rouse, target h451 holds\n→ M-05 pile 60 capped 152 left, 3 lancers on escort ← drones emptying, hauler load fine\n→ NEST (26,0.3) hauler 13 @M-09, hauler 2 @M-07 ← east pressure rising, M-07 rig R20 exposed\n→ M-10..M-20 stale since h000 ← blind east rocks, 4009t unverified\n↠ keep escort[3] fallback as is, add lancer | &pattern:nest_pressure|ore home 160/rouse|\n{branch_end:L}\n{branch:N|note}\n&status:bank|1326/1800| → next rouse bank >= 1380\n&status:M-05|pile 152 left| → next rouse pile < 100\n&status:M-07|R20 cutting, not-ours hauler 2| → next rouse no fighters\nM-09 @east → no drones sent ← hauler 13 nest-side, avoid fight\n{branch_end:N}\n{branch:O|orders}\nbuild → lancer→escort\n{branch_end:O}\n{branch:B|bet} bank >= 1380 p0.65 {branch_end:B}\n{branch:F|feedback} tape gives own picture only, stale rocks east need a sense ping {branch_end:F}"
+   },
+   "A": {
+    "state": "",
+    "log": "",
+    "note": "",
+    "bet": null,
+    "orders": {
+     "forage": {
+      "M-12": 0.19476058997405718,
+      "M-11": 0.17705508179459745,
+      "M-09": 0.17059321749552459,
+      "M-10": 0.1681386388265242,
+      "M-08": 0.1460704424805429,
+      "M-07": 0.14338202942875378
+     },
+     "guard": {
+      "M-07": 0.6,
+      "NEST": 0.2,
+      "M-12": 0.2
+     },
+     "split": {
+      "worker": 0,
+      "soldier": 0,
+      "bank": 1
+     },
+     "alarm": 0.5,
+     "roe": "free",
+     "roeAt": {}
+    }
+   }
+  },
+  {
+   "rouse": 14,
+   "hour": 312,
+   "P": {
+    "state": "{state:intensity|calm 0.3|hunger 0.4|}",
+    "log": "→ bank 1453 ahead of pace, +127/rouse ← on track for 1800 by h480\n→ M-05 spent, 3 drones fell back to M-08 ← fallback working\n→ M-07 fire 12h, lost 2 lancers, enemy fighter 1 now ← escort cost high, fire ends\n→ keep policy, no new fights | &pattern:attrition-watch|bank→target|",
+    "note": "&status:bank|1453/1800| → next rouse bank >= 1600\n&status:M-08|cutting pile 40, enemy hauler <=2| → next rouse pile < 20\n&status:M-07|R20 cutting, fire ended?| → next rouse no fighters\nM-10 @far → rig queued, stale 348 ← unmined since h000",
+    "bet": {
+     "metric": "units",
+     "op": ">=",
+     "value": 11,
+     "p": 0.7
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D1",
+       "do": "haul",
+       "at": "M-08"
+      },
+      {
+       "unit": "D2",
+       "do": "haul",
+       "at": "M-08"
+      },
+      {
+       "unit": "D9",
+       "do": "haul",
+       "at": "M-08"
+      }
+     ],
+     "policy": {
+      "roe": "hold",
+      "roeAt": {
+       "M-07": "hold"
+      },
+      "escort": 3,
+      "reserve": 20,
+      "onFire": "flee",
+      "fallback": [
+       "M-08",
+       "M-07",
+       "M-10"
+      ]
+     },
+     "build": [
+      {
+       "kind": "rig",
+       "at": "M-10"
+      },
+      {
+       "kind": "drone",
+       "then": {
+        "do": "haul",
+        "at": "M-10"
+       }
+      },
+      {
+       "kind": "furnace",
+       "then": null
+      }
+     ]
+    },
+    "feedback": "none",
+    "raw": "{state:intensity|calm 0.3|hunger 0.4|}\n{branch:L|log}\n→ bank 1453 ahead of pace, +127/rouse ← on track for 1800 by h480\n→ M-05 spent, 3 drones fell back to M-08 ← fallback working\n→ M-07 fire 12h, lost 2 lancers, enemy fighter 1 now ← escort cost high, fire ends\n↠ keep policy, no new fights | &pattern:attrition-watch|bank→target|\n{branch_end:L}\n{branch:N|note}\n&status:bank|1453/1800| → next rouse bank >= 1600\n&status:M-08|cutting pile 40, enemy hauler ≤2| → next rouse pile < 20\n&status:M-07|R20 cutting, fire ended?| → next rouse no fighters\nM-10 @far → rig queued, stale 348 ← unmined since h000\n{branch_end:N}\n{branch:O|orders}\nD1,D2,D9 → haul M-08\nbuild → rig@M-10, drone→haul M-10, furnace\npolicy → escort[3] fallback[M-08,M-07,M-10] reserve[20] on_fire[flee] roe[hold] roe@M-07[hold]\n{branch_end:O}\n{branch:B|bet} units >= 11 p0.7 {branch_end:B}\n{branch:F|feedback} none"
+   },
+   "A": {
+    "state": "",
+    "log": "",
+    "note": "",
+    "bet": null,
+    "orders": {
+     "forage": {
+      "M-12": 0.19476058997405718,
+      "M-11": 0.17705508179459745,
+      "M-09": 0.17059321749552459,
+      "M-10": 0.1681386388265242,
+      "M-08": 0.1460704424805429,
+      "M-07": 0.14338202942875378
+     },
+     "guard": {
+      "NEST": 0.5,
+      "M-12": 0.5
+     },
+     "split": {
+      "worker": 0,
+      "soldier": 0,
+      "bank": 1
+     },
+     "alarm": 0.5,
+     "roe": "free",
+     "roeAt": {}
+    }
+   }
+  },
+  {
+   "rouse": 15,
+   "hour": 336,
+   "P": {
+    "state": "{state:intensity|strain|0.6|risk|0.4|}",
+    "log": "→ M-08 dry, enemy haulers 5 there, no fighters ← drone haul there is stalled\n→ M-07 pile 60 capped, enemy haulers 3, no fighters ← best live pile now\n→ M-01..M-06 measured 0 ← spent, rigs idle\n→ pull D17,D19 off M-08 to M-07 | &pattern:relocate|ore-flow|",
+    "note": "&status:bank|1543/1800| → next rouse bank >= 1620\n&status:M-07|pile 60 cap, 3 enemy haulers, 0 fighters| → next rouse enemy fighters still 0\n&status:M-08|dry, 5 enemy haulers| → next rouse hauler count falling\nM-09 @far → rig queued, 124 ore ← enemy haulers 2, needs cover",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 1620,
+     "p": 0.6
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D17",
+       "do": "haul",
+       "at": "M-07"
+      },
+      {
+       "unit": "D19",
+       "do": "haul",
+       "at": "M-07"
+      },
+      {
+       "unit": "D1",
+       "do": "haul",
+       "at": "M-07"
+      },
+      {
+       "unit": "D4",
+       "do": "haul",
+       "at": "M-07"
+      },
+      {
+       "unit": "D7",
+       "do": "haul",
+       "at": "M-07"
+      },
+      {
+       "unit": "D12",
+       "do": "haul",
+       "at": "M-07"
+      },
+      {
+       "unit": "L8",
+       "do": "escort",
+       "at": "M-08"
+      }
+     ],
+     "policy": {
+      "roe": "hold",
+      "roeAt": {
+       "M-07": "hold",
+       "M-08": "free"
+      },
+      "escort": 3,
+      "reserve": 20,
+      "onFire": "flee",
+      "fallback": [
+       "M-07",
+       "M-10",
+       "M-09"
+      ]
+     },
+     "build": [
+      {
+       "kind": "rig",
+       "at": "M-09"
+      },
+      {
+       "kind": "lancer",
+       "then": {
+        "do": "escort"
+       }
+      }
+     ]
+    },
+    "feedback": "",
+    "raw": "{state:intensity|strain|0.6|risk|0.4|}\n{branch:L|log}\n→ M-08 dry, enemy haulers 5 there, no fighters ← drone haul there is stalled\n→ M-07 pile 60 capped, enemy haulers 3, no fighters ← best live pile now\n→ M-01..M-06 measured 0 ← spent, rigs idle\n↠ pull D17,D19 off M-08 to M-07 | &pattern:relocate|ore-flow|\n{branch_end:L}\n{branch:N|note}\n&status:bank|1543/1800| → next rouse bank >= 1620\n&status:M-07|pile 60 cap, 3 enemy haulers, 0 fighters| → next rouse enemy fighters still 0\n&status:M-08|dry, 5 enemy haulers| → next rouse hauler count falling\nM-09 @far → rig queued, 124 ore ← enemy haulers 2, needs cover\n{branch_end:N}\n{branch:O|orders}\nD17,D19 → haul M-07\nD1,D4,D7,D12 → haul M-07\nL8 → escort M-08\nbuild → rig@M-09, lancer→escort\npolicy → escort[3] fallback[M-07,M-10,M-09] reserve[20] on_fire[flee] roe[hold] roe@M-07[hold] roe@M-08[free]\n{branch_end:O}\n{branch:B|bet} bank >= 1620 p0.6 {branch_end:B}"
+   },
+   "A": {
+    "state": "",
+    "log": "",
+    "note": "",
+    "bet": null,
+    "orders": {
+     "forage": {
+      "M-11": 0.18920079491189032,
+      "M-09": 0.18229565641145637,
+      "M-10": 0.17967269732639943,
+      "M-08": 0.1560906558023095,
+      "M-07": 0.15321782164643877,
+      "M-05": 0.1395223739015057
+     },
+     "guard": {
+      "NEST": 0.5,
+      "M-11": 0.5
+     },
+     "split": {
+      "worker": 0,
+      "soldier": 0,
+      "bank": 1
+     },
+     "alarm": 0.5,
+     "roe": "free",
+     "roeAt": {}
+    }
+   }
+  }
+ ],
+ "result": {
+  "winner": "A",
+  "reason": "target",
+  "hour": 354
+ },
+ "hour": 354,
+ "final": {
+  "P": {
+   "bank": 1623,
+   "units": 15,
+   "lost": 2,
+   "bets": [
+    {
+     "metric": "rock:M-01",
+     "op": "<=",
+     "value": 230,
+     "p": 0.7,
+     "h": 0,
+     "actual": 202,
+     "hit": true,
+     "brier": 0.09000000000000002,
+     "gradedAt": 24
+    },
+    {
+     "metric": "units",
+     "op": ">=",
+     "value": 5,
+     "p": 0.8,
+     "h": 24,
+     "actual": 6,
+     "hit": true,
+     "brier": 0.03999999999999998,
+     "gradedAt": 48
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 145,
+     "p": 0.6,
+     "h": 48,
+     "actual": 295,
+     "hit": true,
+     "brier": 0.16000000000000003,
+     "gradedAt": 72
+    },
+    {
+     "metric": "rock:M-20",
+     "op": ">=",
+     "value": 340,
+     "p": 0.9,
+     "h": 72,
+     "actual": 14,
+     "hit": false,
+     "brier": 0.81,
+     "gradedAt": 96
+    },
+    {
+     "metric": "rock:M-03",
+     "op": ">=",
+     "value": 100,
+     "p": 0.7,
+     "h": 96,
+     "actual": 87,
+     "hit": false,
+     "brier": 0.48999999999999994,
+     "gradedAt": 120
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 650,
+     "p": 0.6,
+     "h": 120,
+     "actual": 782,
+     "hit": true,
+     "brier": 0.16000000000000003,
+     "gradedAt": 144
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 900,
+     "p": 0.5,
+     "h": 144,
+     "actual": 814,
+     "hit": false,
+     "brier": 0.25,
+     "gradedAt": 168
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 880,
+     "p": 0.55,
+     "h": 168,
+     "actual": 914,
+     "hit": true,
+     "brier": 0.20249999999999996,
+     "gradedAt": 192
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 944,
+     "p": 0.6,
+     "h": 192,
+     "actual": 1004,
+     "hit": true,
+     "brier": 0.16000000000000003,
+     "gradedAt": 216
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 1050,
+     "p": 0.6,
+     "h": 216,
+     "actual": 1094,
+     "hit": true,
+     "brier": 0.16000000000000003,
+     "gradedAt": 240
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 1200,
+     "p": 0.6,
+     "h": 240,
+     "actual": 1256,
+     "hit": true,
+     "brier": 0.16000000000000003,
+     "gradedAt": 264
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 1380,
+     "p": 0.6,
+     "h": 264,
+     "actual": 1326,
+     "hit": false,
+     "brier": 0.36,
+     "gradedAt": 288
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 1380,
+     "p": 0.65,
+     "h": 288,
+     "actual": 1453,
+     "hit": true,
+     "brier": 0.12249999999999998,
+     "gradedAt": 312
+    },
+    {
+     "metric": "units",
+     "op": ">=",
+     "value": 11,
+     "p": 0.7,
+     "h": 312,
+     "actual": 13,
+     "hit": true,
+     "brier": 0.09000000000000002,
+     "gradedAt": 336
+    }
+   ]
+  },
+  "A": {
+   "bank": 1807.9,
+   "units": 95,
+   "lost": 15,
+   "bets": []
+  }
+ },
+ "rocks": {
+  "M-01": {
+   "left": 0,
+   "probe_took": 282,
+   "ants_took": 0
+  },
+  "M-02": {
+   "left": 0,
+   "probe_took": 386,
+   "ants_took": 0
+  },
+  "M-03": {
+   "left": 0,
+   "probe_took": 247,
+   "ants_took": 0
+  },
+  "M-04": {
+   "left": 0,
+   "probe_took": 280,
+   "ants_took": 0
+  },
+  "M-05": {
+   "left": 0,
+   "probe_took": 297,
+   "ants_took": 0
+  },
+  "M-06": {
+   "left": 0,
+   "probe_took": 372,
+   "ants_took": 0
+  },
+  "M-07": {
+   "left": 143,
+   "probe_took": 92,
+   "ants_took": 56
+  },
+  "M-08": {
+   "left": 0,
+   "probe_took": 275,
+   "ants_took": 110
+  },
+  "M-09": {
+   "left": 86,
+   "probe_took": 0,
+   "ants_took": 238
+  },
+  "M-10": {
+   "left": 35,
+   "probe_took": 55,
+   "ants_took": 258
+  },
+  "M-11": {
+   "left": 0,
+   "probe_took": 0,
+   "ants_took": 368
+  },
+  "M-12": {
+   "left": 0,
+   "probe_took": 0,
+   "ants_took": 353
+  },
+  "M-13": {
+   "left": 0,
+   "probe_took": 0,
+   "ants_took": 275
+  },
+  "M-14": {
+   "left": 0,
+   "probe_took": 0,
+   "ants_took": 372
+  },
+  "M-15": {
+   "left": 0,
+   "probe_took": 0,
+   "ants_took": 244
+  },
+  "M-16": {
+   "left": 0,
+   "probe_took": 0,
+   "ants_took": 316
+  },
+  "M-17": {
+   "left": 0,
+   "probe_took": 0,
+   "ants_took": 214
+  },
+  "M-18": {
+   "left": 0,
+   "probe_took": 0,
+   "ants_took": 227
+  },
+  "M-19": {
+   "left": 0,
+   "probe_took": 0,
+   "ants_took": 218
+  },
+  "M-20": {
+   "left": 0,
+   "probe_took": 0,
+   "ants_took": 350
+  }
+ },
+ "events": [
+  "h005 R6 rig built → anchor M-02",
+  "h005 R5 anchored @M-01 ↠ cutting in 3h",
+  "h008 M-19 bored through ↠ bud, yielding",
+  "h009 M-20 bored through ↠ bud, yielding",
+  "h011 D7 drone built → haul M-02",
+  "h012 queue stalled ← lancer needs bank ≥ 50",
+  "h012 R6 anchored @M-02 ↠ cutting in 3h",
+  "h031 L8 lancer built → escort RING",
+  "h032 M-18 bored through ↠ bud, yielding",
+  "h041 furnace built",
+  "h053 D9 drone built → haul M-02",
+  "h058 M-17 bored through ↠ bud, yielding",
+  "h064 M-01 dry",
+  "h069 D1 ← dry @M-01 ↠ fallback → haul M-02",
+  "h069 D3 ← spent @M-01 ↠ fallback → haul M-02",
+  "h077 R10 rig built → anchor M-03",
+  "h082 M-16 bored through ↠ bud, yielding",
+  "h085 M-15 bored through ↠ bud, yielding",
+  "h085 R10 anchored @M-03 ↠ cutting in 3h",
+  "h089 M-14 bored through ↠ bud, yielding",
+  "h095 M-02 dry",
+  "h096 ✗ refused: no unit \"R6\"",
+  "h101 R11 rig built → anchor M-06",
+  "h114 R11 anchored @M-06 ↠ cutting in 3h",
+  "h120 ✗ refused: no unit \"R5\"",
+  "h129 M-13 bored through ↠ bud, yielding",
+  "h136 M-12 bored through ↠ bud, yielding",
+  "h137 M-03 dry",
+  "h140 D7 ← dry @M-03 ↠ no fallback → idle RING",
+  "h144 ✗ refused: no unit \"R6\"",
+  "h147 D1 ← no rig @M-04 ↠ fallback → haul M-06",
+  "h149 D12 drone built → haul M-04",
+  "h149 D7 ← no rig @M-04 ↠ fallback → haul M-06",
+  "h151 D3 ← no rig @M-04 ↠ fallback → haul M-06",
+  "h152 D2 ← no rig @M-04 ↠ fallback → haul M-06",
+  "h157 L13 lancer built → escort RING",
+  "h157 D12 ← no rig @M-04 ↠ fallback → haul M-06",
+  "h162 M-11 bored through ↠ bud, yielding",
+  "h173 R14 rig built → anchor M-04",
+  "h183 R14 anchored @M-04 ↠ cutting in 3h",
+  "h197 R15 rig built → anchor M-05",
+  "h205 L16 lancer built → escort RING",
+  "h208 R15 anchored @M-05 ↠ cutting in 3h",
+  "h214 M-06 dry",
+  "h221 D17 drone built → haul M-04",
+  "h231 furnace built",
+  "h231 M-09 bored through ↠ bud, yielding",
+  "h236 M-10 bored through ↠ bud, yielding",
+  "h243 M-04 dry",
+  "h245 R18 rig built → anchor M-08",
+  "h247 D7 ← spent @M-06 ↠ fallback → haul M-05",
+  "h251 D19 drone built → haul M-08",
+  "h251 D12 ← dry @M-06 ↠ fallback → haul M-05",
+  "h253 D17 ← dry @M-04 ↠ fallback → haul M-05",
+  "h257 D4 ← dry @M-04 ↠ fallback → haul M-05",
+  "h260 R18 anchored @M-08 ↠ cutting in 3h",
+  "h261 D9 ← dry @M-04 ↠ fallback → haul M-05",
+  "h268 probe → first contact @M-09",
+  "h269 R20 rig built → anchor M-07",
+  "h270 probe → NEST fixed (26,0.3)",
+  "h275 D21 drone built → haul M-07",
+  "h281 hive → first contact @M-07",
+  "h282 R20 anchored @M-07 ↠ cutting in 3h",
+  "h283 M-07 bored through ↠ bud, yielding",
+  "h285 furnace built",
+  "h292 fire @M-07 probe[0] ⇄ hive[2.8] | rig −2.8",
+  "h293 fire @M-07 probe[0] ⇄ hive[2.8] | rig −2.8",
+  "h294 M-05 dry",
+  "h294 fire @M-07 probe[2.5] ⇄ hive[2.8] | hive lost 1 soldier",
+  "h295 L22 lancer built → escort RING",
+  "h295 D12 ← dry @M-05 ↠ fallback → haul M-08",
+  "h295 D17 ← dry @M-05 ↠ fallback → haul M-08",
+  "h295 fire @M-07 probe[2.5] ⇄ hive[2.1] | hive lost 2 soldier",
+  "h296 fire @M-07 probe[2.5] ⇄ hive[0.7] | hive lost 1 soldier",
+  "h298 D7 ← dry @M-05 ↠ fallback → haul M-08",
+  "h299 fire @M-07 probe[2.5] ⇄ hive[1.4] | probe lost L13 | hive lost 1 soldier | rig −1",
+  "h300 fire @M-07 probe[0] ⇄ hive[0.7] | rig −0.7",
+  "h301 fire @M-07 probe[2.5] ⇄ hive[0.7] | hive lost 1 soldier",
+  "h304 D2 ← spent @M-05 ↠ fallback → haul M-08",
+  "h304 D4 ← dry @M-05 ↠ fallback → haul M-08",
+  "h304 D9 ← spent @M-05 ↠ fallback → haul M-08",
+  "h304 fire @M-07 probe[2.5] ⇄ hive[2.8] | hive lost 1 soldier",
+  "h305 fire @M-07 probe[2.5] ⇄ hive[2.1] | hive lost 2 soldier",
+  "h306 fire @M-07 probe[2.5] ⇄ hive[0.7] | probe lost L16 | hive lost 1 soldier | rig −0.3",
+  "h308 D1 ← dry @M-05 ↠ fallback → haul M-08",
+  "h311 fire @M-07 probe[2.5] ⇄ hive[1.4] | hive lost 1 soldier",
+  "h312 D3 ← dry @M-05 ↠ fallback → haul M-08",
+  "h312 fire @M-07 probe[2.5] ⇄ hive[0.7] | hive lost 1 soldier",
+  "h317 R23 rig built → anchor M-10",
+  "h321 M-08 bored through ↠ bud, yielding",
+  "h321 fire @M-07 probe[2.5] ⇄ hive[0.7] | hive lost 1 soldier",
+  "h323 D24 drone built → haul M-10",
+  "h326 fire @M-07 probe[2.5] ⇄ hive[0.7] | hive lost 1 soldier 1 worker",
+  "h333 furnace built",
+  "h335 R23 anchored @M-10 ↠ cutting in 3h",
+  "h335 M-08 dry",
+  "h339 D2 ← dry @M-08 ↠ fallback → haul M-10",
+  "h341 R25 rig built → anchor M-09",
+  "h343 D3 ← dry @M-08 ↠ fallback → haul M-10",
+  "h347 D9 ← dry @M-08 ↠ fallback → haul M-10",
+  "h349 L26 lancer built → escort RING",
+  "h354 hive takes it ← target"
+ ]
+}

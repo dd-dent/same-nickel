@@ -1,0 +1,1375 @@
+{
+ "game": "Same Nickel",
+ "v": 2,
+ "seed": 759044,
+ "rules": {
+  "rouse_hours": 24,
+  "target_t": 1800,
+  "max_hours": 480
+ },
+ "seats": {
+  "P": "default",
+  "A": "default"
+ },
+ "rouses": [
+  {
+   "rouse": 1,
+   "hour": 0,
+   "P": {
+    "state": "{state:intensity|0.4|focus|0.7|}",
+    "log": "h000: R5 → anchor M-01, the nearest rock (4.4h away, ni 302).\nD1–D4 → haul M-01. They will idle until the rig has been cutting for a while.\nQueue: a second rig on M-02, then a drone and a lancer. Policy is defensive: hold fire, flee when outgunned.",
+    "note": "Rouse 1 setup: R5 anchors M-01 and the 4 drones haul M-01. Queue is rig@M-02, drone→haul M-02, lancer→escort, furnace. Policy is escort[3], fallback[M-02,M-01], reserve[20], on_fire[flee], roe[hold].\nNext rouse: check that the M-01 rig is anchored and the pile is growing. Check ore home and the bank against the 1800 goal. Watch for contacts.\nBet this rouse: M-20 ni <= 194 (p0.7). It was graded at the next rouse, so check the result.",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 80,
+     "p": 0.9
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D1",
+       "do": "haul",
+       "at": "M-01"
+      },
+      {
+       "unit": "D2",
+       "do": "haul",
+       "at": "M-01"
+      },
+      {
+       "unit": "D3",
+       "do": "haul",
+       "at": "M-01"
+      },
+      {
+       "unit": "D4",
+       "do": "haul",
+       "at": "M-01"
+      },
+      {
+       "unit": "R5",
+       "do": "anchor",
+       "at": "M-01"
+      }
+     ],
+     "policy": {
+      "roe": "hold",
+      "escort": 3,
+      "reserve": 20,
+      "onFire": "flee",
+      "fallback": [
+       "M-02",
+       "M-01"
+      ]
+     },
+     "build": [
+      {
+       "kind": "rig",
+       "at": "M-02"
+      },
+      {
+       "kind": "drone",
+       "then": {
+        "do": "haul",
+        "at": "M-02"
+       }
+      },
+      {
+       "kind": "lancer",
+       "then": {
+        "do": "escort"
+       }
+      }
+     ]
+    },
+    "feedback": "The legend lists furnace in the build order but the build line asks for \"furnace\" as a fourth item. I assumed that is allowed. I'm unsure whether a rig@M-02 build and \"drone→haul M-02\" are valid syntax. The report also shows no explicit rock-bet metric for a rock that cannot be re-measured outside sense, so my earlier placeholder bet was swapped for a bank bet."
+   },
+   "A": {
+    "state": "{state:intensity|alarm[0]|}",
+    "log": "h000: 12 workers idle at the NEST, so I'm sending them to the nearest rocks, M-20 and M-19, at d4.4 and d4.8.\nEach fresh rock needs 24 worker-hours of boring before it yields, so I'm splitting the workers across two rocks to get two buds going.\nBrood weights stay at 0.6 worker, 0.1 soldier and 0.3 bank. The 4 soldiers stay home on roe hold because nothing bright is in sense.",
+    "note": "At the next surfacing, check whether M-19 and M-20 have been bored and are yielding.\nCheck the bank and the nickel eaten @NEST.\nCheck for any bright ones or deaths near the rocks.\nIf nothing is hostile, add M-17 and M-18.\nConsider moving brood weight toward bank.",
+    "bet": {
+     "metric": "rock:M-01",
+     "op": "<=",
+     "value": 302,
+     "p": 0.9
+    },
+    "orders": {
+     "roe": "hold",
+     "forage": {
+      "M-20": 0.5,
+      "M-19": 0.5
+     },
+     "guard": {
+      "NEST": 1
+     },
+     "split": {
+      "worker": 0.6,
+      "soldier": 0.1,
+      "bank": 0.3
+     },
+     "alarm": 0
+    },
+    "feedback": "The legend never says what a worker does after bore, cut and carry on a rock that has already been bored.\nThe task is hard to judge at h000 because the report shows only 20 rocks and no bright ones.\nBrood pool hatching is unclear: with a worker pool of 30 and a soldier pool of 0, I can't tell how the weights change pool refills."
+   }
+  },
+  {
+   "rouse": 2,
+   "hour": 24,
+   "P": {
+    "state": "{state:intensity|0.4|}",
+    "log": "h024: bank 35/1800, ore 15@RING. Both rigs (R5@M-01, R6@M-02) are anchored and cutting, with piles of 60 and 30.\nFour drones are idle at RING and only D7 is hauling, so the piles are going unused. I'm sending all drones to haul.\nNo contacts in sense. The last bet missed (bank 35 vs the 80 I claimed), so I'm lowering confidence.",
+    "note": "Rouse 3. Rigs R5@M-01 and R6@M-02 are anchored and cutting. Check that drones are hauling: D1,D2 → M-01, D3,D4 → M-02, D7 → M-02.\nThe queue holds an unpaid lancer, which needs bank >= 50 and reserve 20. Consider dropping it or the reserve if the bank stays stuck.\nThe bank is far below the 1800 goal. Add rigs at M-03 and M-04, which have the richest ore, if the bank allows.\nLast rouse's bet: M-20 ni <= 194 was graded as a miss or pending. The bank bet missed because I was overconfident, so keep bets modest.\nNo contacts seen so far. Rocks never refill and piles are exposed, so watch for not-ours.",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 60,
+     "p": 0.6
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D1",
+       "do": "haul",
+       "at": "M-01"
+      },
+      {
+       "unit": "D2",
+       "do": "haul",
+       "at": "M-01"
+      },
+      {
+       "unit": "D3",
+       "do": "haul",
+       "at": "M-02"
+      },
+      {
+       "unit": "D4",
+       "do": "haul",
+       "at": "M-02"
+      },
+      {
+       "unit": "D7",
+       "do": "haul",
+       "at": "M-02"
+      }
+     ],
+     "policy": {
+      "roe": "hold",
+      "escort": 3,
+      "reserve": 20,
+      "onFire": "flee",
+      "fallback": [
+       "M-02",
+       "M-01"
+      ]
+     },
+     "build": [
+      {
+       "kind": "lancer",
+       "then": {
+        "do": "escort"
+       }
+      },
+      {
+       "kind": "furnace",
+       "then": null
+      }
+     ]
+    },
+    "feedback": "The report shows a rig built at h005 but all 4 drones were idle from h005 because the start orders pointed them at M-01 before its rig anchored. Hauling should wait until the rig is cutting. The unpaid lancer stalled the queue at bank 50 with reserve 20, which is confusing early on. The note says the M-20 bet was graded at the next rouse, but the status block only shows the bank bet."
+   },
+   "A": {
+    "state": "{state:intensity|alarm[0]|}",
+    "log": "h024: M-19 and M-20 are bored and yielding as buds. Nothing bright is in sense and no ants have died.\nBank is 14/1800. Eaten @NEST is 46.8 and brood spent 55, so the swarm is still compounding. Each worker pays back its 5t in about 26h on the near rocks.\nBank is far behind pace, so I'm opening M-17 and M-18 now. Workers there bore first and then yield, which lets the near rocks (about 480 ni between them) last longer.",
+    "note": "Check bank and nickel eaten @NEST. Check whether M-17 and M-18 are bored and yielding (a bore takes 24 worker-hours).\nCheck for bright ones or deaths near the rocks, and for new units hatching.\nIf nothing is hostile, add M-16 and M-15 and slowly move the weight from brood worker to bank.\nBank needs about 4/h on average from here to reach 1800 by h480. Shift weight to bank once the worker count has stopped growing usefully, around 40 or more workers.\nWatch how much ni is left on M-19 and M-20.",
+    "bet": {
+     "metric": "units",
+     "op": ">=",
+     "value": 27,
+     "p": 0.8
+    },
+    "orders": {
+     "roe": "hold",
+     "forage": {
+      "M-20": 0.3,
+      "M-19": 0.3,
+      "M-18": 0.2,
+      "M-17": 0.2
+     },
+     "guard": {
+      "NEST": 1
+     },
+     "split": {
+      "worker": 0.65,
+      "soldier": 0.05,
+      "bank": 0.3
+     },
+     "alarm": 0
+    },
+    "feedback": "The note field and the bet format work well. One gap is that the report shows no rate of ore carried home per rock, so it's hard to check the trip figures. The bank target also seems to need roughly 4/h, and an on-screen pace line would help."
+   }
+  },
+  {
+   "rouse": 3,
+   "hour": 48,
+   "P": {
+    "state": "{state:intensity|0.4|focus|0.6|caution|0.5|}",
+    "log": "h048: R5 at M-01 and R6 at M-02 are both anchored and cutting. Piles are 60 and 30.\nD1 and D2 haul M-01. D3, D4 and D7 haul M-02. L8 escorts M-02.\nBank is 30/1800, with 150 ore waiting at RING. The furnace is paid and ready at h056, and it goes dark h056–h060.\nNo contacts seen. The queue is stalled on the furnace, which needs bank >= 60 under reserve 20.",
+    "note": "Rouse 4. The bank is the bottleneck: ore piles up at RING (150) while the furnace limits smelting to about 4/h. The second furnace is paid and ready at h056, so check that it is built.\nThe reserve of 20 delays builds, and I lowered it to 10 so the queue can start. Check the bank next rouse.\nDo not add rigs at M-03 or M-04 until the bank can pay, since each rig costs 30.\nM-01 and M-02 are small (about 150 ni each), so plan to move to M-03 (296) and M-04 (342) once the rigs are affordable.\nNo contacts so far. Bets: keep them modest and near the current value, because the last bet missed.",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 60,
+     "p": 0.6
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D1",
+       "do": "haul",
+       "at": "M-01"
+      },
+      {
+       "unit": "D2",
+       "do": "haul",
+       "at": "M-01"
+      },
+      {
+       "unit": "D3",
+       "do": "haul",
+       "at": "M-02"
+      },
+      {
+       "unit": "D4",
+       "do": "haul",
+       "at": "M-02"
+      },
+      {
+       "unit": "D7",
+       "do": "haul",
+       "at": "M-02"
+      },
+      {
+       "unit": "L8",
+       "do": "escort"
+      }
+     ],
+     "policy": {
+      "roe": "hold",
+      "escort": 3,
+      "reserve": 10,
+      "onFire": "flee",
+      "fallback": [
+       "M-02",
+       "M-01"
+      ]
+     },
+     "build": [
+      {
+       "kind": "furnace",
+       "then": null
+      },
+      {
+       "kind": "rig",
+       "at": "M-03"
+      }
+     ]
+    },
+    "feedback": "The report is mostly clear. Two things are confusing. The queue says the furnace is paid and ready at h056, but the event log says it is stalled on bank >= 60. The sample reply shows L7 and R5 orders that do not match the units listed. A single line saying what is actually unpaid would help. So would saying whether a bet's threshold is checked against the bank at grading time or at the next rouse."
+   },
+   "A": {
+    "state": "{state:intensity|alarm[0]|}",
+    "log": "h048: bank 37.4/1800, hull 60/60. Nothing bright in sense and no deaths reported.\nM-17 and M-18 bored through at h032 and are now buds. M-19 and M-20 are also buds.\nWorkers: 33, all assigned to the four near rocks (M-17 to M-20). Brood worker pool is 3.8 and brood soldier pool is 0.6.\nEaten at NEST was 78t and 58t of that went to brood. The bank gets 0.3 of every tonne.\nPace: the bank needs about 4/h on average and it is at 37 after 48h. Spending has gone mostly to brood so far.\nM-20 has only 142 ni left, so it will run out first. M-16 (d8.3) and M-15 (d9) are the next rocks, but they are unbored and need 24 worker-hours each before they yield.",
+    "note": "Check bank and nickel eaten @NEST. Check the worker count, which should be 40 or more before I shift weight to bank.\nCheck M-20's remaining ni, because it is at 142 and falling. Check whether M-16 and M-15 have been bored.\nCheck for bright ones or deaths near the rocks. If any are seen, raise alarm and consider roe free at that site.\nIf nothing hostile appears, shift weight from brood worker toward bank, and move the foragers from the depleted rocks to M-16 and M-15.",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 67,
+     "p": 0.6
+    },
+    "orders": {
+     "roe": "hold",
+     "forage": {
+      "M-20": 0.25,
+      "M-19": 0.25,
+      "M-18": 0.2,
+      "M-17": 0.15,
+      "M-16": 0.15
+     },
+     "guard": {
+      "NEST": 1
+     },
+     "split": {
+      "worker": 0.6,
+      "soldier": 0.05,
+      "bank": 0.35
+     },
+     "alarm": 0
+    },
+    "feedback": "The legend says an unweighted remainder waits at NEST. The report showed unassigned at 0, so it's unclear whether weights always sum to 1.\nBet grading says \"units\" is mobile bodies. A field showing the current unit count in the report would help, because I had to infer it from workers plus soldiers.\nThe stale rocks show their h000 measurements. It would help to see an estimate of what remains on them, because only touch updates them."
+   }
+  },
+  {
+   "rouse": 4,
+   "hour": 72,
+   "P": {
+    "state": "{state:intensity|0.4|}",
+    "log": "h072: bank 160/1800, ore 150 at RING. 3 furnaces are lit, about 12/h average.\nM-01 and M-02 are cutting. M-02 has only 30 ni left, so its pile will run dry soon.\nR9 is heading to M-03 and arrives in about 6h. No contacts in sense.\nQueue is empty and the bank can pay for builds.",
+    "note": "Rouse 5: check that R9 anchored at M-03. M-02 is nearly spent (30 ni), so move its drones to M-03 once the rig cuts. Fallback lists M-02 first, so change it to [M-03,M-01]. The queue is empty with bank 160. Consider a rig at M-04 (342 ni) and a lancer to escort. Bets: stay modest. I did not call the tape tool this rouse.",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 200,
+     "p": 0.6
+    },
+    "orders": {
+     "assign": [],
+     "policy": {
+      "roe": "hold",
+      "escort": 3,
+      "reserve": 10,
+      "onFire": "flee",
+      "fallback": [
+       "M-03",
+       "M-01"
+      ]
+     },
+     "build": [
+      {
+       "kind": "rig",
+       "at": "M-04"
+      },
+      {
+       "kind": "lancer",
+       "then": {
+        "do": "escort"
+       }
+      }
+     ]
+    },
+    "feedback": "The note field and the rouse report disagree on the reserve (the note says 20 → 10, the policy shows 10), and furnace count is 3 though the note implies 2. The order format example uses unit ids not in the report (L7), which is confusing. Bet metrics are clear."
+   },
+   "A": {
+    "state": "{state:intensity|alarm[0]|}",
+    "log": "h072: bank 74.7/1800 (bet hit, brier 0.070). Workers are 46, above the 40 threshold. No bright ones in sense and no deaths reported.\nM-20 shows 66 ore, not the 142 in the old note. It is nearly spent, so I cut its weight. M-16 is a bud. M-15 is unbored, so I'm sending workers there to bore it (24 worker-hours).\nMost of the near-rock ore is committed: M-16 to M-20 hold about 1027 ore, roughly 667 nickel. The win needs about half of all remaining nickel banked, so I move weight from brood worker to bank, 0.6 → 0.4 worker and 0.35 → 0.55 bank.",
+    "note": "Check bank (need >= 120 by next rouse) and nickel eaten @NEST.\nCheck M-20 (66 ore at h072) and M-19. Drop M-20 if it is near 0 and move its workers to M-15.\nCheck whether M-15 is bored (bud). If so, start boring M-14 and M-13 next.\nCheck worker count and the brood worker pool. If workers fall below 40, move weight back to brood worker.\nCheck for bright ones, picker or stinger contacts, or deaths. If any appear, raise alarm and set roe free at that site.\nCheck the other unbored rocks, whose ni values are stale from h000. Do not trust them until touched.",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 120,
+     "p": 0.7
+    },
+    "orders": {
+     "roe": "hold",
+     "forage": {
+      "M-20": 0.1,
+      "M-19": 0.2,
+      "M-18": 0.2,
+      "M-17": 0.2,
+      "M-16": 0.15,
+      "M-15": 0.15
+     },
+     "guard": {
+      "NEST": 1
+     },
+     "split": {
+      "worker": 0.4,
+      "soldier": 0.05,
+      "bank": 0.55
+     },
+     "alarm": 0
+    },
+    "feedback": "The note's M-20 figure (142 ore) disagreed with the report (66@h072), so the note was stale and I used the report.\nUnbored rocks show 72h-stale ore values, which makes planning for the next rocks guesswork. A cheap scouting order would help.\nIt would also help to see per-rock ore eaten in the flow status."
+   }
+  },
+  {
+   "rouse": 5,
+   "hour": 96,
+   "P": {
+    "state": "{state:intensity|0.4|caution|0.5|}",
+    "log": "h096: M-01 and M-02 are dry, and their rigs are fixed there for good. M-03 and M-04 are cutting, with about 518 t left between them.\nThat is less than the roughly 1400 more we need for 1800, so I'm queuing new rigs on fresh rocks.\nD1 and D2 move to M-04. The fallback list changes to [M-03,M-04].\nNo contacts are in sense, so the new rigs go out unescorted for now.\n{branch_end}",
+    "note": "Rouse 6 checklist:\n- Confirm the rigs queued for M-05 and M-08 were built and anchored. Their ids are unknown, so read them from the report.\n- Rocks M-05 to M-20 are stale since h000. Their ni values may be wrong, so re-measure when a unit comes within sense.\n- M-03 and M-04 hold about 518 t, not enough to reach 1800. Keep adding rigs on rocks with 250 t or more: M-11 (397), M-17 (387), M-14 (367).\n- Plan roughly 3 drones per rock, since a drone trip is 11h or more.\n- Drones D3, D4 and D7 haul M-03. D1 and D2 haul M-04.\n- The spent rigs R5 and R6 can't move.\n- I didn't call tape this rouse.\n- Bets: stay modest.\n{branch_end}",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 450,
+     "p": 0.6
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D1",
+       "do": "haul",
+       "at": "M-04"
+      },
+      {
+       "unit": "D2",
+       "do": "haul",
+       "at": "M-04"
+      }
+     ],
+     "policy": {
+      "roe": "hold",
+      "escort": 3,
+      "reserve": 10,
+      "onFire": "flee",
+      "fallback": [
+       "M-03",
+       "M-04"
+      ]
+     },
+     "build": [
+      {
+       "kind": "rig",
+       "at": "M-08"
+      },
+      {
+       "kind": "rig",
+       "at": "M-05"
+      },
+      {
+       "kind": "drone",
+       "then": {
+        "do": "haul",
+        "at": "M-04"
+       }
+      },
+      {
+       "kind": "drone",
+       "then": {
+        "do": "haul",
+        "at": "M-05"
+       }
+      }
+     ]
+    },
+    "feedback": "Rig ids aren't known when the build is queued, so I couldn't write explicit anchor orders. The build line `rig@M-nn` worked as a placeholder. A way to see how much ore a rock still yields would also help, since the report only gives ni and \"t left\".\n{branch_end}"
+   },
+   "A": {
+    "state": "{state:intensity|alarm[0]|}",
+    "log": "bank 166.3 (bet HIT) → 1800 needs about 1634 more by h480, so the pace has to rise.\nM-20 is nearly gone (22 ore) → dropped. Its workers move to the near buds M-17, M-16 and M-15.\nM-14 and M-13 are the closest unbored rocks (trip 30h) → start boring them for the next wave.\nThere are no bright ones in sense and no deaths → alarm 0, roe hold.",
+    "note": "- Check that bank is at least 260 and check nickel eaten @NEST.\n- Check M-19 (102 ore at h096) and M-18 (156 at h096). Drop either one when it falls below about 30 and move its workers to M-14 or M-13.\n- Check whether M-14 and M-13 are bored (bud). If so, shift forage weight to them, since their trip is 30h against 26h for M-15 and 24h for M-16.\n- Check worker count and the brood worker pool. If workers fall below 50, raise brood worker.\n- Check for bright ones, deaths, or contacts. If any appear, raise alarm and set roe free at that site.\n- Do not trust the stale h000 ni values on M-01 to M-12 until an ant touches them.",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 250,
+     "p": 0.7
+    },
+    "orders": {
+     "roe": "hold",
+     "forage": {
+      "M-19": 0.15,
+      "M-18": 0.2,
+      "M-17": 0.2,
+      "M-16": 0.15,
+      "M-15": 0.1,
+      "M-14": 0.1,
+      "M-13": 0.1
+     },
+     "guard": {
+      "NEST": 1
+     },
+     "split": {
+      "worker": 0.4,
+      "soldier": 0.05,
+      "bank": 0.55
+     },
+     "alarm": 0
+    },
+    "feedback": "The report is clear and the trip-yield column is useful. It would help to show a rock's remaining ore with a projected depletion hour, so that dropping a rock doesn't depend on my arithmetic. A line for how many workers are idle or boring versus carrying would also help. The note said M-20 had 66 ore at h072, but the report shows 22 at h096. That is a drop of 44 ore in 24h, about 1.8 ore/h, which matches 11 workers."
+   }
+  },
+  {
+   "rouse": 6,
+   "hour": 120,
+   "P": {
+    "state": "{state:intensity|0.4|caution|0.6|}",
+    "log": "h120: bank 490/1800. 5 rigs are cutting or anchoring: M-03, M-04, M-05, M-08, plus R13, which is still anchoring at M-05. No contacts in sense, and no pile has been eaten.\nKnown ore on rigged rocks is about 890 t. Adding bank 490 and ore in drones 40 gives about 1420, so we are short of 1800 by roughly 380 t.\nPlan: rig M-07, then M-06, with drones for the far rocks, whose trips take 19–23h. M-03 is nearly dry (96 t).",
+    "note": "Rouse 7 checklist:\n- Rigs so far: R9 at M-03 (96 t left, nearly dry), R10 at M-04, R13 at M-05, R12 at M-08. R5 and R6 are spent and can't move.\n- The queue was set at h120: rig for M-07, 3 drones for M-08, 2 drones for M-05, rig for M-06, then 2 drones for M-07.\n- Read the new rig ids from the report and anchor them. Rigs ferry themselves.\n- Reachable ore is about 890 t plus about 530 banked or in drones. 1800 is tight, so M-06 and M-07 are needed. If it is still short, rig M-11 (397 t, trip 29h).\n- A far rock needs about 5 drones per rock (a 20t haul takes 21–23h round trip, and the rig cuts 5/h).\n- When M-03 runs dry, send D3, D4 and D7 to M-08 or M-05.\n- Rocks M-09 to M-20 are stale since h000. Re-measure them when a unit comes within sense.\n- Bets: stay modest. The last bet was a HIT.\n{branch_end}",
+    "bet": {
+     "metric": "units",
+     "op": ">=",
+     "value": 11,
+     "p": 0.7
+    },
+    "orders": {
+     "assign": [],
+     "policy": {
+      "roe": "hold",
+      "escort": 3,
+      "reserve": 10,
+      "onFire": "flee",
+      "fallback": [
+       "M-08",
+       "M-05",
+       "M-04"
+      ]
+     },
+     "build": [
+      {
+       "kind": "rig",
+       "at": "M-07"
+      },
+      {
+       "kind": "drone",
+       "then": {
+        "do": "haul",
+        "at": "M-08"
+       }
+      },
+      {
+       "kind": "drone",
+       "then": {
+        "do": "haul",
+        "at": "M-08"
+       }
+      },
+      {
+       "kind": "drone",
+       "then": {
+        "do": "haul",
+        "at": "M-08"
+       }
+      },
+      {
+       "kind": "drone",
+       "then": {
+        "do": "haul",
+        "at": "M-05"
+       }
+      },
+      {
+       "kind": "drone",
+       "then": {
+        "do": "haul",
+        "at": "M-05"
+       }
+      },
+      {
+       "kind": "rig",
+       "at": "M-06"
+      },
+      {
+       "kind": "drone",
+       "then": {
+        "do": "haul",
+        "at": "M-07"
+       }
+      },
+      {
+       "kind": "drone",
+       "then": {
+        "do": "haul",
+        "at": "M-07"
+       }
+      }
+     ]
+    },
+    "feedback": "The report has no 'build cost' line, so I used the unit costs from the legend. A line showing the queue's total cost and the arrival time of each unit would help. Hauls from far rocks can exceed the 20t carry. I'd like the report to give each rock's drones-needed figure, so I don't have to compute it myself."
+   },
+   "A": {
+    "state": "{state:intensity|alarm[0]|}",
+    "log": "h120: bank 273.5/1800 (+~107 per 24h, needs ~4.2/h to win by h480), so pace is roughly on target.\nM-13 and M-14 are now buds → bigger rocks (281 and 339) but 30h trips.\nNear rocks are running low: M-20 has 22, M-19 has 62, M-18 has 98. Their weights are trimmed so workers shift outward gradually.\nNo bright ones, no deaths, no contacts. 75 workers, 7 soldiers on NEST guard.",
+    "note": "- Check bank is at least 350 and nickel eaten @NEST.\n- M-19, M-18, M-20: drop any under ~30 ore and move its weight to M-14 and M-13. M-20 (22) is unassigned and should be ignored.\n- Check that workers stay above 50 and that brood worker hatches (pool was 2.3). Raise brood worker if workers fall below 60.\n- Check for bright ones, deaths or contacts. If any appear, raise alarm and set roe free at that site.\n- M-01 to M-12 have stale h000 values. Don't trust them until an ant touches them.\n- Next step: as near rocks run out, move weight to M-15 to M-12. Consider scouting M-12 (d11.9) and M-11 (397 ore at h000).",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 350,
+     "p": 0.7
+    },
+    "orders": {
+     "roe": "hold",
+     "forage": {
+      "M-19": 0.1,
+      "M-18": 0.15,
+      "M-17": 0.2,
+      "M-16": 0.15,
+      "M-15": 0.1,
+      "M-14": 0.15,
+      "M-13": 0.15
+     },
+     "guard": {
+      "NEST": 1
+     },
+     "split": {
+      "worker": 0.4,
+      "soldier": 0.05,
+      "bank": 0.55
+     },
+     "alarm": 0
+    },
+    "feedback": "The report is clear. A per-rock estimate of ore left, or a depletion ETA, would help, since the note's \"drop below 30\" rule needs a stale-value projection. Soldiers aren't needed while nothing is contacting the hive. A one-line bank-rate-needed vs bank-rate-actual figure would also help."
+   }
+  },
+  {
+   "rouse": 7,
+   "hour": 144,
+   "P": {
+    "state": "{state:intensity|0.4|}",
+    "log": "h144 rouse 7: bank 640/1800, 3 furnaces lit, ~12/h average.\nRigs cut at M-04, M-05, M-07 and M-08. M-03 is dry, so D3, D4 and D7 move to M-08 and M-05.\nThe queue stays as set: 2 drones for M-05, the M-06 rig, 2 drones for M-07.\nNo contacts in sense.",
+    "note": "Rouse 8 checklist:\n- M-03 is dry. D3, D4 and D7 are reassigned: D3 and D4 to M-05, D7 to M-08 after it unloads.\n- Rigs: R10 at M-04, R13 at M-05, R16 at M-07, R12 at M-08. R5, R6 and R9 are spent.\n- The queue is 2 drones for M-05, the M-06 rig, 2 drones for M-07. Anchor the new M-06 rig when it appears in the report.\n- Reachable ore is tight against 1800. If it is still short, rig M-11 (397 t, trip 29h) and send about 5 drones.\n- M-09 to M-20 are stale since h000. Re-measure them when a unit comes within sense.\n- Furnace dark window is h156–h160.\n- Bets: stay modest. The last bet was a HIT, and the Brier score is 0.290 over 6 bets.",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 700,
+     "p": 0.6
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D3",
+       "do": "haul",
+       "at": "M-05"
+      },
+      {
+       "unit": "D4",
+       "do": "haul",
+       "at": "M-05"
+      },
+      {
+       "unit": "D7",
+       "do": "haul",
+       "at": "M-08"
+      }
+     ],
+     "policy": {}
+    },
+    "feedback": "The text 'units' is a metric and also a branch label, which is a bit confusing. Otherwise the format is clear. It would help if the report showed the bank projected at h480."
+   },
+   "A": {
+    "state": "{state:intensity|alarm[0]|}",
+    "log": "- bank 372.2 → 1800 needs 1428 more over 14 rouses. Current pace is about 98 per rouse (55% of 179 eaten), so the win is borderline.\n- The near rocks are almost empty: M-19 0, M-18 22, M-20 22, M-17 97. Their weight moves to M-14 and M-13 (319 and 259 ore), with a small probe at M-12.\n- No bright ones, no deaths, no contacts, hull 60/60. The soldiers stay at the NEST, roe hold.\n- Trips are getting longer (30h at M-13 vs 14h at M-19), so income per worker falls. Brood stays at worker 0.4 for now, and I'll shift toward bank later.",
+    "note": "- Check bank is at least 450, and compare nickel eaten @NEST with the 179.4 this period.\n- Check whether M-12 was touched. If so, its h-stamp is fresh, so read its ore and decide whether to move weight there. M-11 (397 ore at h000, d12.9) is the next candidate.\n- Drop any rock under ~30 ore and move its weight outward: M-17 → M-16 → M-15 → M-14 → M-13 → M-12 → M-11. M-20 stays ignored.\n- Keep workers above 60 and check that brood worker hatches (pool 4.1). If income per worker drops, raise bank. From about h360, cut brood worker to 0 and put the weight into bank.\n- If any bright ones, deaths or contacts appear, set alarm 0.5 and roe free at that site.\n- M-01 to M-12 are stale (h000) until an ant touches them.",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 450,
+     "p": 0.65
+    },
+    "orders": {
+     "roe": "hold",
+     "forage": {
+      "M-19": 0,
+      "M-18": 0.05,
+      "M-17": 0.2,
+      "M-16": 0.15,
+      "M-15": 0.1,
+      "M-14": 0.25,
+      "M-13": 0.2,
+      "M-12": 0.05
+     },
+     "guard": {
+      "NEST": 1
+     },
+     "split": {
+      "worker": 0.4,
+      "soldier": 0.05,
+      "bank": 0.55
+     },
+     "alarm": 0
+    },
+    "feedback": "The report is clear. A projected-bank-at-h480 line would help, since pace against the 1800 target is the main decision. The stale-rock scent is useful. A scout order (send N ants to touch a rock) would be more reliable than a small forage weight for refreshing M-12 and M-11."
+   }
+  },
+  {
+   "rouse": 8,
+   "hour": 168,
+   "P": {
+    "state": "{state:intensity|0.4|}",
+    "log": "h168: bank 805/1800, with 312h left. Income is about 12/h, but reachable ore is tight.\nM-04 is nearly dry (12 t), so I'm moving its drones D1, D2 and D14 to M-07, where the pile is full at 60.\nI'm replacing the unpaid drone in the queue with a rig for M-10 (331 t) and two drones to haul from it. R22 is still on its way to anchor M-06.\nNo contacts in sense.",
+    "note": "- Reachable ore (M-04 to M-08) plus piles, ring ore and drone loads comes to about 1850 t against a need of 1800, which is marginal. So M-10 is being rigged now. Next, rig M-11 (397 t, trip 29h) if the bank is still behind pace.\n- Anchor R22 at M-06 (eta about h175). Check that the new M-10 rig appears and is anchoring.\n- M-04 is nearly spent. Fallback is now M-08, M-07, M-05. Check that D1, D2 and D14 landed on M-07.\n- Rigs R5, R6 and R9 are spent and idle.\n- M-09 to M-20 are stale since h000. Re-measure them when a unit comes within sense.\n- Furnace dark window is h176–h180.\n- Pace check: the bank should be about 1090 by the next rouse. If it is under 1000, build rig M-11 immediately.\n- Bets: Brier 0.271 over 7 bets. Keep them modest.",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 950,
+     "p": 0.7
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D1",
+       "do": "haul",
+       "at": "M-07"
+      },
+      {
+       "unit": "D2",
+       "do": "haul",
+       "at": "M-07"
+      },
+      {
+       "unit": "D14",
+       "do": "haul",
+       "at": "M-07"
+      }
+     ],
+     "policy": {
+      "roe": "hold",
+      "escort": 3,
+      "reserve": 10,
+      "onFire": "flee",
+      "fallback": [
+       "M-08",
+       "M-07",
+       "M-05"
+      ]
+     },
+     "build": [
+      {
+       "kind": "rig",
+       "at": "M-10"
+      },
+      {
+       "kind": "drone",
+       "then": {
+        "do": "haul",
+        "at": "M-10"
+       }
+      },
+      {
+       "kind": "drone",
+       "then": {
+        "do": "haul",
+        "at": "M-10"
+       }
+      }
+     ]
+    },
+    "feedback": "The note's furnace dark window (h156–h160) disagrees with the report (next dark h176–h180). Check which is right.\nRig capacity is also unclear. A rig is built with no order, and I can't tell whether it needs an explicit anchor command. The report lists R22 as already \"anchor M-06\", so I assumed it auto-assigns.\nThe build line also leaves out the new rig's target. I wrote rig@M-10 on the assumption that this form works."
+   },
+   "A": {
+    "state": "{state:intensity|alarm[0]|}",
+    "log": "h168: bank 518.1 of 1800, hull 60/60, no contacts. Last bet hit.\nM-17 to M-20 are almost empty (11, 0, 0, 22 ore). Weight moves outward: M-17 → M-14, M-13, M-12, plus a new share on M-11.\nM-12 was bored at h165 and now reads 233 ore. M-11 is unbored and stale, so a bore trip will refresh it.\nPace: about 150 bank per 24h now. Reaching 1800 needs about 107 per period over 12 periods, so the pace is fine if the near rocks hold. The far rocks are the reserve.",
+    "note": "- Check bank is at least 630. Compare nickel eaten @NEST with 265.2 this period.\n- Read the M-11 h-stamp. If it is fresh and the ore is about 397, keep its weight. If it is stale, or the bore is not done, the move failed.\n- Drop any rock under ~30 ore. M-16 (72) and M-15 (118) go next. Then widen to M-10, M-09 (d13–14).\n- Keep workers above 60 and check that brood worker hatches. If income per worker drops, raise bank. From about h360, cut brood worker to 0 and put the weight into bank.\n- If any bright ones, deaths or contacts appear, set alarm 0.5 and roe free at that site.\n- M-01 to M-10 are stale (h000) until an ant touches them. M-17 to M-20 are ignored.",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 630,
+     "p": 0.75
+    },
+    "orders": {
+     "roe": "hold",
+     "forage": {
+      "M-18": 0,
+      "M-17": 0,
+      "M-16": 0.1,
+      "M-15": 0.1,
+      "M-14": 0.25,
+      "M-13": 0.2,
+      "M-12": 0.2,
+      "M-11": 0.15
+     },
+     "guard": {
+      "NEST": 1
+     },
+     "split": {
+      "worker": 0.3,
+      "soldier": 0.05,
+      "bank": 0.65
+     },
+     "alarm": 0
+    },
+    "feedback": "The report's flow line says \"since last surfacing\" 265.2, but my note said 179.4 for the previous period. A per-period history line would make trends easier to read. Stale-rock estimates would also be easier to use with an uncertainty marker."
+   }
+  },
+  {
+   "rouse": 9,
+   "hour": 192,
+   "P": {
+    "state": "{state:intensity|0.5|}",
+    "log": "h192: bank 1030/1800, 8 rouses left (h480 end). Ore flow is about 12/h average, and that is below the pace needed.\nRocks M-01 to M-03 and M-05 are spent, and their rigs are idle. M-04 is nearly spent.\nM-06, M-07 and M-08 are cutting. M-10 is anchoring and finishes at h194.\nNot-ours haulers (peak 17) are working M-11, M-12 and M-14. They have no fighters. Their NEST is at (26,-0.2).",
+    "note": "- h192: bank 1030, need 1800. The queue is empty and 3 furnaces are lit. The next dark window is h196–h200.\n- Rich rocks with rigs: M-06 (168), M-07 (103), M-08 (120), M-10 (331, cutting from about h194). M-04 has 2 left.\n- Rocks with no rig: M-09 (291), M-11 (329, being drained by the not-ours haulers), M-12 (163), M-14 (129). M-13 and M-15 to M-20 have been stale since h000.\n- Not-ours units seen so far are haulers only, with no fighters. Check whether they are armed before escalating.\n- Check whether D1, D2 and D14 reached M-07. Check that M-10 starts cutting.\n- Idle rigs R5, R6, R9 and R13 are spent. Check that D15 and D20 were moved off M-05, which is dry.\n- Bet record: Brier 0.249 over 8 bets. Keep bets modest.\n- Option: rig M-09 (291 t, trip 27h) if the bank is behind pace at the next rouse. Build order is a rig, then a drone.",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 1150,
+     "p": 0.55
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D15",
+       "do": "haul",
+       "at": "M-10"
+      },
+      {
+       "unit": "D20",
+       "do": "haul",
+       "at": "M-10"
+      },
+      {
+       "unit": "D21",
+       "do": "haul",
+       "at": "M-10"
+      }
+     ],
+     "policy": {
+      "roe": "hold",
+      "escort": 3,
+      "reserve": 10,
+      "onFire": "flee",
+      "fallback": [
+       "M-08",
+       "M-07",
+       "M-10"
+      ]
+     },
+     "build": [
+      {
+       "kind": "rig",
+       "at": "M-09"
+      },
+      {
+       "kind": "drone",
+       "then": {
+        "do": "haul",
+        "at": "M-09"
+       }
+      }
+     ]
+    },
+    "feedback": "The report is clear. Rock ore values are stale at h000 for far rocks. Showing each rock's projected remaining life in hours would help planning."
+   },
+   "A": {
+    "state": "{state:intensity|alarm[0]|}",
+    "log": "h192: bank 631.3 → target 1800, so about 1169 more in 288h. Last bet hit (630 → 631.3).\nEaten 174.2 this period, below the 265.2 the old note expected, so the M-11 move only partly paid off. M-11 is fresh (329@h190) and bored, so it stays.\nM-16 (24 ore) is nearly spent and M-15 (82) is thin. Ore left in the bored rocks is about 850, so the next step is to bore M-10 and M-09.\nNothing bright and no contacts; guard stays at NEST.",
+    "note": "- Check bank against the bet. Expected nickel eaten is about 170–200.\n- Read the M-10 and M-09 stamps. If they are fresh and near 331/291, the bore worked and they should be bud. If they are stale or still unbored, drop them and go back to M-14, M-13 and M-12.\n- Remove M-15 once it is under 30 ore. Then bore M-08 (d15.7) and M-07 (d16.1).\n- Keep workers above 60 and check that brood worker hatches. If income per worker drops, raise bank.\n- From about h360, cut brood worker to 0 and put the weight into bank.\n- If any bright ones, deaths or contacts appear, set alarm 0.5 and roe free at that site.\n- M-01 to M-08 are stale (h000) until an ant touches them. M-17 to M-20 are ignored (nearly empty).",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 720,
+     "p": 0.7
+    },
+    "orders": {
+     "roe": "hold",
+     "forage": {
+      "M-15": 0.05,
+      "M-14": 0.2,
+      "M-13": 0.2,
+      "M-12": 0.2,
+      "M-11": 0.15,
+      "M-10": 0.12,
+      "M-09": 0.08,
+      "M-16": 0
+     },
+     "guard": {
+      "NEST": 1
+     },
+     "split": {
+      "worker": 0.25,
+      "soldier": 0.05,
+      "bank": 0.7
+     },
+     "alarm": 0
+    },
+    "feedback": "The M-10 and M-09 readings are from h000, so a bright one may have worked them since. A short scouting step would help here. The hive could send a few ants to touch the stale rocks and refresh their scent without committing foragers. The note's 265.2 eaten estimate was also well off from the 174.2 actual, so the report could show last period's eaten figure next to the bank change."
+   }
+  },
+  {
+   "rouse": 10,
+   "hour": 216,
+   "P": {
+    "state": "{state:intensity|0.3|}",
+    "log": "h216: bank 1250/1800, up about 220 in 24h. It should pass 1800 around h300 with no further spending.\nM-08 is dry, so the drones hauling there (D3, D4, D7, D17, D18, D19) move to M-06 (168 t, pile 60). D23 also goes to M-06.\nThe not-ours units are haulers only, no fighters, so I'm staying passive (roe hold).\nThe queue stays empty. I'm not building more, because the bank is already on pace.",
+    "note": "- h216: bank 1250, need 1800, on pace for about h300.\n- Dry rocks: M-01, M-02, M-03, M-05 and M-08. Their rigs are idle and spent.\n- M-04 has 2 t left.\n- Live rigs: M-06 (168 t), M-07 (23 t plus pile 60), M-10 (213 t) and M-09 (273 t, anchoring, cutting from about h217).\n- Moved D3, D4, D7, D17, D18, D19 and D23 from M-08 or M-07 to M-06. Check that they arrive and haul.\n- Fallback is now M-06, M-07, M-10, M-09.\n- Not-ours units are haulers only, no fighters. They are draining M-09 to M-14. Don't escalate unless a fighter is seen.\n- Do not build unless the bank falls behind pace. Option if it does: a rig for M-11 (321 t, trip 29h).\n- Bet record: Brier 0.244 over 9 bets. Keep bets modest.",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 1400,
+     "p": 0.7
+    },
+    "orders": {
+     "assign": [
+      {
+       "unit": "D3",
+       "do": "haul",
+       "at": "M-06"
+      },
+      {
+       "unit": "D4",
+       "do": "haul",
+       "at": "M-06"
+      },
+      {
+       "unit": "D7",
+       "do": "haul",
+       "at": "M-06"
+      },
+      {
+       "unit": "D17",
+       "do": "haul",
+       "at": "M-06"
+      },
+      {
+       "unit": "D18",
+       "do": "haul",
+       "at": "M-06"
+      },
+      {
+       "unit": "D19",
+       "do": "haul",
+       "at": "M-06"
+      },
+      {
+       "unit": "D23",
+       "do": "haul",
+       "at": "M-06"
+      }
+     ],
+     "policy": {
+      "roe": "hold",
+      "escort": 3,
+      "reserve": 10,
+      "onFire": "flee",
+      "fallback": [
+       "M-06",
+       "M-07",
+       "M-10",
+       "M-09"
+      ]
+     }
+    },
+    "feedback": "The hourly drone assignment is hard to manage by hand. A fallback that skips spent rocks automatically, rather than listing rocks one by one, would help. A \"dry pile\" still counts as live in the fallback list, which can keep drones going to a spent rock."
+   },
+   "A": {
+    "state": "{state:intensity|alarm[0]|}",
+    "log": "h216: bank 820.6/1800, hull 60/60. Last bet HIT.\nM-10 and M-09 are now bud, so the bore worked.\nThe bright ones sit on M-10 (2 pickers) and M-09 (1 picker), with no stingers seen. M-10 lost 110 ore to their tooth. I'm sending soldiers to chew the teeth.\nM-13, M-14 and M-15 are nearly empty, so I'm moving workers to M-11, M-12, M-10 and M-09, and boring M-08.",
+    "note": "- Check bank against the bet. Expected nickel eaten is about 190, and bank should be near 1000.\n- Check whether the soldiers killed the teeth at M-10 and M-09. If they did, check the contact peak and the M-10 and M-09 ore against 213 and 273. If stingers appeared (hp6, 2.5 dmg/h), pull the soldiers back to NEST, since 13 soldiers may lose.\n- Remove M-13, M-14 and M-15 once each is under 30 ore.\n- Check M-08 for a fresh stamp and bud. If it is good, bore M-07 and M-06 next.\n- Keep workers above 60 and check that brood worker hatches.\n- From about h360, set brood worker to 0 and put the weight into bank.\n- M-01 to M-08 are stale (h000) until an ant touches them. M-17 to M-20 are ignored (nearly empty).",
+    "bet": {
+     "metric": "bank",
+     "op": ">=",
+     "value": 940,
+     "p": 0.7
+    },
+    "orders": {
+     "roe": "hold",
+     "roeAt": {
+      "M-10": "free",
+      "M-09": "free"
+     },
+     "forage": {
+      "M-15": 0.05,
+      "M-14": 0.1,
+      "M-13": 0.1,
+      "M-12": 0.17,
+      "M-11": 0.25,
+      "M-10": 0.15,
+      "M-09": 0.1,
+      "M-08": 0.08
+     },
+     "guard": {
+      "NEST": 0.4,
+      "M-10": 0.4,
+      "M-09": 0.2
+     },
+     "split": {
+      "worker": 0.25,
+      "soldier": 0.05,
+      "bank": 0.7
+     },
+     "alarm": 0
+    },
+    "feedback": "- The per-worker trip numbers make it easy to compare rocks.\n- It would help to see a rock's true ore left without having to touch it.\n- Alarm pulls a share of soldiers to wherever ants last died, so it is hard to combine with fixed guard posts."
+   }
+  }
+ ],
+ "result": null,
+ "hour": 240,
+ "final": {
+  "P": {
+   "bank": 1480,
+   "units": 15,
+   "lost": 5,
+   "bets": [
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 80,
+     "p": 0.9,
+     "h": 0,
+     "actual": 35,
+     "hit": false,
+     "brier": 0.81,
+     "gradedAt": 24
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 60,
+     "p": 0.6,
+     "h": 24,
+     "actual": 30,
+     "hit": false,
+     "brier": 0.36,
+     "gradedAt": 48
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 60,
+     "p": 0.6,
+     "h": 48,
+     "actual": 160,
+     "hit": true,
+     "brier": 0.16000000000000003,
+     "gradedAt": 72
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 200,
+     "p": 0.6,
+     "h": 72,
+     "actual": 400,
+     "hit": true,
+     "brier": 0.16000000000000003,
+     "gradedAt": 96
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 450,
+     "p": 0.6,
+     "h": 96,
+     "actual": 490,
+     "hit": true,
+     "brier": 0.16000000000000003,
+     "gradedAt": 120
+    },
+    {
+     "metric": "units",
+     "op": ">=",
+     "value": 11,
+     "p": 0.7,
+     "h": 120,
+     "actual": 12,
+     "hit": true,
+     "brier": 0.09000000000000002,
+     "gradedAt": 144
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 700,
+     "p": 0.6,
+     "h": 144,
+     "actual": 805,
+     "hit": true,
+     "brier": 0.16000000000000003,
+     "gradedAt": 168
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 950,
+     "p": 0.7,
+     "h": 168,
+     "actual": 1030,
+     "hit": true,
+     "brier": 0.09000000000000002,
+     "gradedAt": 192
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 1150,
+     "p": 0.55,
+     "h": 192,
+     "actual": 1250,
+     "hit": true,
+     "brier": 0.20249999999999996,
+     "gradedAt": 216
+    }
+   ]
+  },
+  "A": {
+   "bank": 988,
+   "units": 159,
+   "lost": 0,
+   "bets": [
+    {
+     "metric": "rock:M-01",
+     "op": "<=",
+     "value": 302,
+     "p": 0.9,
+     "h": 0,
+     "actual": 242,
+     "hit": true,
+     "brier": 0.009999999999999995,
+     "gradedAt": 24
+    },
+    {
+     "metric": "units",
+     "op": ">=",
+     "value": 27,
+     "p": 0.8,
+     "h": 24,
+     "actual": 38,
+     "hit": true,
+     "brier": 0.03999999999999998,
+     "gradedAt": 48
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 67,
+     "p": 0.6,
+     "h": 48,
+     "actual": 74.7,
+     "hit": true,
+     "brier": 0.16000000000000003,
+     "gradedAt": 72
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 120,
+     "p": 0.7,
+     "h": 72,
+     "actual": 166.3,
+     "hit": true,
+     "brier": 0.09000000000000002,
+     "gradedAt": 96
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 250,
+     "p": 0.7,
+     "h": 96,
+     "actual": 273.5,
+     "hit": true,
+     "brier": 0.09000000000000002,
+     "gradedAt": 120
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 350,
+     "p": 0.7,
+     "h": 120,
+     "actual": 372.2,
+     "hit": true,
+     "brier": 0.09000000000000002,
+     "gradedAt": 144
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 450,
+     "p": 0.65,
+     "h": 144,
+     "actual": 518.1,
+     "hit": true,
+     "brier": 0.12249999999999998,
+     "gradedAt": 168
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 630,
+     "p": 0.75,
+     "h": 168,
+     "actual": 631.3,
+     "hit": true,
+     "brier": 0.0625,
+     "gradedAt": 192
+    },
+    {
+     "metric": "bank",
+     "op": ">=",
+     "value": 720,
+     "p": 0.7,
+     "h": 192,
+     "actual": 820.6,
+     "hit": true,
+     "brier": 0.09000000000000002,
+     "gradedAt": 216
+    }
+   ]
+  }
+ },
+ "rocks": {
+  "M-01": {
+   "left": 0,
+   "probe_took": 302,
+   "ants_took": 0
+  },
+  "M-02": {
+   "left": 0,
+   "probe_took": 320,
+   "ants_took": 0
+  },
+  "M-03": {
+   "left": 0,
+   "probe_took": 296,
+   "ants_took": 0
+  },
+  "M-04": {
+   "left": 2,
+   "probe_took": 340,
+   "ants_took": 0
+  },
+  "M-05": {
+   "left": 0,
+   "probe_took": 224,
+   "ants_took": 0
+  },
+  "M-06": {
+   "left": 63,
+   "probe_took": 165,
+   "ants_took": 0
+  },
+  "M-07": {
+   "left": 0,
+   "probe_took": 243,
+   "ants_took": 0
+  },
+  "M-08": {
+   "left": 0,
+   "probe_took": 324,
+   "ants_took": 20
+  },
+  "M-09": {
+   "left": 166,
+   "probe_took": 69,
+   "ants_took": 56
+  },
+  "M-10": {
+   "left": 129,
+   "probe_took": 122,
+   "ants_took": 80
+  },
+  "M-11": {
+   "left": 217,
+   "probe_took": 0,
+   "ants_took": 180
+  },
+  "M-12": {
+   "left": 35,
+   "probe_took": 0,
+   "ants_took": 218
+  },
+  "M-13": {
+   "left": 0,
+   "probe_took": 0,
+   "ants_took": 307
+  },
+  "M-14": {
+   "left": 1,
+   "probe_took": 0,
+   "ants_took": 366
+  },
+  "M-15": {
+   "left": 34,
+   "probe_took": 0,
+   "ants_took": 200
+  },
+  "M-16": {
+   "left": 24,
+   "probe_took": 0,
+   "ants_took": 252
+  },
+  "M-17": {
+   "left": 11,
+   "probe_took": 0,
+   "ants_took": 376
+  },
+  "M-18": {
+   "left": 0,
+   "probe_took": 0,
+   "ants_took": 280
+  },
+  "M-19": {
+   "left": 0,
+   "probe_took": 0,
+   "ants_took": 322
+  },
+  "M-20": {
+   "left": 22,
+   "probe_took": 0,
+   "ants_took": 220
+  }
+ },
+ "events": [
+  "h005 R6 rig built → anchor M-02",
+  "h005 D1 ← no rig @M-01 ↠ no fallback → idle RING",
+  "h005 D2 ← no rig @M-01 ↠ no fallback → idle RING",
+  "h005 D3 ← no rig @M-01 ↠ no fallback → idle RING",
+  "h005 D4 ← no rig @M-01 ↠ no fallback → idle RING",
+  "h006 R5 anchored @M-01 ↠ cutting in 3h",
+  "h009 M-20 bored through ↠ bud, yielding",
+  "h010 M-19 bored through ↠ bud, yielding",
+  "h011 D7 drone built → haul M-02",
+  "h011 R6 anchored @M-02 ↠ cutting in 3h",
+  "h012 queue stalled ← lancer needs bank ≥ 50",
+  "h024 queue stalled ← lancer needs bank ≥ 50",
+  "h032 M-17 bored through ↠ bud, yielding",
+  "h032 M-18 bored through ↠ bud, yielding",
+  "h034 L8 lancer built → escort RING",
+  "h035 queue stalled ← furnace needs bank ≥ 60",
+  "h055 furnace built",
+  "h062 M-16 bored through ↠ bud, yielding",
+  "h065 furnace built",
+  "h071 R9 rig built → anchor M-03",
+  "h077 R10 rig built → anchor M-04",
+  "h077 R9 anchored @M-03 ↠ cutting in 3h",
+  "h077 M-02 dry",
+  "h084 D3 ← dry @M-02 ↠ fallback → haul M-03",
+  "h085 L11 lancer built → escort RING",
+  "h085 D4 ← dry @M-02 ↠ fallback → haul M-03",
+  "h085 R10 anchored @M-04 ↠ cutting in 3h",
+  "h088 M-15 bored through ↠ bud, yielding",
+  "h089 D7 ← dry @M-02 ↠ fallback → haul M-03",
+  "h095 M-01 dry",
+  "h101 R12 rig built → anchor M-08",
+  "h107 R13 rig built → anchor M-05",
+  "h113 D14 drone built → haul M-04",
+  "h115 R12 anchored @M-08 ↠ cutting in 3h",
+  "h116 M-14 bored through ↠ bud, yielding",
+  "h118 M-13 bored through ↠ bud, yielding",
+  "h119 D15 drone built → haul M-05",
+  "h119 R13 anchored @M-05 ↠ cutting in 3h",
+  "h125 R16 rig built → anchor M-07",
+  "h131 D17 drone built → haul M-08",
+  "h137 D18 drone built → haul M-08",
+  "h139 R16 anchored @M-07 ↠ cutting in 3h",
+  "h139 M-03 dry",
+  "h143 D19 drone built → haul M-08",
+  "h149 D20 drone built → haul M-05",
+  "h155 D21 drone built → haul M-05",
+  "h161 R22 rig built → anchor M-06",
+  "h165 M-12 bored through ↠ bud, yielding",
+  "h167 D23 drone built → haul M-07",
+  "h173 R24 rig built → anchor M-10",
+  "h174 R22 anchored @M-06 ↠ cutting in 3h",
+  "h176 M-05 dry",
+  "h179 D25 drone built → haul M-10",
+  "h181 probe → first contact @M-11",
+  "h183 probe → NEST fixed (26,-0.2)",
+  "h185 D26 drone built → haul M-10",
+  "h186 M-11 bored through ↠ bud, yielding",
+  "h187 D3 ← dry @M-05 ↠ fallback → haul M-08",
+  "h189 D4 ← dry @M-05 ↠ fallback → haul M-08",
+  "h191 R24 anchored @M-10 ↠ cutting in 3h",
+  "h195 hive → first contact @M-10",
+  "h197 R27 rig built → anchor M-09",
+  "h203 D28 drone built → haul M-09",
+  "h210 M-10 bored through ↠ bud, yielding",
+  "h214 R27 anchored @M-09 ↠ cutting in 3h",
+  "h215 M-09 bored through ↠ bud, yielding",
+  "h215 M-08 dry",
+  "h222 M-07 dry",
+  "h229 fire @M-10 probe[0] ⇄ hive[3.5] | rig −3.5",
+  "h230 fire @M-09 probe[0] ⇄ hive[2.1] | rig −2.1",
+  "h230 fire @M-10 probe[0] ⇄ hive[3.5] | rig −3.5",
+  "h231 fire @M-09 probe[0] ⇄ hive[2.1] | rig −2.1",
+  "h231 fire @M-10 probe[0] ⇄ hive[3.5] | rig R24 destroyed",
+  "h232 fire @M-09 probe[0] ⇄ hive[2.1] | rig −2.1",
+  "h232 fire @M-10 probe[0] ⇄ hive[3.5] | probe lost D15",
+  "h233 fire @M-09 probe[0] ⇄ hive[2.1] | rig R27 destroyed",
+  "h234 fire @M-10 probe[0] ⇄ hive[3.5] | probe lost D20",
+  "h239 fire @M-10 probe[0] ⇄ hive[3.5] | probe lost D21"
+ ]
+}
