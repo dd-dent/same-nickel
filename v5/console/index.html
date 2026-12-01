@@ -214,7 +214,7 @@ function ei(t){const E=D.EV;let lo=-1,hi=E.length-1;while(lo<hi){const m=(lo+hi+
 function rpos(id,t){const r=D.rail[id];if(!r)return null;const a=r.phase0+r.n*t;return[r.radius*Math.cos(a),r.radius*Math.sin(a)]}
 function rvel(id,t){const r=D.rail[id];const a=r.phase0+r.n*t,v=r.radius*r.n;return[-v*Math.sin(a),v*Math.cos(a)]}
 function shipAt(i,id){const f=D.FR[i];return f&&f.ships.find(s=>s.id===id)}
-// Hermite between 600 s frames; a docked ship rides its body's rail exactly
+// Hermite between frames (600 s, or 1800 s on long matches); a docked ship rides its body's rail exactly
 function ship(id,t){const i=fi(t),a=shipAt(i,id);if(!a)return null;const b=shipAt(i+1,id);
  if(a.at&&D.rail[a.at]&&(!b||b.at===a.at))return{s:a,p:rpos(a.at,t),v:rvel(a.at,t)};
  if(!b)return{s:a,p:[a.x,a.y],v:a.vx!=null?[a.vx,a.vy]:[0,0]};

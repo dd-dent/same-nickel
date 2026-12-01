@@ -98,10 +98,9 @@ def ship_line(world, s):
         if task["do"] == "haul" and world.rocks[task["rock"]].mass <= 0:
             doing += f"|idle: {task['rock']} is spent"
         if s.cutting:
-            rock = world.rocks[task["rock"]] if task["do"] == "haul" else None
             doing += f"|cutting {_t(sum(s.cutting[k] for k in ('slag', 'fe', 'ni')))} so far"
-            if rock is not None:
-                doing += f"|{task['rock']} has {_t(rock.mass)} left"
+            if s.at in world.rocks:  # the rock under the saw, even after a mid-cut re-task
+                doing += f"|{s.at} has {_t(world.rocks[s.at].mass)} left"
     else:
         rail = world.body(s.dest)
         tx, ty, tvx, tvy = rail.state(world.t)
