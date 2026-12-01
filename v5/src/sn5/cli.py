@@ -73,7 +73,9 @@ def cmd_verify(a):
         bad += bool(problems)
         s = m.status() if m else {}
         print(f"{mark} {Path(f).name}: rouse {s.get('rouse')} h{s.get('hour', 0):.0f} "
-              f"Ni {s.get('ni_banked_t', 0):.1f} t {'; '.join(problems)}")
+              + (f"Ni {s['ni_banked_t']:.1f} t " if "ni_banked_t" in s else "")
+              + (f"hive bank {s['hive_bank_t']:.1f} t " if "hive_bank_t" in s else "")
+              + "; ".join(problems))
     return 1 if bad else 0
 
 

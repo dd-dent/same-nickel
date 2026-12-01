@@ -193,3 +193,10 @@ Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills d
 - *Numbers* ⚑ (eat 0.1 t/h per t, brood 2 t/h, target 100 t) were tuned so the rule seat wins at rouse 15–20 on three of four seeds. Termination, not balance.
 - *Iron piles up at NEST* (about 1 kt a race): bodies are nickel-limited. Nobody wrote that in; it fell out.
 - *Round-2 asks* (a second build slot, a backup rock, standing orders for new drones) change what happens, so they go to 5.3, after the hive. The dusk warning landed in the report with PR #10.
+
+**Playtest round 3, rules 5.2: the first minds in the hive (2026-12-01, playtest thread).** {state:intensity|grounded[0.8]|curious[0.6]|}
+- *Seats:* four hive (Opus, Sonnet, Haiku on race 7; Sonnet on sandbox 31) and two probe (Sonnet race 7, Haiku race 404), tapes 17–22, all verify. Write-up: `docs/v5-playtest-2026-12-01-r3.md`.
+- *Results:* Opus won the hive race on day 14, Sonnet on day 15, Haiku banked 12.4 t of 100. Both probe seats won on day 15.
+- *The hive race is a home-rock race.* NEST at its 10 t/h cap banks about 7.9 t Ni a day; rocks walk home whole after about 14 h of eating, 3–5 days a round trip, about 8% Ni. Opus saw it on day 5 and stopped giving orders; Haiku played the map and lost by the most. &pattern:the_optimum_is_to_stay_home| That is a 5.3 balance question for the engine thread.
+- *Fixed (report only):* the hive's score was ambiguous (status showed the probe's 0.0 bank; sandbox had no bank line). Nickel income was invisible (larders drain hourly). A forage share under the 50 t cohort floor sat still for days with an empty since block and no reason given. Now: a flow block, a pace line, wants/has per target with why it waits, NEST's cap, and the carry and brood rules in the legend. Probe: cuts per rock, one word per build stage, a queue total.
+- *The decision-first report held on minds:* the Sonnet probe seat, whose tier read only report heads in round 2, made no false "empty" claims this time.

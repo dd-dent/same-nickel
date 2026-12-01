@@ -1,0 +1,585 @@
+{
+ "game": "same-nickel",
+ "rules": "5.2",
+ "seed": 7,
+ "mode": "race",
+ "rouses": 20,
+ "seats": {
+  "P": "mind"
+ },
+ "replies": [
+  {
+   "rouse": 0,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03",
+      "chunk": 400000000
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|r0|D1 off to M-03, nearest rich rock; need metal for drones first.|}"
+    ],
+    "note": "{state:note|r0|plan: short hauls M-03/M-02, build drones once Ni/Fe bank.|}",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "Start report: furnace says start[now] with no chunk in yard; unclear if it queues. Goal 2000 t looks huge vs ~32 t Ni per chunk.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-03 chunk[400]\nfurnace \u2192 start[now]\nlog \u2192 {state:log|r0|D1 off to M-03, nearest rich rock; need metal for drones first.|}\nnote \u2192 {state:note|r0|plan: short hauls M-03/M-02, build drones once Ni/Fe bank.|}\n{branch:F} Start report: furnace says start[now] with no chunk in yard; unclear if it queues. Goal 2000 t looks huge vs ~32 t Ni per chunk. {branch_end:F}\n"
+  },
+  {
+   "rouse": 1,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "furnace",
+     "drone"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|r1|Furnace is the bottleneck (11 h per cycle, 4 chunks waiting). Queued a second furnace then a drone.|}"
+    ],
+    "note": "{state:note|r1|furnace cycle ~11h ~32Ni/chunk; more furnaces first, then drones, then refinery when alloy backlog grows.|}",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "Report says \"that alloy came out 13.0% Ni\" while rocks list Ni 0.130 of metal; fine, consistent. Slag heap 300 t of no use stated; is it sellable?",
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-03 chunk[400]\nfurnace \u2192 start[now]\nbuild \u2192 furnace, drone\nlog \u2192 {state:log|r1|Furnace is the bottleneck (11 h per cycle, 4 chunks waiting). Queued a second furnace then a drone.|}\nnote \u2192 {state:note|r1|furnace cycle ~11h ~32Ni/chunk; more furnaces first, then drones, then refinery when alloy backlog grows.|}\n{branch:F} Report says \"that alloy came out 13.0% Ni\" while rocks list Ni 0.130 of metal; fine, consistent. Slag heap 300 t of no use stated; is it sellable? {branch_end:F}\n"
+  },
+  {
+   "rouse": 2,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "refinery",
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|r2|Alloy backlog 32 h: refining is now the choke. Queued a refinery and another furnace.|}"
+    ],
+    "note": "{state:note|r2|queue: drone, refinery, furnace. refine cap 360 t alloy/day = ~47 Ni/day, goal needs many loops.|}",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "h41.5 \"cast|item furnace\" yet r2 report still says \"1 furnace\" and only F1 listed: where is the second furnace? Expected it after assembly.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-03 chunk[400]\nfurnace \u2192 start[now]\nbuild \u2192 refinery, furnace\nlog \u2192 {state:log|r2|Alloy backlog 32 h: refining is now the choke. Queued a refinery and another furnace.|}\nnote \u2192 {state:note|r2|queue: drone, refinery, furnace. refine cap 360 t alloy/day = ~47 Ni/day, goal needs many loops.|}\n{branch:F} h41.5 \"cast|item furnace\" yet r2 report still says \"1 furnace\" and only F1 listed: where is the second furnace? Expected it after assembly. {branch_end:F}\n"
+  },
+  {
+   "rouse": 3,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|r3|Yard holds 8 chunks and alloy backlog is 44 h, so more furnaces are pointless. Dropped the furnace, queued two refineries.|}"
+    ],
+    "note": "{state:note|r3|refineries are the choke. After M-03 spent send D1 to M-24. Fe is plentiful, Ni scarce.|}",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "Attention says \"M-03 has \u22481 chunk left\" while D1 line says 288.2 t left and cutting 242.8 so far; consistent enough.",
+    "cancel": [
+     "furnace"
+    ]
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-03 chunk[400]\nfurnace \u2192 start[now]\ncancel \u2192 furnace\nbuild \u2192 refinery\nlog \u2192 {state:log|r3|Yard holds 8 chunks and alloy backlog is 44 h, so more furnaces are pointless. Dropped the furnace, queued two refineries.|}\nnote \u2192 {state:note|r3|refineries are the choke. After M-03 spent send D1 to M-24. Fe is plentiful, Ni scarce.|}\n{branch:F} Attention says \"M-03 has \u22481 chunk left\" while D1 line says 288.2 t left and cutting 242.8 so far; consistent enough. {branch_end:F}\n"
+  },
+  {
+   "rouse": 4,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-24",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-21",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "refinery",
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|r4|Alloy backlog 117 h. Both drones to nearby rich rocks; two more refineries queued.|}"
+    ],
+    "note": "{state:note|r4|refineries are everything now; keep queueing them as Ni allows.|}",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "Attention at r4 lists D1 idle and D2 holds, fine. I never saw a \"drone built\" event line in trimmed list; finished builds said always shown, but D2 arrival was only noticed via attention.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-24 chunk[400]\nD2 \u2192 haul M-21 chunk[400]\nfurnace \u2192 start[now]\nbuild \u2192 refinery, refinery\nlog \u2192 {state:log|r4|Alloy backlog 117 h. Both drones to nearby rich rocks; two more refineries queued.|}\nnote \u2192 {state:note|r4|refineries are everything now; keep queueing them as Ni allows.|}\n{branch:F} Attention at r4 lists D1 idle and D2 holds, fine. I never saw a \"drone built\" event line in trimmed list; finished builds said always shown, but D2 arrival was only noticed via attention. {branch_end:F}\n"
+  },
+  {
+   "rouse": 5,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-24",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-21",
+      "chunk": 400000000
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|r05|Waiting on refinery queue.|}"
+    ],
+    "note": "{state:note|r05|keep stacking refineries; serial build queue is the limit.|}",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "Builds run strictly one at a time, so banked Ni (107 t) sits idle while one refinery assembles 24 h; worth stating louder.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-24 chunk[400]\nD2 \u2192 haul M-21 chunk[400]\nfurnace \u2192 start[now]\n\nlog \u2192 {state:log|r05|Waiting on refinery queue.|}\nnote \u2192 {state:note|r05|keep stacking refineries; serial build queue is the limit.|}\n{branch:F} Builds run strictly one at a time, so banked Ni (107 t) sits idle while one refinery assembles 24 h; worth stating louder. {branch_end:F}\n"
+  },
+  {
+   "rouse": 6,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-24",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-21",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "refinery",
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|r06|Three loops running; more refineries queued.|}"
+    ],
+    "note": "{state:note|r06|keep stacking refineries until ~r14 then stop spending; payback ~2.6 days each.|}",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "none this rouse.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-24 chunk[400]\nD2 \u2192 haul M-21 chunk[400]\nfurnace \u2192 start[now]\nbuild \u2192 refinery, refinery\nlog \u2192 {state:log|r06|Three loops running; more refineries queued.|}\nnote \u2192 {state:note|r06|keep stacking refineries until ~r14 then stop spending; payback ~2.6 days each.|}\n{branch:F} none this rouse. {branch_end:F}\n"
+  },
+  {
+   "rouse": 7,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-24",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-21",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "refinery",
+     "refinery",
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|r07|Refinery queue deepened.|}"
+    ],
+    "note": "{state:note|r07|keep stacking refineries until ~r14 then stop spending; payback ~2.6 days each.|}",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "Ni accumulates while builds are serial; I would like parallel assembly.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-24 chunk[400]\nD2 \u2192 haul M-21 chunk[400]\nfurnace \u2192 start[now]\nbuild \u2192 refinery, refinery, refinery\nlog \u2192 {state:log|r07|Refinery queue deepened.|}\nnote \u2192 {state:note|r07|keep stacking refineries until ~r14 then stop spending; payback ~2.6 days each.|}\n{branch:F} Ni accumulates while builds are serial; I would like parallel assembly. {branch_end:F}\n"
+  },
+  {
+   "rouse": 8,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-18",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-21",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "furnace",
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|r08|Furnaces will be next choke; queued two.|}"
+    ],
+    "note": "{state:note|r08|keep stacking refineries until ~r14 then stop spending; payback ~2.6 days each.|}",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "Attention warned M-24 nearly spent, switching D1 early.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-18 chunk[400]\nD2 \u2192 haul M-21 chunk[400]\nfurnace \u2192 start[now]\nbuild \u2192 furnace, furnace\nlog \u2192 {state:log|r08|Furnaces will be next choke; queued two.|}\nnote \u2192 {state:note|r08|keep stacking refineries until ~r14 then stop spending; payback ~2.6 days each.|}\n{branch:F} Attention warned M-24 nearly spent, switching D1 early. {branch_end:F}\n"
+  },
+  {
+   "rouse": 9,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-18",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-22",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|r09|D2 to M-22.|}"
+    ],
+    "note": "{state:note|r09|keep stacking refineries until ~r14 then stop spending; payback ~2.6 days each.|}",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "none.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-18 chunk[400]\nD2 \u2192 haul M-22 chunk[400]\nfurnace \u2192 start[now]\nbuild \u2192 furnace\nlog \u2192 {state:log|r09|D2 to M-22.|}\nnote \u2192 {state:note|r09|keep stacking refineries until ~r14 then stop spending; payback ~2.6 days each.|}\n{branch:F} none. {branch_end:F}\n"
+  },
+  {
+   "rouse": 10,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-18",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-22",
+      "chunk": 400000000
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|r10|Cut queued refineries so furnaces build sooner.|}"
+    ],
+    "note": "{state:note|r10|keep stacking refineries until ~r14 then stop spending; payback ~2.6 days each.|}",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "Cancel refinery twice worked as documented.",
+    "cancel": [
+     "refinery",
+     "refinery"
+    ]
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-18 chunk[400]\nD2 \u2192 haul M-22 chunk[400]\nfurnace \u2192 start[now]\ncancel \u2192 refinery\ncancel \u2192 refinery\nlog \u2192 {state:log|r10|Cut queued refineries so furnaces build sooner.|}\nnote \u2192 {state:note|r10|keep stacking refineries until ~r14 then stop spending; payback ~2.6 days each.|}\n{branch:F} Cancel refinery twice worked as documented. {branch_end:F}\n"
+  },
+  {
+   "rouse": 11,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-20",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-22",
+      "chunk": 400000000
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|r11|Holding course.|}"
+    ],
+    "note": "{state:note|r11|keep stacking refineries until ~r14 then stop spending; payback ~2.6 days each.|}",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "none.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-20 chunk[400]\nD2 \u2192 haul M-22 chunk[400]\nfurnace \u2192 start[now]\n\nlog \u2192 {state:log|r11|Holding course.|}\nnote \u2192 {state:note|r11|keep stacking refineries until ~r14 then stop spending; payback ~2.6 days each.|}\n{branch:F} none. {branch_end:F}\n"
+  },
+  {
+   "rouse": 12,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-20",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-22",
+      "chunk": 400000000
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|r12|Holding course; furnaces are the limit.|}"
+    ],
+    "note": "{state:note|r12|keep stacking refineries until ~r14 then stop spending; payback ~2.6 days each.|}",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "none.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-20 chunk[400]\nD2 \u2192 haul M-22 chunk[400]\nfurnace \u2192 start[now]\n\nlog \u2192 {state:log|r12|Holding course; furnaces are the limit.|}\nnote \u2192 {state:note|r12|keep stacking refineries until ~r14 then stop spending; payback ~2.6 days each.|}\n{branch:F} none. {branch_end:F}\n"
+  },
+  {
+   "rouse": 13,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-20",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-22",
+      "chunk": 400000000
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|r13|Holding course; furnaces are the limit.|}"
+    ],
+    "note": "{state:note|r13|keep stacking refineries until ~r14 then stop spending; payback ~2.6 days each.|}",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "none.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-20 chunk[400]\nD2 \u2192 haul M-22 chunk[400]\nfurnace \u2192 start[now]\n\nlog \u2192 {state:log|r13|Holding course; furnaces are the limit.|}\nnote \u2192 {state:note|r13|keep stacking refineries until ~r14 then stop spending; payback ~2.6 days each.|}\n{branch:F} none. {branch_end:F}\n"
+  },
+  {
+   "rouse": 14,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-22",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-22",
+      "chunk": 400000000
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|r14|Almost at the goal.|}"
+    ],
+    "note": "{state:note|r14|keep stacking refineries until ~r14 then stop spending; payback ~2.6 days each.|}",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "none.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-22 chunk[400]\nD2 \u2192 haul M-22 chunk[400]\nfurnace \u2192 start[now]\n\nlog \u2192 {state:log|r14|Almost at the goal.|}\nnote \u2192 {state:note|r14|keep stacking refineries until ~r14 then stop spending; payback ~2.6 days each.|}\n{branch:F} none. {branch_end:F}\n"
+  }
+ ],
+ "summaries": [
+  {
+   "h": 24.0,
+   "ni_t": 18.251504,
+   "drones": 1,
+   "over": null,
+   "hash": "7013fe6a71589031"
+  },
+  {
+   "h": 48.0,
+   "ni_t": 35.184233,
+   "drones": 1,
+   "over": null,
+   "hash": "0beadc2726a0b9a4"
+  },
+  {
+   "h": 72.0,
+   "ni_t": 70.117088,
+   "drones": 1,
+   "over": null,
+   "hash": "851184da5bb5bd5c"
+  },
+  {
+   "h": 96.0,
+   "ni_t": 77.049976,
+   "drones": 2,
+   "over": null,
+   "hash": "22d65285061b2991"
+  },
+  {
+   "h": 120.0,
+   "ni_t": 107.449324,
+   "drones": 2,
+   "over": null,
+   "hash": "c5d65d89b76fa00d"
+  },
+  {
+   "h": 144.0,
+   "ni_t": 181.424706,
+   "drones": 2,
+   "over": null,
+   "hash": "e61c9293a3777be1"
+  },
+  {
+   "h": 168.0,
+   "ni_t": 292.58786,
+   "drones": 2,
+   "over": null,
+   "hash": "bd2da839cd1eed59"
+  },
+  {
+   "h": 192.0,
+   "ni_t": 440.822825,
+   "drones": 2,
+   "over": null,
+   "hash": "8eab659094ee138d"
+  },
+  {
+   "h": 216.0,
+   "ni_t": 623.996615,
+   "drones": 2,
+   "over": null,
+   "hash": "6314cf5b019099c4"
+  },
+  {
+   "h": 240.0,
+   "ni_t": 841.510508,
+   "drones": 2,
+   "over": null,
+   "hash": "734aa9040d57ffb1"
+  },
+  {
+   "h": 264.0,
+   "ni_t": 1108.047475,
+   "drones": 2,
+   "over": null,
+   "hash": "ee9c2d5af9373de9"
+  },
+  {
+   "h": 288.0,
+   "ni_t": 1410.65353,
+   "drones": 2,
+   "over": null,
+   "hash": "4f3380fc90e96b5e"
+  },
+  {
+   "h": 312.0,
+   "ni_t": 1700.8769,
+   "drones": 2,
+   "over": null,
+   "hash": "b7b53e43d5542bc4"
+  },
+  {
+   "h": 336.0,
+   "ni_t": 1934.860857,
+   "drones": 2,
+   "over": null,
+   "hash": "530908a2573d0d65"
+  },
+  {
+   "h": 340.35,
+   "ni_t": 2000.035954,
+   "drones": 2,
+   "over": {
+    "winner": "P",
+    "by": "target",
+    "t": 1225260.0
+   },
+   "hash": "db7a86ac0676c14d"
+  }
+ ],
+ "hash": "db7a86ac0676c14db2fc175d24cbcec81e72b0e2cdb340bc160177fd68ad23dc",
+ "events": 3952,
+ "id": "21-r52-seed7-race-sonnet",
+ "pending": {}
+}

@@ -15,11 +15,14 @@ from sn5.stream import stream
 HERE = pathlib.Path(__file__).resolve().parent
 TAPES = HERE.parent / "tapes"
 OUT = HERE / "data"
-# a match longer than this many rouses is cut with 30 min frames instead of 10
+# a match longer than LONG_ROUSES is cut with 30 min frames instead of 10, and one
+# longer than LONGER_ROUSES (a full 20-day sandbox) with hour frames, so the bundle
+# stays under one 64 MB publish
 LONG_ROUSES = 10
-# the last word of a tape's name says who sat in seat P
+LONGER_ROUSES = 16
+# the last word of a tape's name says who sat in the seat (P, or H for a hive tape)
 SEAT_LABEL = {"rules": "the rule seat", "claude": "a mind", "opus": "an Opus mind",
-              "sonnet": "a Sonnet mind", "haiku": "a Haiku mind", "5.1": "the rule seat"}
+              "sonnet": "a Sonnet mind", "haiku": "a Haiku mind", "5.1": "the rule seat", "5.2": "the rule seat"}
 
 
 def main():
@@ -28,15 +31,19 @@ def main():
     for path in sorted(TAPES.glob("*.json")):
         tape = json.loads(path.read_text())
         # long matches get coarser frames, or the bundle outgrows a page (plans and events are kept whole)
-        long_match = len(tape.get("summaries", ())) > LONG_ROUSES
-        lines = stream(tape, 1800.0 if long_match else 600.0)
+        n = len(tape.get("summaries", ()))
+        lines = stream(tape, 3600.0 if n > LONGER_ROUSES else 1800.0 if n > LONG_ROUSES else 600.0)
         (OUT / f"{path.stem}.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lines))
         (OUT / path.name).write_text(path.read_text())
         end = lines[-1]
+        print(path.stem, len(lines), "lines, verified" if end["verified"] else end["problems"])
+        if "H" in tape["seats"]:
+            # the page draws the probe only; a hive tape's stream is cut, but stays off the
+            # picker until the console has a hive view (frames carry no cohorts yet: 2b)
+            continue
         index.append({"id": path.stem, "seed": tape["seed"], "mode": tape["mode"],
                       "seats": tape["seats"], "verified": end["verified"],
                       "seat_label": SEAT_LABEL.get(path.stem.rsplit("-", 1)[-1])})
-        print(path.stem, len(lines), "lines, verified" if end["verified"] else end["problems"])
     (OUT / "index.json").write_text(json.dumps(index, indent=1) + "\n")
 
 

@@ -57,9 +57,9 @@ FOCAL_M = 3_000.0
 
 
 def system_header(world):
-    return {
+    out = {
         "type": "system", "rules": world.rules, "seed": world.seed, "mode": world.mode,
-        "target_ni_g": world.k("TARGET_NI") if world.mode == "race" else None,
+        "target_ni_g": world.k("TARGET_NI") if world.mode == "race" and world.probe else None,
         "units": {"length": "m", "time": "s", "mass": "g (integers; *_t fields are tonnes for reading)"},
         "giant": {"GM": cfg.GM, "radius": cfg.R_GIANT}, "sun_dir": [1.0, 0.0],
         "shadow": {"kind": "cylinder", "axis": [-1.0, 0.0], "radius": cfg.R_GIANT},
@@ -73,6 +73,10 @@ def system_header(world):
         "works": works_layout(),
         "rouse_h": cfg.ROUSE_H, "dt": cfg.DT,
     }
+    if world.hive:  # the hive's home and goal; cohorts and sites in frames are 2b's
+        out["hive"] = {"nest": {"id": "NEST", "rail": world.hive.nest.rail.to_json()},
+                       "target_bank_g": cfg.HIVE["target_bank"] if world.mode == "race" else None}
+    return out
 
 
 def frame(world, since=None):
@@ -178,11 +182,12 @@ def stream(tape, every_s=600.0, ledger_s=3600.0):
             out.append({"type": "rouse", "t": w.t, "rouse": m.rouse, **m.summaries[-1]})
         for r in replies:
             out.append({"type": "report", "t": w.t, "rouse": m.rouse, "seat": r["seat"],
-                        "text": report(w, r["seat"], m.notes.get(r["seat"]), end_t=m.rouses * cfg.ROUSE_H * cfg.HOUR)})
+                        "text": report(w, r["seat"], m.notes.get(r["seat"]), end_t=m.rouses * cfg.ROUSE_H * cfg.HOUR,
+                                          snap=m.snap)})
             o = r["orders"]
             out.append({"type": "reply", "t": w.t, "rouse": m.rouse, "seat": r["seat"],
                         "register": o.get("register"), "orders": {k: o.get(k) for k in
-                        ("tasks", "builds", "furnace")}, "log": o.get("log"),
+                        ("tasks", "builds", "furnace", "hive")}, "log": o.get("log"),
                         "note": o.get("note"), "feedback": o.get("feedback"), "raw": r["raw"]})
         st["replan"] = True
 
@@ -196,6 +201,6 @@ def stream(tape, every_s=600.0, ledger_s=3600.0):
     if not out or out[-1].get("type") != "frame" or out[-1]["t"] != m.world.t:
         out.append(frame(m.world, since))  # closing frame: the win state, not up to every_s stale
     # the header is the world at t=0 (rock pools as surveyed), not the end state
-    out.insert(0, system_header(World(tape["seed"], tape["mode"], tape["rules"])))
+    out.insert(0, system_header(World(tape["seed"], tape["mode"], tape["rules"], seats=tuple(tape["seats"]))))
     out.append({"type": "end", "verified": not problems, "problems": problems, **m.status()})
     return out
