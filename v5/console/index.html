@@ -1,0 +1,500 @@
+<meta charset="utf-8">
+<title>Same Nickel works console</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, but quiet: a night-shift desk aboard RING, reading a world it cannot touch
+   IDEA the works console of the ring station: a plotting table, a foundry camera, a gram ledger, a teleprinter and a dispatch tray. Every pixel is drawn from the engine's stream; nothing is narrated
+   PICTURE the plot: the giant seen from its pole (concentric bands, a real shadow), the rock field, torch drones with plumes, zoomable at true scale down to a 5 m spinning disc under a 4 km film mirror
+   COLOUR graphite ground; ink pale ring-ice; heat is blackbody; torch plasma violet-white; nickel green (its salts); slag rust
+   TYPE IBM Plex Sans Condensed for instruments and text, IBM Plex Mono for the teleprinter and ledger drums
+   LAYOUT laptop: plot left, instrument column right (scope, ledger, dispatch), teleprinter under the plot, time rail across the foot. Phone: title, plot, time rail, then the instruments stacked */
+:root{color-scheme:dark;--bg:#0c0f11;--deck:#12171a;--deck2:#171e22;--edge:#25303a;--ink:#dfe7ea;--dim:#8a99a3;--faint:#55636c;--torch:#c3b6ff;--ni:#79d3a3;--slag:#c0703f;--hot:#ffb15c;--sun:#ffe3a0;--giant:#cdb58a;--warn:#ff8a6b}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 "IBM Plex Sans Condensed",system-ui,sans-serif;overflow:hidden}
+button,select{font:500 14px "IBM Plex Sans Condensed",sans-serif;color:var(--ink);background:var(--deck2);border:1px solid var(--edge);border-radius:4px;padding:6px 10px;min-height:34px;cursor:pointer}
+button:hover,select:hover{border-color:#3f5260}
+button[aria-pressed=true]{background:#232c45;border-color:var(--torch)}
+button:focus-visible,select:focus-visible,input:focus-visible,canvas:focus-visible{outline:2px solid var(--torch);outline-offset:1px}
+.app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto minmax(0,1fr) 170px auto}
+header{grid-column:1/3;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--edge);background:var(--deck)}
+h1{font:700 26px/1.05 "IBM Plex Sans Condensed",sans-serif;letter-spacing:-.02em;margin:0}
+h1 small{display:block;font:400 14px/1.3 "IBM Plex Sans Condensed",sans-serif;color:var(--dim);letter-spacing:0}
+.clock{font:600 26px/1 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:auto}
+.clock small{display:block;font:400 13px "IBM Plex Sans Condensed",sans-serif;color:var(--dim);text-align:right}
+.seal{display:flex;align-items:center;gap:8px;border:1px solid var(--edge);border-radius:4px;padding:4px 10px;font-size:13px;color:var(--dim);max-width:min(360px,100%)}
+.seal b{color:var(--ni);font-weight:600}
+.seal.bad b{color:var(--warn)}
+.seal svg{flex:none}
+.plot{grid-row:2;grid-column:1;position:relative;overflow:hidden;touch-action:none;cursor:grab;background:#07090b}
+.plot canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.views{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:4px;right:12px;pointer-events:none}
+.views>*{pointer-events:auto}
+.inspect{position:absolute;left:12px;bottom:12px;width:min(340px,calc(100% - 24px));background:rgba(18,23,26,.92);border:1px solid var(--edge);border-radius:4px;padding:10px 12px;font-size:14px}
+.inspect td:first-child{padding-right:10px}
+.inspect h3{margin:0 0 2px;font-size:18px;font-weight:700}
+.inspect .k{color:var(--dim);margin:0 0 6px}
+table{width:100%;border-collapse:collapse}
+td{padding:2px 0;border-bottom:1px solid #1c252b;vertical-align:top}
+td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sub{position:absolute;right:12px;bottom:12px;max-width:min(460px,calc(100% - 340px));font:13px/1.45 "IBM Plex Mono",monospace;color:#cfd7ff;background:rgba(7,9,11,.82);border-left:2px solid var(--torch);padding:6px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.side{grid-row:2/4;grid-column:2;border-left:1px solid var(--edge);background:var(--deck);overflow:auto;padding-right:env(safe-area-inset-right,0px)}
+.panel{padding:12px 16px;border-bottom:1px solid var(--edge)}
+.panel h2{font:600 17px/1.2 "IBM Plex Sans Condensed",sans-serif;margin:0 0 8px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline}
+.panel h2 span{font-weight:400;font-size:13px;color:var(--dim)}
+.scope{position:relative;height:230px;border-radius:4px;overflow:hidden;background:#050607;border:1px solid var(--edge)}
+.scope canvas{position:absolute;inset:0;width:100%;height:100%}
+.scope .osd{position:absolute;left:8px;top:6px;font:12px/1.4 "IBM Plex Mono",monospace;color:#c9d2d6;text-shadow:0 0 3px #000}
+.scope .osd2{position:absolute;right:8px;bottom:6px;font:12px/1.4 "IBM Plex Mono",monospace;color:#8a99a3;text-align:right}
+.tabs{display:flex;gap:4px;flex-wrap:wrap}
+.tabs button{min-height:28px;padding:2px 10px}
+.stage{margin:8px 0 4px;color:var(--dim);font-size:14px}
+.stage b{color:var(--ink)}
+.bar{height:5px;background:#1c252b;border-radius:3px;overflow:hidden;margin:4px 0}
+.bar i{display:block;height:100%;background:var(--hot)}
+.drum{font:500 13.5px "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.ledger td:first-child{color:var(--dim)}
+.ledger td.ni{color:var(--ni)}
+.ledger tr.sum td{border-top:1px solid #3a4852;border-bottom:0;color:var(--ink);padding-top:5px}
+.ledger .chg{color:#fff;text-shadow:0 0 6px rgba(255,255,255,.5)}
+.note{color:var(--dim);font-size:13px;margin:8px 0 0}
+.ok{color:var(--ni)}
+.goal{position:relative;height:18px;background:#1c252b;border-radius:3px;margin:8px 0 2px;overflow:hidden}
+.goal i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#3f8f69,var(--ni))}
+.goal span{position:absolute;left:8px;top:0;font:500 12px/18px "IBM Plex Mono",monospace;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}
+.disp{border:1px solid var(--edge);border-radius:4px;background:#0f1416;padding:10px 12px}
+.disp .reg{font:13px "IBM Plex Mono",monospace;color:var(--torch);overflow-wrap:anywhere}
+.disp .head{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--dim);margin-bottom:6px;flex-wrap:wrap}
+.disp ul{margin:6px 0;padding:0;list-style:none;font:13px/1.5 "IBM Plex Mono",monospace}
+.disp li{overflow-wrap:anywhere}
+.disp .choff{font:12.5px/1.45 "IBM Plex Mono",monospace;color:#b7c3c9;margin:4px 0 0;overflow-wrap:anywhere}
+.disp pre{font:12px/1.45 "IBM Plex Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:#9fb0ba;margin:6px 0 0}
+.printer{grid-row:3;grid-column:1;border-top:1px solid var(--edge);background:#0e1214;display:grid;grid-template-rows:auto minmax(0,1fr);padding:6px 0 0}
+.printer header{all:unset;display:flex;gap:8px;justify-content:space-between;align-items:center;padding:0 16px 4px;color:var(--dim);font-size:13px}
+.printer header button{min-height:26px;padding:1px 8px;font-size:13px}
+#tty{overflow:auto;margin:0;padding:0 16px 8px;font:12.5px/1.5 "IBM Plex Mono",monospace;color:#9fb0ba}
+#tty div{white-space:pre-wrap;overflow-wrap:anywhere}
+#tty div:last-child{color:#fff}
+#tty i{font-style:normal;color:var(--faint)}
+#tty .k-burn,#tty .k-turnover{color:var(--torch)}
+#tty .k-disc_formed,#tty .k-melted,#tty .k-casting{color:var(--hot)}
+#tty .k-refined,#tty .k-nickel_harvested,#tty .k-target_reached{color:var(--ni)}
+#tty .k-slag_scooped{color:var(--slag)}
+#tty .k-assembled{color:#fff}
+.time{grid-row:4;grid-column:1/3;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--deck);border-top:1px solid var(--edge);padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.track{position:relative;height:40px}
+#strip{position:absolute;left:0;right:0;top:0;height:22px;width:100%}
+#scrub{position:absolute;left:0;right:0;bottom:0;width:100%;margin:0;accent-color:var(--torch)}
+.step{display:flex;gap:4px}
+.drop{position:fixed;inset:0;background:rgba(7,9,11,.85);display:grid;place-items:center;font-size:22px;color:var(--ink);z-index:5}
+@media(max-width:860px){
+ body{overflow:auto}
+ .app{height:auto;display:block}
+ .plot{height:62svh;min-height:340px}
+ .side{border-left:0}
+ .printer{height:260px;border-bottom:1px solid var(--edge)}
+ .time{position:sticky;bottom:0;z-index:3;grid-template-columns:auto auto minmax(0,1fr)}
+ .time select{max-width:104px}
+ .time .step{display:none}
+ .clock{margin-left:0;font-size:22px}
+ .clock small{text-align:left}
+ .sub{left:12px;right:12px;max-width:none;bottom:44px}
+ .inspect{width:calc(100% - 24px)}
+}
+@media(prefers-reduced-motion:reduce){.ledger .chg{text-shadow:none}}
+</style>
+
+<div class="app">
+ <header>
+  <h1>Same Nickel works console<small id="sub">loading the stream…</small></h1>
+  <select id="pick" aria-label="Tape"></select>
+  <label><button id="loadBtn" type="button">Load a stream…</button><input id="file" type="file" accept=".jsonl,.json" multiple hidden></label>
+  <div class="seal" id="seal"></div>
+  <div class="clock" id="clock">T+000:00<small>&nbsp;</small></div>
+ </header>
+ <div class="plot" id="plot" tabindex="0" aria-label="Orbital plot. Scroll or pinch to zoom, drag to pan, click to inspect.">
+  <canvas id="cv"></canvas>
+  <div class="views" id="views"></div>
+  <div class="inspect" id="inspect" hidden></div>
+  <div class="sub" id="subt" hidden></div>
+ </div>
+ <aside class="side">
+  <section class="panel">
+   <h2>Foundry camera <span id="scopeWhere">spin cradle, looking down the axle</span></h2>
+   <div class="tabs" id="ftabs"></div>
+   <div class="scope" style="margin-top:6px"><canvas id="sc"></canvas><div class="osd" id="osd"></div><div class="osd2" id="osd2"></div></div>
+   <p class="stage" id="stage"></p>
+   <div class="bar"><i id="stageBar" style="width:0"></i></div>
+   <table class="drum" id="fread"></table>
+  </section>
+  <section class="panel">
+   <h2>Ledger <span>grams, as the engine counts them</span></h2>
+   <div class="goal" id="goal"><i></i><span></span></div>
+   <table class="ledger drum" id="ledger"></table>
+   <p class="note" id="seal2"></p>
+  </section>
+  <section class="panel">
+   <h2>Dispatch tray <span id="dcount"></span></h2>
+   <div class="tabs" id="dtabs"></div>
+   <div class="disp" id="disp" style="margin-top:6px"></div>
+  </section>
+ </aside>
+ <section class="printer" aria-label="Teleprinter">
+  <header><span>Teleprinter: the engine's events, as they land</span><button id="raw" aria-pressed="false" type="button">Raw JSONL</button></header>
+  <div id="tty"></div>
+ </section>
+ <div class="time">
+  <button id="play" type="button" aria-label="Play">▶</button>
+  <select id="warp" aria-label="Time warp"><option value="60">1 min/s</option><option value="600">10 min/s</option><option value="1800" selected>30 min/s</option><option value="3600">1 h/s</option><option value="10800">3 h/s</option></select>
+  <div class="track"><canvas id="strip"></canvas><input type="range" id="scrub" min="0" max="1" step="10" value="0" aria-label="Match time"></div>
+  <div class="step"><button id="prevD" type="button">◂ dispatch</button><button id="nextD" type="button">dispatch ▸</button></div>
+ </div>
+</div>
+<div class="drop" id="drop" hidden>Drop an sn5 stream (.jsonl) and its tape (.json)</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const TAU=Math.PI*2,clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),lerp=(a,b,k)=>a+(b-a)*k,ease=k=>k*k*(3-2*k);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const G=n=>Math.round(n).toLocaleString('en-US').replace(/,/g,' ');
+const t1=x=>(Math.round(x*10)/10).toLocaleString('en-US',{minimumFractionDigits:1,maximumFractionDigits:1});
+const fmtT=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return`${String(h).padStart(3,'0')}:${String(m).padStart(2,'0')}`};
+const fmtL=m=>m>=1e6?`${G(m/1e3)} km`:m>=1e3?`${t1(m/1e3)} km`:m>=1?`${Math.round(m)} m`:`${Math.round(m*100)} cm`;
+const ROUSE_S=24*3600;  // GUESS-free: cfg.ROUSE_H = 24, but the stream does not carry it
+const RHO=4500;          // cfg.ROCK_DENSITY, kg/m3, for sizing rocks and chunks
+let D=null,T=0,playing=false,warp=1800,sel=null,fsel='F1',dsel=null,rawTTY=false;
+
+// ---------- loading ----------
+function ingest(text,tape,label){
+ const L=text.split('\n').filter(l=>l.trim()).map(l=>JSON.parse(l));
+ const sys=L.find(l=>l.type==='system');if(!sys)throw new Error('no system line: is this an sn5 stream?');
+ const FR=L.filter(l=>l.type==='frame'),EV=L.filter(l=>l.type==='event'),END=L.find(l=>l.type==='end')||null;
+ const rail={};for(const r of sys.rocks)rail[r.id]={...r.rail,kind:'rock',info:r};rail[sys.station.id]={...sys.station.rail,kind:'station'};
+ const ships=[...new Set(FR.flatMap(f=>f.ships.map(s=>s.id)))];
+ const fids=[...new Set(FR.flatMap(f=>f.furnaces.map(x=>x.id)))];
+ // stage spans per furnace, so every stage has a progress
+ const spans={};for(const id of fids){const S=[];let cur=null;for(const f of FR){const x=f.furnaces.find(q=>q.id===id);if(!x)continue;if(!cur||cur.stage!==x.stage){if(cur)cur.t1=f.t;cur={stage:x.stage,t0:f.t,t1:null};S.push(cur)}}if(cur)cur.t1=FR[FR.length-1].t;spans[id]=S}
+ const lit=[];let c=null;for(const f of FR){if(!c||c.lit!==f.lit){if(c)c.t1=f.t;c={lit:f.lit,t0:f.t,t1:null};lit.push(c)}}if(c)c.t1=FR[FR.length-1].t;
+ const tmax=Math.max(FR[FR.length-1].t,EV.length?EV[EV.length-1].t:0);
+ const replies=tape&&tape.seed===sys.seed?tape.replies:null;
+ return{sys,FR,EV,END,rail,ships,fids,spans,lit,tmax,tape:replies?tape:null,replies:replies||[],label};
+}
+async function loadBundled(id){
+ $('#sub').textContent='loading the stream…';
+ const [s,t]=await Promise.all([fetch(`data/${id}.jsonl`).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}),fetch(`data/${id}.json`).then(r=>r.ok?r.json():null).catch(()=>null)]);
+ start(ingest(s,t,id));
+}
+function start(d){D=d;T=0;sel=null;fsel=d.fids[0]||'F1';dsel=null;lastTTY=-2;lastLed='';resize();$('#scrub').max=d.tmax;buildViews();buildStrip();renderHeader();setPreset('system');paint(true)}
+
+// ---------- interpolation ----------
+function fi(t){const F=D.FR;let lo=0,hi=F.length-1;if(t<F[0].t)return 0;while(lo<hi){const m=(lo+hi+1)>>1;if(F[m].t<=t)lo=m;else hi=m-1}return lo}
+function ei(t){const E=D.EV;let lo=-1,hi=E.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(E[m].t<=t)lo=m;else hi=m-1}return lo}
+function rpos(id,t){const r=D.rail[id];if(!r)return null;const a=r.phase0+r.n*t;return[r.radius*Math.cos(a),r.radius*Math.sin(a)]}
+function rvel(id,t){const r=D.rail[id];const a=r.phase0+r.n*t,v=r.radius*r.n;return[-v*Math.sin(a),v*Math.cos(a)]}
+function shipAt(i,id){const f=D.FR[i];return f&&f.ships.find(s=>s.id===id)}
+// Hermite between 600 s frames; a docked ship rides its body's rail exactly
+function ship(id,t){const i=fi(t),a=shipAt(i,id);if(!a)return null;const b=shipAt(i+1,id);
+ if(a.at&&D.rail[a.at]&&(!b||b.at===a.at))return{s:a,p:rpos(a.at,t),v:rvel(a.at,t)};
+ if(!b)return{s:a,p:[a.x,a.y],v:[0,0]};
+ const t0=D.FR[i].t,t1=D.FR[i+1].t,h=t1-t0,k=clamp((t-t0)/h,0,1);
+ const z=shipAt(i-1,id),w=shipAt(i+2,id);
+ const m0=z?[(b.x-z.x)/(t1-D.FR[i-1].t),(b.y-z.y)/(t1-D.FR[i-1].t)]:[(b.x-a.x)/h,(b.y-a.y)/h];
+ const m1=w?[(w.x-a.x)/(D.FR[i+2].t-t0),(w.y-a.y)/(D.FR[i+2].t-t0)]:[(b.x-a.x)/h,(b.y-a.y)/h];
+ const k2=k*k,k3=k2*k,h00=2*k3-3*k2+1,h10=k3-2*k2+k,h01=-2*k3+3*k2,h11=k3-k2;
+ const p=[h00*a.x+h10*h*m0[0]+h01*b.x+h11*h*m1[0],h00*a.y+h10*h*m0[1]+h01*b.y+h11*h*m1[1]];
+ const d00=(6*k2-6*k)/h,d10=3*k2-4*k+1,d01=(-6*k2+6*k)/h,d11=3*k2-2*k;
+ const v=[d00*a.x+d10*m0[0]+d01*b.x+d11*m1[0],d00*a.y+d10*m0[1]+d01*b.y+d11*m1[1]];
+ return{s:k<.5?a:b,p,v}}
+function furnaceAt(id,t){const i=fi(t),a=D.FR[i].furnaces.find(f=>f.id===id);if(!a)return null;const b=D.FR[i+1]&&D.FR[i+1].furnaces.find(f=>f.id===id);
+ if(!b||b.stage!==a.stage)return a;const k=clamp((t-D.FR[i].t)/(D.FR[i+1].t-D.FR[i].t),0,1);
+ return{...a,T:lerp(a.T,b.T,k),molten:[lerp(a.molten[0],b.molten[0],k),lerp(a.molten[1],b.molten[1],k)],slag_g:lerp(a.slag_g,b.slag_g,k),metal_g:lerp(a.metal_g,b.metal_g,k),focus:lerp(a.focus,b.focus,k),disc_r:lerp(a.disc_r,b.disc_r,k)}}
+function spanAt(id,t){const S=D.spans[id]||[];for(let i=S.length-1;i>=0;i--)if(S[i].t0<=t)return S[i];return null}
+function lastEv(t,pred){for(let i=ei(t);i>=0;i--)if(pred(D.EV[i]))return D.EV[i];return null}
+
+// ---------- colour ----------
+function heat(K){const st=[[300,[58,52,48]],[700,[96,34,20]],[1000,[178,44,16]],[1300,[240,112,30]],[1600,[255,186,88]],[1950,[255,240,214]]];
+ if(K<=st[0][0])return st[0][1];for(let i=1;i<st.length;i++)if(K<=st[i][0]){const k=(K-st[i-1][0])/(st[i][0]-st[i-1][0]);return st[i-1][1].map((v,j)=>Math.round(lerp(v,st[i][1][j],k)))}return st[st.length-1][1]}
+const rgb=(c,a=1)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
+function glow(x,y,r,col,a,g=ctx){const q=g.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,rgb(col,a));q.addColorStop(1,rgb(col,0));g.fillStyle=q;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()}
+
+// ---------- the plot ----------
+const cv=$('#cv'),ctx=cv.getContext('2d'),plotEl=$('#plot');let W=1,H=1,DPR=1;
+const cam={anchor:null,pan:[0,0],scale:1e6,anim:null};
+function anchorPos(t){if(!cam.anchor)return null;if(D.rail[cam.anchor])return rpos(cam.anchor,t);const s=ship(cam.anchor,t);return s?s.p:null}
+function viewRot(t){const A=anchorPos(t);return A?Math.PI/2-Math.atan2(A[1],A[0]):0}
+function toView(P,t){const A=anchorPos(t);if(!A)return P;const x=P[0]-A[0],y=P[1]-A[1],th=Math.PI/2-Math.atan2(A[1],A[0]),c=Math.cos(th),s=Math.sin(th);return[x*c-y*s,x*s+y*c]}
+function W2S(P,t=T){const V=toView(P,t);return[W/2+(V[0]-cam.pan[0])/cam.scale,H/2-(V[1]-cam.pan[1])/cam.scale]}
+function dirS(v,t=T){const th=viewRot(t),c=Math.cos(th),s=Math.sin(th);return[v[0]*c-v[1]*s,-(v[0]*s+v[1]*c)]}
+function text(s,x,y,col,al='left',size=13,g=ctx){g.font=`500 ${size}px "IBM Plex Sans Condensed",sans-serif`;g.textAlign=al;g.lineJoin='round';g.strokeStyle='rgba(7,9,11,.9)';g.lineWidth=4;g.strokeText(s,x,y);g.fillStyle=col;g.fillText(s,x,y)}
+let PICK=[];
+const SLOT=id=>{const n=parseInt(id.slice(1))||1;return 5000+(n-1)*6500};  // GUESS: the stream gives no works layout
+const WORKS={hub:[0,0],yard:[0,-2600],slag:[-2400,-2600],ref:[2600,-2600]};
+const MF=3000; // GUESS focal length of the 4 km film dish
+
+function draw(){
+ const t=T,sys=D.sys,sc=cam.scale;PICK=[];
+ ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#07090b';ctx.fillRect(0,0,W,H);
+ // stars, fixed to the screen: a quiet texture
+ let s3=11;const rn=()=>(s3=s3*16807%2147483647)/2147483647;ctx.fillStyle='rgba(220,230,240,.35)';for(let i=0;i<140;i++)ctx.fillRect(rn()*W,rn()*H,rn()<.1?1.5:1,rn()<.1?1.5:1);
+ const R=sys.giant.radius,C=W2S([0,0]),rr=R/sc,sun=dirS(sys.sun_dir);
+ // ring field and ringlets
+ const fr=[92e6,122e6];
+ if(sc>3000&&rr<4*Math.hypot(W,H)){ctx.lineWidth=1;for(let i=0;i<46;i++){const r=lerp(78e6,138e6,i/45)/sc;const inField=r*sc>fr[0]&&r*sc<fr[1];ctx.strokeStyle=`rgba(205,190,160,${(inField?.10:.05)+.05*Math.sin(i*2.3)**2})`;ctx.beginPath();ctx.arc(C[0],C[1],r,0,TAU);ctx.stroke()}}
+ // the giant, seen from its pole: concentric bands, terminator along the sun line
+ if(rr>.5){const bands=['#b99a6a','#d3bc8c','#c4a676','#e0cda3','#c7aa7a','#d9c393','#bfa070'];for(let i=0;i<7;i++){ctx.fillStyle=bands[i];ctx.beginPath();ctx.arc(C[0],C[1],rr*(1-i*.13),0,TAU);ctx.fill()}
+  ctx.save();ctx.beginPath();ctx.arc(C[0],C[1],rr,0,TAU);ctx.clip();const g=ctx.createLinearGradient(C[0]+sun[0]*rr,C[1]+sun[1]*rr,C[0]-sun[0]*rr,C[1]-sun[1]*rr);g.addColorStop(0,'rgba(5,6,8,0)');g.addColorStop(.47,'rgba(5,6,8,.15)');g.addColorStop(.53,'rgba(5,6,8,.88)');g.addColorStop(1,'rgba(5,6,8,.96)');ctx.fillStyle=g;ctx.fillRect(C[0]-rr,C[1]-rr,2*rr,2*rr);ctx.restore();
+  // the shadow: a cylinder down-sun, exactly as system.sunlit() draws it
+  const n=[-sun[1],sun[0]],L=1e5;ctx.fillStyle='rgba(0,0,0,.34)';ctx.beginPath();ctx.moveTo(C[0]+n[0]*rr,C[1]+n[1]*rr);ctx.lineTo(C[0]+n[0]*rr-sun[0]*L,C[1]+n[1]*rr-sun[1]*L);ctx.lineTo(C[0]-n[0]*rr-sun[0]*L,C[1]-n[1]*rr-sun[1]*L);ctx.lineTo(C[0]-n[0]*rr,C[1]-n[1]*rr);ctx.fill();
+  if(rr>6)pickAdd('GIANT',C[0],C[1],rr)}
+ // station rail
+ const sr=D.rail[sys.station.id].radius/sc;if(sc>3000){ctx.setLineDash([3,6]);ctx.strokeStyle='rgba(223,231,234,.22)';ctx.beginPath();ctx.arc(C[0],C[1],sr,0,TAU);ctx.stroke();ctx.setLineDash([])}
+ // rocks
+ const clusters={};sys.rocks.forEach((r,i)=>{const P=rpos(r.id,t),S=W2S(P),mass=(r.pool.slag+r.pool.fe+r.pool.ni)/1e3,rad=Math.cbrt(3*mass/RHO/(4*Math.PI)),px=Math.max(2.5,rad/sc);
+  if(S[0]<-50||S[0]>W+50||S[1]<-50||S[1]>H+50)return;
+  ctx.fillStyle=`rgb(${Math.round(lerp(120,200,r.metal))},${Math.round(lerp(110,175,r.metal))},${Math.round(lerp(100,150,r.metal))})`;ctx.beginPath();if(px>6){let q=r.id.charCodeAt(3)*977;const rq=()=>(q=q*16807%2147483647)/2147483647;for(let k=0;k<12;k++){const a=k/12*TAU,m=.8+rq()*.35;ctx.lineTo(S[0]+Math.cos(a)*px*m,S[1]+Math.sin(a)*px*m)}}else{ctx.moveTo(S[0],S[1]-px);ctx.lineTo(S[0]+px,S[1]);ctx.lineTo(S[0],S[1]+px);ctx.lineTo(S[0]-px,S[1])}ctx.fill();
+  pickAdd(r.id,S[0],S[1],px);(clusters[Math.floor(i/4)]=clusters[Math.floor(i/4)]||[]).push([r.id,S])});
+ for(const k in clusters){const c2=clusters[k],spread=Math.hypot(c2[0][1][0]-c2[c2.length-1][1][0],c2[0][1][1]-c2[c2.length-1][1][1]);
+  if(spread>60)for(const[id,S]of c2)text(id,S[0]+8,S[1]-6,'#b9ab92','left',12);else{const S=c2[0][1];text(`${c2[0][0]}–${c2[c2.length-1][0].slice(2)}`,S[0]+9,S[1]-7,'#b9ab92','left',12)}}
+ // RING and its works
+ const RP=rpos(sys.station.id,t),RS=W2S(RP),f0=D.FR[fi(t)];
+ drawWorks(t,RP,f0);
+ ctx.strokeStyle='#dfe7ea';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(RS[0],RS[1],Math.max(5,600/sc),0,TAU);ctx.stroke();if(600/sc<40){ctx.beginPath();ctx.moveTo(RS[0]-9,RS[1]);ctx.lineTo(RS[0]+9,RS[1]);ctx.stroke()}
+ if(sc>40)text(`RING${f0.lit?'':' · in shadow'}`,RS[0]-10,RS[1]+20,'#dfe7ea','right');else text('RING',RS[0]+Math.max(8,600/sc+6),RS[1]+4,'#dfe7ea');pickAdd('RING',RS[0],RS[1],Math.max(6,600/sc));
+ // drones: trail, intent line, plume, hull
+ for(const id of D.ships){const st=ship(id,t);if(!st)continue;const s=st.s,S=W2S(st.p);
+  ctx.strokeStyle='rgba(195,182,255,.28)';ctx.lineWidth=1;ctx.beginPath();if(sc>800)for(let k=0;k<=36;k++){const tk=t-k*300;if(tk<0)break;const o=ship(id,tk);if(!o)break;const q=W2S(o.p,tk);k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])}ctx.stroke();
+  const flying=!s.at&&s.to&&D.rail[s.to];
+  if(flying){const TP=W2S(rpos(s.to,t));ctx.setLineDash([2,5]);ctx.strokeStyle='rgba(195,182,255,.35)';ctx.beginPath();ctx.moveTo(S[0],S[1]);ctx.lineTo(TP[0],TP[1]);ctx.stroke();ctx.setLineDash([])}
+  let hd=dirS(st.v);const vl=Math.hypot(hd[0],hd[1])||1;hd=[hd[0]/vl,hd[1]/vl];
+  if(flying&&(s.phase==='accel'||s.phase==='decel')){const TP=rpos(s.to,t),u=dirS([TP[0]-st.p[0],TP[1]-st.p[1]]),ul=Math.hypot(u[0],u[1])||1,pl=s.phase==='accel'?[-u[0]/ul,-u[1]/ul]:[u[0]/ul,u[1]/ul];
+   ctx.globalCompositeOperation='lighter';const L=34+6*Math.sin(performance.now()/90);const g=ctx.createLinearGradient(S[0],S[1],S[0]+pl[0]*L,S[1]+pl[1]*L);g.addColorStop(0,'rgba(240,236,255,.95)');g.addColorStop(.3,'rgba(195,182,255,.6)');g.addColorStop(1,'rgba(150,130,255,0)');ctx.strokeStyle=g;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(S[0],S[1]);ctx.lineTo(S[0]+pl[0]*L,S[1]+pl[1]*L);ctx.stroke();glow(S[0],S[1],16,[195,182,255],.55);ctx.globalCompositeOperation='source-over';
+   const lit=lastEv(t,e=>e.ship===id&&(e.kind==='burn'||e.kind==='turnover'));if(lit&&t-lit.t<1200){const k=(t-lit.t)/1200;ctx.strokeStyle=`rgba(195,182,255,${.5*(1-k)})`;ctx.beginPath();ctx.arc(S[0],S[1],10+k*90,0,TAU);ctx.stroke()}}
+  ctx.save();ctx.translate(S[0],S[1]);ctx.rotate(Math.atan2(hd[1],hd[0]));ctx.fillStyle=sel===id?'#fff':'#e9e4ff';ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(-5,4.5);ctx.lineTo(-3,0);ctx.lineTo(-5,-4.5);ctx.fill();ctx.restore();
+  const lab=s.at?`${id} at ${s.at}`:`${id} ▸ ${s.to}${s.phase?' · '+s.phase:''}`;text(lab,S[0]+10,S[1]+4,'#d8d2ff','left',12.5);pickAdd(id,S[0],S[1],8)}
+ if(sel&&PICK.find(p=>p.id===sel)){const p=PICK.find(q=>q.id===sel);ctx.strokeStyle='#fff';ctx.lineWidth=1;const r=Math.max(10,p.r+5);ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.stroke()}
+ hud(t,sun);
+}
+function pickAdd(id,x,y,r){PICK.push({id,x,y,r})}
+
+function drawWorks(t,RP,f0){const sc=cam.scale;if(sc>2e3){const hot=f0.furnaces.some(f=>f.focus>0&&f0.lit);if(hot){const S=W2S(RP);ctx.globalCompositeOperation='lighter';glow(S[0],S[1],14,[255,177,92],.8);ctx.globalCompositeOperation='source-over'}return}
+ const L=v=>W2S([RP[0]+v[0],RP[1]+v[1]]);
+ for(const f of f0.furnaces){const y=SLOT(f.id),fp=L([2000,y]),ft=furnaceAt(f.id,t);
+  // dish: a parabola, vertex down-sun, the furnace at its focus
+  const pts=[];for(let k=-10;k<=10;k++){const yy=k/10*2000;pts.push(L([2000-MF+yy*yy/(4*MF),y+yy]))}
+  const beam=ft.focus*(f0.lit?1:0);if(beam>0){ctx.globalCompositeOperation='lighter';ctx.fillStyle=`rgba(255,226,160,${.10+.12*beam})`;ctx.beginPath();ctx.moveTo(pts[0][0],pts[0][1]);ctx.lineTo(fp[0],fp[1]);ctx.lineTo(pts[20][0],pts[20][1]);ctx.fill();ctx.globalCompositeOperation='source-over'}
+  ctx.strokeStyle=f0.lit?'#e6eef4':'#5b6670';ctx.lineWidth=Math.max(1.5,12/sc);ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
+  pickAdd('dish-'+f.id,pts[10][0],pts[10][1],10);
+  const ppm=1/sc,rd=(ft.disc_r||1.5)*ppm;
+  if(rd<3){const col=heat(ft.T);ctx.globalCompositeOperation='lighter';if(ft.T>700)glow(fp[0],fp[1],clamp(8+rd*4,8,22),col,.9);ctx.globalCompositeOperation='source-over';ctx.fillStyle=rgb(col);ctx.fillRect(fp[0]-1.5,fp[1]-1.5,3,3)}
+  else drawDisc(ctx,fp[0],fp[1],ppm,f.id,ft,t);
+  if(sc<150)text(`${f.id} · ${ft.stage}`,fp[0]+Math.max(12,rd+8),fp[1]-Math.max(8,rd),ft.T>800?rgb(heat(ft.T)):'#aab4bb','left',12.5);
+  pickAdd(f.id,fp[0],fp[1],Math.max(10,rd))}
+ // yard chunks, slag heap, refinery loops: true size when you get close
+ const yd=L(WORKS.yard),n=f0.yard,cr=Math.cbrt(3*400e3/RHO/(4*Math.PI));for(let i=0;i<n;i++){const p=L([WORKS.yard[0]+(i%8-3.5)*14,WORKS.yard[1]+Math.floor(i/8)*14]);ctx.fillStyle='#8c8274';ctx.beginPath();ctx.arc(p[0],p[1],Math.max(1.2,cr/sc),0,TAU);ctx.fill()}
+ if(sc<150)text(`yard · ${n} chunk${n===1?'':'s'}`,yd[0]+14,yd[1]+4,'#b9ab92','left',12.5);pickAdd('yard',yd[0],yd[1],12);
+ const sl=f0.stock_g.slag,sp=L(WORKS.slag),srad=Math.cbrt(3*sl/1e3/3000/(4*Math.PI));ctx.fillStyle='#8a4b2a';ctx.beginPath();ctx.arc(sp[0],sp[1],Math.max(1.5,srad/sc),0,TAU);ctx.fill();if(sc<150)text(`slag heap · ${t1(sl/1e6)} t`,sp[0]+14,sp[1]+4,'#c98a5e','left',12.5);pickAdd('slag',sp[0],sp[1],10);
+ const loops=refLoops(t),rp=L(WORKS.ref);loops.forEach((lp,i)=>{const p=L([WORKS.ref[0]+i*40,WORKS.ref[1]]);ctx.fillStyle=lp.busy?'#79d3a3':'#40584c';ctx.beginPath();ctx.arc(p[0],p[1],Math.max(2,9/sc),0,TAU);ctx.fill();if(lp.busy){ctx.globalCompositeOperation='lighter';glow(p[0],p[1],Math.max(8,30/sc),[121,211,163],.25);ctx.globalCompositeOperation='source-over'}});
+ if(sc<150)text(`Mond loops · ${loops.filter(l=>l.busy).length}/${loops.length} running`,rp[0]+14+(loops.length-1)*40/sc,rp[1]+4,'#79d3a3','left',12.5);pickAdd('ref',rp[0],rp[1],12)}
+function refLoops(t){const m={};for(let i=0;i<=ei(t);i++){const e=D.EV[i];if(e.loop){m[e.loop]=m[e.loop]||{id:e.loop,busy:false};if(e.kind==='refining')m[e.loop].busy=true;if(e.kind==='refined')m[e.loop].busy=false}}if(!m.R1)m.R1={id:'R1',busy:false};return Object.values(m).sort((a,b)=>a.id<b.id?-1:1)}
+
+// ---------- a spin furnace disc, shared by the plot and the camera ----------
+let spinA=0;
+function drawDisc(g,x,y,ppm,id,f,t){
+ const tot=f.slag_g+f.metal_g;g.save();g.translate(x,y);
+ // cradle: four arms and a ring
+ const arm=Math.max(7,(f.disc_r||5)*1.35)*ppm;g.strokeStyle='#3d4752';g.lineWidth=Math.max(1,.12*ppm);g.beginPath();for(let i=0;i<4;i++){const a=i*Math.PI/2+.4;g.moveTo(0,0);g.lineTo(Math.cos(a)*arm,Math.sin(a)*arm)}g.stroke();g.beginPath();g.arc(0,0,arm,0,TAU);g.stroke();
+ if(tot<=0){g.fillStyle='#262c33';g.beginPath();g.arc(0,0,Math.max(2,.35*ppm),0,TAU);g.fill();g.restore();return}
+ const vol=tot/1e3/RHO,rs=Math.cbrt(3*vol/(4*Math.PI));let rdisc=f.disc_r||Math.sqrt(vol/Math.PI);
+ const mo=tot?(f.molten[0]*f.slag_g+f.molten[1]*f.metal_g)/tot:0,col=heat(f.T);
+ g.rotate(spinA);
+ const formed=lastEv(t,e=>e.furnace===id&&e.kind==='disc_formed'),spun=lastEv(t,e=>e.furnace===id&&e.kind==='spun_up');
+ const separated=['stratify','skim','cool','harvest'].includes(f.stage);
+ if(f.T>700){g.globalCompositeOperation='lighter';glow(0,0,rdisc*ppm*2.4,col,.28,g);g.globalCompositeOperation='source-over'}
+ const fresh=formed&&!(spun&&formed.t<spun.t);if(!separated){
+  // a lumpy chunk slumping into a disc as it melts
+  let q=(parseInt(id.slice(1))*7919+Math.round((spun?spun.t:0)/10))%2147483646+1;const rq=()=>(q=q*16807%2147483647)/2147483647;const R=lerp(rs,rdisc,ease(mo))*ppm;
+  g.fillStyle=rgb(col);g.beginPath();for(let k=0;k<40;k++){const a=k/40*TAU,m=lerp(.78+.3*Math.abs(Math.sin(k*.45+rq()*.8)),1,ease(clamp(mo*1.15,0,1)));g.lineTo(Math.cos(a)*R*m,Math.sin(a)*R*m)}g.closePath();g.fill();
+  g.strokeStyle=rgb(heat(f.T+260),.55);g.lineWidth=Math.max(1,.05*ppm);for(let i=0;i<5;i++){g.beginPath();g.arc(0,0,R*(.25+i*.15),i,i+1.3);g.stroke()}
+ }else{
+  // metal at the rim, slag at the hub; scooping opens the hub, the saw takes the rim
+  if(fresh)rdisc=formed.disc_r;const hub=fresh?formed.hub_t*1e6:f.slag_g,rim=fresh?formed.rim_t*1e6:f.metal_g,rin=rdisc*Math.sqrt(hub/(hub+rim));
+  const hole=rin*Math.sqrt(clamp(1-f.slag_g/hub,0,1)),gone=clamp(1-f.metal_g/rim,0,1);
+  const sp=spanAt(id,t),p=sp&&sp.t1>sp.t0?clamp((t-sp.t0)/(sp.t1-sp.t0),0,1):1;
+  const solid=f.T<1700,metalC=solid?[Math.round(lerp(150,col[0],clamp((f.T-900)/800,0,1))),Math.round(lerp(160,col[1],clamp((f.T-900)/800,0,1))),Math.round(lerp(168,col[2],clamp((f.T-900)/800,0,1)))]:heat(f.T+120);
+  const segs=16,keep=Math.round(segs*(1-gone));if(f.stage==='stratify'){g.fillStyle=rgb(heat(f.T-80));g.beginPath();g.arc(0,0,rdisc*ppm,0,TAU);g.fill()}g.fillStyle=rgb(metalC,f.stage==='stratify'?.25+.75*p:1);
+  const gap=.025;if(f.stage!=='harvest'){g.beginPath();g.arc(0,0,rdisc*ppm,0,TAU);g.arc(0,0,rin*ppm,0,TAU,true);g.fill()}else for(let i=0;i<keep;i++){const a0=i/segs*TAU+gap,a1=(i+1)/segs*TAU-gap;g.beginPath();g.arc(0,0,rdisc*ppm,a0,a1);g.arc(0,0,rin*ppm,a1,a0,true);g.fill()}
+  const sep=f.stage==='stratify'?p:1;g.fillStyle=rgb(heat(f.T-120).map((v,j)=>Math.round(v*[1,.72,.55][j])),.6+.4*sep);g.beginPath();g.arc(0,0,rin*ppm,0,TAU);g.arc(0,0,hole*ppm,0,TAU,true);g.fill();
+  g.strokeStyle=`rgba(255,248,232,${.25+.4*sep})`;g.lineWidth=Math.max(1,.04*ppm);g.beginPath();g.arc(0,0,rin*ppm,0,TAU);g.stroke();
+  if(f.stage==='stratify'){g.strokeStyle='rgba(255,255,255,.35)';for(let i=0;i<6;i++){const r0=lerp(rin*.4,rdisc,((i/6+performance.now()/2400)%1));g.beginPath();g.arc(0,0,r0*ppm,i,i+.8);g.stroke()}}
+  if(hole>0){g.fillStyle='#0b0d10';g.beginPath();g.arc(0,0,hole*ppm,0,TAU);g.fill()}}
+ g.fillStyle='#2a3038';g.beginPath();g.arc(0,0,Math.max(1.5,.3*ppm),0,TAU);g.fill();g.restore()}
+
+function hud(t,sun){const sc=cam.scale;
+ let L=10**Math.floor(Math.log10(sc*130));for(const m of[5,2])if(L*m/sc<=170){L*=m;break}const px=L/sc,x0=16,y0=H-20;
+ ctx.strokeStyle='#dfe7ea';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x0,y0-5);ctx.lineTo(x0,y0);ctx.lineTo(x0+px,y0);ctx.lineTo(x0+px,y0-5);ctx.stroke();text(fmtL(L),x0+px+8,y0+4,'#dfe7ea');
+ if(!$('#inspect').hidden)return;
+ const cx=W-40,cy=56;ctx.strokeStyle='rgba(138,153,163,.5)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,20,0,TAU);ctx.stroke();ctx.strokeStyle='#ffe3a0';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+sun[0]*18,cy+sun[1]*18);ctx.stroke();text('sun',clamp(cx+sun[0]*30,cx-30,W-14),cy+sun[1]*30+4,'#ffe3a0','center',12);
+ text(cam.anchor?`riding ${cam.anchor} · giant below`:'giant-centred · fixed to the stars',x0,y0-14,'#8a99a3','left',12)}
+
+// ---------- camera ----------
+function setPreset(k){const m=Math.min(W,H)||600;cam.anim=null;
+ if(k==='system'){cam.anchor=null;cam.pan=[0,0];cam.scale=2.7e8/m}
+ else if(k==='field'){cam.anchor=D.sys.station.id;cam.pan=[0,0];cam.scale=7e7/m}
+ else if(k==='works'){cam.anchor=D.sys.station.id;cam.pan=[0,0];goWorld(rpos(D.sys.station.id,T),[0,6000],17000/m)}
+ else{cam.anchor=k;cam.pan=[0,0];cam.scale=1.6e7/m}
+ sel=k==='system'||k==='field'?sel:(k==='works'?sel:k);buildViews()}
+function goWorld(A,off,scale){const V=toView([A[0]+off[0],A[1]+off[1]],T);cam.pan=V;cam.scale=scale}
+function buildViews(){const v=[['system','Whole system'],['field','Near RING'],['works','RING works']].concat(D.ships.filter(id=>ship(id,T)).map(id=>[id,'Ride '+id]));
+ const cur=cam.anchor===null?'system':cam.anchor;const h=v.map(([k,l])=>`<button type="button" data-v="${esc(k)}" aria-pressed="${k===cur||(k==='field'&&cam.anchor===D.sys.station.id&&cam.scale>2e4)?'true':'false'}">${esc(l)}</button>`).join('');if(h!==$('#views').dataset.h){$('#views').innerHTML=h;$('#views').dataset.h=h}}
+$('#views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPreset(b.dataset.v)});
+function zoomAt(mx,my,f){const s2=clamp(cam.scale*f,.004,4e6),V=[cam.pan[0]+(mx-W/2)*cam.scale,cam.pan[1]-(my-H/2)*cam.scale];cam.pan=[V[0]-(mx-W/2)*s2,V[1]+(my-H/2)*s2];cam.scale=s2}
+plotEl.addEventListener('wheel',e=>{e.preventDefault();const r=plotEl.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(e.deltaY*.0015))},{passive:false});
+const ptr=new Map();let drag=null,moved=0,pinch=null;
+plotEl.addEventListener('pointerdown',e=>{if(e.target.closest('button,.inspect'))return;plotEl.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=0;drag=[e.clientX,e.clientY];if(ptr.size===2){const[a,b]=[...ptr.values()];pinch=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+plotEl.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,[e.clientX,e.clientY]);
+ if(ptr.size===2&&pinch){const[a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]),r=plotEl.getBoundingClientRect();zoomAt((a[0]+b[0])/2-r.left,(a[1]+b[1])/2-r.top,pinch/d);pinch=d;moved=99;return}
+ if(drag){const dx=e.clientX-drag[0],dy=e.clientY-drag[1];moved+=Math.abs(dx)+Math.abs(dy);cam.pan=[cam.pan[0]-dx*cam.scale,cam.pan[1]+dy*cam.scale];drag=[e.clientX,e.clientY]}});
+const up=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(!ptr.size){if(drag&&moved<5){const r=plotEl.getBoundingClientRect();pickAt(e.clientX-r.left,e.clientY-r.top)}drag=null}};
+plotEl.addEventListener('pointerup',up);plotEl.addEventListener('pointercancel',up);
+plotEl.addEventListener('dblclick',e=>{const r=plotEl.getBoundingClientRect(),p=nearest(e.clientX-r.left,e.clientY-r.top);if(!p)return;if(D.ships.includes(p.id))setPreset(p.id);else if(p.id===D.sys.station.id||D.fids.includes(p.id)||p.id.startsWith('dish-'))setPreset('works');else if(D.rail[p.id]){cam.anchor=p.id;cam.pan=[0,0];cam.scale=400}});
+function nearest(x,y){let best=null,bd=1e9;for(const p of PICK){const d=Math.hypot(p.x-x,p.y-y)-Math.max(0,p.r-8);if(d<16&&d<bd){bd=d;best=p}}return best}
+function pickAt(x,y){const p=nearest(x,y);sel=p?p.id:null;if(p&&D.fids.includes(p.id)){fsel=p.id;lastF=''}renderInspect(true)}
+plotEl.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='=')zoomAt(W/2,H/2,.7);if(e.key==='-')zoomAt(W/2,H/2,1.4)});
+
+// ---------- inspect card ----------
+const row=(k,v)=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`;
+let lastInsp='';
+function renderInspect(force){const el=$('#inspect');if(!sel){el.hidden=true;return}const t=T;let h='';
+ if(D.ships.includes(sel)){const st=ship(sel,t);if(!st){el.hidden=true;return}const s=st.s;let rel='';
+  if(s.to&&D.rail[s.to]){const v=rvel(s.to,t),TP=rpos(s.to,t);rel=row('Closing speed on '+s.to,`${t1(Math.hypot(st.v[0]-v[0],st.v[1]-v[1])/1e3)} km/s`)+row('Distance to '+s.to,fmtL(Math.hypot(TP[0]-st.p[0],TP[1]-st.p[1])))}
+  h=`<h3>${esc(sel)}</h3><p class="k">torch drone · ${s.at?'docked at '+esc(s.at):'bound for '+esc(s.to)+(s.phase?' · '+esc(s.phase):' · '+'manoeuvring')}</p><table class="drum">${s.at?'':rel}${row('Reaction mass (ice)',G(s.prop_g)+' g')}${row('Cargo',G(s.cargo_g)+' g')}${row('Thrust','4.2 MN, 2 000 km/s exhaust')}</table><p class="note">Speeds are differenced from 10-minute frames, so they lag a burn. Double-click to ride along.</p>`}
+ else if(D.rail[sel]&&D.rail[sel].kind==='rock'){const r=D.rail[sel].info,m=r.pool.slag+r.pool.fe+r.pool.ni,P=rpos(sel,t),RP=rpos(D.sys.station.id,t);
+  h=`<h3>${esc(sel)}</h3><p class="k">M-type moonlet on a circular rail</p><table class="drum">${row('Mass at the start',G(m)+' g')}${row('Metal fraction',Math.round(r.metal*1000)/10+' %')}${row('Nickel in the metal',Math.round(r.ni*1000)/10+' %')}${row('Nickel at the start',G(r.pool.ni)+' g')}${row('Orbit radius',fmtL(D.rail[sel].radius))}${row('Period',t1(TAU/D.rail[sel].n/3600)+' h')}${row('Range from RING',fmtL(Math.hypot(P[0]-RP[0],P[1]-RP[1])))}</table><p class="note">The stream gives each rock's pool at the start only; what has been cut since is in the teleprinter.</p>`}
+ else if(sel===D.sys.station.id){const f0=D.FR[fi(t)];h=`<h3>RING</h3><p class="k">the probe's station · ${f0.lit?'in sunlight':"in the giant's shadow"}</p><table class="drum">${row('Orbit radius',fmtL(D.rail[sel].radius))}${row('Period',t1(TAU/D.rail[sel].n/3600)+' h')}${row('Spin furnaces',f0.furnaces.length)}${row('Chunks in the yard',f0.yard)}</table><p class="note">Double-click to go down to the works.</p>`}
+ else if(sel==='GIANT'){const g=D.sys.giant;h=`<h3>The giant</h3><p class="k">seen from above its pole</p><table class="drum">${row('Radius',fmtL(g.radius))}${row('GM',g.GM.toExponential(4)+' m³/s²')}</table><p class="note">The dark band behind it is its shadow, the same cylinder the engine uses: anything inside is unlit, mirrors included.</p>`}
+ else if(D.fids.includes(sel)||sel.startsWith('dish-')){const id=sel.replace('dish-','');h=`<h3>${esc(id)} and its dish</h3><p class="k">vacuum spin furnace at RING</p><table class="drum">${row('Dish','4 km film, radius '+G(D.sys.furnace.mirror_r)+' m')}${row('Disc thickness',D.sys.furnace.disc_thick+' m')}</table><p class="note">Layout here is a guess: the stream does not place the works. The foundry camera follows this furnace.</p>`}
+ else if(sel==='yard'||sel==='slag'||sel==='ref'){const f0=D.FR[fi(t)];h=sel==='yard'?`<h3>Yard</h3><p class="k">${f0.yard} chunks waiting for a cradle</p><p class="note">The stream counts chunks here but not their mass.</p>`:sel==='slag'?`<h3>Slag heap</h3><p class="k">${G(f0.stock_g.slag)} g</p><p class="note">Hub slag scooped from the discs. Drawn as a ball at 3 t/m³ (a guess).</p>`:`<h3>Mond loops</h3><p class="k">carbonyl refining, 20 t batches</p><p class="note">Alloy in, nickel and iron out. A loop glows while a batch runs.</p>`}
+ else{el.hidden=true;return}
+ h+=`<div style="margin-top:8px;text-align:right"><button type="button" data-close>Close</button></div>`;
+ if(force||h!==lastInsp){el.innerHTML=h;lastInsp=h}el.hidden=false}
+$('#inspect').addEventListener('click',e=>{if(e.target.closest('[data-close]')){sel=null;renderInspect()}});
+
+// ---------- foundry camera ----------
+const sc=$('#sc'),sx=sc.getContext('2d');let SW=1,SH=1;
+const STAGE={idle:'Cradle empty, waiting for a chunk from the yard.',spin:'Chunk spun up. The dish is not on it yet.',heat:'Dish focused. The rock is melting.',stratify:'Molten and spinning: the metal sinks outward to the rim.',skim:'Hub slag scooped out while the disc is held at 1 650 K.',cool:'Dish turned away. The rim cools to 1 100 K for the saw.',harvest:'Hot saw cutting the nickel-iron rim free.'};
+let lastF='';
+function drawScope(){const t=T,f=furnaceAt(fsel,t);sx.setTransform(DPR,0,0,DPR,0,0);sx.fillStyle='#050607';sx.fillRect(0,0,SW,SH);
+ const f0=D.FR[fi(t)];
+ if(!f){sx.fillStyle='#55636c';sx.font='14px "IBM Plex Sans Condensed",sans-serif';sx.textAlign='center';sx.fillText(`${fsel} not built yet`,SW/2,SH/2);$('#osd').textContent='';$('#osd2').textContent='';return}
+ // the dish's light pours in from one side when it is on the disc
+ const beam=f.focus*(f0.lit?1:0);if(beam>0){const g=sx.createLinearGradient(0,0,SW*.7,0);g.addColorStop(0,`rgba(255,226,160,${.22*beam})`);g.addColorStop(1,'rgba(255,226,160,0)');sx.fillStyle=g;sx.fillRect(0,0,SW,SH)}
+ const ppm=Math.min(SW,SH)*.4/6.2;drawDisc(sx,SW/2,SH/2+6,ppm,fsel,f,t);
+ // camera graticule
+ sx.strokeStyle='rgba(138,153,163,.25)';sx.lineWidth=1;sx.beginPath();sx.moveTo(SW/2-10,SH/2+6);sx.lineTo(SW/2+10,SH/2+6);sx.moveTo(SW/2,SH/2-4);sx.lineTo(SW/2,SH/2+16);sx.stroke();
+ sx.strokeStyle='rgba(223,231,234,.6)';sx.beginPath();sx.moveTo(12,SH-14);sx.lineTo(12+ppm,SH-14);sx.stroke();sx.fillStyle='#c9d2d6';sx.font='12px "IBM Plex Mono",monospace';sx.textAlign='left';sx.fillText('1 m',16+ppm,SH-10);
+ $('#osd').textContent=`CAM ${fsel}  T+${fmtT(t)}  ${f0.lit?'SUN':'SHADOW'}`;$('#osd2').textContent=`${Math.round(f.T)} K${beam>0?'  · dish on '+Math.round(f.focus*100)+'%':''}`;
+ const sp=spanAt(fsel,t),p=sp&&sp.t1>sp.t0?clamp((t-sp.t0)/(sp.t1-sp.t0),0,1):0,spun=lastEv(t,e=>e.furnace===fsel&&e.kind==='spun_up');
+ const key=[fsel,f.stage,Math.round(f.T),Math.round(f.slag_g/1e4),Math.round(f.metal_g/1e4),Math.round(p*100),f0.lit].join();
+ $('#stageBar').style.width=Math.round(p*100)+'%';
+ if(key===lastF)return;lastF=key;
+ $('#stage').innerHTML=`<b>${esc(f.stage)}</b> · ${esc(STAGE[f.stage]||'')}${sp?` <span style="white-space:nowrap">${Math.round((t-sp.t0)/60)} of ${Math.round((sp.t1-sp.t0)/60)} min</span>`:''}${!f0.lit&&['heat','stratify','spin'].includes(f.stage)?' RING is in shadow, so nothing reaches the dish.':''}`;
+ $('#fread').innerHTML=row('Temperature',`${Math.round(f.T)} K`)+row('Molten, slag / metal',`${Math.round(f.molten[0]*100)} % / ${Math.round(f.molten[1]*100)} %`)+row('Hub slag',G(f.slag_g)+' g')+row('Rim metal',G(f.metal_g)+' g')+row('Disc radius',f.disc_r?`${f.disc_r.toFixed(2)} m`:'not yet')+row('Spin',spun&&f.stage!=='idle'?`${spun.rpm.toFixed(1)} rpm, 1 g at the rim`:'stopped');
+ $('#scopeWhere').textContent='looking down the axle; spin slowed for the eye'}
+function buildFtabs(){const t=T,have=D.FR[fi(t)].furnaces.map(f=>f.id),all=D.fids;const h=all.map(id=>`<button type="button" data-f="${esc(id)}" aria-pressed="${id===fsel}"${have.includes(id)?'':' disabled title="not built yet"'}>${esc(id)}</button>`).join('');if(h!==$('#ftabs').dataset.h){$('#ftabs').innerHTML=h;$('#ftabs').dataset.h=h}}
+$('#ftabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){fsel=b.dataset.f;lastF=''}});
+
+// ---------- ledger ----------
+let lastLed='',prevVals={};
+function renderLedger(){const f=D.FR[fi(T)],st=f.stock_g;
+ const cargo=f.ships.reduce((a,s)=>a+s.cargo_g,0),prop=f.ships.reduce((a,s)=>a+s.prop_g,0),furn=f.furnaces.reduce((a,x)=>a+x.slag_g+x.metal_g,0),built=f.built_g.ni+f.built_g.fe;
+ const rows=[['Refined nickel',st.ni,'ni'],['Refined iron',st.fe],['Alloy waiting for the Mond loops',st.alloy_ni+st.alloy_fe],['Slag heap',st.slag],['In the spin furnaces',furn],['Chunks aboard drones',cargo],['Ice in drone tanks',prop],['Ice at RING',st.ice],['Cast into new plant',built]];
+ const known=rows.reduce((a,r)=>a+r[1],0),rest=f.mass_g-known;
+ const ok=D.FR.slice(0,fi(T)+1).every(x=>x.mass_g===D.FR[0].mass_g&&x.ni_g===D.FR[0].ni_g);
+ const key=rows.map(r=>r[1]).join()+ok;if(key===lastLed)return;lastLed=key;
+ $('#ledger').innerHTML=rows.map(([k,v,c])=>`<tr><td>${esc(k)}</td><td class="${c||''}${prevVals[k]!==undefined&&prevVals[k]!==v?' chg':''}">${G(v)}</td></tr>`).join('')+
+  `<tr><td>Elsewhere: rock in place, yard, exhaust</td><td>${G(rest)}</td></tr><tr class="sum"><td>All matter in play</td><td>${G(f.mass_g)}</td></tr>`;
+ prevVals=Object.fromEntries(rows.map(r=>[r[0],r[1]]));
+ const goal=300e6,k=clamp(st.ni/goal,0,1);$('#goal i').style.width=(k*100)+'%';$('#goal span').textContent=`${t1(st.ni/1e6)} of 300 t refined nickel banked`;
+ $('#seal2').innerHTML=ok?`<span class="ok">Same nickel:</span> ${G(f.ni_g)} g of nickel in play, unchanged in every frame so far. The total mass has not moved by a gram either.`:`<span style="color:var(--warn)">The totals moved.</span> A frame's mass or nickel differs from the first frame.`}
+
+// ---------- dispatches ----------
+function curDispatch(t){let r=null;for(const x of D.replies)if(x.rouse*ROUSE_S<=t)r=x;return r}
+let lastD='';
+function renderDispatch(){const tabs=D.replies.map(r=>`<button type="button" data-d="${r.rouse}" aria-pressed="${(dsel??curDispatch(T)?.rouse)===r.rouse}"${r.rouse*ROUSE_S>T?' disabled':''}>Day ${r.rouse+1}</button>`).join('');
+ if(tabs!==$('#dtabs').dataset.h){$('#dtabs').innerHTML=tabs;$('#dtabs').dataset.h=tabs}
+ $('#dcount').textContent=D.tape?`${D.replies.length} replies on the tape · seat ${Object.entries(D.tape.seats).map(([k,v])=>k+' is '+(v==='mind'?'a mind':'the '+v+' seat')).join(', ')}`:'';
+ const r=dsel!=null?D.replies.find(x=>x.rouse===dsel):curDispatch(T);const key=(r?r.rouse:'-')+'|'+!!D.tape+'|'+$('#disp').dataset.raw;if(key===lastD)return;lastD=key;
+ if(!D.tape){$('#disp').innerHTML='<p class="note" style="margin:0">No tape loaded with this stream, and the stream itself carries no replies. Load the tape (.json) beside it to read the seat\'s orders.</p>';return}
+ if(!r){$('#disp').innerHTML='<p class="note" style="margin:0">The first reply arrives at T+000:00.</p>';return}
+ const o=r.orders,sum=D.tape.summaries&&r.rouse>0?D.tape.summaries[r.rouse-1]:null;
+ const tasks=Object.entries(o.tasks||{}).map(([d,x])=>`<li>${esc(d)} → ${esc(x.do)}${x.rock?' '+esc(x.rock):''}${Object.entries(x).filter(([k])=>!['do','rock'].includes(k)).map(([k,v])=>` ${esc(k)}=${esc(v)}`).join('')}</li>`).join('');
+ const builds=(o.builds||[]).map(b=>`<li>build → ${esc(b)}</li>`).join('');
+ $('#disp').innerHTML=`<div class="head"><span>Day ${r.rouse+1} · received T+${fmtT(r.rouse*ROUSE_S)} · seat ${esc(r.seat)}</span>${sum?`<span title="state hash the seat was answering">state ${esc(sum.hash)}</span>`:'<span>opening state</span>'}</div>
+  ${o.register?`<div class="reg">${esc(o.register)}</div>`:''}<ul>${tasks}${builds}${o.furnace?`<li>furnace → ${esc(JSON.stringify(o.furnace))}</li>`:''}</ul>
+  ${(o.log||[]).map(l=>`<p class="choff">log ${esc(l)}</p>`).join('')}${o.note?`<p class="choff">note ${esc(o.note)}</p>`:''}${o.feedback?`<p class="choff" style="color:var(--hot)">feedback ${esc(o.feedback)}</p>`:''}
+  <div style="margin-top:8px"><button type="button" data-raw>${$('#disp').dataset.raw==='1'?'Hide':'Show'} the reply as sent</button></div>${$('#disp').dataset.raw==='1'?`<pre>${esc(r.raw)}</pre>`:''}`}
+$('#dtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=+b.dataset.d;dsel=null;T=r*ROUSE_S+1;lastD=''});
+$('#disp').addEventListener('click',e=>{if(e.target.closest('[data-raw]')){$('#disp').dataset.raw=$('#disp').dataset.raw==='1'?'0':'1';lastD=''}});
+function subtitle(){const r=curDispatch(T),el=$('#subt');if(!r||T-r.rouse*ROUSE_S>6*3600){el.hidden=true;return}const s=[r.orders.register,...(r.orders.log||[])].filter(Boolean).join('\n');if(el.textContent!==s)el.textContent=s;el.hidden=!s}
+
+// ---------- teleprinter ----------
+const km=x=>G(x)+' km',tt=x=>t1(x)+' t';
+const SAY={depart:e=>`${e.ship} departs ${e.frm} for ${e.to} · ${tt(e.prop_t)} ice aboard${e.cargo_t?' · '+tt(e.cargo_t)+' cargo':''}`,
+ burn:e=>`${e.ship} torch lit for ${e.to} · ${km(e.d_km)} to go`,turnover:e=>`${e.ship} turns over at ${e.v_kms.toFixed(2)} km/s · ${km(e.d_km)} to go`,
+ coast:e=>`${e.ship} torch out, closing ${e.to} at ${e.v_kms.toFixed(2)} km/s`,arrive:e=>`${e.ship} docks at ${e.at} after ${e.hours.toFixed(2)} h · ${tt(e.prop_t)} ice left`,
+ cutting:e=>`${e.ship} starts cutting a ${tt(e.chunk_t)} chunk from ${e.rock}`,chunk_cut:e=>`${e.ship} cuts ${e.chunk} free of ${e.rock}: ${tt(e.t_)}, ${tt(e.ni_t)} of it nickel`,
+ chunk_delivered:e=>`${e.ship} sets ${e.chunk} down in the yard`,chunk_loaded:e=>`${e.furnace} takes ${e.chunk} into its cradle`,
+ spun_up:e=>`${e.furnace} spins ${e.chunk} to ${e.rpm.toFixed(1)} rpm · disc will be ${e.disc_r.toFixed(2)} m`,
+ dusk:e=>`${e.at} passes into the giant's shadow`,dawn:e=>`sunrise at ${e.at}`,melted:e=>`${e.furnace} ${e.chunk} fully molten at ${Math.round(e.T)} K`,
+ disc_formed:e=>`${e.furnace} disc formed: rim ${tt(e.rim_t)} metal, hub ${tt(e.hub_t)} slag`,slag_scooped:e=>`${e.furnace} hub scooped: ${tt(e.slag_t)} slag to the heap`,
+ refining:e=>`${e.loop} takes ${tt(e.alloy_t)} of alloy`,refined:e=>`${e.loop} yields ${tt(e.ni_t)} nickel, ${tt(e.fe_t)} iron`,
+ nickel_harvested:e=>`${e.furnace} rim cut free: ${tt(e.ni_t)} nickel in ${tt(e.fe_t)} iron · cycle ${e.cycle_h.toFixed(1)} h`,
+ casting:e=>`foundry pours a ${e.item}: ${tt(e.ni_t)} nickel, ${tt(e.fe_t)} iron`,cast:e=>`${e.item} casting cool`,
+ assembled:e=>e.ship?`${e.ship} rolls out of the yard, a new drone`:e.loop?`${e.loop}, a new Mond loop, comes online`:e.furnace?`${e.furnace} and its ${e.mirror_km} km dish come online`:`${e.item} assembled`,
+ target_reached:e=>`${tt(e.ni_t)} of refined nickel banked. The race is won.`};
+let lastTTY=-2;
+function renderTTY(){const i=ei(T);if(i===lastTTY)return;lastTTY=i;const from=Math.max(0,i-60),el=$('#tty');
+ el.innerHTML=D.EV.slice(from,i+1).map(e=>{if(rawTTY)return`<div>${esc(JSON.stringify(e))}</div>`;const f=SAY[e.kind],s=f?f(e):`${e.kind} ${JSON.stringify(e)}`;const mv=e.moves?' · '+e.moves.map(m=>`${m[0]}→${m[1]} ${G(m[2])} g`).join(', '):'';return`<div class="k-${esc(e.kind)}"><i>T+${fmtT(e.t)}</i> ${esc(s)}<i>${esc(mv)}</i></div>`}).join('');el.scrollTop=el.scrollHeight}
+$('#raw').addEventListener('click',()=>{rawTTY=!rawTTY;$('#raw').setAttribute('aria-pressed',rawTTY);lastTTY=-2});
+
+// ---------- header, seal, strip ----------
+function renderHeader(){const s=D.sys,e=D.END;$('#sub').textContent=`seed ${s.seed} · ${s.mode} to 300 t of refined nickel · rules ${s.rules}${e&&e.over?` · ${e.over.by==='target'?'target reached':'ended ('+esc(e.over.by)+')'} at T+${fmtT(e.over.t)}`:''}`;
+ const seal=$('#seal'),v=e&&e.verified,chain=D.tape&&D.tape.summaries?D.tape.summaries.map(x=>x.hash.slice(0,4)).join('›'):'';
+ seal.className='seal'+(v?'':' bad');seal.innerHTML=`<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.5" fill="none" stroke="${v?'#79d3a3':'#ff8a6b'}" stroke-width="1.5"/>${v?'<path d="M6.5 11.5l3 3 6-7" fill="none" stroke="#79d3a3" stroke-width="2"/>':'<path d="M7 7l8 8M15 7l-8 8" stroke="#ff8a6b" stroke-width="2"/>'}</svg><span title="checked by the sn5 replay that cut this stream"><b>${v?'Tape verified':'Not verified'}</b>${chain?` · day hashes ${esc(chain)}`:''}${D.tape?` · final ${esc(D.tape.hash.slice(0,8))}`:''}</span>`}
+const strip=$('#strip'),stx=strip.getContext('2d');
+function buildStrip(){const r=strip.getBoundingClientRect(),w=r.width||600,h=22;strip.width=w*DPR;strip.height=h*DPR;stx.setTransform(DPR,0,0,DPR,0,0);stx.clearRect(0,0,w,h);const X=t=>t/D.tmax*w;
+ for(const l of D.lit){stx.fillStyle=l.lit?'rgba(255,227,160,.10)':'rgba(0,0,0,.55)';stx.fillRect(X(l.t0),0,X(l.t1)-X(l.t0),h)}
+ for(const e of D.EV){const x=X(e.t);if(e.kind==='burn'){stx.fillStyle='rgba(195,182,255,.7)';stx.fillRect(x,14,1,6)}else if(e.kind==='disc_formed'){stx.fillStyle='#ffb15c';stx.fillRect(x-1,8,2,6)}else if(e.kind==='refined'){stx.fillStyle='rgba(121,211,163,.6)';stx.fillRect(x,2,1,5)}else if(e.kind==='assembled'){stx.fillStyle='#fff';stx.fillRect(x-1,0,2,22)}else if(e.kind==='target_reached'){stx.fillStyle='#79d3a3';stx.fillRect(x-2,0,4,22)}}
+ for(const r2 of D.replies){const x=X(r2.rouse*ROUSE_S);stx.fillStyle='#c3b6ff';stx.beginPath();stx.moveTo(x,0);stx.lineTo(x+5,0);stx.lineTo(x,6);stx.fill()}}
+function renderClock(){const f0=D.FR[fi(T)];$('#clock').innerHTML=`T+${fmtT(T)}<small>day ${Math.floor(T/ROUSE_S)+1} · RING ${f0.lit?'in sunlight':'in shadow'}</small>`;$('#scrub').value=T;$('#play').textContent=playing?'❚❚':'▶';$('#play').setAttribute('aria-label',playing?'Pause':'Play')}
+
+// ---------- controls and loop ----------
+$('#play').addEventListener('click',()=>{if(T>=D.tmax)T=0;playing=!playing});
+$('#warp').addEventListener('change',e=>warp=+e.target.value);
+$('#scrub').addEventListener('input',e=>{T=+e.target.value;dsel=null});
+$('#prevD').addEventListener('click',()=>{const r=[...D.replies].reverse().find(x=>x.rouse*ROUSE_S<T-60);T=r?r.rouse*ROUSE_S+1:0});
+$('#nextD').addEventListener('click',()=>{const r=D.replies.find(x=>x.rouse*ROUSE_S>T+1);if(r)T=r.rouse*ROUSE_S+1});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;if(e.code==='Space'){e.preventDefault();$('#play').click()}if(e.key==='ArrowRight')T=Math.min(D.tmax,T+600);if(e.key==='ArrowLeft')T=Math.max(0,T-600)});
+$('#pick').addEventListener('change',e=>loadBundled(e.target.value).catch(err=>$('#sub').textContent='could not load: '+err.message));
+$('#loadBtn').addEventListener('click',()=>$('#file').click());
+async function loadFiles(files){let s=null,t=null,name='';for(const f of files){const txt=await f.text();if(f.name.endsWith('.jsonl')){s=txt;name=f.name}else{try{const j=JSON.parse(txt);if(j.replies)t=j}catch(_){}}}
+ if(!s){$('#sub').textContent='That was not a stream. Pick the .jsonl that sn5 stream printed.';return}try{start(ingest(s,t,name))}catch(err){$('#sub').textContent='Could not read it: '+err.message}}
+$('#file').addEventListener('change',e=>loadFiles([...e.target.files]));
+let dragN=0;document.addEventListener('dragenter',e=>{e.preventDefault();dragN++;$('#drop').hidden=false});document.addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;$('#drop').hidden=true}});document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();dragN=0;$('#drop').hidden=true;loadFiles([...e.dataTransfer.files])});
+function resize(){const r=plotEl.getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;const q=sc.getBoundingClientRect();SW=q.width;SH=q.height;sc.width=SW*DPR;sc.height=SH*DPR;if(D)buildStrip()}
+const ro=new ResizeObserver(()=>{resize();lastF=''});ro.observe(plotEl);ro.observe(sc);ro.observe(strip);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let last=performance.now(),tick=0;
+function paint(force){draw();drawScope();if(force||tick%6===0){renderLedger();renderTTY();renderDispatch();buildFtabs();renderClock();subtitle();renderInspect();if(tick%60===0)buildViews()}}
+function loop(now){const dt=Math.min(.1,(now-last)/1e3);last=now;tick++;
+ if(D){if(playing){T=Math.min(D.tmax,T+dt*warp);if(T>=D.tmax)playing=false}
+  const f=D.FR[fi(T)],spinning=f.furnaces.some(x=>x.id===fsel&&x.stage!=='idle');if(spinning&&!reduce)spinA+=dt*.9;
+  paint(false)}
+ requestAnimationFrame(loop)}
+(async()=>{try{const idx=await fetch('data/index.json').then(r=>r.json());$('#pick').innerHTML=idx.slice().reverse().map(x=>`<option value="${esc(x.id)}">Seed ${esc(x.seed)} · seat P is ${Object.values(x.seats)[0]==='mind'?'a mind':'the rule seat'}</option>`).join('');await loadBundled($('#pick').value);T=0}catch(err){$('#sub').textContent='Could not load the bundled streams ('+err.message+'). Load one with the button.'}requestAnimationFrame(loop)})();
+}
+</script>
