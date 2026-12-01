@@ -56,6 +56,7 @@ This doc has two layers. **Ambi's calls** are fiction-level choices: what ants *
 
 {branch:FOG|signatures, not sensor radii}
 → Every body emits each step: plume power when it is thrusting (torch or spitter), plus thermal from its mass and temperature. Furnaces and the skimmer are emitters too. A furnace at 1,800 K under a 4 km mirror is a lighthouse.
+→ ⚑ Honest caveat: against a black sky there is no stealth in space, and a good IR telescope sees a warm hull across the system. Inside a sunlit ring the limit is clutter (glinting ice, warm dust), so floors are clutter floors. `signals.py` puts the station telescope at about 15 Mm on a cold 200 m² hull, a drone at about 1.5 Mm, and any torch burn at field-wide range.
 → **Probe senses:** a station telescope and drone sensors, passive. A contact needs flux above a threshold ⚑. Range comes from flux, so it is uncertain unless two sensors triangulate. The report shows contacts as `&contact|C3|bearing 212°|range 18–30 Mm|last h41|`, with no identities.
 → **Hive senses:** touch (anything at a site where it has ants), ring heat (any torch plume crossing its sites, with a rough bearing), and death-feel (where its grams stop being alive).
 → **Info-flow rule:** a report is a function of what that seat sensed, never of world state directly. This is testable. A Hypothesis property can assert that the probe's report never names a hive site it has not detected, and vice versa.
@@ -77,6 +78,11 @@ This doc has two layers. **Ambi's calls** are fiction-level choices: what ants *
 {branch_end:EVIDENCE}
 
 →merge{GIVEN,HIVE,FOG,LEDGER,TAPES,EVIDENCE}
+
+## Groundwork already built (no rules change)
+
+- Rules versioning: `KNOWN_RULES`, `World(rules=...)`, `world.since("5.1")`, and `Match.replay` builds each tape under its own rules. A new ruleset gets appended, never swapped in.
+- `signals.py`: plume and thermal emission, flux, clutter-floor detection, range bands from an assumed power class, and max range. These are pure IEEE-exact functions with property tests, and the 5.0 engine does not call them.
 
 ## Build order
 

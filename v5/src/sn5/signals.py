@@ -1,0 +1,59 @@
+"""Signatures: what a body gives away, and what a sensor can make of it.
+
+Slice 2 groundwork. Nothing in the 5.0 engine calls this; the 5.1 fog will.
+Pure functions of numbers, IEEE-exact ops only (+ - * / sqrt), so a report
+built from them replays bit for bit.
+
+The idea (docs/v5-slice2-hive.md, branch FOG): no sensor radii. Every body
+radiates; a sensor sees what arrives above its floor; range is inferred from
+flux and an assumed power class, so it comes as a band unless two sensors
+triangulate. A 4.2 TW torch is seen field-wide because it is 4.2 TW.
+"""
+
+from math import sqrt
+
+from . import cfg
+from .detmath import PI
+
+# GUESS: share of jet power that escapes as light the far field can see
+# (bremsstrahlung, hot plume edges). Even 1e-3 of 4.2 TW is a 4 GW beacon.
+PLUME_LIGHT = 1e-3
+# GUESS: detection floors in W/m^2. Against a black sky a good IR telescope
+# sees a warm hull across the system ("no stealth in space"). Inside a sunlit
+# ring the floor is set by clutter (glinting ice, warm dust), not by the
+# instrument, so these are clutter floors: the station telescope sees a cold
+# hull to ~15 Mm, a drone to ~1.5 Mm, an ant by touch and heat.
+FLOOR = {"telescope": 1e-12, "drone": 1e-10, "ant": 1e-8}
+
+
+def plume_w(thrust_n, ve):
+    """Light from a drive: a fraction of jet power F*ve/2."""
+    return PLUME_LIGHT * 0.5 * thrust_n * ve
+
+
+def thermal_w(area_m2, temp_k, emissivity=cfg.EMISSIVITY):
+    t2 = temp_k * temp_k
+    return emissivity * cfg.SIGMA * area_m2 * t2 * t2
+
+
+def flux(power_w, d_m):
+    """Isotropic flux at distance d (floored at 1 m so contact is finite)."""
+    if d_m < 1.0:
+        d_m = 1.0
+    return power_w / (4.0 * PI * d_m * d_m)
+
+
+def detects(sensor, power_w, d_m):
+    return flux(power_w, d_m) >= FLOOR[sensor]
+
+
+def range_band(seen_flux, p_lo, p_hi):
+    """A single sensor knows flux, not power. Given the power class it assumes
+    (p_lo..p_hi W), the range is a band: d = sqrt(P / (4 pi F))."""
+    k = 4.0 * PI * seen_flux
+    return sqrt(p_lo / k), sqrt(p_hi / k)
+
+
+def max_range(sensor, power_w):
+    """How far `sensor` sees a source of `power_w` (for viewers and legends)."""
+    return sqrt(power_w / (4.0 * PI * FLOOR[sensor]))

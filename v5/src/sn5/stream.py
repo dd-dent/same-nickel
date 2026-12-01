@@ -27,7 +27,7 @@ rules bump.
 
 import copy
 
-from . import RULES, cfg, flight
+from . import cfg, flight
 from .dialect import report
 from .match import Match
 from .world import World
@@ -58,7 +58,7 @@ FOCAL_M = 3_000.0
 
 def system_header(world):
     return {
-        "type": "system", "rules": RULES, "seed": world.seed, "mode": world.mode,
+        "type": "system", "rules": world.rules, "seed": world.seed, "mode": world.mode,
         "units": {"length": "m", "time": "s", "mass": "g (integers; *_t fields are tonnes for reading)"},
         "giant": {"GM": cfg.GM, "radius": cfg.R_GIANT}, "sun_dir": [1.0, 0.0],
         "shadow": {"kind": "cylinder", "axis": [-1.0, 0.0], "radius": cfg.R_GIANT},
@@ -194,6 +194,6 @@ def stream(tape, every_s=600.0, ledger_s=3600.0):
     note_stages(m.world)
     if not out or out[-1].get("type") != "frame" or out[-1]["t"] != m.world.t:
         out.append(frame(m.world, since))  # closing frame: the win state, not up to every_s stale
-    out.insert(0, system_header(World(tape["seed"], tape["mode"])))
+    out.insert(0, system_header(World(tape["seed"], tape["mode"], tape["rules"])))
     out.append({"type": "end", "verified": not problems, "problems": problems, **m.status()})
     return out
