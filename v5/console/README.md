@@ -4,7 +4,7 @@
 
 The spectator page for v5. It is the works console of the ring station: an orbital plot, a foundry camera on each spin furnace, a ledger to the gram, a teleprinter of engine events, and a tray of the seat's dispatches. Everything it draws comes from `sn5 stream` output plus the tape (for the replies). It blends the three spectator prototypes: the observatory's true-scale zoom and furnace, the tape theater's scrub, dispatch subtitles and hash badge, and the foundry ledger's gram accounting.
 
-Published as a private artifact: https://claude.ai/artifact/3PR5FsF3oNJfamxuzWF9rU (same files as this folder).
+Published as a private artifact: https://claude.ai/artifact/3PR5FsF3oNJfamxuzWF9rU, republished from this folder with each commit that changes the page or `data/`.
 
 ## Run it
 

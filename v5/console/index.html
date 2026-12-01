@@ -291,7 +291,8 @@ function draw(){
   ctx.strokeStyle='rgba(195,182,255,.28)';ctx.lineWidth=1;ctx.beginPath();if(sc>800)for(let k=0;k<=36;k++){const tk=t-k*300;if(tk<0)break;const o=ship(id,tk);if(!o)break;const q=W2S(o.p,tk);k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])}ctx.stroke();
   const flying=!s.at&&s.to&&D.rail[s.to];
   const pl0=flying?planFor(id,t):null;
-  if(pl0){// the guidance's own dry run: the path ahead, the flip, the arrival
+  if(pl0){// the guidance's own dry run: the path ahead, the flip, the arrival. Each point is placed with the anchor
+   // at that point's time, as the trails are, so in a riding view the curve is the trip as seen from the moving anchor
    ctx.setLineDash([2,5]);ctx.strokeStyle='rgba(195,182,255,.5)';ctx.beginPath();let first=true,flipP=null,endP=null;for(const q of pl0.path){if(q[0]<t-60)continue;const P=W2S([q[1],q[2]],q[0]);first?ctx.moveTo(P[0],P[1]):ctx.lineTo(P[0],P[1]);first=false;if(!flipP&&q[0]>=pl0.t_flip)flipP=P;endP=P}ctx.stroke();ctx.setLineDash([]);
    if(flipP&&pl0.t_flip>t){ctx.strokeStyle='#c3b6ff';ctx.strokeRect(flipP[0]-3.5,flipP[1]-3.5,7,7)}
    if(endP){ctx.strokeStyle='rgba(195,182,255,.7)';ctx.beginPath();ctx.arc(endP[0],endP[1],5,0,TAU);ctx.stroke();if(sc>800)text(`ETA T+${fmtT(pl0.t_arrive)}`,endP[0]+8,endP[1]+14,'#a99fe0','left',11.5)}}
@@ -327,9 +328,9 @@ function drawWorks(t,RP,f0){const sc=cam.scale;if(sc>2e3){const hot=f0.furnaces.
  if(sc<150)text(`yard · ${n} chunk${n===1?'':'s'}`,yd[0]+14,yd[1]+4,'#b9ab92','left',12.5);pickAdd('yard',yd[0],yd[1],12);
  const sl=f0.stock_g.slag,sp=L(wk.slag_heap),srad=Math.cbrt(3*sl/1e3/3000/(4*Math.PI));ctx.fillStyle='#8a4b2a';ctx.beginPath();ctx.arc(sp[0],sp[1],Math.max(1.5,srad/sc),0,TAU);ctx.fill();if(sc<150)text(`slag heap · ${t1(sl/1e6)} t`,sp[0]-12,sp[1]-10,'#c98a5e','right',12.5);pickAdd('slag',sp[0],sp[1],10);
  const loops=refLoops(t),rp=L(nth('R1',wk.refinery));loops.forEach((lp,i)=>{const p=L(nth(lp.id,wk.refinery));ctx.fillStyle=lp.busy?'#79d3a3':'#40584c';ctx.beginPath();ctx.arc(p[0],p[1],Math.max(2,9/sc),0,TAU);ctx.fill();if(lp.busy){ctx.globalCompositeOperation='lighter';glow(p[0],p[1],Math.max(8,30/sc),[121,211,163],.25);ctx.globalCompositeOperation='source-over'}});
- if(sc<150)loops.forEach(lp=>{const p=L(nth(lp.id,wk.refinery));text(`${lp.id}${lp.busy?' · refining'+(lp.left_s?' · '+Math.round(lp.left_s/60)+' min left':''):' · idle'}`,p[0]+14,p[1]+4,'#79d3a3','left',12.5);pickAdd('ref',p[0],p[1],12)});
+ loops.forEach(lp=>{const p=L(nth(lp.id,wk.refinery));pickAdd('ref',p[0],p[1],12)});if(sc<150){const busy=loops.filter(l=>l.busy).length;text(`Mond loops · ${busy} of ${loops.length} refining`,rp[0]+14,rp[1]+4,'#79d3a3','left',12.5)}
  if(wk.skimmer){const k=L(wk.skimmer);ctx.strokeStyle='#9fb6c4';ctx.lineWidth=1;ctx.beginPath();ctx.arc(k[0],k[1],Math.max(3,40/sc),0,TAU);ctx.stroke();if(sc<150)text(`ice skimmer · ${t1(f0.stock_g.ice/1e6)} t at RING`,k[0]+12,k[1]+4,'#9fb6c4','left',12.5)}
- const bq=f0.builds||[];if(bq.length&&sc<150){const d=L(wk.dock);text(`foundry · ${bq.map(b=>`${b.kind} ${b.stage}${b.left?' '+t1(b.left/3600)+' h':''}`).join(' · ')}`,d[0]+14,d[1]+22,'#ffb15c','left',12.5)}}
+ const bq=f0.builds||[];if(bq.length&&sc<150){const d=L(wk.dock);text(`foundry · ${bq.map(b=>`${b.kind} ${b.stage}${b.left?' '+t1(b.left/3600)+' h':''}`).join(' · ')}`,d[0]+14,d[1]-14,'#ffb15c','left',12.5)}}
 function refLoops(t){const fr=D.FR[fi(t)];if(fr.refineries)return fr.refineries.map(r=>({id:String(r.id),busy:!!r.busy,left_s:+r.left_s||0})).sort((a,b)=>a.id<b.id?-1:1);const m={};for(let i=0;i<=ei(t);i++){const e=D.EV[i];if(e.loop){m[e.loop]=m[e.loop]||{id:e.loop,busy:false};if(e.kind==='refining')m[e.loop].busy=true;if(e.kind==='refined')m[e.loop].busy=false}}if(!m.R1)m.R1={id:'R1',busy:false};return Object.values(m).sort((a,b)=>a.id<b.id?-1:1)}
 
 // ---------- a spin furnace disc, shared by the plot and the camera ----------
