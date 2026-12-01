@@ -29,10 +29,14 @@ def rules_reply(world, seat="P"):
         if s.task["do"] == "haul" and rock in live:
             continue
         if best:
-            lines.append(f"{sid} → haul {best[i % min(3, len(best))]}")
+            pick = best[i % min(3, len(best))]
+            spare = [r for r in best[:4] if r != pick][:1] if world.since("5.3") else []
+            lines.append(f"{sid} → haul {pick}" + "".join(f" then {r}" for r in spare))
     st = world.stock
     queued = [b["kind"] for b in world.builds]
-    if not queued:
+    if world.since("5.3"):
+        lines.extend(_builds_53(world, best))
+    elif not queued:
         alloy = st["alloy_fe"] + st["alloy_ni"]
         if alloy > 400 * G_PER_T and len(world.refineries) < 4:
             lines.append("build → refinery")
@@ -42,3 +46,27 @@ def rules_reply(world, seat="P"):
             lines.append("build → drone")
     lines.append(f"log → &status:rules|Ni {st['ni'] / G_PER_T:.0f} t|drones {len(world.ships)}|")
     return "\n".join(lines)
+
+
+def _builds_53(world, best):
+    """5.3: keep every slot busy, and try each new machine once a works can pay."""
+    if len(world.builds) >= world.slots:
+        return []
+    st = world.stock
+    alloy = st["alloy_fe"] + st["alloy_ni"]
+    f1 = world.furnaces[0]
+    kinds = [b["kind"] for b in world.builds]
+    coupled = sum(1 for c in world.coupled if c["furnace"] == f1.id) + kinds.count("coupled")
+    if alloy > 400 * G_PER_T and "coupled" not in kinds and coupled < cfg.COUPLED_MAX:
+        return ["build → coupled F1"]
+    if alloy > 400 * G_PER_T and len(world.refineries) < 3 and "refinery" not in kinds:
+        return ["build → refinery"]
+    if st["ni"] > 150 * G_PER_T and world.slots + kinds.count("slot") < 2:
+        return ["build → slot"]
+    if f1.scoops + kinds.count("scoop") < 2 and st["fe"] > 60 * G_PER_T:
+        return ["build → scoop F1"]
+    if len(world.yard) >= 3 and len(world.furnaces) + kinds.count("furnace") < 3:
+        return ["build → furnace"]
+    if len(world.ships) + kinds.count("drone") < 6 and best:
+        return [f"build → drone haul {best[0]}"]
+    return []

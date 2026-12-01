@@ -18,6 +18,8 @@ from .mass import take, tonnes
 
 IDLE, SPIN, HEAT, STRATIFY, SKIM, COOL, HARVEST = (
     "idle", "spin", "heat", "stratify", "skim", "cool", "harvest")
+# 5.3's enthalpy books: in, out, and the three lines that were never booked before
+HEAT_BOOKS = ("mirror", "radiated", "skimmed", "rim", "reset", "drawn", "clamp")
 
 
 def heat_cap(slag, metal):
@@ -61,8 +63,11 @@ def mirror_power():
 class Furnace:
     """One spin furnace at the station. `start` policy: 'now' or 'dawn'."""
 
-    def __init__(self, fid="F1"):
+    def __init__(self, fid="F1", scoops=1, ledger=False):
         self.id = fid
+        self.scoops = scoops  # 5.3: more scoops skim faster; 1 is the 5.0 furnace, byte for byte
+        # 5.3: where every joule of `h` went. None below 5.3, so old states hash as before.
+        self.heat = ({k: 0.0 for k in HEAT_BOOKS} if ledger else None)
         self.stage = IDLE
         self.start = "now"
         self.slag = self.fe = self.ni = 0  # grams
@@ -131,7 +136,12 @@ class Furnace:
         tb = cfg.T_BACKGROUND
         loss = cfg.EMISSIVITY * cfg.SIGMA * self.area(molten) * (t4 - tb * tb * tb * tb)
         self.h += (power_in - loss) * dt
+        if self.heat is not None:
+            self.heat["mirror"] += power_in * dt
+            self.heat["radiated"] += loss * dt
         if self.h < 0.0:
+            if self.heat is not None:
+                self.heat["clamp"] -= self.h  # a small free lunch, named
             self.h = 0.0
         temp, fs, fm = self.state()
 
@@ -159,11 +169,14 @@ class Furnace:
                     self.stage = SKIM
         elif self.stage == SKIM:
             if fm < 1.0 and fs >= 1.0 and self.slag > 0:
-                g = min(cfg.SKIM_STEP, self.slag)
+                g = min(cfg.SKIM_STEP * self.scoops, self.slag)
                 self.slag -= g
                 out["slag"] += g
                 # molten slag carries its own enthalpy away with it
-                self.h -= g / 1000.0 * (cfg.CP_SLAG * (temp - cfg.T_BACKGROUND) + cfg.L_SLAG)
+                carried = g / 1000.0 * (cfg.CP_SLAG * (temp - cfg.T_BACKGROUND) + cfg.L_SLAG)
+                self.h -= carried
+                if self.heat is not None:
+                    self.heat["skimmed"] += carried
                 self.skimmed += g
             if self.slag <= 0:
                 emit("slag_scooped", furnace=self.id, chunk=self.chunk_id,
@@ -178,7 +191,10 @@ class Furnace:
             m = self.fe + self.ni
             g = min(cfg.HARVEST_STEP, m)
             cut = take(rim, g, ("fe", "ni"))
-            self.h -= self.h * (g / m)  # the cut rim carries its share of the heat
+            carried = self.h * (g / m)  # the cut rim carries its share of the heat
+            self.h -= carried
+            if self.heat is not None:
+                self.heat["rim"] += carried
             self.fe, self.ni = rim["fe"], rim["ni"]
             out["alloy_fe"] += cut["fe"]
             out["alloy_ni"] += cut["ni"]
@@ -191,6 +207,8 @@ class Furnace:
                      ni_t=tonnes(self.cut_ni), fe_t=tonnes(self.cut_fe),
                      moves=[[self.id, "alloy", self.cut_ni + self.cut_fe]])
                 self.cut_fe = self.cut_ni = 0
+                if self.heat is not None:
+                    self.heat["reset"] += self.h
                 self.h = 0.0
                 self.stage, self.chunk_id = IDLE, None
 
@@ -200,4 +218,5 @@ class Furnace:
                 "slag": self.slag, "fe": self.fe, "ni": self.ni, "h": self.h,
                 "timer": self.timer, "focus": self.focus, "T": temp,
                 "skimmed": self.skimmed, "elapsed": self.elapsed, "last_cycle": self.last_cycle, "cut_fe": self.cut_fe, "cut_ni": self.cut_ni,
-                "slag_molten": fs, "metal_molten": fm}
+                "slag_molten": fs, "metal_molten": fm} | (
+                    {"scoops": self.scoops, "heat": self.heat} if self.heat is not None else {})

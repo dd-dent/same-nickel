@@ -193,3 +193,10 @@ Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills d
 - *Numbers* ⚑ (eat 0.1 t/h per t, brood 2 t/h, target 100 t) were tuned so the rule seat wins at rouse 15–20 on three of four seeds. Termination, not balance.
 - *Iron piles up at NEST* (about 1 kt a race): bodies are nickel-limited. Nobody wrote that in; it fell out.
 - *Round-2 asks* (a second build slot, a backup rock, standing orders for new drones) change what happens, so they go to 5.3, after the hive. The dusk warning landed in the report with PR #10.
+
+**Rules 5.3: the works grows (2026-12-01, engine thread).** {state:intensity|building[0.8]|bookkeeping[0.7]|}
+- *Shipped:* second build slot (and third), backup rocks on a haul, drones born with orders, scoops, heat-coupled Mond loops, all gated on `since("5.3")`. Old tapes replay byte for byte; a 1-scoop ledgered furnace is the 5.0 furnace plus its books.
+- *The heat books close.* The three quiet lines in `furnace.py` (the clamp, the rim's share, the reset) are named and booked, and the closure joins the gram check in every property test. On the rule seat the clamp and the reset both stay at 0 J: the free lunch the spec feared never fires. Coupled loops drank about 7% of F1's mirror input over a race (3.5 TJ, ~1,300 t of Ni). &pattern:name_the_free_lunch_then_watch_it|
+- *Loop chatter:* a coupled loop goes cold every cycle when its furnace empties, about 100 `loop_cold` a race. That is the brake the spec wanted, and the evidence of an empty yard.
+- *Round 3's hive finding, folded in:* the home rock no longer wins alone. NEST is an old home with its rich faces worked out (3 t/h of ore, from 10), and a forage site keeps only what the nest lacks: nickel and the ice it grazes; its iron goes to pellets with the slag. That also eats into the iron glut seats read as waste. A stay-home seat banks 10–36 t in 20 days; a rule seat that keeps ~35 t of workers home and sends every other cohort out wins at rouse 18–19 on 3 of 4 seeds. Termination, not balance; the minds get the next word. ⚑
+- *Rule seats:* the probe's now keeps every slot busy and tries each machine once; it wins at rouse 19–20 on 3 of 4 seeds.

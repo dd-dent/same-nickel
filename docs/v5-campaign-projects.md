@@ -158,6 +158,8 @@ The coordinator's 5.3 queue already has three probe-side items from playtest rou
 → The report adds a heat line per furnace (`drawn by R3, R4 · 2.3 MW`). The legend gives the two tables above in one line each.
 {branch_end:ENGINE_53}
 
+&status:built|5.3, 2026-12-01|T1 as specced, coupled loops named F#a–F#c (an `R#` would collide with the next stand-alone refinery). The clamp and reset books stayed at 0 J on the rule seat. See the devlog.|
+
 ## T2: rules 5.4, the nickel age
 
 {branch:PLATE|the vapour-forming bay (spin plating)}

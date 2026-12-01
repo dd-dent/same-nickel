@@ -119,7 +119,30 @@ BY_RULES = {
             "refinery": {"ni": 40 * G_PER_T, "fe": 80 * G_PER_T, "cast_h": 8.0, "assemble_h": 16.0},
         },
     },
+    # 5.3 (docs/v5-campaign-projects.md T1; costs GUESS, tune by play): the
+    # round-2 seat asks plus two machines that live on a furnace.
+    "5.3": {
+        "BUILDS": {
+            "drone": {"ni": 12 * G_PER_T, "fe": 30 * G_PER_T, "cast_h": 6.0, "assemble_h": 12.0},
+            "furnace": {"ni": 30 * G_PER_T, "fe": 120 * G_PER_T, "cast_h": 12.0, "assemble_h": 24.0},
+            "refinery": {"ni": 40 * G_PER_T, "fe": 80 * G_PER_T, "cast_h": 8.0, "assemble_h": 16.0},
+            # a second foundry line: a nickel sink that lets two builds run at once
+            "slot": {"ni": 60 * G_PER_T, "fe": 40 * G_PER_T, "cast_h": 12.0, "assemble_h": 24.0},
+            # an actively cooled iron arm on a furnace's hub: skims slag faster
+            "scoop": {"ni": 2 * G_PER_T, "fe": 20 * G_PER_T, "cast_h": 0.0, "assemble_h": 8.0},
+            # a Mond loop whose decomposers ring a furnace's disc and drink its heat
+            "coupled": {"ni": 30 * G_PER_T, "fe": 50 * G_PER_T, "cast_h": 8.0, "assemble_h": 16.0},
+        },
+    },
 }
+
+# -- 5.3's machines (read only under 5.3)
+SLOTS_MAX = 3  # build slots a works can run
+SCOOPS_MAX = 3  # scoops on one hub, the first included
+COUPLED_MAX = 3  # coupled loops ringing one disc
+COUPLED_T = 503.0  # K: Ni(CO)4 splits at ~230 C; below this a coupled loop stalls
+MOND_J_PER_G_NI = 160.4e3 / 58.693  # decomposition enthalpy per gram of Ni (2.73 GJ/t)
+THEN_MAX = 3  # backup rocks one haul order may name
 
 # -- the hive's crawl (5.2; GUESS). A spitter at 0.01 g cannot fly the torch
 #    chase: it phases like a satellite instead, dropping inside its target's
@@ -160,4 +183,14 @@ HIVE = {
               "larder": {"fe": 5 * G_PER_T, "ni": 1 * G_PER_T, "ice": 5 * G_PER_T},
               "pellets": 150 * G_PER_T},
     "brood0": {"worker": 600, "soldier": 100, "bank": 300},
+}
+
+# 5.3: the home rock stops paying on its own (playtest round 3: minds who
+# stayed home won by day 14; the one who foraged banked 12 t). NEST is an
+# old home, its rich faces worked out, so it opens fewer faces an hour; and
+# a forage site keeps only what the nest lacks (nickel, and the ice it
+# grazes), throwing its iron with the slag into pellets. GUESS, tune by play.
+BY_RULES["5.3"]["HIVE"] = HIVE | {
+    "nest_eat_max": 3 * G_PER_T,  # g/h of ore NEST's faces still give
+    "forage_keeps_fe": False,  # rock sites pellet their iron instead of carrying it home
 }

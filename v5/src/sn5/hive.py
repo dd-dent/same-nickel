@@ -224,7 +224,7 @@ class Hive:
                    moves=[[k.id, k.dest, k.dry + k.cargo_mass + k.prop]])
 
     def _hour(self, world):
-        h = cfg.HIVE
+        h = world.k("HIVE")
         for sid in sorted(self.sites):
             s = self.sites[sid]
             w = s.grams("worker")
@@ -238,17 +238,21 @@ class Hive:
                 continue
             # eat: workers chew the rock's pool, capped by the faces a bore offers
             ore = w * h["eat_permille"] // 1000
-            if ore > h["site_eat_max"]:
-                ore = h["site_eat_max"]
+            cap = h.get("nest_eat_max", h["site_eat_max"]) if sid == NEST else h["site_eat_max"]
+            if ore > cap:
+                ore = cap
             if ore > rock.mass:
                 ore = rock.mass
             if ore > 0:
                 bite = take(rock.pool, ore, ORE)
                 keep = bite["ni"] * h["ni_keep_pct"] // 100
                 s.larder["ni"] += keep
-                s.larder["fe"] += bite["fe"]
                 s.pellets["ni"] += bite["ni"] - keep
                 s.pellets["slag"] += bite["slag"]
+                if sid == NEST or h.get("forage_keeps_fe", True):
+                    s.larder["fe"] += bite["fe"]
+                else:
+                    s.pellets["fe"] += bite["fe"]
                 if rock.mass <= 0:
                     world.emit("rock_spent", rock=sid, by="hive")
             # graze: ring ice, booked like the skimmer's

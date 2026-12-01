@@ -37,7 +37,25 @@ def task_line(world, data):
         opts += f" chunk[{data.draw(CHUNK)}]"
     if data.draw(st.booleans()):
         opts += f" cruise[{data.draw(CRUISE)}]"
-    return f"{','.join(who)} → haul {data.draw(st.sampled_from(rocks))}{opts}"
+    then = ""
+    if world.since("5.3") and data.draw(st.booleans()):
+        # backups, sometimes repeating a rock or running past THEN_MAX: the door must say so
+        for r in data.draw(st.lists(st.sampled_from(rocks), min_size=1, max_size=cfg.THEN_MAX + 1)):
+            then += f" then {r}"
+    return f"{','.join(who)} → haul {data.draw(st.sampled_from(rocks))}{then}{opts}"
+
+
+def build_item(world, data):
+    kind = data.draw(st.sampled_from(list(world.k("BUILDS"))))
+    if not world.since("5.3"):
+        return kind
+    if kind in ("scoop", "coupled"):
+        fids = [f.id for f in world.furnaces] + ["F9"]
+        return f"{kind} {data.draw(st.sampled_from(fids))}"
+    if kind == "drone" and data.draw(st.booleans()) and world.ships:
+        line = task_line(world, data)
+        return "drone " + line.split("→", 1)[1].strip()
+    return kind
 
 
 def reply(world, data):
@@ -48,7 +66,7 @@ def reply(world, data):
         if line:
             lines.append(line)
     if data.draw(st.booleans()):
-        builds = data.draw(st.lists(st.sampled_from(list(cfg.BUILDS)), max_size=3))
+        builds = [build_item(world, data) for _ in range(data.draw(st.integers(0, 3)))]
         if builds:
             lines.append("build → " + ", ".join(builds))
     if data.draw(st.booleans()):
