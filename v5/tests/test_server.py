@@ -1,3 +1,5 @@
+import pytest
+
 from sn5.server import MatchServer
 from sn5.stream import stream
 
@@ -92,3 +94,27 @@ def test_stream_closes_on_the_final_state():
     assert last["stock_g"]["ni"] >= 300_000_000  # the win shows at the win, not 600 s earlier
     for f in last["furnaces"]:
         assert f["stage_since_s"] is not None and f["stage_since_s"] <= last["t"]
+
+
+def test_a_mind_and_rules_table_survives_a_restart(tmp_path):
+    """Found by the hostile-seat machine: the rules seat's waiting reply was
+    submitted twice on reload (once by the replay, once from disk) and refused."""
+    from sn5.match import state_hash
+    srv = MatchServer(tmp_path)
+    mid = srv.match_new(seed=0, mode="sandbox", rouses=3, seats={"P": "mind", "Q": "rules"})["id"]
+    assert srv.status(mid)["waiting_on"] == ["P"]
+    srv.orders(mid, "P", "{state:intensity|waiting[0.5]|}")
+    h = state_hash(srv._get(mid).world)
+    again = MatchServer(tmp_path)
+    assert again.status(mid) == srv.status(mid)
+    assert state_hash(again._get(mid).world) == h
+
+
+def test_match_new_refuses_seeds_a_tape_id_cannot_carry(tmp_path):
+    srv = MatchServer(tmp_path)
+    for seed in (-1, 2**32, 10**60, True, "7"):
+        with pytest.raises(ValueError):
+            srv.match_new(seed=seed)
+    assert srv.match_list() == [] and srv._live == {}
+    with pytest.raises(KeyError):
+        srv.status(["a"])

@@ -9,12 +9,18 @@ from hypothesis import strategies as st
 
 from sn5 import cfg
 
-# numbers a mind might plausibly write, plus the ones a hostile one would
-NUM = st.one_of(
-    st.floats(min_value=-10.0, max_value=3000.0, allow_nan=False),
-    st.sampled_from(["0", "10", "2000", "1e-9", "1e308", "-0", "inf", "nan", "-inf",
-                     "0.0001", "9999999", "", "x", "1_000"]),
-).map(lambda x: x if isinstance(x, str) else repr(x))
+# numbers a hostile mind might write; mostly the ones a sane one would
+ODD = st.sampled_from(["0", "10", "2000", "1e-9", "1e308", "-0", "inf", "nan", "-inf",
+                       "0.0001", "9999999", "", "x", "1_000", "-10", "3000"])
+
+
+def _num(lo, hi):
+    sane = st.floats(min_value=lo, max_value=hi, allow_nan=False).map(lambda x: f"{x:g}")
+    return st.one_of(sane, sane, sane, ODD)
+
+
+CHUNK = _num(10.0, 2000.0)
+CRUISE = _num(0.0, 3000.0)
 
 
 def task_line(world, data):
@@ -28,9 +34,9 @@ def task_line(world, data):
         return f"{','.join(who)} → {kind}"
     opts = ""
     if data.draw(st.booleans()):
-        opts += f" chunk[{data.draw(NUM)}]"
+        opts += f" chunk[{data.draw(CHUNK)}]"
     if data.draw(st.booleans()):
-        opts += f" cruise[{data.draw(NUM)}]"
+        opts += f" cruise[{data.draw(CRUISE)}]"
     return f"{','.join(who)} → haul {data.draw(st.sampled_from(rocks))}{opts}"
 
 

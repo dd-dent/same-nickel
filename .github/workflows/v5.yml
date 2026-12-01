@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   test:
-    if: github.event_name != 'schedule'
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
     # Two platforms on purpose: tapes must replay bit for bit on both.
     strategy:
       fail-fast: false
@@ -31,13 +31,14 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: uv run --group dev pytest -q
+      - run: uv run --locked --group dev pytest -q
       - run: uv run sn5 selftest
       - run: uv run sn5 verify tapes/*.json
 
   deep:
     # Hypothesis at the deep profile: hundreds of generated matches and a long
-    # hostile-seat state machine. Nightly or on demand, Linux only.
+    # hostile-seat state machine. Nightly or on demand (workflow_dispatch runs
+    # only this job), Linux only. Durations are printed to size the budget.
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -51,10 +52,10 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.13"
-      - run: uv run --group dev pytest -q tests/test_properties.py tests/test_server_machine.py
+      - run: uv run --locked --group dev pytest -q --durations=0 tests/test_properties.py tests/test_server_machine.py
 
   v4:
-    if: github.event_name != 'schedule'
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
