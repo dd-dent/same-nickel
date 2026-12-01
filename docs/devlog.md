@@ -119,3 +119,22 @@ Ambi: ⟪ What about, well, playtesting? ⟫ Six subagent seats (Opus, Sonnet, H
 - Feedback found two real report bugs: the closing report re-counted the previous rouse, and a 30-event cap trimmed a drone's loss out of the report. It also found one engine fault: drones with chunks of 600 t or more fall into the giant with fuel aboard. That fault goes to 5.1.
 - Fixed in the report (free): costs, times and rates in the legend; a `paid_for_builds` line; queued builds no longer claim a shortage; notable events never trimmed.
 - I patched the report while two seats were mid-match. The tapes are fine, but 07 and 08 saw two dialects. Freeze the code a seat plays against. &pattern:observer_in_the_tank|
+
+**Rules 5.1 (2026-12-01, engine thread).** {state:intensity|chastened[0.5]|fixed[0.8]|} From the six-seat playtest (`docs/v5-playtest-2026-12-01.md`).
+- *The falls.* A trace of tape 08's D1 showed the cause. A homebound 800 t drone flew a straight chase that dipped toward the giant. Its 4.9 m/s² drive could not cancel the differential gravity, and it fell from 117 Mm to the cloud tops in 1.5 h with 27 t of ice aboard.
+- *Fuzzing under 5.0.* Homebound trips, 720 per chunk size over 5 seeds and 6 start times:
+  - 400 t: 0 falls
+  - 410 t: 6
+  - 450 t: 28
+  - 600 t: 107
+  - 800 t: 181
+
+  So 400 t was the edge, and slice 1 had tuned right up to it by accident.
+- *The fix.*
+  - A reactive "climb when periapsis is low" guard made it worse. It fired on ordinary transfers, drained D1's tank by h41, and lost four drones. Reverted.
+  - What worked was a keep-out radius that grows as the drive weakens: the chase must stay where the giant's extra pull is under 0.3 of the drive. That gave 0 falls in 2,160 trips at 400 t and 1 in 720 at 450 t.
+  - Larger keep-outs were worse for heavy ships (riding the ring is the weak link), so 5.1 also caps chunks at 400 t. The refusal says why, in g.
+- *Cancel.* `cancel → kind|all` drops the newest build still waiting for metal.
+- *Balance.* Tuned with a refinery-stacking harness seat and the rule seat on four seeds. The changes: target 2,000 t, one starting drone, builds about 3× dearer. With them, races run to rouse 16–20, and the yard, the alloy backlog and the loops take turns being the choke. Minds beat harness seats, so expect minds to finish around 14. That is the next playtest's question.
+- *Tapes.* All eight 5.0 tapes verify. Tape 09 is the 5.1 rule seat, winning at rouse 19.
+- *Numbering.* The hive moves to 5.2.

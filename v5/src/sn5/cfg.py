@@ -49,10 +49,16 @@ GUIDE_TAU = 60.0  # s, velocity-tracking time constant
 GUIDE_MARGIN = 0.7  # fraction of spare accel planned for braking
 GUIDE_FINAL = 180.0  # s, time constant of the final approach
 SAFE_R = 72_000e3  # m, guidance routes around the giant inside this
+HEAVY_SHARE = 0.3  # 5.1: share of the drive a chase may spend on the giant's extra pull (GUESS)
 PHASE_HOLD = 120.0  # s a burn phase must hold before it is an event
 DOCK_DIST = 2_000.0  # m
 DOCK_SPEED = 20.0  # m/s
 DEFAULT_CHUNK = 400 * G_PER_T
+# Largest chunk a seat may order. 5.0 allowed 2,000 t, and laden drones fell
+# into the giant with fuel aboard (tape 08). 5.1 caps it at the drive's rated
+# load: 0 falls in 2,160 fuzzed homebound trips at 400 t with heavy-aware
+# routing; 450 t still lost 1 in 720.
+CHUNK_MAX = 2_000 * G_PER_T  # 5.0; 5.1's 400 t is in BY_RULES
 RESERVE_PROP = 12 * G_PER_T  # what a drone wants in the tank to leave
 
 # -- the spin furnace (GUESS: a 4 km thin-film mirror)
@@ -92,3 +98,25 @@ ROUSE_H = 24
 ROUSES = 20
 TARGET_NI = 300 * G_PER_T  # refined nickel banked, race mode
 START = {"drones": 2, "ice": 200 * G_PER_T, "ni": 0, "fe": 0}
+
+
+# -- what changed in later rules. A name here overrides the module constant
+#    for worlds under that ruleset (read through World.k); 5.0 reads the
+#    constants above, untouched, so its tapes replay. Filled by tuning.
+BY_RULES = {
+    # 5.1 balance (GUESS, from the 2026-12-01 playtest: 3 of 4 race seats won
+    # by rouse 5, refining the only bottleneck, builds cheap by day 6). Tuned
+    # with a refinery-stacking seat and the rules seat on seeds 7, 404, 31,
+    # 2026: races end at rouse 16-20 and the bottleneck walks between haul,
+    # furnace and loop. Minds have beaten these seats before; expect ~14.
+    "5.1": {
+        "TARGET_NI": 2_000 * G_PER_T,
+        "CHUNK_MAX": 400 * G_PER_T,
+        "START": {"drones": 1, "ice": 200 * G_PER_T, "ni": 0, "fe": 0},
+        "BUILDS": {
+            "drone": {"ni": 12 * G_PER_T, "fe": 30 * G_PER_T, "cast_h": 6.0, "assemble_h": 12.0},
+            "furnace": {"ni": 30 * G_PER_T, "fe": 120 * G_PER_T, "cast_h": 12.0, "assemble_h": 24.0},
+            "refinery": {"ni": 40 * G_PER_T, "fe": 80 * G_PER_T, "cast_h": 8.0, "assemble_h": 16.0},
+        },
+    },
+}

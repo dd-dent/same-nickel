@@ -1,7 +1,7 @@
 # Same Nickel v5, slice 2: the hive in a real place
 
 {state:intensity|designing[0.8]|plain[0.7]|guessing_where_marked[0.6]|}
-[context:design|rules 5.1 proposed|written 2026-12-01 by the v5 thread|status: Ambi's calls answered 2026-12-01; building 2a]
+[context:design|rules 5.2 proposed|written 2026-12-01 by the v5 thread|status: Ambi's calls answered 2026-12-01; building 2a]
 
 Slice 1 put one animal, the probe, in a real field. Slice 2 adds the second animal, the hive of space ants who were there first, plus the fog that makes two animals a game. The spine from the brief still holds: two different animals, chess by mail, CHOFF behind a door, the tape has the final word, same nickel.
 
@@ -65,8 +65,8 @@ Answered 2026-12-01, verbatim:
 {branch_end:LEDGER}
 
 {branch:TAPES|5.0 stays frozen}
-→ Slice 2 is rules **5.1**. A world gates every hive path on `world.since("5.1")` and on a hive seat being present.
-→ Three things must be gated, not just the dynamics. First, **fog**: reports are regenerated on replay, so a 5.0 tape must still render the unfogged probe report. Second, **new `to_json` keys**: `state_hash` covers them, so they appear only under 5.1. Third, **`cfg` constants**: a changed number silently breaks every 5.0 tape, so per-rules constants live in a table keyed by rules, not as edits in place.
+→ Slice 2 is rules **5.2**. (5.1 went to the probe fixes from the first playtest: heavy-aware routing, the 400 t chunk cap, `cancel`, and the rebalance.) A world gates every hive path on `world.since("5.2")` and on a hive seat being present.
+→ Three things must be gated, not just the dynamics. First, **fog**: reports are regenerated on replay, so a 5.0 tape must still render the unfogged probe report. Second, **new `to_json` keys**: `state_hash` covers them, so they appear only under 5.2. Third, **`cfg` constants**: a changed number silently breaks every 5.0 tape, so per-rules constants live in a table keyed by rules, not as edits in place.
 → A tape with no final hash now fails replay ("no final hash") rather than passing unchecked. `Match.replay` accepts any rules it knows. Both 5.0 tapes must still verify, and that goes in CI.
 → Seats become `{"P": kind, "H": kind}`. The dialects differ by seat: the probe has names and arrows, the hive has weights only. The door refuses a probe verb from the hive and vice versa, with the fix printed.
 {branch_end:TAPES}
@@ -86,8 +86,8 @@ Answered 2026-12-01, verbatim:
 ## 2a, pinned
 
 {branch:SPEC_2A|the hive alone, enough to build without guessing at the shape}
-→ **Seat** `H`. Rules 5.1. A 2a match has a hive and no probe (`seats={"H": ...}`), so 5.0 matches and tapes are untouched.
-→ **NEST** is a moonlet of 40 kt ⚑ on its own rail. Under 5.1 only, it is drawn from the seed *after* the 24 rocks, so the 5.0 field draws are unchanged. Its radius comes from the field band, and its phase is the station's plus π ± 0.5 rad, so the two homes start out of each other's sight.
+→ **Seat** `H`. Rules 5.2. A 2a match has a hive and no probe (`seats={"H": ...}`), so 5.0 and 5.1 matches and tapes are untouched.
+→ **NEST** is a moonlet of 40 kt ⚑ on its own rail. Under 5.2 only, it is drawn from the seed *after* the 24 rocks, so the 5.0 field draws are unchanged. Its radius comes from the field band, and its phase is the station's plus π ± 0.5 rad, so the two homes start out of each other's sight.
 → **Body recipe** ⚑: 50% fe, 10% ni, 40% ice, split in integer grams through `mass.take`. Castes are worker, soldier and brood (brood is larder, not yet bodies).
 → **Eating** ⚑: workers at a bored site eat that rock's pool at 0.05 t/h per tonne of workers. Ni goes 65% to the site larder and 35% to pellets. Fe goes to the larder. Slag goes to pellets. In 2a, ants eat only rock pools and pellet piles. Eating the probe's stock or yard is contact, which is 2c.
 → **Ice**: ants graze the ring at any site at 0.01 t/h per tonne of workers ⚑. That ice is booked in the ledger as `ice_grazed`, exactly like the skimmer's `ice_skimmed`.

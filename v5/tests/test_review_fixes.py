@@ -40,7 +40,7 @@ def test_sandbox_soak_conserves_every_rouse(seed):
 
 
 def test_conservation_every_step_through_dry_tanks_and_a_loss():
-    w = World(4)
+    w = World(4, rules="5.0")
     w.set_task("D1", {"do": "haul", "rock": "M-01"})
     w.set_task("D2", {"do": "haul", "rock": "M-02"})
     w.ships["D2"].prop = cfg.RESERVE_PROP  # leaves with a thin tank

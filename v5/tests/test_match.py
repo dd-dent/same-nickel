@@ -30,7 +30,7 @@ def test_nickel_is_conserved():
 
 
 def test_refused_reply_records_nothing():
-    m = Match(3, rouses=2)
+    m = Match(3, rouses=2, rules="5.0")
     with pytest.raises(Refused) as e:
         m.submit("P", "D1 → haul M-77")
     assert "fix" in e.value.refusals[0]
@@ -39,7 +39,7 @@ def test_refused_reply_records_nothing():
 
 
 def test_mind_reply_advances_and_keeps_note():
-    m = Match(3, rouses=3)
+    m = Match(3, rouses=3, rules="5.0")
     m.submit("P", "{state:intensity|test[1.0]|}\nD1,D2 → haul M-01 chunk[250]\n"
                   "furnace → start[dawn]\nbuild → drone\nnote → &status:remember|M-01|\n"
                   "{branch:F} the template is fine {branch_end:F}")
@@ -56,10 +56,13 @@ def test_race_terminates_with_rules():
     assert m.done and m.world.over and m.world.over["winner"] == "P"
 
 
-def test_report_renders_every_rouse():
-    m = Match(17, rouses=6)
+@pytest.mark.parametrize("rules", ["5.0", "5.1"])
+def test_report_renders_every_rouse(rules):
+    m = Match(17, rouses=6, rules=rules)
     for _ in range(6):
         text = m.report("P")
         assert text.startswith("{state:report|probe|")
-        m.submit("P", "D1 → haul M-01\nD2 → haul M-02 chunk[250]\nbuild → drone")
+        ships = sorted(m.world.ships)
+        lines = [f"{sid} → haul M-0{i % 3 + 1} chunk[250]" for i, sid in enumerate(ships)]
+        m.submit("P", "\n".join(lines + ["build → drone"]))
     assert m.done
