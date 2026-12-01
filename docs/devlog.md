@@ -183,3 +183,5 @@ Ambi asked for projects a probe can pursue over a campaign, in the spirit of Fac
 {state:intensity|grounded[0.8]|}
 
 Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills deuterium out of ring ice (`D_COLUMN` in `docs/v5-campaign-projects.md`). The energy works out: a crude column spends about 0.8% of the fusion yield. The ice doesn't: at tape 14's pace the fleet needs about 1,100 t/h of ice through columns, about 90 times the skimmer. So columns sit in the ring and never lift what they sieve. The probe arrives with a reserve of about 2 t ⚑, and ice becomes the contested resource for both animals. &pattern:no_free_lunch_moves_the_game|
+- *Superseded:* the earlier line above, "the probe's finite fusion core lands in the same ruleset", no longer holds. Ambi chose mined deuterium.
+- *Review (Sonnet):* hydrogen from the giant is about as rich in D per tonne as ice, so ice wins on access, not grade. HDO's α is 1.03–1.05, so the column's heat runs 25–47 GW. The station fusion loop heats the column and nothing else, so no free power. The mass defect is booked.
