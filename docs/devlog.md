@@ -178,6 +178,14 @@ Ambi asked for projects a probe can pursue over a campaign, in the spirit of Fac
 - **Review (Sonnet):** the tether was 4× too heavy (erf term dropped), and the hive diver load and cadence were overpromised. The 5.3 spec gained its own coupled-loop list, the to_json gate and an honest enthalpy property. `scoop_lost` moved to later.
 - **Ambi's calls:** ants get sun-wings and an ice battery (the probe's finite fusion core lands in the same ruleset). The capstone: a daughter probe seats a new mind, with a roguelite library of past tapes and tips that carries knowledge, never power. Tugs read as kin from afar, and rhythm, glint, hum and touch give them away.
 
+## Mined deuterium (2026-12-01)
+
+{state:intensity|grounded[0.8]|}
+
+Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills deuterium out of ring ice (`D_COLUMN` in `docs/v5-campaign-projects.md`). The energy works out: a crude column spends about 0.8% of the fusion yield. The ice doesn't: at tape 14's pace the fleet needs about 1,100 t/h of ice through columns, about 90 times the skimmer. So columns sit in the ring and never lift what they sieve. The probe arrives with a reserve of about 2 t ⚑, and ice becomes the contested resource for both animals. &pattern:no_free_lunch_moves_the_game|
+- *Superseded:* the earlier line above, "the probe's finite fusion core lands in the same ruleset", no longer holds. Ambi chose mined deuterium.
+- *Review (Sonnet):* hydrogen from the giant is about as rich in D per tonne as ice, so ice wins on access, not grade. HDO's α is 1.03–1.05, so the column's heat runs 25–47 GW. The station fusion loop heats the column and nothing else, so no free power. The mass defect is booked.
+
 **Rules 5.2, slice 2a: the hive alone (2026-12-01, engine thread).** {state:intensity|building[0.8]|humbled_by_kepler[0.6]|}
 - *Cohorts could not fly.* The torch guidance got 0 of 216 cohort trips home at 0.01 g. Three laws later, `flight.crawl_step` phases like a satellite: Hohmann hops fired only at an apsis, a goal radius that strays to gain or lose phase and slides home as the gap closes, and a slow straight chase for the last 500 km. Velocity tracking burned its pellets on radial speed. A cut-down Q-law let its two goals fight to a standstill at full thrust. Re-deciding the stray budget every step let a crawler that had strayed stray again: Zeno, with pellets. Fixing the budget once per leg made the last four failures go away.
 - *Fuzz:* 2,087 of 2,087 feasible trips arrived (9 seeds, 3 NEST placements, 24 rocks both ways). 633 were refused at launch as out of reach, and that is physics: a full pellet load buys 2.75 km/s, and a field crossing costs 2.7. The hive forages its neighbourhood. A rock round the giant is a week away.
