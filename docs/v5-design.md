@@ -82,7 +82,7 @@ And: ⟪ gofor int grams ⟫. All mass is integer grams.
 
 ## Not built, in rough order
 
-- **The hive.** Slice 2. Ants are not probes: weights not names, touch senses, bores. In a real-physics world the hive's drive, and whether it has one, is a design question for Ambi.
+- **The hive.** Slice 2, drafted in `docs/v5-slice2-hive.md` (calls C1–C5 for Ambi, then build order 2a–2d).
 - **Fog and sensing.** Slice 1 shows the probe everything. Signatures should come with the hive: a burn is loud, a coast is quiet.
 - **Bets and Brier.** Not yet. `log`, `note`, register and `{branch:F}` are recorded.
 - **A clock.** Rouses advance when every seat has replied. A real-time cadence belongs in the server.

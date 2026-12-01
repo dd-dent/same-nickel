@@ -8,7 +8,7 @@ out) is appended to `events` with its time, so a spectator can be shown the
 world rather than told about it.
 """
 
-from . import RULES, cfg, flight
+from . import KNOWN_RULES, RULES, cfg, flight, rules_key
 from .detmath import TAU, sqrt
 from .mass import G_PER_T, take, tonnes, total
 from .furnace import IDLE, Furnace
@@ -80,8 +80,10 @@ class Ship:
 
 
 class World:
-    def __init__(self, seed, mode="race"):
-        self.rules = RULES
+    def __init__(self, seed, mode="race", rules=RULES):
+        if rules not in KNOWN_RULES:
+            raise ValueError(f"unknown rules {rules!r}; this engine knows {', '.join(KNOWN_RULES)}")
+        self.rules = rules
         self.seed, self.mode = seed, mode
         self.t = 0.0
         self.events = []
@@ -415,6 +417,11 @@ class World:
                 if k in self.MASS_KEYS and v:
                     h[k] = h.get(k, 0) + v
         return {k: v for k, v in out.items() if v}
+
+    def since(self, rules):
+        """Gate for behaviour added in `rules`: `if w.since("5.1"): ...`.
+        Old tapes replay under the rules they were played on, so the old path stays."""
+        return rules_key(self.rules) >= rules_key(rules)
 
     def to_json(self):
         return {

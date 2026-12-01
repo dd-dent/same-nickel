@@ -8,7 +8,7 @@ recorded so a replay can say whether it verified.
 import hashlib
 import json
 
-from . import RULES, cfg
+from . import KNOWN_RULES, RULES, cfg
 from .dialect import apply, parse, report
 from .mass import tonnes
 from .seats import rules_reply
@@ -29,10 +29,10 @@ class Refused(Exception):
 
 
 class Match:
-    def __init__(self, seed, mode="race", seats=None, rouses=cfg.ROUSES):
+    def __init__(self, seed, mode="race", seats=None, rouses=cfg.ROUSES, rules=RULES):
         self.seed, self.mode, self.rouses = seed, mode, rouses
         self.seats = dict(seats or {"P": "mind"})
-        self.world = World(seed, mode)
+        self.world = World(seed, mode, rules)
         self.rouse = 0
         self.replies = []  # {"rouse","seat","orders","raw"}
         self.summaries = []  # one per completed rouse
@@ -66,7 +66,7 @@ class Match:
 
     def status(self):
         w = self.world
-        return {"rules": RULES, "seed": self.seed, "mode": self.mode, "rouse": self.rouse,
+        return {"rules": self.world.rules, "seed": self.seed, "mode": self.mode, "rouse": self.rouse,
                 "of": self.rouses, "hour": w.t / cfg.HOUR, "done": self.done,
                 "waiting_on": [s for s in self.seats if s not in self.pending and not self.done],
                 "ni_banked_t": tonnes(w.stock["ni"]), "drones": len(w.ships),
@@ -108,7 +108,7 @@ class Match:
 
     # -- tapes
     def to_tape(self):
-        return {"game": "same-nickel", "rules": RULES, "seed": self.seed, "mode": self.mode,
+        return {"game": "same-nickel", "rules": self.world.rules, "seed": self.seed, "mode": self.mode,
                 "rouses": self.rouses, "seats": self.seats, "replies": self.replies,
                 "summaries": self.summaries, "hash": state_hash(self.world),
                 "events": len(self.world.events)}
@@ -116,12 +116,13 @@ class Match:
     @classmethod
     def replay(cls, tape, observer=None, on_rouse=None):
         """Rebuild a match from a tape's parsed orders. Returns (match, problems)."""
-        if tape.get("rules") != RULES:
-            return None, [f"tape rules {tape.get('rules')} != engine {RULES}"]
+        if tape.get("rules") not in KNOWN_RULES:
+            return None, [f"tape rules {tape.get('rules')} not known to this engine "
+                          f"({', '.join(KNOWN_RULES)})"]
         m = cls.__new__(cls)
         m.seed, m.mode, m.rouses = tape["seed"], tape["mode"], tape["rouses"]
         m.seats = dict(tape["seats"])
-        m.world = World(m.seed, m.mode)
+        m.world = World(m.seed, m.mode, tape["rules"])
         m.world.observer = observer
         m.rouse, m.replies, m.summaries = 0, [], []
         m.pending, m.notes, m.last_refusals, m.done = {}, {}, {}, False
@@ -143,7 +144,9 @@ class Match:
                 problems.append(f"rouse {i + 1}: recorded {a} replayed {b}")
         if len(rec) != len(m.summaries):
             problems.append(f"recorded {len(rec)} rouses, replayed {len(m.summaries)}")
-        if tape.get("hash") and tape["hash"] != state_hash(m.world):
+        if not tape.get("hash"):
+            problems.append("tape has no final hash, so it cannot be checked")
+        elif tape["hash"] != state_hash(m.world):
             problems.append("final state hash differs")
         return m, problems
 

@@ -1,3 +1,9 @@
 """Same Nickel v5."""
 
-RULES = "5.0"
+RULES = "5.0"  # what a new match plays under
+KNOWN_RULES = ("5.0",)  # every ruleset this engine can still replay, oldest first
+
+
+def rules_key(rules):
+    """'5.1' -> (5, 1), for gates like `world.since("5.1")`."""
+    return tuple(int(x) for x in rules.split("."))
