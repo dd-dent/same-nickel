@@ -117,7 +117,8 @@ def ship_line(world, s):
 ROCKS_SHOWN = 8  # best rocks by Ni per round-trip hour, plus any a drone is tasked to
 SINCE_MAX = 15
 CUT_H = 2.0  # rough hours to cut a 400 t chunk, for ranking rocks only (GUESS, view only)
-DUSK_WARN_H = 3.0
+DUSK_WARN_H = 3.0  # a chunk spun up this close to dusk will likely melt into the shadow
+DUSK_MELT_H = 1.0  # a melt this close to dusk is at risk now
 
 
 def _rank(world):
@@ -135,24 +136,32 @@ def _rank(world):
 
 def _attention(world, end_t, to_dusk, shade):
     out = []
+    low = {}  # rock -> (chunks left at the smallest chunk ordered on it, drones on it)
     for sid in sorted(world.ships, key=lambda k: int(k[1:])):
         s = world.ships[sid]
         t = s.task
         if t["do"] == "haul":
             rock = world.rocks[t["rock"]]
+            chunk = t.get("chunk", cfg.DEFAULT_CHUNK)
             if rock.mass <= 0:
                 out.append(f"&status:attention|{sid} idles: {t['rock']} is spent|re-task it|")
-            elif rock.mass <= 2 * cfg.DEFAULT_CHUNK:
-                n = -(-rock.mass // cfg.DEFAULT_CHUNK)
-                out.append(f"&status:attention|{t['rock']} has ≈{n} chunk{'' if n == 1 else 's'} left|"
-                           f"{sid} idles when it is spent|")
+            elif rock.mass <= 2 * chunk:
+                n, who = low.get(t["rock"], (None, []))
+                k = -(-rock.mass // chunk)
+                low[t["rock"]] = (k if n is None else max(n, k), who + [sid])
         elif t["do"] == "hold" and s.at == "RING":
             out.append(f"&status:attention|{sid} holds at RING|give it a haul|")
-    if world.lit and to_dusk < DUSK_WARN_H * cfg.HOUR:
+    for rid, (n, who) in sorted(low.items()):
+        out.append(f"&status:attention|{rid} has ≈{n} chunk{'' if n == 1 else 's'} left|"
+                   f"{','.join(who)} idle{'s' if len(who) == 1 else ''} when it is spent|")
+    if world.lit:
         for f in world.furnaces:
-            if f.stage in (SPIN, HEAT, STRATIFY):
+            if f.stage == SPIN and f.start == "now" and to_dusk < DUSK_WARN_H * cfg.HOUR:
+                out.append(f"&status:attention|{f.id} spinning up with dusk in {_h(to_dusk)}|"
+                           f"its melt may meet the shadow; start[dawn] would wait for sunrise|")
+            elif f.stage in (HEAT, STRATIFY) and to_dusk < DUSK_MELT_H * cfg.HOUR:
                 out.append(f"&status:attention|{f.id} {f.stage} with dusk in {_h(to_dusk)}|"
-                           f"shadow lasts {_h(shade)}; a melt it catches can freeze|")
+                           f"shadow lasts {_h(shade)}; a melt it catches freezes and is cooked again|")
     if end_t is not None:
         clock = 0.0
         for b in world.builds:
@@ -165,7 +174,7 @@ def _attention(world, end_t, to_dusk, shade):
                 clock += b["left"]
             if world.t + clock > end_t:
                 out.append(f"&status:attention|{b['kind']} in the queue finishes after the match ends|"
-                           f"even with metal on hand; cancel → {b['kind']} if it is still waiting|")
+                           f"even with metal on hand; it and everything behind it are wasted metal|")
                 break
     return out
 
@@ -174,6 +183,7 @@ def _flow(world, since):
     """What moved through the works over the rouse just run, and what is waiting."""
     st = world.stock
     got = [e for e in since if e["kind"] == "chunk_delivered"]
+    # chunk_delivered carries its mass only in moves: [[ship, "yard", grams]]
     rock_t = sum(m[2] for e in got for m in e.get("moves", ())) / G_PER_T
     harv = [e for e in since if e["kind"] == "nickel_harvested"]
     rim_t = sum(e["ni_t"] + e["fe_t"] for e in harv)
@@ -187,11 +197,12 @@ def _flow(world, since):
     alloy = (st["alloy_fe"] + st["alloy_ni"]) / G_PER_T
     cycles = [f.last_cycle for f in world.furnaces if f.last_cycle]
     cyc = f"last cycles {min(cycles) / cfg.HOUR:.1f}–{max(cycles) / cfg.HOUR:.1f} h" if cycles else "no cycle yet"
-    lines.append(f"&status:capacity|{loops} loop{'' if loops == 1 else 's'} refine {rate * 24:,.0f} t alloy a day|"
-                 f"{len(world.furnaces)} furnace{'' if len(world.furnaces) == 1 else 's'}, {cyc}|")
+    ni_share = (f"|that alloy came out {100 * sum(e['ni_t'] for e in ref) / ref_t:.1f}% Ni"
+                if ref_t else "")
+    lines.append(f"&status:capacity|{loops} loop{'' if loops == 1 else 's'} refine {rate * 24:,.0f} t alloy a day"
+                 f"{ni_share}|{len(world.furnaces)} furnace{'' if len(world.furnaces) == 1 else 's'}, {cyc}|")
     back = [f"alloy {alloy:,.0f} t" + (f" ≈ {alloy / rate:.1f} h of refining" if rate and alloy else "")]
-    if world.yard:
-        back.append(f"yard {len(world.yard)} chunk{'' if len(world.yard) == 1 else 's'}")
+    back.append(f"yard {len(world.yard)} chunk{'' if len(world.yard) == 1 else 's'}")
     lines.append("&status:backlog|" + "|".join(back) + "|")
     return lines
 

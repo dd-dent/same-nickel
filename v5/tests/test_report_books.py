@@ -132,6 +132,8 @@ def test_a_cutting_drone_names_the_rock_under_the_saw():
     s.task = {"do": "haul", "rock": "M-03"}  # re-tasked mid-cut
     line = next(ln for ln in m.report("P").splitlines() if ln.startswith(f"&status:{s.id}|"))
     assert f"|{rock} has " in line and "so far" in line
+
+
 def _attention(r):
     return r.split("{branch:attention|")[1].split("{branch_end:attention}")[0]
 
@@ -168,3 +170,19 @@ def test_the_rock_list_is_short_but_keeps_tasked_rocks():
     assert len(rows) <= ROCKS_SHOWN + 1
     assert any(ln.startswith("M-08|") for ln in rows)
     assert "&status:rocks_not_shown|" in rocks
+
+
+def test_dusk_warnings_are_for_spin_up_or_a_melt_about_to_meet_the_shadow():
+    from sn5.furnace import HEAT, SPIN
+    from sn5.dialect import next_shadow
+    m = Match(7, "race", {"P": "mind"}, 20, rules="5.1")
+    w = m.world
+    while not (w.lit and next_shadow(w)[0] < 0.5 * cfg.HOUR):
+        w.t += 60.0  # view test: only the clock moves, so the shadow comes round
+    f = w.furnaces[0]
+    f.stage, f.start = SPIN, "now"
+    assert "start[dawn] would wait for sunrise" in _attention(m.report("P"))
+    f.start = "dawn"
+    assert "spinning up" not in _attention(m.report("P"))
+    f.stage = HEAT
+    assert "F1 heat with dusk in" in _attention(m.report("P"))
