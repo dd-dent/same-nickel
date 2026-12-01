@@ -229,3 +229,23 @@ def test_a_53_rules_tape_replays_bit_for_bit(seed):
     m = Match(seed, "sandbox", {"P": "rules"}, rouses=3)
     again, problems = Match.replay(json.loads(json.dumps(m.to_tape())))
     assert problems == []
+
+
+def test_a_half_cut_chunk_goes_home_before_the_haul_moves_on():
+    w = World(7, "sandbox", "5.3")
+    d1 = w.ships["D1"]
+    w.set_task("D1", {"do": "haul", "rock": "M-03", "then": ["M-05"], "chunk": 300 * T})
+    for _ in range(int(80 * cfg.HOUR / cfg.DT)):
+        w.step()
+        if d1.cutting and sum(d1.cutting[k] for k in ("slag", "fe", "ni")) > 50 * T:
+            break
+    assert d1.cutting, "D1 should be mid-cut on M-03"
+    rock = w.rocks["M-03"]
+    w.yard.append(dict(rock.pool, id="X1", rock="M-03"))  # another hand took the rest
+    rock.pool = {"slag": 0, "fe": 0, "ni": 0}
+    w.step()
+    assert d1.cargo and d1.cargo["rock"] == "M-03" and d1.dest == "RING"
+    assert d1.task["rock"] == "M-03"  # the switch waits for the chunk to go home
+    w.run_hours(24)
+    assert d1.task == {"do": "haul", "rock": "M-05", "chunk": 300 * T}
+    books_balance(w)

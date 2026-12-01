@@ -254,6 +254,8 @@ class World:
         task = ship.task
         if task["do"] != "haul" or self.rocks[task["rock"]].mass > 0 or not task.get("then"):
             return False
+        if ship.cutting is not None:  # finish the chunk under the saw; it goes home first
+            return False
         rest = list(task["then"])
         while rest and self.rocks[rest[0]].mass <= 0:
             rest.pop(0)

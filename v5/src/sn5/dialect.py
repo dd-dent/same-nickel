@@ -92,6 +92,11 @@ def order_words(task):
     return " ".join(bits)
 
 
+def _backup(world, task):
+    """5.3: the first backup rock on a haul that still has rock in it, else None."""
+    return next((r for r in task.get("then", ()) if world.rocks[r].mass > 0), None)
+
+
 def build_words(b):
     """A queued build as the seat would write it."""
     if "target" in b:
@@ -108,7 +113,9 @@ def ship_line(world, s):
     if s.at is not None:
         doing = f"at {s.at}"
         if task["do"] == "haul" and world.rocks[task["rock"]].mass <= 0:
-            doing += f"|idle: {task['rock']} is spent"
+            nxt = _backup(world, task)
+            doing += (f"|{task['rock']} is spent, on to {nxt}" if nxt
+                      else f"|idle: {task['rock']} is spent")
         if s.cutting:
             doing += f"|cutting {_t(sum(s.cutting[k] for k in ('slag', 'fe', 'ni')))} so far"
             if s.at in world.rocks:  # the rock under the saw, even after a mid-cut re-task
@@ -156,7 +163,9 @@ def _attention(world, end_t, to_dusk, shade):
         if t["do"] == "haul":
             rock = world.rocks[t["rock"]]
             chunk = t.get("chunk", cfg.DEFAULT_CHUNK)
-            if rock.mass <= 0:
+            if rock.mass <= 0 and _backup(world, t):
+                pass  # moves on to its backup next step
+            elif rock.mass <= 0:
                 out.append(f"&status:attention|{sid} idles: {t['rock']} is spent|re-task it|")
             elif rock.mass <= 2 * chunk:
                 n, who = low.get(t["rock"], (None, []))
@@ -166,7 +175,7 @@ def _attention(world, end_t, to_dusk, shade):
             out.append(f"&status:attention|{sid} holds at RING|give it a haul|")
     for rid, (n, who) in sorted(low.items()):
         # 5.3: a drone with a backup rock moves on; only the rest go idle
-        idle = [sid for sid in who if not world.ships[sid].task.get("then")]
+        idle = [sid for sid in who if not _backup(world, world.ships[sid].task)]
         if idle:
             out.append(f"&status:attention|{rid} has ≈{n} chunk{'' if n == 1 else 's'} left|"
                        f"{','.join(idle)} idle{'s' if len(idle) == 1 else ''} when it is spent|")
@@ -537,8 +546,9 @@ def parse(world, text, seat="P"):
                 if item in world.k("BUILDS") or item == "all":
                     orders["cancel"].append(item)
                 elif not item.startswith("<"):
-                    refusals.append(f"&refused|cancel {item}|fix: cancel → drone, furnace, "
-                                    f"refinery or all (only builds still waiting for metal)|")
+                    kinds = ", ".join(world.k("BUILDS"))
+                    refusals.append(f"&refused|cancel {item}|fix: cancel → a kind ({kinds}) or all, "
+                                    f"no furnace or order after it (only builds still waiting for metal)|")
         elif key == "furnace":
             fm = _OPT.fullmatch(what.replace(" ", ""))
             if fm and fm.group(1) == "start" and fm.group(2) in ("now", "dawn"):
