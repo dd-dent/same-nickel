@@ -87,6 +87,7 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 #tty .k-refined,#tty .k-nickel_harvested,#tty .k-target_reached{color:var(--ni)}
 #tty .k-slag_scooped{color:var(--slag)}
 #tty .k-assembled{color:#fff}
+#tty .k-lost{color:var(--warn)}
 #tty .k-plan{color:#a99fe0}
 #tty .k-reply,#tty .k-rouse{color:#e9e4ff}
 .time{grid-row:4;grid-column:1/3;display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--deck);border-top:1px solid var(--edge);padding:8px max(16px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
@@ -198,8 +199,18 @@ function ingest(text,tape,label){
  const hashAt={};if(ROUSES.length)for(const r of ROUSES)hashAt[num(r.rouse)]=String(r.hash);else if(okTape)tape.summaries.forEach((x,i)=>hashAt[i+1]=String(x.hash));
  // the teleprinter reads events, plans, dispatches and day closings in one run
  const PR=L.filter(l=>['event','plan','rouse','reply'].includes(l.type)).sort((a,b)=>a.t-b.t);
+ // a lost ship leaves the frames between two 600 s samples. Carry it from its last sample to the moment of loss
+ // under the giant's gravity alone (a dead or coasting torch), so the fall is drawn rather than a vanishing
+ const falls={},GM=sys.giant.GM,RG=sys.giant.radius;
+ for(const e of EV.filter(e=>e.kind==='lost'&&e.ship)){let a=null;for(const f of FR){if(f.t>e.t)break;const q=f.ships.find(x=>x.id===e.ship);if(q)a={t:f.t,...q}}if(!a)continue;
+  const into=/giant/.test(String(e.cause||''));let t=a.t,x=a.x,y=a.y,vx=a.vx!=null?a.vx:0,vy=a.vy!=null?a.vy:0;const path=[[t,x,y]];
+  if(into&&a.vx!=null){const lim=e.t+3600;while(t<lim){const r=Math.hypot(x,y);if(r<=RG)break;const g=-GM/(r*r*r);vx+=g*x*5;vy+=g*y*5;x+=vx*5;y+=vy*5;t+=5;path.push([t,x,y])}}
+  const r=Math.hypot(x,y),hit=into?[x/r*RG,y/r*RG]:[x,y];
+  // gravity only (the stream has no thrust plan past the last frame), so stretch the path's clock to land exactly at the logged loss
+  if(into&&path.length>1){path[path.length-1]=[t,hit[0],hit[1]];const k=(e.t-a.t)/Math.max(1e-9,t-a.t);for(const q of path)q[0]=a.t+(q[0]-a.t)*k;path[path.length-1][0]=e.t}else path.push([e.t,hit[0],hit[1]]);
+  falls[e.ship]={t0:a.t,t1:e.t,path,hit,into,cause:String(e.cause||'lost'),g:(e.moves||[]).reduce((s,m)=>s+(+m[2]||0),0)}}
  if(!FR.length)throw new Error('the stream has no frames');
- return{sys,FR,EV,END,rail,ships,fids,spans,lit,tmax,tape:replies?tape:null,replies:replies||[],label,mismatch,plans,LED,report,hashAt,PR,inStream:!!fromStream};
+ return{falls,sys,FR,EV,END,rail,ships,fids,spans,lit,tmax,tape:replies?tape:null,replies:replies||[],label,mismatch,plans,LED,report,hashAt,PR,inStream:!!fromStream};
 }
 async function loadBundled(id){
  $('#sub').textContent='loading the stream…';
@@ -215,7 +226,9 @@ function rpos(id,t){const r=D.rail[id];if(!r)return null;const a=r.phase0+r.n*t;
 function rvel(id,t){const r=D.rail[id];const a=r.phase0+r.n*t,v=r.radius*r.n;return[-v*Math.sin(a),v*Math.cos(a)]}
 function shipAt(i,id){const f=D.FR[i];return f&&f.ships.find(s=>s.id===id)}
 // Hermite between frames (600 s, or 1800 s on long matches); a docked ship rides its body's rail exactly
-function ship(id,t){const i=fi(t),a=shipAt(i,id);if(!a)return null;const b=shipAt(i+1,id);
+function ship(id,t){const F=D.falls&&D.falls[id];if(F&&t>=F.t0){if(t>F.t1)return null;const P=F.path;let k=1;while(k<P.length-1&&P[k][0]<t)k++;const p0=P[k-1],p1=P[k],h=Math.max(1e-9,p1[0]-p0[0]),u=clamp((t-p0[0])/h,0,1);
+  const base=shipAt(fi(F.t0),id)||{id};return{s:{...base,at:null,to:null,phase:'falling',ax:0,ay:0},p:[lerp(p0[1],p1[1],u),lerp(p0[2],p1[2],u)],v:[(p1[1]-p0[1])/h,(p1[2]-p0[2])/h],falling:true}}
+ const i=fi(t),a=shipAt(i,id);if(!a)return null;const b=shipAt(i+1,id);
  if(a.at&&D.rail[a.at]&&(!b||b.at===a.at))return{s:a,p:rpos(a.at,t),v:rvel(a.at,t)};
  if(!b)return{s:a,p:[a.x,a.y],v:a.vx!=null?[a.vx,a.vy]:[0,0]};
  const t0=D.FR[i].t,t1=D.FR[i+1].t,h=t1-t0,k=clamp((t-t0)/h,0,1);
@@ -242,7 +255,7 @@ function glow(x,y,r,col,a,g=ctx){const q=g.createRadialGradient(x,y,0,x,y,r);q.a
 // ---------- the plot ----------
 const cv=$('#cv'),ctx=cv.getContext('2d'),plotEl=$('#plot');let W=1,H=1,DPR=1;
 const cam={anchor:null,pan:[0,0],scale:1e6,anim:null};
-function anchorPos(t){if(!cam.anchor)return null;if(D.rail[cam.anchor])return rpos(cam.anchor,t);const s=ship(cam.anchor,t);return s?s.p:rpos(D.sys.station.id,t)}
+function anchorPos(t){if(!cam.anchor)return null;if(D.rail[cam.anchor])return rpos(cam.anchor,t);const s=ship(cam.anchor,t);if(s)return s.p;const F=D.falls&&D.falls[cam.anchor];return F&&t>F.t1?F.hit:rpos(D.sys.station.id,t)}
 function viewRot(t){const A=anchorPos(t);return A?Math.PI/2-Math.atan2(A[1],A[0]):0}
 function toView(P,t){const A=anchorPos(t);if(!A)return P;const x=P[0]-A[0],y=P[1]-A[1],th=Math.PI/2-Math.atan2(A[1],A[0]),c=Math.cos(th),s=Math.sin(th);return[x*c-y*s,x*s+y*c]}
 function W2S(P,t=T){const V=toView(P,t);return[W/2+(V[0]-cam.pan[0])/cam.scale,H/2-(V[1]-cam.pan[1])/cam.scale]}
@@ -290,7 +303,7 @@ function draw(){
  for(const id of D.ships){const st=ship(id,t);if(!st)continue;const s=st.s,S=W2S(st.p);
   ctx.strokeStyle='rgba(195,182,255,.28)';ctx.lineWidth=1;ctx.beginPath();if(sc>800)for(let k=0;k<=36;k++){const tk=t-k*300;if(tk<0)break;const o=ship(id,tk);if(!o)break;const q=W2S(o.p,tk);k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])}ctx.stroke();
   const flying=!s.at&&s.to&&D.rail[s.to];
-  const pl0=flying?planFor(id,t):null;
+  const pl0=flying&&!st.falling?planFor(id,t):null;
   if(pl0){// the guidance's own dry run: the path ahead, the flip, the arrival. Each point is placed with the anchor
    // at that point's time, as the trails are, so in a riding view the curve is the trip as seen from the moving anchor
    ctx.setLineDash([2,5]);ctx.strokeStyle='rgba(195,182,255,.5)';ctx.beginPath();let first=true,flipP=null,endP=null;for(const q of pl0.path){if(q[0]<t-60)continue;const P=W2S([q[1],q[2]],q[0]);first?ctx.moveTo(P[0],P[1]):ctx.lineTo(P[0],P[1]);first=false;if(!flipP&&q[0]>=pl0.t_flip)flipP=P;endP=P}ctx.stroke();ctx.setLineDash([]);
@@ -302,8 +315,16 @@ function draw(){
   if(thr){let pl;if(s.ax!=null){const u=dirS([-s.ax,-s.ay]),ul=Math.hypot(u[0],u[1])||1;pl=[u[0]/ul,u[1]/ul]}else{const TP=rpos(s.to,t),u=dirS([TP[0]-st.p[0],TP[1]-st.p[1]]),ul=Math.hypot(u[0],u[1])||1;pl=s.phase==='accel'?[-u[0]/ul,-u[1]/ul]:[u[0]/ul,u[1]/ul]}
    ctx.globalCompositeOperation='lighter';const L=34+6*Math.sin(performance.now()/90);const g=ctx.createLinearGradient(S[0],S[1],S[0]+pl[0]*L,S[1]+pl[1]*L);g.addColorStop(0,'rgba(240,236,255,.95)');g.addColorStop(.3,'rgba(195,182,255,.6)');g.addColorStop(1,'rgba(150,130,255,0)');ctx.strokeStyle=g;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(S[0],S[1]);ctx.lineTo(S[0]+pl[0]*L,S[1]+pl[1]*L);ctx.stroke();glow(S[0],S[1],16,[195,182,255],.55);ctx.globalCompositeOperation='source-over';
    const lit=lastEv(t,e=>e.ship===id&&(e.kind==='burn'||e.kind==='turnover'));if(lit&&t-lit.t<1200){const k=(t-lit.t)/1200;ctx.strokeStyle=`rgba(195,182,255,${.5*(1-k)})`;ctx.beginPath();ctx.arc(S[0],S[1],10+k*90,0,TAU);ctx.stroke()}}
-  ctx.save();ctx.translate(S[0],S[1]);ctx.rotate(Math.atan2(hd[1],hd[0]));ctx.fillStyle=sel===id?'#fff':'#e9e4ff';ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(-5,4.5);ctx.lineTo(-3,0);ctx.lineTo(-5,-4.5);ctx.fill();ctx.restore();
-  const lab=s.at?`${id} at ${s.at}`:`${id} ▸ ${s.to}${s.phase?' · '+s.phase:''}`;text(lab,S[0]+10,S[1]+4,'#d8d2ff','left',12.5);pickAdd(id,S[0],S[1],8)}
+  if(st.falling){const F=D.falls[id];ctx.strokeStyle='rgba(255,138,107,.85)';ctx.lineWidth=1.5;ctx.beginPath();let f0=true;for(const q of F.path){if(q[0]>t)break;const P=W2S([q[1],q[2]],q[0]);f0?ctx.moveTo(P[0],P[1]):ctx.lineTo(P[0],P[1]);f0=false}ctx.lineTo(S[0],S[1]);ctx.stroke();
+   ctx.setLineDash([2,4]);ctx.strokeStyle='rgba(255,138,107,.45)';ctx.beginPath();ctx.moveTo(S[0],S[1]);for(const q of F.path){if(q[0]<=t)continue;const P=W2S([q[1],q[2]],q[0]);ctx.lineTo(P[0],P[1])}ctx.stroke();ctx.setLineDash([])}
+  ctx.save();ctx.translate(S[0],S[1]);ctx.rotate(Math.atan2(hd[1],hd[0]));ctx.fillStyle=st.falling?'#ff8a6b':sel===id?'#fff':'#e9e4ff';ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(-5,4.5);ctx.lineTo(-3,0);ctx.lineTo(-5,-4.5);ctx.fill();ctx.restore();
+  const FL=st.falling&&D.falls[id];const lab=FL&&!FL.into?`${id} · ${FL.cause}`:st.falling?`${id} · falling, ${fmtL(Math.max(0,Math.hypot(st.p[0],st.p[1])-D.sys.giant.radius))} up · ${t1(Math.hypot(st.v[0],st.v[1])/1e3)} km/s`:s.at?`${id} at ${s.at}`:`${id} ▸ ${s.to}${s.phase?' · '+s.phase:''}`;text(lab,S[0]+10,S[1]+4,st.falling?'#ff8a6b':'#d8d2ff','left',12.5);pickAdd(id,S[0],S[1],8)}
+ // where a ship was lost: a flash, then a scar that fades over half a day, with the last minutes of its fall
+ for(const[id,F]of Object.entries(D.falls||{})){if(t<F.t1||t>F.t1+12*3600)continue;const age=(t-F.t1)/(12*3600),H=W2S(F.hit,t);
+  ctx.strokeStyle=`rgba(255,138,107,${.55*(1-age)})`;ctx.lineWidth=1.2;ctx.beginPath();F.path.forEach((q,k)=>{const P=W2S([q[1],q[2]],t);k?ctx.lineTo(P[0],P[1]):ctx.moveTo(P[0],P[1])});ctx.stroke();
+  const fl=clamp(1-(t-F.t1)/1800,0,1);if(fl>0){ctx.globalCompositeOperation='lighter';glow(H[0],H[1],10+40*fl,[255,190,120],.9*fl);ctx.globalCompositeOperation='source-over'}
+  ctx.fillStyle=`rgba(40,14,8,${.8*(1-age)})`;ctx.beginPath();ctx.arc(H[0],H[1],4,0,TAU);ctx.fill();ctx.strokeStyle=`rgba(255,138,107,${.9*(1-age)})`;ctx.beginPath();ctx.arc(H[0],H[1],7,0,TAU);ctx.stroke();
+  text(`${id} lost T+${fmtT(F.t1)} · ${F.cause}`,H[0]+12,H[1]-8,`rgba(255,138,107,${Math.max(.35,1-age)})`,'left',12.5);pickAdd('lost-'+id,H[0],H[1],8)}
  if(sel&&PICK.find(p=>p.id===sel)){const p=PICK.find(q=>q.id===sel);ctx.strokeStyle='#fff';ctx.lineWidth=1;const r=Math.max(10,p.r+5);ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.stroke()}
  hud(t,sun);
 }
@@ -403,8 +424,9 @@ let lastInsp='';
 function renderInspect(force){const el=$('#inspect');if(!sel){el.hidden=true;return}const t=T;let h='';
  if(D.ships.includes(sel)){const st=ship(sel,t);if(!st){el.hidden=true;return}const s=st.s;let rel='';
   if(s.to&&D.rail[s.to]){const v=rvel(s.to,t),TP=rpos(s.to,t);rel=row('Closing speed on '+s.to,`${t1(Math.hypot(st.v[0]-v[0],st.v[1]-v[1])/1e3)} km/s`)+row('Distance to '+s.to,fmtL(Math.hypot(TP[0]-st.p[0],TP[1]-st.p[1])))}
-  const pl0=planFor(sel,t),acc=s.ax!=null?Math.hypot(s.ax,s.ay):null,task=s.task&&s.task.do?`${s.task.do}${s.task.rock?' '+s.task.rock:''}`:'';
-  h=`<h3>${esc(sel)}</h3><p class="k">torch drone · ${s.at?'docked at '+esc(s.at):'bound for '+esc(s.to)+(s.phase?' · '+esc(s.phase):' · '+'manoeuvring')}${task?' · standing order: '+esc(task):''}</p><table class="drum">${s.at?'':rel}${acc!=null?row('Thrust',acc>.01?`${(acc/9.80665).toFixed(2)} g`:'off'):''}${pl0?row('Turnover',pl0.t_flip>t?'T+'+fmtT(pl0.t_flip):'done')+row('Arrives (plan)','T+'+fmtT(pl0.t_arrive))+row('Ice the trip burns',G(pl0.ice_g)+' g'):''}${row('Reaction mass (ice)',G(s.prop_g)+' g')}${row('Cargo',G(s.cargo_g)+' g')}${s.lit===false?row('Sunlight',"in the giant's shadow"):''}</table><p class="note">${pl0?'The dashed path is the guidance\'s own dry run from its last plan; the square is turnover. ':''}Double-click to ride along.</p>`}
+  const pl0=st.falling?null:planFor(sel,t),acc=s.ax!=null?Math.hypot(s.ax,s.ay):null,task=s.task&&s.task.do?`${s.task.do}${s.task.rock?' '+s.task.rock:''}`:'';
+  h=`<h3>${esc(sel)}</h3><p class="k">torch drone · ${st.falling?esc(D.falls[sel].into?'falling into the giant, no thrust left to save it':D.falls[sel].cause):s.at?'docked at '+esc(s.at):'bound for '+esc(s.to)+(s.phase?' · '+esc(s.phase):' · '+'manoeuvring')}${task?' · standing order: '+esc(task):''}</p><table class="drum">${s.at?'':rel}${acc!=null?row('Thrust',acc>.01?`${(acc/9.80665).toFixed(2)} g`:'off'):''}${pl0?row('Turnover',pl0.t_flip>t?'T+'+fmtT(pl0.t_flip):'done')+row('Arrives (plan)','T+'+fmtT(pl0.t_arrive))+row('Ice the trip burns',G(pl0.ice_g)+' g'):''}${row('Reaction mass (ice)',G(s.prop_g)+' g')}${row('Cargo',G(s.cargo_g)+' g')}${s.lit===false?row('Sunlight',"in the giant's shadow"):''}</table><p class="note">${pl0?'The dashed path is the guidance\'s own dry run from its last plan; the square is turnover. ':''}Double-click to ride along.</p>`}
+ else if(/^lost-/.test(sel)&&D.falls[sel.slice(5)]){const F=D.falls[sel.slice(5)];h=`<h3>${esc(sel.slice(5))} lost</h3><p class="k">T+${esc(fmtT(F.t1))} · ${esc(F.cause)}</p><table class="drum">${row('Mass lost with it',G(F.g)+' g')}</table><p class="note">${F.into?'The fall is drawn from its last frame under the giant\'s gravity alone, timed to land at the engine\'s logged loss.':'Drawn at its last frame sample.'}</p>`}
  else if(D.rail[sel]&&D.rail[sel].kind==='rock'){const r=D.rail[sel].info,m=r.pool.slag+r.pool.fe+r.pool.ni,P=rpos(sel,t),RP=rpos(D.sys.station.id,t);
   h=`<h3>${esc(sel)}</h3><p class="k">M-type moonlet on a circular rail</p><table class="drum">${row('Mass at the start',G(m)+' g')}${row('Metal fraction',Math.round(r.metal*1000)/10+' %')}${row('Nickel in the metal',Math.round(r.ni*1000)/10+' %')}${row('Nickel at the start',G(r.pool.ni)+' g')}${row('Orbit radius',fmtL(D.rail[sel].radius))}${row('Period',t1(TAU/D.rail[sel].n/3600)+' h')}${row('Range from RING',fmtL(Math.hypot(P[0]-RP[0],P[1]-RP[1])))}</table><p class="note">The stream gives each rock's pool at the start only; what has been cut since is in the teleprinter.</p>`}
  else if(sel===D.sys.station.id){const f0=D.FR[fi(t)];h=`<h3>RING</h3><p class="k">the probe's station · ${f0.lit?'in sunlight':"in the giant's shadow"}</p><table class="drum">${row('Orbit radius',fmtL(D.rail[sel].radius))}${row('Period',t1(TAU/D.rail[sel].n/3600)+' h')}${row('Spin furnaces',f0.furnaces.length)}${row('Yard chunks',Number(f0.yard))}${(f0.builds||[]).map(b=>row('Foundry: '+b.kind,b.stage+(b.left?' · '+t1(b.left/3600)+' h left':''))).join('')}</table><p class="note">Double-click to go down to the works.</p>`}
@@ -515,6 +537,7 @@ const SAY={depart:e=>`${e.ship} departs ${e.frm} for ${e.to} · ${tt(e.prop_t)} 
  casting:e=>`foundry pours a ${e.item}: ${tt(e.ni_t)} nickel, ${tt(e.fe_t)} iron`,cast:e=>`${e.item} casting cool`,
  assembled:e=>e.ship?`${e.ship} rolls out of the yard, a new drone`:e.loop?`${e.loop}, a new Mond loop, comes online`:e.furnace?`${e.furnace} and its ${e.mirror_km} km dish come online`:`${e.item} assembled`,
  target_reached:e=>`${tt(e.ni_t)} of refined nickel banked. The race is won.`,
+ lost:e=>`${e.ship} lost: ${e.cause||'no reason given'}${e.moves?' · '+G(e.moves.reduce((a,m)=>a+(+m[2]||0),0))+' g with it':''}`,
  plan:e=>`${e.ship} plots ${e.to}: turnover T+${fmtT(e.t_flip)}, arrive T+${fmtT(e.t_arrive)} · ${G(e.ice_g)} g ice to burn`,
  reply:e=>`dispatch from seat ${e.seat} received${e.register?' · '+e.register:''}`,
  rouse:e=>`day ${e.rouse} closes · ${tt(e.ni_t)} banked · ${e.drones} drones · state ${e.hash}`};
@@ -531,7 +554,7 @@ function renderHeader(){const s=D.sys,e=D.END;$('#sub').textContent=`seed ${s.se
 const strip=$('#strip'),stx=strip.getContext('2d');
 function buildStrip(){const r=strip.getBoundingClientRect(),w=r.width||600,h=22;strip.width=w*DPR;strip.height=h*DPR;stx.setTransform(DPR,0,0,DPR,0,0);stx.clearRect(0,0,w,h);const X=t=>t/D.tmax*w;
  for(const l of D.lit){stx.fillStyle=l.lit?'rgba(255,227,160,.10)':'rgba(0,0,0,.55)';stx.fillRect(X(l.t0),0,X(l.t1)-X(l.t0),h)}
- for(const e of D.EV){const x=X(e.t);if(e.kind==='burn'){stx.fillStyle='rgba(195,182,255,.7)';stx.fillRect(x,14,1,6)}else if(e.kind==='disc_formed'){stx.fillStyle='#ffb15c';stx.fillRect(x-1,8,2,6)}else if(e.kind==='refined'){stx.fillStyle='rgba(121,211,163,.6)';stx.fillRect(x,2,1,5)}else if(e.kind==='assembled'){stx.fillStyle='#fff';stx.fillRect(x-1,0,2,22)}else if(e.kind==='target_reached'){stx.fillStyle='#79d3a3';stx.fillRect(x-2,0,4,22)}}
+ for(const e of D.EV){const x=X(e.t);if(e.kind==='lost'){stx.fillStyle='#ff8a6b';stx.fillRect(x-1,0,3,22)}else if(e.kind==='burn'){stx.fillStyle='rgba(195,182,255,.7)';stx.fillRect(x,14,1,6)}else if(e.kind==='disc_formed'){stx.fillStyle='#ffb15c';stx.fillRect(x-1,8,2,6)}else if(e.kind==='refined'){stx.fillStyle='rgba(121,211,163,.6)';stx.fillRect(x,2,1,5)}else if(e.kind==='assembled'){stx.fillStyle='#fff';stx.fillRect(x-1,0,2,22)}else if(e.kind==='target_reached'){stx.fillStyle='#79d3a3';stx.fillRect(x-2,0,4,22)}}
  for(const r2 of D.replies){const x=X(r2.rouse*ROUSE_S);stx.fillStyle='#c3b6ff';stx.beginPath();stx.moveTo(x,0);stx.lineTo(x+5,0);stx.lineTo(x,6);stx.fill()}}
 function renderClock(){const f0=D.FR[fi(T)];$('#clock').innerHTML=`T+${fmtT(T)}<small>day ${Math.floor(T/ROUSE_S)+1} · RING ${f0.lit?'in sunlight':'in shadow'}</small>`;$('#scrub').value=T;$('#play').textContent=playing?'❚❚':'▶';$('#play').setAttribute('aria-label',playing?'Pause':'Play')}
 
