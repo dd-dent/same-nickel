@@ -31,7 +31,8 @@ class MatchServer:
 
     # -- storage
     def _path(self, mid):
-        if not mid or not all(c.isalnum() or c == "-" for c in mid):
+        if (not isinstance(mid, str) or not 0 < len(mid) <= 64
+                or not all(c.isascii() and (c.isalnum() or c == "-") for c in mid)):
             raise KeyError(f"bad match id {mid!r}")
         return self.root / f"{mid}.json"
 
@@ -44,9 +45,9 @@ class MatchServer:
         tmp.replace(self._path(mid))
 
     def _get(self, mid):
+        p = self._path(mid)  # validate before anything hashes or touches the id
         if mid in self._live:
             return self._live[mid]
-        p = self._path(mid)
         if not p.exists():
             raise KeyError(f"no match {mid!r}")
         tape = json.loads(p.read_text())
@@ -54,6 +55,10 @@ class MatchServer:
         if problems:
             raise RuntimeError(f"{mid} does not replay: {problems}")
         for seat, raw in tape.get("pending", {}).items():
+            if seat in m.pending:  # a rules seat: the replay already wrote it again
+                if m.pending[seat][1] != raw:
+                    raise RuntimeError(f"{mid}: rules seat {seat} replays a different reply")
+                continue
             m.submit(seat, raw)
         self._live[mid] = m
         return m
@@ -62,6 +67,8 @@ class MatchServer:
     def match_new(self, seed=None, mode="race", seats=None, rouses=cfg.ROUSES):
         if seed is None:
             seed = secrets.randbits(32)
+        if isinstance(seed, bool) or not isinstance(seed, int) or not 0 <= seed < 2**32:
+            raise ValueError("seed must be an integer in 0..2**32-1")
         seats = seats or {"P": "mind"}
         rouses = int(rouses)
         if not 1 <= rouses <= MAX_ROUSES:
@@ -70,9 +77,9 @@ class MatchServer:
             raise ValueError("mode must be race or sandbox")
         with self._lock:
             mid = f"sn5-{seed}-{secrets.token_hex(3)}"
-            m = Match(int(seed), mode, seats, rouses)
-            self._live[mid] = m
+            m = Match(seed, mode, seats, rouses)
             self._save(mid, m)
+            self._live[mid] = m
         return {"id": mid, **m.status()}
 
     def match_list(self):
