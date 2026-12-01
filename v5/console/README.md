@@ -1,0 +1,46 @@
+# Same Nickel works console
+
+{state:intensity|grounded[0.8]|}
+
+The spectator page for v5. It is the works console of the ring station: an orbital plot, a foundry camera on each spin furnace, a ledger to the gram, a teleprinter of engine events, and a tray of the seat's dispatches. Everything it draws comes from `sn5 stream` output plus the tape (for the replies). It blends the three spectator prototypes: the observatory's true-scale zoom and furnace, the tape theater's scrub, dispatch subtitles and hash badge, and the foundry ledger's gram accounting.
+
+Published as a private artifact: https://claude.ai/artifact/3PR5FsF3oNJfamxuzWF9rU, republished from this folder with each commit that changes the page or `data/`.
+
+## Run it
+
+```
+cd v5
+uv run python console/build_data.py     # re-cut data/ from tapes/*.json
+python3 -m http.server -d console 8000  # then open http://localhost:8000
+```
+
+You can also drop any `sn5 stream` .jsonl, with its tape .json, onto the page.
+
+## What the console reads
+
+The stream is self-contained since PR #1's 7a958a5; the tape is only a fallback for older streams.
+
+| Line | Used for |
+|---|---|
+| `system` | the giant and its shadow cylinder, every rail, rock pools, mirror radius and furnace temperatures, the rouse length, and the works layout at RING (in RING's local radial/prograde frame) |
+| `frame` (every 600 s) | drones (position and velocity into a Hermite curve, thrust vector for the plume, task, cargo, ice), furnace stage, temperature, molten fractions, hub and rim, disc radius, focus, timers, Mond loops, the foundry queue, stocks |
+| `plan` | the guidance's own dry run per trip: the dashed path ahead, the turnover square, the ETA |
+| `ledger` (hourly) | the gram fold: every holder grouped, less ice skimmed, checked against `mass_g` and `ni_g` |
+| `report`, `reply` | the dispatch tray: what the seat was shown, and what it answered (register, orders, log, note, feedback, raw) |
+| `rouse` | each day's state hash, for the seal and the dispatch header |
+| `event` | the teleprinter (with plans, dispatches and day closings), the time-rail ticks, the disc's hub and rim split, spin rate |
+| `end` | the verified seal and how the match ended |
+
+Older streams without these lines still play: velocities are differenced, the works fall back to the same layout marked as a guess, the ledger shows stocks with the rest "by difference", and dispatches come from the tape.
+
+## Guesses on the page
+
+- Each 4 km dish sits `focal_m` (3 km) down-sun of its cradle, turned to face the sun. The header carries the number, but the engine models the mirror only as area times efficiency, so it is a shared guess.
+- Slag heap drawn as a ball at 3 t/m³; rocks and chunks at the engine's 4.5 t/m³.
+- Furnace spin is slowed for the eye.
+
+## Still missing from the stream
+
+1. **Fog.** The seat's report is there, but there is one seat. A "whose eyes" toggle waits for the hive.
+
+The closing frame and `stage_since_s` (stage progress to the step) are in since 983f315.
