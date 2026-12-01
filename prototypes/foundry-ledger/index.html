@@ -1,0 +1,393 @@
+<title>Foundry Ledger</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a plant floor for one mind's foundry, watched by a person
+   IDEA a mill sheet: every tonne that enters is accounted for until it leaves as exhaust, slag, bodies or ant food
+   PICTURE the spin furnace close up (rock to disc to metal rim), with the haul lane and the mass flow beside it
+   COLOUR graphite ground, molten orange leads, nickel mint, ice blue, slag basalt, one acid green for the hive
+   TYPE Barlow Condensed display + Barlow text
+   LAYOUT laptop: furnace 60% left, haul lane + ledger right, flow full width, timeline pinned below; phone: stacked in that order */
+:root{color-scheme:dark;--bg:#0e0e0d;--panel:#171615;--edge:#2a2826;--ink:#ece8e1;--dim:#9a938a;--molten:#ff7a1a;--ni:#a8e6cf;--ice:#8fd3ff;--slag:#7a6a5c;--steel:#c4c9cd;--rock:#b39a7c;--hive:#c4e538;--red:#ff4d3d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:96px}
+.wrap{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));max-width:1440px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 32px;padding-block:22px 14px}
+h1{font:700 clamp(30px,4vw,44px)/1.02 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:0}
+h1 small{display:block;font:500 15px/1.4 Barlow,sans-serif;color:var(--dim);letter-spacing:0;margin-top:6px}
+.figs{display:flex;flex-wrap:wrap;gap:8px 28px}
+.fig1 b{display:block;font:600 28px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig1 span{color:var(--dim);font-size:13px}
+.ok{color:var(--ni)}.bad{color:var(--red)}
+.grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--panel);border:1px solid var(--edge);border-radius:6px;position:relative}
+.ph{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:baseline;justify-content:space-between;padding:10px 14px 0}
+.ph h2{font:600 19px/1.2 "Barlow Condensed",sans-serif;margin:0}
+.ph p{margin:0;color:var(--dim);font-size:13px}
+.cv{position:relative}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#furnP{display:flex;flex-direction:column}
+@media(min-width:601px){#furnP .read{bottom:12px}}
+#furn{flex:1;min-height:clamp(340px,44vw,560px)}
+#lane{height:150px}
+#vel{height:120px}
+#flow{height:420px;min-width:900px}
+.tabs{display:flex;gap:6px;padding:10px 14px 0}
+.tabs button{font:600 14px Barlow,sans-serif;color:var(--dim);background:transparent;border:1px solid var(--edge);border-radius:4px;padding:6px 10px;cursor:pointer;min-height:36px}
+.tabs button[aria-pressed=true]{color:var(--bg);background:var(--molten);border-color:var(--molten)}
+.tabs button:disabled{opacity:.35;cursor:default}
+.read{position:absolute;left:14px;bottom:12px;display:grid;grid-template-columns:repeat(4,auto);gap:2px 18px;font-size:13px;color:var(--dim);pointer-events:none}
+.read b{display:block;color:var(--ink);font:600 20px/1.1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:600px){.read{position:static;grid-template-columns:repeat(2,minmax(0,1fr));padding:0 14px 12px;margin-top:4px}#furn{min-height:300px}}
+.phase{position:absolute;left:14px;top:10px;font:600 18px/1.2 "Barlow Condensed",sans-serif;max-width:60%}
+.phase span{display:block;font:400 13px/1.4 Barlow,sans-serif;color:var(--dim)}
+.side{display:flex;flex-direction:column;gap:14px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+td{padding:3px 14px;border-top:1px solid var(--edge)}
+#led{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:0;font-size:13.5px;padding:6px 0 8px}
+#led div{display:flex;justify-content:space-between;gap:8px;padding:3px 14px;border-top:1px solid var(--edge)}
+#led div span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+#led div.tot{grid-column:1/-1;font-weight:600}
+@media(max-width:420px){#led{grid-template-columns:minmax(0,1fr)}}
+td:nth-child(2),td:nth-child(3){text-align:right;white-space:nowrap}
+#led i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:8px;vertical-align:0}
+.d{color:var(--dim);font-size:13px}
+.scroll{overflow-x:auto}
+.below{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,340px);gap:14px;margin-top:14px}
+@media(max-width:900px){.below{grid-template-columns:minmax(0,1fr)}}
+#tick{list-style:none;margin:0;padding:6px 14px 12px;font-size:13.5px}
+#tick li{padding:4px 0;border-top:1px solid var(--edge);display:grid;grid-template-columns:max-content minmax(0,1fr);gap:10px}
+#tick li b{color:var(--dim);font-weight:500;font-variant-numeric:tabular-nums}
+#tick li.p{color:var(--molten)}#tick li.x{color:var(--red)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#0b0b0aee;border-top:1px solid var(--edge);backdrop-filter:blur(6px);padding-bottom:env(safe-area-inset-bottom,0px);z-index:5}
+.bar .wrap{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:12px;align-items:center;padding-block:10px}
+.bar button,.bar select{font:600 14px Barlow,sans-serif;background:var(--panel);color:var(--ink);border:1px solid var(--edge);border-radius:4px;min-height:40px;padding:0 12px;cursor:pointer}
+#clock{font:600 20px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.trk{position:relative;height:40px}
+.trk input{position:absolute;inset:0;width:100%;margin:0;appearance:none;background:transparent;cursor:pointer}
+.trk input::-webkit-slider-runnable-track{height:4px;background:var(--edge);border-radius:2px;margin-top:18px}
+.trk input::-moz-range-track{height:4px;background:var(--edge)}
+.trk input::-webkit-slider-thumb{appearance:none;width:14px;height:22px;border-radius:3px;background:var(--molten);margin-top:-9px}
+.trk input::-moz-range-thumb{width:14px;height:22px;border-radius:3px;background:var(--molten);border:0}
+.mk{position:absolute;top:0;width:2px;height:12px;pointer-events:none}
+@media(max-width:600px){.bar .wrap{grid-template-columns:auto auto minmax(0,1fr)}.bar select{display:none}#clock{font-size:16px}}
+footer{color:var(--dim);font-size:13px;padding-block:18px}
+code{font-size:12.5px;color:var(--steel)}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Foundry ledger<small>One probe's industry in the rings, followed by the tonne. Mock stream, 10 days, every move of mass on the record.</small></h1>
+  <div class="figs">
+    <div class="fig1"><b id="fNi">0.0 t</b><span>nickel banked</span></div>
+    <div class="fig1"><b id="fRock">0 t</b><span>rock taken from M-07</span></div>
+    <div class="fig1"><b id="fEx">0 t</b><span>ice thrown away as exhaust</span></div>
+    <div class="fig1"><b id="fSum">0 t</b><span id="fChk">ledger closure</span></div>
+  </div>
+</header>
+
+<div class="grid">
+  <section class="panel" id="furnP">
+    <div class="tabs" id="tabs"></div>
+    <div class="cv" id="furn"><canvas id="cF"></canvas>
+      <div class="phase" id="phase"></div>
+    </div>
+    <div class="read" id="read"></div>
+  </section>
+  <div class="side">
+    <section class="panel">
+      <div class="ph"><h2>Haul lane, RING to M-07</h2><p id="laneNote">14,000 km · steam rockets on ring ice</p></div>
+      <div class="cv" id="lane"><canvas id="cL"></canvas></div>
+      <div class="cv" id="vel"><canvas id="cV"></canvas></div>
+    </section>
+    <section class="panel">
+      <div class="ph"><h2>Ledger</h2><p id="ledNote"></p></div>
+      <div id="led"></div>
+    </section>
+  </div>
+</div>
+
+<div class="below">
+  <section class="panel">
+    <div class="ph"><h2>Where the mass went</h2><p>Ribbon width is cumulative tonnes moved so far. Dots are moves in the last few hours.</p></div>
+    <div class="scroll"><div class="cv" id="flow"><canvas id="cS"></canvas></div></div>
+  </section>
+  <section class="panel">
+    <div class="ph"><h2>Record</h2><p>What happened, newest first</p></div>
+    <ul id="tick"></ul>
+  </section>
+</div>
+<footer>Prototype for Same Nickel v5. The data is a mock event stream (<code>stream.jsonl</code>, written by <code>mockstream.py</code>), not the engine. Every mass-moving event carries a list of moves; the page folds them into the ledger and checks its fold against the writer's checkpoint every 6 hours. Numbers: 120 m mirror at 1,100 W/m², 55% into the melt, 1.83 MJ/kg to melt; RING orbits in 20 h with 4 h in the giant's shadow; hauler exhaust velocity 3.9 km/s, 1.2 km/s per leg; metal is 88.4% Fe, 10% Ni, 0.7% Co, 40 ppm platinum group.</footer>
+</div>
+
+<div class="bar"><div class="wrap">
+  <button id="play" aria-label="Play or pause">Pause</button>
+  <div id="clock">Day 1 00:00</div>
+  <div class="trk" id="trk"><input type="range" id="t" min="0" max="240" step="0.25" value="86" aria-label="Time"></div>
+  <select id="spd" aria-label="Speed"><option value="0.5">½ h/s</option><option value="1" selected>1 h/s</option><option value="4">4 h/s</option><option value="12">12 h/s</option></select>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const C={molten:'#ff7a1a',ni:'#a8e6cf',ice:'#8fd3ff',slag:'#7a6a5c',steel:'#c4c9cd',rock:'#b39a7c',hive:'#c4e538',red:'#ff4d3d',dim:'#9a938a',ink:'#ece8e1',edge:'#2a2826',panel:'#171615',bg:'#0e0e0d',white:'#f4f1ea'};
+const fmt=(x,d=0)=>x.toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
+const clockStr=t=>{const d=Math.floor(t/24)+1,h=t%24;return `Day ${d} ${String(Math.floor(h)).padStart(2,'0')}:${String(Math.round((h%1)*60)).padStart(2,'0')}`};
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// stock -> group
+const GROUP=s=>{const p=s.split(':')[0];return({'ice':'ICE','depot':'DEPOT','tank':'TANKS','rock':'ROCK','hold':'HOLDS','yard':'YARD','furnace':'FURNACE','slag':'SLAG','berm':'BERM','metal':'METAL','refinery':'REFINERY','fe':'FE','plate':'PLATE','co':'CO','pgm':'PGM','bay':'BAY','hull':'BODIES','station':'STATION','wreck':'WRECK','hive':'HIVE','exhaust':'EXHAUST'})[p]||(s==='ni:bank'?'NIBANK':s==='ni:stock'?'NISTOCK':'OTHER')};
+const NODES={ICE:[0,.05,'Ring ice',C.ice],DEPOT:[1,.05,'Depot',C.ice],TANKS:[2,.05,'Tanks',C.ice],EXHAUST:[8,.05,'Exhaust',C.ice],
+ROCK:[0,.47,'Rock field',C.rock],HOLDS:[1,.47,'Holds',C.rock],YARD:[2,.47,'Yard',C.rock],FURNACE:[3,.47,'Furnaces',C.molten],
+METAL:[4,.33,'FeNi rims',C.steel],SLAG:[4,.68,'Slag heap',C.slag],BERM:[4,.88,'Slag berm',C.slag],REFINERY:[5,.33,'Refinery',C.steel],
+FE:[6,.25,'Iron',C.steel],NISTOCK:[6,.47,'Ni working',C.ni],CO:[6,.67,'Cobalt',C.steel],PGM:[6,.86,'PGM',C.white],
+PLATE:[7,.25,'Plate',C.steel],BAY:[7,.47,'Bay',C.white],NIBANK:[7,.75,'Ni bank',C.ni],
+BODIES:[8,.47,'Bodies',C.white],STATION:[8,.7,'Station',C.white],WRECK:[1,.8,'Wreck',C.red],HIVE:[0,.92,'Hive',C.hive]};
+
+let EV=[],W0=null,CON=null;
+// folded state
+let S,T=0,idx=0;
+function reset(){
+  S={st:Object.assign({},W0),flow:{},cum:{},furn:{},haul:{},log:[],check:null,recent:[],policy:{}};
+  for(const f of['F1','F2','F3'])S.furn[f]={phase:'idle',online:f!=='F3',cycle:0};
+  for(const h of['H1','H2'])S.haul[h]={at:'RING',alive:true,trip:null,lastTrip:null,hold:0};
+  idx=0;
+}
+function say(e,txt,cls){S.log.push({t:e.t,txt,cls})}
+function apply(e){
+  if(e.mv)for(const[a,b,m]of e.mv){S.st[a]=(S.st[a]||0)-m;S.st[b]=(S.st[b]||0)+m;const ga=GROUP(a),gb=GROUP(b);if(ga!==gb){const k=ga+'>'+gb;S.flow[k]=(S.flow[k]||0)+m;S.recent.push({t:e.t,k,m})}}
+  const F=e.furnace&&S.furn[e.furnace],Hh=e.body&&S.haul[e.body];
+  switch(e.ev){
+  case'policy':Object.assign(S.policy,e.set);say(e,'Probe sets '+Object.entries(e.set).map(([k,v])=>`${k}[${v}]`).join(' '),'p');break;
+  case'furnace.load':Object.assign(F,{phase:'spinup',t0:e.t,mass:e.mass_t,metal:e.metal,kind:e.kind,cycle:e.cycle,T:140,melt:0,strat:0,mirror:0,shadow:false,seed:e.cycle*7+e.furnace.charCodeAt(1)});say(e,`${e.furnace} takes ${fmt(e.mass_t)} t of ${e.kind==='scrap'?'scrap hull':'rock'}, ${Math.round(e.metal*100)}% metal`);break;
+  case'furnace.spin':Object.assign(F,{phase:'heat',rpm:e.rpm,rimg:e.rim_g});break;
+  case'furnace.heat':Object.assign(F,{T:e.T_K,mirror:e.mirror_MW,shadow:e.shadow});if(!e.cooling)F.melt=e.melt;break;
+  case'furnace.molten':F.phase='strat';F.T=e.T_K;F.melt=1;say(e,`${e.furnace} fully molten at ${fmt(e.T_K)} K`);break;
+  case'furnace.strat':F.strat=e.rim_metal;break;
+  case'furnace.cool':F.phase='cool';F.tc=e.t;F.strat=1;break;
+  case'furnace.cut':Object.assign(F,{phase:'idle',tcut:e.t,lastMetal:e.metal_t,lastSlag:e.slag_t,T:140});say(e,`${e.furnace} cut: ${fmt(e.metal_t,1)} t metal rim off, ${fmt(e.slag_t,1)} t slag scooped`);break;
+  case'assemble.done':if(e.kind==='furnace'){S.furn.F3.online=true;say(e,'Bay finishes a third spin furnace, F3: 40 t of plate as mirror and spindle')}else say(e,`Bay rolls out ${e.unit}, a ${e.kind} of ${e.kind==='drone'?18:40} t`);break;
+  case'refine.out':{const g=k=>e.mv.filter(m=>m[1].startsWith(k)).reduce((a,m)=>a+m[2],0);say(e,`Carbonyl batch: ${fmt(g('ni'),1)} t Ni, ${fmt(g('fe'),0)} t Fe, ${fmt(g('co'),2)} t Co, ${fmt(g('pgm')*1000,0)} kg PGM`)}break;
+  case'burn.start':if(e.phase===1){Hh.trip={...e.plan,frm:e.frm,to:e.to,loaded:e.loaded,escort:e.escort,prop:0};Hh.lastTrip=Hh.trip;Hh.at=null;say(e,`${e.body} lights off ${e.frm} → ${e.to}, ${e.loaded?'loaded '+fmt(e.cargo_t)+' t':'empty'}${e.escort?', '+e.escort+' riding escort':''}`)}break;
+  case'burn.half':case'burn.end':if(Hh.trip)Hh.trip.prop+=e.prop_t;break;
+  case'burn.turnover':say(e,`${e.body} turnover at ${fmt(e.at_km)} km, nose to target, braking`);break;
+  case'arrive':Hh.trip=null;Hh.at=e.at;break;
+  case'cut':Hh.hold=S.st['hold:'+e.body];break;
+  case'unload':Hh.hold=0;say(e,`${e.body} unloads ${fmt(e.mv[0][2])} t at the yard`);break;
+  case'contact':say(e,`${e.body} at ${e.at}: contact, ${e.n} ${e.kind}`,'x');break;
+  case'fire':say(e,`${e.target} under fire at ${e.at}`,'x');break;
+  case'destroyed':Hh.alive=false;Hh.deadAt=e.t;say(e,`${e.body} lost at ${e.at}. ${fmt(e.vented_t)} t of propellant vented, hull and ${fmt(e.mv[2][2])} t of cut rock left as wreck`,'x');break;
+  case'salvage':Hh.hold=e.mv[0][2];say(e,`${e.body} recovers ${fmt(e.mv[0][2],1)} t from the wreck`);break;
+  case'ledger':{let mx=0;for(const k in e.stocks)mx=Math.max(mx,Math.abs((S.st[k]||0)-e.stocks[k]));S.check={t:e.t,ok:mx<0.01,mx,total:e.total}}break;
+  }
+}
+function seek(t){if(t<T-1e-9)reset();while(idx<EV.length&&EV[idx].t<=t+1e-9)apply(EV[idx++]);T=t;S.recent=S.recent.filter(r=>r.t>t-6)}
+
+// ---------- canvases
+const cv={};
+function fit(id){const c=$(id),r=c.getBoundingClientRect(),d=devicePixelRatio||1;if(c.width!==Math.round(r.width*d)||c.height!==Math.round(r.height*d)){c.width=Math.round(r.width*d);c.height=Math.round(r.height*d)}const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);return{x,W:r.width,H:r.height}}
+
+function bb(T){// blackbody approx -> rgb
+  const t=T/100;let r,g,b;
+  r=t<=66?255:329.7*Math.pow(t-60,-.1332);g=t<=66?99.47*Math.log(t)-161.1:288.1*Math.pow(t-60,-.0755);b=t>=66?255:t<=19?0:138.5*Math.log(t-10)-305;
+  const c=v=>Math.max(0,Math.min(255,v|0));return[c(r),c(g),c(b)]}
+const rgba=(a,al)=>`rgba(${a[0]},${a[1]},${a[2]},${al})`;
+function rnd(seed){let s=seed%2147483647||1;return()=>(s=s*16807%2147483647)/2147483647}
+
+let selF='F2';
+function drawFurnace(now){
+  const{x,W,H}=fit('cF');const F=S.furn[selF];
+  x.fillStyle='#0a0a09';x.fillRect(0,0,W,H);
+  // stars
+  const r0=rnd(11);x.fillStyle='#ffffff';for(let i=0;i<90;i++){x.globalAlpha=.15+r0()*.4;x.fillRect(r0()*W,r0()*H,1,1)}x.globalAlpha=1;
+  const shadow=(T%20)>=16;
+  // giant limb, lower right
+  const gR=Math.max(W,H)*1.1;const gx=W*1.05,gy=H+gR*.82;
+  const gg=x.createRadialGradient(gx-gR*.3,gy-gR*.3,gR*.2,gx,gy,gR);gg.addColorStop(0,'#3a3226');gg.addColorStop(1,'#1c1915');
+  x.fillStyle=gg;x.beginPath();x.arc(gx,gy,gR,0,7);x.fill();
+  x.strokeStyle='rgba(220,200,160,.16)';x.lineWidth=1;for(let i=1;i<4;i++){x.beginPath();x.ellipse(gx,gy,gR*(1.06+i*.035),gR*(1.06+i*.035)*.16,-.22,Math.PI*1.02,Math.PI*1.38);x.stroke()}
+  const cx=W*.6,cy=H*.6,s=Math.min(W*.42,H*.55)/8*.9,k=.4;
+  // mirror
+  const mx=W*.16,my=H*.24,mr=Math.min(W,H)*.2;
+  const lit=!shadow&&F.online&&(F.phase==='heat'||F.phase==='spinup');
+  x.save();x.translate(mx,my);x.rotate(.62);
+  x.strokeStyle=shadow?'#3a3a3a':'#d9dde0';x.lineWidth=4;x.beginPath();x.ellipse(0,0,mr*.22,mr,0,-Math.PI/2,Math.PI/2);x.stroke();
+  x.lineWidth=1;x.strokeStyle='rgba(200,210,215,.25)';for(let i=-4;i<=4;i++){x.beginPath();x.moveTo(0,i*mr/4.5);x.lineTo(-mr*.45,i*mr/4.5);x.stroke()}
+  x.restore();
+  if(lit){const g=x.createLinearGradient(mx,my,cx,cy);g.addColorStop(0,'rgba(255,240,200,.05)');g.addColorStop(1,'rgba(255,230,170,.32)');x.fillStyle=g;x.beginPath();x.moveTo(mx+mr*.55,my-mr*.75);x.lineTo(cx+4,cy-6);x.lineTo(mx-mr*.5,my+mr*.8);x.closePath();x.fill()}
+  // spindle
+  x.strokeStyle='#4a4743';x.lineWidth=3;x.beginPath();x.moveTo(cx,cy-s*4.2);x.lineTo(cx,cy+s*3.6);x.stroke();
+  x.fillStyle='#2b2926';x.fillRect(cx-s*.6,cy+s*3.4,s*1.2,s*.6);
+  const ph=F.phase;let tag='',sub='';
+  const ang=reduce?0:(now/1000)*(12*2*Math.PI/60);
+  if(!F.online){tag='F3 not built yet';sub='The bay can build a third furnace if the probe asks for one'}
+  else if(ph==='idle'){
+    const ago=F.tcut!=null?T-F.tcut:99;
+    if(ago<3){const p=ago/3;
+      // finished rim drifts off toward refinery
+      x.save();x.translate(cx+p*W*.35,cy-p*H*.1);x.strokeStyle='#c4c9cd';x.lineWidth=Math.max(3,s*.7);x.beginPath();x.ellipse(0,0,8*s*.93,8*s*.93*k,0,0,7);x.stroke();x.restore();
+      tag='Rim on its way to the refinery';sub=`${fmt(F.lastMetal,1)} t of iron-nickel; ${fmt(F.lastSlag,1)} t of slag to the heap and berm`}
+    else{tag='Idle, waiting for rock';sub=`Yard holds ${fmt(S.st.yard||0)} t`}
+  }else{
+    const melt=F.melt||0,R=2.7+(8-2.7)*(melt*melt*(3-2*melt));
+    let Tk=F.T||140;
+    if(ph==='cool'&&F.tc!=null)Tk=Math.max(420,1850-(T-F.tc)*178.75);
+    const cutting=ph==='cool'&&F.tc!=null&&T-F.tc>=8;const cp=cutting?Math.min(1,(T-F.tc-8)/3):0;
+    const r=rnd(F.seed||3),M=14,base0=[];for(let i=0;i<M;i++)base0.push(2.7*(.72+r()*.56));const N=56,rad=[];for(let i=0;i<N;i++){const u=i/N*M,j=Math.floor(u),f=u-j,sm=f*f*(3-2*f);rad.push(base0[j%M]*(1-sm)+base0[(j+1)%M]*sm)}
+    const ky=.85+(k-.85)*Math.min(1,melt*1.2);
+    const strat=F.strat||0,mf=F.metal||.6;
+    // thickness / underside
+    const thick=Math.max(5,s*(melt>.5?.5:.9*(1-melt)+.3));
+    x.save();x.translate(cx,cy);
+    const path=(dy)=>{x.beginPath();for(let i=0;i<=N;i++){const a=i/N*Math.PI*2+ang,rr=(rad[i%N]+(R-rad[i%N])*melt)*s;const px=Math.cos(a)*rr,py=Math.sin(a)*rr*ky+dy;i?x.lineTo(px,py):x.moveTo(px,py)}x.closePath()};
+    path(thick);x.fillStyle='#211d1a';x.fill();
+    path(0);
+    const glow=Math.max(0,Math.min(1,(Tk-720)/700)),col=bb(Math.max(1000,Tk));
+    // base: rock -> mixed melt
+    const base=x.createRadialGradient(-R*s*.3,-R*s*k*.4,1,0,0,R*s);
+    base.addColorStop(0,'#8a7a68');base.addColorStop(1,'#3e352e');x.fillStyle=base;x.fill();
+    if(glow>0){x.fillStyle=rgba(col,glow*.92);x.fill()}
+    // stratification: metal annulus at rim, slag core
+    if(strat>0||melt>.2){
+      x.save();path(0);x.clip();
+      const rin=R*Math.sqrt(1-mf);
+      if(strat>0){
+        const metalC=glow>.15?'rgba(255,246,222,.97)':'rgba(205,212,216,.95)';
+        const slagC=glow>.15?`rgba(${150+60*glow|0},${30+20*glow|0},8,.96)`:'rgba(40,34,30,.95)';
+        const g=x.createRadialGradient(0,0,0,0,0,R*s);const e=Math.min(.99,rin/R);const soft=.25*(1-strat)+.02;
+        g.addColorStop(0,slagC);g.addColorStop(Math.max(0,e-soft),slagC);g.addColorStop(Math.min(1,e+soft*.3),metalC);g.addColorStop(1,metalC);
+        x.globalAlpha=Math.min(1,.35+strat);x.fillStyle=g;x.save();x.scale(1,ky);x.fillRect(-R*s,-R*s,2*R*s,2*R*s);x.restore();x.globalAlpha=1;
+        if(strat>.3){x.strokeStyle=glow>.15?'rgba(255,250,225,.8)':'rgba(230,235,240,.7)';x.lineWidth=1.5;x.beginPath();x.ellipse(0,0,rin*s,rin*s*ky,0,0,7);x.stroke()}
+        if(cutting){// cut groove and scoop
+          x.strokeStyle='#0a0a09';x.lineWidth=2+cp*s*.4;x.beginPath();x.ellipse(0,0,rin*s,rin*s*ky,0,0,7);x.stroke();
+          x.fillStyle='#0a0a09';x.globalAlpha=cp;x.beginPath();x.ellipse(0,0,rin*s*.98*cp,rin*s*ky*.98*cp,0,0,7);x.fill();x.globalAlpha=1}
+      }
+      // swirl flecks while mixing / spinning
+      const r2=rnd(77);x.fillStyle=glow>.2?rgba(bb(Tk+500),.7):'rgba(210,215,220,.6)';
+      for(let i=0;i<70;i++){const rr=r2()*R*s,a=r2()*7+ang*(1+rr/(R*s));const sz=1+r2()*2;const keep=strat<.5||rr>rin*s;if(keep)x.fillRect(Math.cos(a)*rr,Math.sin(a)*rr*ky,sz,sz)}
+      x.restore();
+    }else{// rock craters
+      x.save();path(0);x.clip();const r3=rnd(F.seed+5);for(let i=0;i<9;i++){const a=r3()*7+ang,rr=r3()*2.2*s;x.fillStyle='rgba(0,0,0,.25)';x.beginPath();x.ellipse(Math.cos(a)*rr,Math.sin(a)*rr*ky,s*(.2+r3()*.3),s*(.2+r3()*.3)*ky,0,0,7);x.fill()}
+      x.fillStyle='rgba(220,225,230,.5)';for(let i=0;i<24;i++){const a=r3()*7+ang,rr=r3()*2.3*s;x.fillRect(Math.cos(a)*rr,Math.sin(a)*rr*ky,1.5,1.5)}x.restore()}
+    // halo
+    if(glow>.05){const h=x.createRadialGradient(0,0,R*s*.6,0,0,R*s*1.7);h.addColorStop(0,rgba(col,.22*glow));h.addColorStop(1,rgba(col,0));x.fillStyle=h;x.save();x.scale(1,Math.max(ky,.5));x.beginPath();x.arc(0,0,R*s*1.7,0,7);x.fill();x.restore()}
+    // scoop arm
+    if(cutting){x.strokeStyle='#8d8780';x.lineWidth=3;x.beginPath();x.moveTo(W*.38,-s*2);x.lineTo(R*s*.2*(1-cp)+8,-s*.2);x.stroke();x.fillStyle='#8d8780';x.fillRect(R*s*.2*(1-cp)+2,-s*.5,10,8)}
+    x.restore();
+    // labels
+    const phaseTxt={spinup:['Spinning up','Chunk seated on the spindle, coming to 12 rpm'],heat:F.shadow?['In the giant\'s shadow','Mirror dark; the melt radiates and loses heat']:melt>0?['Melting under the mirror','Spin flattens the melt into a disc']:['Heating under the mirror','Solid rock, sensible heat'],strat:['Molten; metal running to the rim','Iron-nickel is 2.4× denser than slag; spin sends it outward'],cool:cutting?['Cutting the rim, scooping slag','The metal ring parts from the slag core']:['Cooling, still spinning','Radiating to space; the rim sets first']};
+    [tag,sub]=phaseTxt[ph]||[ph,''];
+    $('read').innerHTML=[['Temperature',fmt(Tk)+' K'],['Melt',Math.round(melt*100)+'%'],['Spin','12 rpm · '+(F.rimg||1.29)+' g rim'],['Mirror',(F.mirror||0)>0&&!F.shadow?fmt(F.mirror,1)+' MW':'dark'],['Charge',fmt(F.mass)+' t '+(F.kind==='scrap'?'scrap':'rock')],['Metal in it',fmt(F.mass*mf)+' t'],['Disc radius',(R).toFixed(1)+' m'],['Cycle',F.cycle+' · day '+(Math.floor(F.t0/24)+1)]].map(([a,b])=>`<div>${a}<b>${b}</b></div>`).join('');
+  }
+  if(!F.online||ph==='idle')$('read').innerHTML='';
+  // scale bar
+  x.strokeStyle=C.dim;x.lineWidth=1;x.beginPath();x.moveTo(W-20-5*s,20);x.lineTo(W-20,20);x.stroke();x.fillStyle=C.dim;x.font='13px Barlow';x.textAlign='right';x.fillText('5 m',W-20,36);
+  if(shadow){x.fillText('RING in shadow',W-20,54)}
+  $('phase').innerHTML=`${tag}<span>${sub}</span>`;
+}
+
+function tripPos(tr,t,D){const a=tr.a,v=tr.v*1000,tb=tr.tb*3600,co=tr.coast*3600,ta=(tr.arrive-tr.t0)*3600,tau=Math.max(0,Math.min(ta,(t-tr.t0)*3600));let xx,vv,burn,flip;
+  if(tau<tb){xx=.5*a*tau*tau;vv=a*tau;burn=1;flip=0}else if(tau<tb+co){xx=.5*a*tb*tb+v*(tau-tb);vv=v;burn=0;flip=tau>tb+co/2}else{const r=ta-tau;xx=D-.5*a*r*r;vv=a*r;burn=1;flip=1}
+  return{f:xx/D,v:vv/1000,burn,flip,tau,ta}}
+
+function drawLane(){
+  const{x,W,H}=fit('cL');x.clearRect(0,0,W,H);const L=56,R=W-40,y=H*.42,D=(CON.dist_km['M-07'])*1000;
+  x.strokeStyle=C.edge;x.setLineDash([3,5]);x.beginPath();x.moveTo(L,y);x.lineTo(R,y);x.stroke();x.setLineDash([]);
+  for(let i=1;i<7;i++){const px=L+(R-L)*i/7;x.fillStyle=C.edge;x.fillRect(px,y-3,1,6)}
+  x.fillStyle=C.dim;x.font='12px Barlow';x.textAlign='center';x.fillText('2,000 km ticks',(L+R)/2,H-8);
+  // RING station
+  x.fillStyle='#3a3226';x.beginPath();x.arc(L-40,y,34,0,7);x.fill();x.fillStyle=C.steel;x.fillRect(L-6,y-7,12,14);x.fillStyle=C.ink;x.font='600 14px Barlow';x.fillText('RING',L-40,y+50);
+  // rock
+  const rr=rnd(9);x.fillStyle=C.rock;x.beginPath();for(let i=0;i<=12;i++){const a=i/12*7,q=14*(.7+rr()*.5);i?x.lineTo(R+Math.cos(a)*q,y+Math.sin(a)*q):x.moveTo(R+Math.cos(a)*q,y+Math.sin(a)*q)}x.fill();
+  x.fillStyle=C.ink;x.fillText('M-07',R,y+38);x.fillStyle=C.dim;x.font='12px Barlow';x.fillText(fmt(S.st['rock:M-07'])+' t',R,y+54);
+  // wreck
+  const wm=S.st['wreck:M-07']||0;if(wm>0.5){x.strokeStyle=C.red;x.lineWidth=2;x.beginPath();x.moveTo(R-30,y+8);x.lineTo(R-22,y+16);x.moveTo(R-22,y+8);x.lineTo(R-30,y+16);x.stroke();x.fillStyle=C.red;x.textAlign='right';x.fillText('wreck '+fmt(wm,1)+' t',R-34,y+16)}
+  // haulers
+  let k=0;for(const n of['H1','H2']){const h=S.haul[n];if(!h.alive)continue;const off=(k++?14:-14);let px,dir=1,pos=null;
+    if(h.trip){pos=tripPos(h.trip,T,D);const out=h.trip.frm==='RING';px=out?L+(R-L)*pos.f:R-(R-L)*pos.f;dir=out?1:-1}else px=h.at==='RING'?L+18:R-28;
+    const face=pos&&pos.flip?-dir:dir;
+    x.save();x.translate(px,y+off);
+    if(pos&&pos.burn){const pl=18+Math.random()*6;const g=x.createLinearGradient(0,0,-face*pl,0);g.addColorStop(0,'rgba(200,235,255,.95)');g.addColorStop(1,'rgba(143,211,255,0)');x.fillStyle=g;x.beginPath();x.moveTo(-face*5,-3);x.lineTo(-face*pl,0);x.lineTo(-face*5,3);x.fill()}
+    x.fillStyle=C.white;x.beginPath();x.moveTo(face*8,0);x.lineTo(-face*6,-5);x.lineTo(-face*6,5);x.fill();
+    if(h.hold>1||(h.trip&&h.trip.loaded)){x.fillStyle=C.rock;x.fillRect(-face*6-(face>0?6:0),-4,6,8)}
+    x.restore();
+    if(h.trip&&h.trip.escort){x.fillStyle=C.steel;x.beginPath();x.arc(px-dir*4,y+off-10,3,0,7);x.fill()}
+    x.fillStyle=C.ink;x.font='600 13px Barlow';x.textAlign='center';x.fillText(n,px,y+off+(off<0?-10:22));
+    if(pos){x.fillStyle=C.dim;x.font='12px Barlow';x.fillText(pos.v.toFixed(2)+' km/s',px,y+off+(off<0?-24:36))}
+  }
+  // velocity chart for the most recent trip of the selected hauler
+  const pick=S.haul.H1.trip?'H1':S.haul.H2.trip?'H2':(S.haul.H1.lastTrip&&(!S.haul.H2.lastTrip||S.haul.H1.lastTrip.t0>S.haul.H2.lastTrip.t0)?'H1':'H2');
+  const tr=S.haul[pick].trip||S.haul[pick].lastTrip;const v=fit('cV');const X=v.x;X.clearRect(0,0,v.W,v.H);if(!tr)return;
+  const l=46,r=v.W-14,top=16,bot=v.H-24,dur=tr.arrive-tr.t0,vmax=tr.v;
+  const xs=tt=>l+(r-l)*(tt-tr.t0)/dur,ys=vv=>bot-(bot-top)*vv/(vmax*1.1);
+  X.fillStyle='rgba(143,211,255,.10)';X.fillRect(xs(tr.t0),top,xs(tr.t0+tr.tb)-xs(tr.t0),bot-top);X.fillRect(xs(tr.arrive-tr.tb),top,xs(tr.arrive)-xs(tr.arrive-tr.tb),bot-top);
+  X.strokeStyle=C.ice;X.lineWidth=2;X.beginPath();for(let i=0;i<=80;i++){const tt=tr.t0+dur*i/80,p=tripPos(tr,tt,D);i?X.lineTo(xs(tt),ys(p.v)):X.moveTo(xs(tt),ys(p.v))}X.stroke();
+  X.strokeStyle=C.molten;X.setLineDash([2,3]);X.lineWidth=1;const fl=tr.t0+tr.tb+tr.coast/2;X.beginPath();X.moveTo(xs(fl),top);X.lineTo(xs(fl),bot);X.stroke();X.setLineDash([]);
+  X.font='12px Barlow';X.fillStyle=C.molten;X.textAlign='center';X.fillText('turnover',xs(fl),top-4);
+  X.fillStyle=C.dim;X.textAlign='right';X.fillText(vmax.toFixed(2),l-6,ys(vmax)+4);X.fillText('0',l-6,bot+4);X.textAlign='left';X.fillText('km/s',l+4,top+10);
+  X.textAlign='left';X.fillText(clockStr(tr.t0),l,bot+16);X.textAlign='right';X.fillText(clockStr(tr.arrive),r,bot+16);
+  if(v.W>=560){X.textAlign='center';X.fillText(`${pick} ${tr.frm}→${tr.to} · ${tr.loaded?'loaded':'empty'} · ${(tr.a/9.80665*1000).toFixed(1)} milli-g · burns shaded`,(l+r)/2,bot+16)}
+  if(T>=tr.t0&&T<=tr.arrive){const p=tripPos(tr,T,D);X.fillStyle=C.white;X.beginPath();X.arc(xs(T),ys(p.v),4,0,7);X.fill()}
+  $('laneNote').textContent=`14,000 km · ${(S.st.depot||0).toFixed(0)} t ice in depot`;
+}
+
+const sumG=g=>Object.keys(S.st).filter(k=>GROUP(k)===g).reduce((a,k)=>a+S.st[k],0);
+function drawFlow(){
+  const{x,W,H}=fit('cS');x.clearRect(0,0,W,H);const padL=70,padR=90,padT=30,padB=24;
+  const P=g=>{const n=NODES[g];return[padL+(W-padL-padR)*n[0]/8,padT+(H-padT-padB)*n[1]]};
+  let mx=1;for(const k in S.flow)mx=Math.max(mx,S.flow[k]);
+  const wOf=m=>Math.max(1.2,30*m/mx);
+  const curve=(a,b)=>{const[x1,y1]=P(a),[x2,y2]=P(b);if(x2>x1+1){const dx=(x2-x1)*.5;return[x1,y1,x1+dx,y1,x2-dx,y2,x2,y2]}const yy=H-6;return[x1,y1,x1+40,yy,x2-40,yy,x2,y2]};
+  const keys=Object.keys(S.flow).sort((a,b)=>S.flow[b]-S.flow[a]);
+  for(const k of keys){const[a,b]=k.split('>');if(!NODES[a]||!NODES[b])continue;const c=curve(a,b);x.strokeStyle=NODES[a][3];x.globalAlpha=.28;x.lineWidth=wOf(S.flow[k]);x.beginPath();x.moveTo(c[0],c[1]);x.bezierCurveTo(c[2],c[3],c[4],c[5],c[6],c[7]);x.stroke()}
+  x.globalAlpha=1;
+  // particles: recent moves
+  const now=performance.now()/1000;
+  for(const r of S.recent){const[a,b]=r.k.split('>');if(!NODES[a]||!NODES[b])continue;const c=curve(a,b);const n=Math.min(6,1+Math.round(Math.sqrt(r.m)/4));const age=T-r.t;
+    for(let i=0;i<n;i++){const u=((reduce?.5:now*.25)+i/n+r.t*.37)%1;const q=1-u,px=q*q*q*c[0]+3*q*q*u*c[2]+3*q*u*u*c[4]+u*u*u*c[6],py=q*q*q*c[1]+3*q*q*u*c[3]+3*q*u*u*c[5]+u*u*u*c[7];x.globalAlpha=Math.max(0,1-age/6);x.fillStyle=NODES[a][3];x.beginPath();x.arc(px,py,2.2,0,7);x.fill()}}
+  x.globalAlpha=1;
+  for(const g in NODES){const[px,py]=P(g),m=sumG(g),n=NODES[g];x.fillStyle=n[3];x.fillRect(px-3,py-9,6,18);
+    x.font='600 13px Barlow';x.textAlign=n[0]===0?'left':n[0]===8?'right':'center';const tx=n[0]===0?px-3:n[0]===8?px+3:px;
+    x.lineWidth=4;x.strokeStyle=C.panel;x.strokeText(n[2],tx,py-14);x.fillStyle=C.ink;x.fillText(n[2],tx,py-14);
+    const val=m>=100?fmt(m)+' t':m>=1||m<1e-6?fmt(m,1)+' t':fmt(m*1000)+' kg';x.font='12px Barlow';x.strokeText(val,tx,py+24);x.fillStyle=C.dim;x.fillText(val,tx,py+24)}
+}
+
+const LED=[['ROCK','Rock in the field'],['YARD','Rock in yard'],['FURNACE','In the furnaces'],['METAL','Metal rims, unrefined'],['REFINERY','In the refinery'],['PLATE','Iron plate'],['FE','Iron, uncast'],['NISTOCK','Nickel, working'],['NIBANK','Nickel, banked'],['CO','Cobalt'],['PGM','Platinum group'],['BODIES','Bodies (hulls)'],['STATION','Station'],['SLAG','Slag heap'],['BERM','Slag berm'],['ICE','Ring ice claim'],['DEPOT','Ice depot'],['TANKS','Hauler tanks'],['HOLDS','Hauler holds'],['WRECK','Wreck'],['HIVE','Taken by the hive'],['EXHAUST','Exhaust, gone']];
+let day0=null;
+function drawLedger(){
+  // 24h ago snapshot via separate fold is costly; use cumulative flows per group
+  const rows=LED.map(([g,l])=>{const m=sumG(g);const v=m>=1||m<1e-6?fmt(m,1)+' t':fmt(m*1000,0)+' kg';return`<div><span><i style="background:${NODES[g][3]}"></i>${l}</span><span>${v}</span></div>`}).join('');
+  const tot=Object.values(S.st).reduce((a,b)=>a+b,0);
+  $('led').innerHTML=rows+`<div class="tot"><span>Total on the books</span><span>${fmt(tot,3)} t</span></div>`;
+  const c=S.check;$('ledNote').innerHTML=c?`<span class="${c.ok?'ok':'bad'}">${c.ok?'Fold matches':'Fold differs from'} the ${clockStr(c.t)} checkpoint</span>`:'';
+  $('fNi').textContent=fmt(sumG('NIBANK'),1)+' t';$('fRock').textContent=fmt(52000-(S.st['rock:M-07']||0))+' t';$('fEx').textContent=fmt(S.st.exhaust||0)+' t';
+  $('fSum').textContent=fmt(tot,3)+' t';$('fChk').innerHTML=`on the books; <span class="${Math.abs(tot-W0SUM)<.01?'ok':'bad'}">residual ${fmt(Math.abs(tot-W0SUM),3)} t</span>`;
+}
+let lastLog=-1;
+function drawTick(){if(S.log.length===lastLog)return;lastLog=S.log.length;$('tick').innerHTML=S.log.slice(-9).reverse().map(l=>`<li class="${l.cls||''}"><b>${clockStr(l.t)}</b><span>${l.txt.replace(/[<>&]/g,'')}</span></li>`).join('')}
+function tabs(){$('tabs').innerHTML=['F1','F2','F3'].map(f=>{const F=S.furn[f];return`<button data-f="${f}" aria-pressed="${f===selF}" ${F.online?'':'disabled'}>${f}${F.online&&F.phase!=='idle'?' · '+fmt(F.T||0)+' K':''}</button>`}).join('')}
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){selF=b.dataset.f}});
+
+let W0SUM=0,playing=!reduce,lastFrame=performance.now(),tabTick=0;
+function frame(now){
+  const dt=Math.min(.1,(now-lastFrame)/1000);lastFrame=now;
+  if(playing){let t=T+dt*(+$('spd').value);if(t>=240){t=240;playing=false;$('play').textContent='Play'}$('t').value=t;seek(t)}
+  try{drawFurnace(now);drawLane();drawFlow();drawLedger();drawTick();if(now-tabTick>400){tabs();tabTick=now}}catch(err){console.error(err)}
+  $('clock').textContent=clockStr(Math.round(T*4)/4);
+  requestAnimationFrame(frame);
+}
+$('t').addEventListener('input',e=>{seek(+e.target.value)});
+$('play').addEventListener('click',()=>{playing=!playing;if(playing&&T>=240)seek(0);$('play').textContent=playing?'Pause':'Play'});
+$('play').textContent=playing?'Pause':'Play';
+
+fetch('stream.jsonl').then(r=>r.text()).then(txt=>{
+  EV=txt.split('\n').filter(Boolean).map(l=>JSON.parse(l));const w=EV.find(e=>e.ev==='world');W0=w.stocks0;CON=w.consts;W0SUM=Object.values(W0).reduce((a,b)=>a+b,0);
+  // timeline marks
+  const trk=$('trk');for(const e of EV){if(e.ev==='policy'||e.ev==='destroyed'){const m=document.createElement('div');m.className='mk';m.style.left=`calc(${e.t/240*100}% - 1px)`;m.style.background=e.ev==='policy'?C.molten:C.red;m.title=e.ev==='policy'?'policy: '+JSON.stringify(e.set):'H2 lost';trk.appendChild(m)}}
+  reset();T=0;seek(+$('t').value);requestAnimationFrame(frame);
+}).catch(err=>{$('phase').textContent='Could not load stream.jsonl: '+err.message});
+}
+</script>
