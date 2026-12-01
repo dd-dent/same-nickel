@@ -39,8 +39,8 @@ def test_refined_less_paid_is_the_change_in_banked(seed):
         r = m.report("P")
         after = _banked(r)
         moved = _line_ni(r, "refined") - _line_ni(r, "paid_for_builds")
-        # each line rounds to 0.1 t; three roundings
-        assert abs((after - before) - moved) <= 0.16, r
+        # four figures each rounded to 0.1 t: before, after, refined, paid
+        assert abs((after - before) - moved) <= 0.21, r
         before = after
 
 
@@ -75,3 +75,18 @@ def test_a_busy_day_never_trims_a_loss():
     r = report(w, "P")
     assert "lost|ship D9|cause fell into the giant|" in r, r
     assert "&status:trimmed|51 routine events not shown|" in r, r
+
+
+def test_a_race_won_mid_rouse_reports_only_that_rouse():
+    """Tape 03 ends at h116.9; its closing report once re-counted h92.9-96."""
+    import json
+    import pathlib
+
+    tape = json.loads((pathlib.Path(__file__).resolve().parents[1] / "tapes" / "03-seed7-race-opus.json").read_text())
+    m, problems = Match.replay(tape)
+    assert not problems and m.world.over
+    w = m.world
+    start = rouse_start(w)
+    assert start == 4 * cfg.ROUSE_H * cfg.HOUR < w.t
+    ni = sum(e["ni_t"] for e in w.events if e["kind"] == "refined" and e["t"] >= start)
+    assert abs(_line_ni(m.report("P"), "refined") - ni) <= 0.051
