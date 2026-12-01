@@ -18,30 +18,29 @@ You can also drop any `sn5 stream` .jsonl, with its tape .json, onto the page.
 
 ## What the console reads
 
-| From | Used for |
+The stream is self-contained since PR #1's 7a958a5; the tape is only a fallback for older streams.
+
+| Line | Used for |
 |---|---|
-| `system` | the giant, its shadow (the same cylinder as `system.sunlit`), every rail, rock pools, mirror radius |
-| `frame` (every 600 s) | drone positions (Hermite between frames; a docked drone rides its body's rail exactly), burn phase, furnace stage, temperature, molten fractions, hub and rim mass, disc radius, focus, stocks, `mass_g` and `ni_g` |
-| `event` | the teleprinter, the time-rail ticks, plume flashes, Mond loop activity, the disc's hub and rim split (`disc_formed`), spin rate (`spun_up`) |
+| `system` | the giant and its shadow cylinder, every rail, rock pools, mirror radius and furnace temperatures, the rouse length, and the works layout at RING (in RING's local radial/prograde frame) |
+| `frame` (every 600 s) | drones (position and velocity into a Hermite curve, thrust vector for the plume, task, cargo, ice), furnace stage, temperature, molten fractions, hub and rim, disc radius, focus, timers, Mond loops, the foundry queue, stocks |
+| `plan` | the guidance's own dry run per trip: the dashed path ahead, the turnover square, the ETA |
+| `ledger` (hourly) | the gram fold: every holder grouped, less ice skimmed, checked against `mass_g` and `ni_g` |
+| `report`, `reply` | the dispatch tray: what the seat was shown, and what it answered (register, orders, log, note, feedback, raw) |
+| `rouse` | each day's state hash, for the seal and the dispatch header |
+| `event` | the teleprinter (with plans, dispatches and day closings), the time-rail ticks, the disc's hub and rim split, spin rate |
 | `end` | the verified seal and how the match ended |
-| the tape | dispatches: register, orders, log, note, feedback, the raw reply, and the per-day state hashes |
+
+Older streams without these lines still play: velocities are differenced, the works fall back to the same layout marked as a guess, the ledger shows stocks with the rest "by difference", and dispatches come from the tape.
 
 ## Guesses on the page
 
-- The works layout at RING: where the furnaces, dishes, yard, slag heap and loops sit. The stream gives no positions. Dishes are drawn as 4 km parabolas with a 3 km focal length.
-- Slag heap drawn as a ball at 3 t/m³.
-- The rouse length (24 h) is taken from `cfg.ROUSE_H`, not from the stream.
-- Plume direction: toward the target while decelerating, away while accelerating. The stream does not carry thrust direction.
+- Each 4 km dish is drawn 3 km down-sun of its cradle (a focal length the engine does not state), turned to face the sun.
+- Slag heap drawn as a ball at 3 t/m³; rocks and chunks at the engine's 4.5 t/m³.
+- Furnace spin is slowed for the eye.
 
-## What the stream is missing
+## Still missing from the stream
 
-Noted for the engine thread; the console works around each one.
-
-1. **Replies.** The stream has no `reply` lines, so the console needs the tape beside it. A `reply` line at each rouse (seat, register, orders, log, note, feedback) would make a stream self-contained.
-2. **Velocity and thrust.** Frames carry position only. Speeds are differenced from 10-minute frames and lag a burn. `vx, vy` and a thrust vector per ship would fix the plume and the readouts.
-3. **Burn plans.** A trip lasts about 40 minutes, so 600 s frames are coarse. A `burn` event with `t_flip` and `t_arrive` (as the observatory proposed) lets a viewer draw the trip exactly.
-4. **Holdings.** `moves` carry totals, not element splits, and rock pools, yard mass, exhaust and `ice_skimmed` never appear after the header. The ledger shows them only as "elsewhere", by difference. A periodic `ledger` line with every holder's pool would let a viewer check its fold to the gram.
-5. **Furnace timing.** No stage timer or start time, so stage progress is inferred from frame boundaries (±10 min).
-6. **What the seat saw.** No report or fog per seat. Needed for a "whose eyes" toggle once the hive arrives.
-7. **Rouse hashes.** The per-day state hashes live only in the tape's `summaries`.
-8. **Places.** No positions for the works, and `lit` is for RING only.
+1. **Fog.** The seat's report is there, but there is one seat. A "whose eyes" toggle waits for the hive.
+2. **A closing frame.** The last frame can trail the end by up to 600 s; the goal bar folds `target_reached` to cover it.
+3. **Stage progress.** `timer_s` and `elapsed_s` help, but stage boundaries still come from frames (±10 min).
