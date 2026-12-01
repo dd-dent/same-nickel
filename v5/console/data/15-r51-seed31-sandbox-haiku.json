@@ -1,0 +1,814 @@
+{
+ "game": "same-nickel",
+ "rules": "5.1",
+ "seed": 31,
+ "mode": "sandbox",
+ "rouses": 20,
+ "seats": {
+  "P": "mind"
+ },
+ "replies": [
+  {
+   "rouse": 0,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-16",
+      "chunk": 400000000
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "Goal for these 20 days: bootstrap nickel and iron from the one furnace F1 and the one refinery R1, then grow drones, furnaces and refineries until the loop feeds itself. Day 1: F1 is idle with no metal in stock, so D1 hauls the richest close rock, M-16 (Ni 0.092 of metal, about 25.8 t Ni per 400 t chunk, 0.9 h out). Furnace starts now while the sun is up, before dusk in 3.9 h."
+    ],
+    "note": "Ni 0 and Fe 0 in stock, so nothing can be queued yet. Check whether the first M-16 chunk has arrived and whether F1 has begun a melt. Watch the Mond loop: R1 refines 15 t/h of rim alloy. Once Ni and Fe are banked, queue a drone first (Ni 12, Fe 30), then a furnace (Ni 30, Fe 120). Keep an eye on the chunk-to-day ratio and whether dusk freezes a melt.",
+    "register": "{state:intensity|measured|}",
+    "feedback": "The report says \"F1 | idle | start[now]\" and the legend says builds are paid when they start, but it does not say whether a build queued without enough Ni or Fe waits in line or is refused. I cannot test that yet with zero stock. Also, \"furnace \u2192 start[now]\" is listed as a standing line, and I cannot tell whether it re-sends each rouse or only runs once. Expected: an explicit line in the reply shape saying whether a standing order repeats.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|measured|}\nD1 \u2192 haul M-16 chunk[400]\nfurnace \u2192 start[now]\nlog \u2192 Goal for these 20 days: bootstrap nickel and iron from the one furnace F1 and the one refinery R1, then grow drones, furnaces and refineries until the loop feeds itself. Day 1: F1 is idle with no metal in stock, so D1 hauls the richest close rock, M-16 (Ni 0.092 of metal, about 25.8 t Ni per 400 t chunk, 0.9 h out). Furnace starts now while the sun is up, before dusk in 3.9 h.\nnote \u2192 Ni 0 and Fe 0 in stock, so nothing can be queued yet. Check whether the first M-16 chunk has arrived and whether F1 has begun a melt. Watch the Mond loop: R1 refines 15 t/h of rim alloy. Once Ni and Fe are banked, queue a drone first (Ni 12, Fe 30), then a furnace (Ni 30, Fe 120). Keep an eye on the chunk-to-day ratio and whether dusk freezes a melt.\n{branch:F} The report says \"F1 | idle | start[now]\" and the legend says builds are paid when they start, but it does not say whether a build queued without enough Ni or Fe waits in line or is refused. I cannot test that yet with zero stock. Also, \"furnace \u2192 start[now]\" is listed as a standing line, and I cannot tell whether it re-sends each rouse or only runs once. Expected: an explicit line in the reply shape saying whether a standing order repeats. {branch_end:F}\n"
+  },
+  {
+   "rouse": 1,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-16",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": {
+     "start": "dawn"
+    },
+    "log": [
+     "Day 2. The first chunk melted, settled and gave 25.8 t Ni and 254.5 t Fe into the rim, and the refinery has banked 12.9 Ni and 127.1 Fe so far. Ni is the constraint: one furnace cycles about every 10.5 h, the yard already holds 800 t of rock and two chunks wait for a furnace, so more drones add nothing yet. Queued a second furnace (Ni 30, Fe 120), the first build that matters. Set F1 to start at dawn so it does not heat into the night. D1 keeps M-16 until its 232 t cut finishes, then I will move it to the richer and closer M-07."
+    ],
+    "note": "Ni 12.9 banked, so the furnace build may wait for Ni 30; check whether it starts or stalls. The yard is over-supplied relative to furnace throughput, so do not add drones. Next waking: once D1 delivers the M-16 chunk, re-task D1 to M-07 chunk[400] (Ni 30.1 t per chunk, 1.2 h out). Keep F1 on start[dawn] through dusk. Then queue a drone only after the furnace is funded.",
+    "register": "{state:intensity|watchful|}",
+    "feedback": "Two unclear things. First, the furnace is now shown as \"harvest|C2|T 1,041 K\" with dawn 1.0 h away, and I set start[dawn]; I cannot tell whether the current chunk keeps melting through shadow or freezes. Second, \"nickel_harvested ... ni_t 25.8 fe_t 254.5\" against \"banked Ni 12.9 Fe 127.1\" means Ni is very far behind Fe, but the legend does not say the refinery's Ni yield is about 1 part in 10 of the rim. Expected: a line that says the rim's Ni fraction and how long the 15 t/h refinery takes to clear it. Changing a standing haul mid-cut is also unclear: I held M-16 for that reason, because the report says a cut in progress pauses.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|watchful|}\nD1 \u2192 haul M-16 chunk[400]\nfurnace \u2192 start[dawn]\nbuild \u2192 furnace\nlog \u2192 Day 2. The first chunk melted, settled and gave 25.8 t Ni and 254.5 t Fe into the rim, and the refinery has banked 12.9 Ni and 127.1 Fe so far. Ni is the constraint: one furnace cycles about every 10.5 h, the yard already holds 800 t of rock and two chunks wait for a furnace, so more drones add nothing yet. Queued a second furnace (Ni 30, Fe 120), the first build that matters. Set F1 to start at dawn so it does not heat into the night. D1 keeps M-16 until its 232 t cut finishes, then I will move it to the richer and closer M-07.\nnote \u2192 Ni 12.9 banked, so the furnace build may wait for Ni 30; check whether it starts or stalls. The yard is over-supplied relative to furnace throughput, so do not add drones. Next waking: once D1 delivers the M-16 chunk, re-task D1 to M-07 chunk[400] (Ni 30.1 t per chunk, 1.2 h out). Keep F1 on start[dawn] through dusk. Then queue a drone only after the furnace is funded.\n{branch:F} Two unclear things. First, the furnace is now shown as \"harvest|C2|T 1,041 K\" with dawn 1.0 h away, and I set start[dawn]; I cannot tell whether the current chunk keeps melting through shadow or freezes. Second, \"nickel_harvested ... ni_t 25.8 fe_t 254.5\" against \"banked Ni 12.9 Fe 127.1\" means Ni is very far behind Fe, but the legend does not say the refinery's Ni yield is about 1 part in 10 of the rim. Expected: a line that says the rim's Ni fraction and how long the 15 t/h refinery takes to clear it. Changing a standing haul mid-cut is also unclear: I held M-16 for that reason, because the report says a cut in progress pauses. {branch_end:F}\n"
+  },
+  {
+   "rouse": 2,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-16",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": {
+     "start": "dawn"
+    },
+    "log": [
+     "Day 3. The second furnace is casting and will be paid for and done shortly. Ni is 16.1 banked and 601.5 t of alloy waits in the yard. The refinery, not the furnace, is now the bottleneck: the Mond loop refines 15 t/h, about 33 Ni a day, while the furnaces deliver about 29 t/h of rim. Queued a second refinery (Ni 40, Fe 80) so the alloy pile starts to shrink. D1 keeps M-16 for now because it is laden and coasting home, so re-tasking it would be a mid-trip change."
+    ],
+    "note": "Refinery 2 is queued and waits for Ni 40 and Fe 80. Ni income is about 1.4 Ni per hour from one refinery, so the queue may stall for about a day. The alloy buffer is large enough that furnaces need not run to dusk limits. Do not queue drones until the refinery is paid. Next waking: switch D1 to M-07 chunk[400] (Ni 30.1 t, 1.2 h out) once it is home and empty. Check the M-16 left figure against the cuts, since it looks 232 t short.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "\"build|furnace|cast|0.3 h left\" in the report, then paid_for_builds 1 with no line for when it started. The queued furnace waited while Ni was short, and the report did not show that it was waiting. Expected: a \"waiting for Ni 30\" line on the build row. Also, M-16 \"left\" dropped 967.8 t between rouse 2 (4,817.8) and rouse 3 (3,850), but the events show three 400 t cuts after rouse 2 (C5, C6, C7), which is 1,200 t. The 232 t cut already in progress at rouse 2 may have been counted early. Please check the rock ledger. The \"furnace \u2192\" order is written as if it covers every furnace, and with F2 now built I cannot tell whether it addresses both.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-16 chunk[400]\nfurnace \u2192 start[dawn]\nbuild \u2192 refinery\nlog \u2192 Day 3. The second furnace is casting and will be paid for and done shortly. Ni is 16.1 banked and 601.5 t of alloy waits in the yard. The refinery, not the furnace, is now the bottleneck: the Mond loop refines 15 t/h, about 33 Ni a day, while the furnaces deliver about 29 t/h of rim. Queued a second refinery (Ni 40, Fe 80) so the alloy pile starts to shrink. D1 keeps M-16 for now because it is laden and coasting home, so re-tasking it would be a mid-trip change.\nnote \u2192 Refinery 2 is queued and waits for Ni 40 and Fe 80. Ni income is about 1.4 Ni per hour from one refinery, so the queue may stall for about a day. The alloy buffer is large enough that furnaces need not run to dusk limits. Do not queue drones until the refinery is paid. Next waking: switch D1 to M-07 chunk[400] (Ni 30.1 t, 1.2 h out) once it is home and empty. Check the M-16 left figure against the cuts, since it looks 232 t short.\n{branch:F} \"build|furnace|cast|0.3 h left\" in the report, then paid_for_builds 1 with no line for when it started. The queued furnace waited while Ni was short, and the report did not show that it was waiting. Expected: a \"waiting for Ni 30\" line on the build row. Also, M-16 \"left\" dropped 967.8 t between rouse 2 (4,817.8) and rouse 3 (3,850), but the events show three 400 t cuts after rouse 2 (C5, C6, C7), which is 1,200 t. The 232 t cut already in progress at rouse 2 may have been counted early. Please check the rock ledger. The \"furnace \u2192\" order is written as if it covers every furnace, and with F2 now built I cannot tell whether it addresses both. {branch_end:F}\n"
+  },
+  {
+   "rouse": 3,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-16",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": {
+     "start": "dawn"
+    },
+    "log": [
+     "Day 4. Ni 49.3 and Fe 660.7 banked, alloy 929 t waiting for the refinery. F1 is harvesting and the second furnace is assembling, due in about 0.3 h. Refinery 2 is queued behind it and is already funded. Added refinery 3 to the queue so the Mond loops can keep pace with two furnaces. The refinery is still the choke: 15 t/h each is about 33 Ni a day, and alloy keeps piling. D1 keeps cutting M-16 (200 t done) and will be re-tasked after this cut."
+    ],
+    "note": "Switch D1 to M-06 chunk[400] once the current M-16 cut is done. The timings in the report put M-06 at about 1.4 h out and 2.4 h back, which beats M-16 (3.4 h out, 5.9 h back) by about 2.5 times on Ni per drone-day. Check that the second furnace's name shows up as F2 and that \"furnace \u2192 start[dawn]\" reaches it. Keep building refineries until alloy stops growing, then queue drones.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "Two things. First, \"M-16 left 2,850 t\" with \"cutting 200.0 t\" beside it. At rouse 2 I thought the left figure ran 232 t short of the cuts, and I was wrong. The left figure is net of the cut in progress, which is not labelled, so I read a missing 232 t where the ledger had already taken it out. Expected: a \"(net of cut in progress)\" label. Second, the furnace status row says \"build|furnace|assemble\" but the stock line and the furnace count still show one furnace, so I cannot tell whether F2 exists yet. Expected: F2 gets its own row once it is running, and \"furnace \u2192\" should say which furnace it applies to.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-16 chunk[400]\nfurnace \u2192 start[dawn]\nbuild \u2192 refinery\nlog \u2192 Day 4. Ni 49.3 and Fe 660.7 banked, alloy 929 t waiting for the refinery. F1 is harvesting and the second furnace is assembling, due in about 0.3 h. Refinery 2 is queued behind it and is already funded. Added refinery 3 to the queue so the Mond loops can keep pace with two furnaces. The refinery is still the choke: 15 t/h each is about 33 Ni a day, and alloy keeps piling. D1 keeps cutting M-16 (200 t done) and will be re-tasked after this cut.\nnote \u2192 Switch D1 to M-06 chunk[400] once the current M-16 cut is done. The timings in the report put M-06 at about 1.4 h out and 2.4 h back, which beats M-16 (3.4 h out, 5.9 h back) by about 2.5 times on Ni per drone-day. Check that the second furnace's name shows up as F2 and that \"furnace \u2192 start[dawn]\" reaches it. Keep building refineries until alloy stops growing, then queue drones.\n{branch:F} Two things. First, \"M-16 left 2,850 t\" with \"cutting 200.0 t\" beside it. At rouse 2 I thought the left figure ran 232 t short of the cuts, and I was wrong. The left figure is net of the cut in progress, which is not labelled, so I read a missing 232 t where the ledger had already taken it out. Expected: a \"(net of cut in progress)\" label. Second, the furnace status row says \"build|furnace|assemble\" but the stock line and the furnace count still show one furnace, so I cannot tell whether F2 exists yet. Expected: F2 gets its own row once it is running, and \"furnace \u2192\" should say which furnace it applies to. {branch_end:F}\n"
+  },
+  {
+   "rouse": 4,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-16",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": {
+     "start": "dawn"
+    },
+    "log": [
+     "Day 5. Two furnaces now run and the alloy pile has climbed to 1,844 t. The refinery is the choke: the first refinery is at 15 t/h, the second is assembling and a third is queued, and I queued a fourth so that four Mond loops (about 60 t/h) keep pace with two furnaces (about 58 t/h of rim). Ni is 42.5 banked, which pays the next refinery when it starts. D1 is outbound empty toward M-16, so it keeps that order and I will re-task it on its return. M-16 has 1,850 t left."
+    ],
+    "note": "Re-task D1 to M-07 chunk[400] after it returns with its M-16 cargo. The report now puts M-07 at about 1.2 h out and 2.1 h back, the best Ni per drone-hour on the board (about 30 t Ni per 3.3 h). M-19 (32 t Ni, 1.3 h out, 2.4 h back) is the second choice. Once Ni clears 12, queue a second drone to run M-19 or M-17. Do not add a third furnace until alloy stops growing.",
+    "register": "{state:intensity|pressing|}",
+    "feedback": "\"trimmed | 8 routine events not shown | losses, dry tanks, spent rocks and finished builds always are\" hides events I cannot see. My concern: a dry tank in flight is called a drift, and the report says losses always show, so I take it that none happened. Expected: the trimmed count changes to zero or I see the events. Also, slag heap 1,332 t and climbing with no sink in the report. Does slag ever cap anything, or is it only a ledger? The \"furnace \u2192\" line now covers F1 and F2, and both show start[dawn], so the order is shared as I hoped. Good.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|pressing|}\nD1 \u2192 haul M-16 chunk[400]\nfurnace \u2192 start[dawn]\nbuild \u2192 refinery\nlog \u2192 Day 5. Two furnaces now run and the alloy pile has climbed to 1,844 t. The refinery is the choke: the first refinery is at 15 t/h, the second is assembling and a third is queued, and I queued a fourth so that four Mond loops (about 60 t/h) keep pace with two furnaces (about 58 t/h of rim). Ni is 42.5 banked, which pays the next refinery when it starts. D1 is outbound empty toward M-16, so it keeps that order and I will re-task it on its return. M-16 has 1,850 t left.\nnote \u2192 Re-task D1 to M-07 chunk[400] after it returns with its M-16 cargo. The report now puts M-07 at about 1.2 h out and 2.1 h back, the best Ni per drone-hour on the board (about 30 t Ni per 3.3 h). M-19 (32 t Ni, 1.3 h out, 2.4 h back) is the second choice. Once Ni clears 12, queue a second drone to run M-19 or M-17. Do not add a third furnace until alloy stops growing.\n{branch:F} \"trimmed | 8 routine events not shown | losses, dry tanks, spent rocks and finished builds always are\" hides events I cannot see. My concern: a dry tank in flight is called a drift, and the report says losses always show, so I take it that none happened. Expected: the trimmed count changes to zero or I see the events. Also, slag heap 1,332 t and climbing with no sink in the report. Does slag ever cap anything, or is it only a ledger? The \"furnace \u2192\" line now covers F1 and F2, and both show start[dawn], so the order is shared as I hoped. Good. {branch_end:F}\n"
+  },
+  {
+   "rouse": 5,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-07",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": {
+     "start": "dawn"
+    },
+    "log": [
+     "Day 6. Ni 67.0 and Fe 1,463 banked. M-16 is down to 250 t, so D1 leaves it and goes to M-07 (30.1 t Ni per chunk, about 3.3 h round trip), the best Ni per drone-hour on the board. Two refineries run at 15 t/h, with a third finishing and a fourth queued. Once four Mond loops run, alloy matches the furnaces (about 60 t/h each), and Ni income then tracks ore. One furnace froze mid-melt at dusk (C14, T 1,500 K) and was cooked again, which cost about half an hour. Queued a third furnace (Ni 30, Fe 120) because one drone now delivers more ore than two furnaces can melt."
+    ],
+    "note": "D1 is re-tasked to M-07 and should unload its M-16 cargo at RING first. Watch that it actually arrives empty of cargo. Next waking: confirm refinery 4 is running. Then queue refinery 5 and 6 so that three furnaces (about 90 t/h of rim) are matched. Keep start[dawn] on all furnaces, and expect a dusk freeze if a melt is mid-cycle when shadow begins. Ni should be near 30 for the furnace.",
+    "register": "{state:intensity|focused|}",
+    "feedback": "Two things. First, C14 froze at h111.6 with \"T 1,500.0 left_s 260.0\", and I had no warning in the report beforehand. The header said \"dusk in 4.3 h\" a rouse earlier, which I read as enough time, but a melt started near dusk still froze. Expected: a line like \"C14 at risk, dusk in 0.5 h\". Second, \"M-16 left 250.0 t\" and \"metal 0.70\" look fine, but the rock still shows as a target on the board after it is almost spent. A short line would help me decide when to leave a rock.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|focused|}\nD1 \u2192 haul M-07 chunk[400]\nfurnace \u2192 start[dawn]\nbuild \u2192 furnace\nlog \u2192 Day 6. Ni 67.0 and Fe 1,463 banked. M-16 is down to 250 t, so D1 leaves it and goes to M-07 (30.1 t Ni per chunk, about 3.3 h round trip), the best Ni per drone-hour on the board. Two refineries run at 15 t/h, with a third finishing and a fourth queued. Once four Mond loops run, alloy matches the furnaces (about 60 t/h each), and Ni income then tracks ore. One furnace froze mid-melt at dusk (C14, T 1,500 K) and was cooked again, which cost about half an hour. Queued a third furnace (Ni 30, Fe 120) because one drone now delivers more ore than two furnaces can melt.\nnote \u2192 D1 is re-tasked to M-07 and should unload its M-16 cargo at RING first. Watch that it actually arrives empty of cargo. Next waking: confirm refinery 4 is running. Then queue refinery 5 and 6 so that three furnaces (about 90 t/h of rim) are matched. Keep start[dawn] on all furnaces, and expect a dusk freeze if a melt is mid-cycle when shadow begins. Ni should be near 30 for the furnace.\n{branch:F} Two things. First, C14 froze at h111.6 with \"T 1,500.0 left_s 260.0\", and I had no warning in the report beforehand. The header said \"dusk in 4.3 h\" a rouse earlier, which I read as enough time, but a melt started near dusk still froze. Expected: a line like \"C14 at risk, dusk in 0.5 h\". Second, \"M-16 left 250.0 t\" and \"metal 0.70\" look fine, but the rock still shows as a target on the board after it is almost spent. A short line would help me decide when to leave a rock. {branch_end:F}\n"
+  },
+  {
+   "rouse": 6,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-07",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "drone",
+     "refinery",
+     "drone"
+    ],
+    "furnace": {
+     "start": "dawn"
+    },
+    "log": [
+     "Day 7. Ni 125.1 and Fe 2,345 banked, and alloy has started to fall (1,721 t, down from 1,939), so four Mond loops are now outrunning the furnaces. Third furnace queued and paid when it starts. The build queue runs one item at a time, so I stacked a drone, a refinery and another drone behind it: a drone for M-07 ore, then Mond loop five, then a drone for the third furnace's ore. D1 carries 400 t from M-07 home, and the next M-07 chunk is already in the schedule."
+    ],
+    "note": "Expect a 36 h furnace before the drones and refineries start. Check that the queue order holds (furnace, then drone, refinery, drone). Ore is the limit on the furnace side, not the drone's flight time: each M-07 chunk has taken about 9 h cut to cut, not the 3.3 h the flight times suggest. Plan on about 80 Ni a day per drone, so three furnaces (about 200 Ni a day of ore) need roughly three drones. Keep start[dawn] on all furnaces.",
+    "register": "{state:intensity|eager|}",
+    "feedback": "Three things. First, the M-07 cut-to-cut interval has been about 9 h (C17 at 124.8, C18 at 133.5, C19 at 142.5) while the rock board says about 1.6 h out and 2.9 h back, which is about 4.5 h. Where does the other 4-5 h go? Expected: a cut time on the rock line, or an ETA for the laden drone. Second, D1 is coasting home with C19 aboard and the report gives no ETA, only \"d 201,197 km\" and \"v 12.2 km/s\". Third, the furnace cycle keeps lengthening: F1 went 9.2 h, 10.5 h, 11.7 h, and F2 went 9.2 h to 11.1 h, with no line saying why. Expected: the cause listed next to cycle_h.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|eager|}\nD1 \u2192 haul M-07 chunk[400]\nfurnace \u2192 start[dawn]\nbuild \u2192 drone, refinery, drone\nlog \u2192 Day 7. Ni 125.1 and Fe 2,345 banked, and alloy has started to fall (1,721 t, down from 1,939), so four Mond loops are now outrunning the furnaces. Third furnace queued and paid when it starts. The build queue runs one item at a time, so I stacked a drone, a refinery and another drone behind it: a drone for M-07 ore, then Mond loop five, then a drone for the third furnace's ore. D1 carries 400 t from M-07 home, and the next M-07 chunk is already in the schedule.\nnote \u2192 Expect a 36 h furnace before the drones and refineries start. Check that the queue order holds (furnace, then drone, refinery, drone). Ore is the limit on the furnace side, not the drone's flight time: each M-07 chunk has taken about 9 h cut to cut, not the 3.3 h the flight times suggest. Plan on about 80 Ni a day per drone, so three furnaces (about 200 Ni a day of ore) need roughly three drones. Keep start[dawn] on all furnaces.\n{branch:F} Three things. First, the M-07 cut-to-cut interval has been about 9 h (C17 at 124.8, C18 at 133.5, C19 at 142.5) while the rock board says about 1.6 h out and 2.9 h back, which is about 4.5 h. Where does the other 4-5 h go? Expected: a cut time on the rock line, or an ETA for the laden drone. Second, D1 is coasting home with C19 aboard and the report gives no ETA, only \"d 201,197 km\" and \"v 12.2 km/s\". Third, the furnace cycle keeps lengthening: F1 went 9.2 h, 10.5 h, 11.7 h, and F2 went 9.2 h to 11.1 h, with no line saying why. Expected: the cause listed next to cycle_h. {branch_end:F}\n"
+  },
+  {
+   "rouse": 7,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-07",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "refinery",
+     "refinery",
+     "furnace"
+    ],
+    "furnace": {
+     "start": "dawn"
+    },
+    "log": [
+     "Day 8. Ni 233.7 and Fe 3,506 banked, so metal is no longer the limit. Alloy is falling (1,138 t, down from 1,939 at day 5) because four Mond loops now outrun two furnaces. The build queue is the real constraint: it runs one item at a time, so I stacked the queue. Queue now: third furnace (12 h left), a drone, a refinery, a drone, then two more refineries and a fourth furnace. D1 is at M-07 and its cut-to-cut interval has tightened to about 3.5 to 5 h, which I had wrongly read as 9 h. Ore is now waiting on furnaces, with one 400 t chunk in the yard."
+    ],
+    "note": "Correction to my earlier note: M-07 cut-to-cut intervals were 8.7 and 9.0 h at first, but the last four were 4.9, 3.8, 3.4 and 3.8 h. Drone supply is not the limit now. Next waking: confirm the third furnace is running and sets its own cycle. Once the queue drains, add a fifth refinery and a fifth furnace. Keep start[dawn] on all furnaces. The Fe pile is useless for now, so do not spend on Fe-heavy builds for the sake of it.",
+    "register": "{state:intensity|confident|}",
+    "feedback": "\"build|furnace|assemble|12.3 h left\" is the only line on the furnace being built, while the drones and refinery in the queue show \"queued, N ahead\" and their costs. That is clear. The gap is that \"queued, 2 ahead\" does not say when, in hours, a build would start. Expected: an ETA on each queued row. Also, \"trimmed | 6 routine events not shown\" again hides some of the since-log; I cannot tell which events were dropped. The rock board lists M-07 \"left 3,942.4 t\" now, and M-16 still reads 250.0 t after the last two rouses, though D1 has not cut there since. Is that a stale figure or a truly untouched rock?",
+    "cancel": []
+   },
+   "raw": "{state:intensity|confident|}\nD1 \u2192 haul M-07 chunk[400]\nfurnace \u2192 start[dawn]\nbuild \u2192 refinery, refinery, furnace\nlog \u2192 Day 8. Ni 233.7 and Fe 3,506 banked, so metal is no longer the limit. Alloy is falling (1,138 t, down from 1,939 at day 5) because four Mond loops now outrun two furnaces. The build queue is the real constraint: it runs one item at a time, so I stacked the queue. Queue now: third furnace (12 h left), a drone, a refinery, a drone, then two more refineries and a fourth furnace. D1 is at M-07 and its cut-to-cut interval has tightened to about 3.5 to 5 h, which I had wrongly read as 9 h. Ore is now waiting on furnaces, with one 400 t chunk in the yard.\nnote \u2192 Correction to my earlier note: M-07 cut-to-cut intervals were 8.7 and 9.0 h at first, but the last four were 4.9, 3.8, 3.4 and 3.8 h. Drone supply is not the limit now. Next waking: confirm the third furnace is running and sets its own cycle. Once the queue drains, add a fifth refinery and a fifth furnace. Keep start[dawn] on all furnaces. The Fe pile is useless for now, so do not spend on Fe-heavy builds for the sake of it.\n{branch:F} \"build|furnace|assemble|12.3 h left\" is the only line on the furnace being built, while the drones and refinery in the queue show \"queued, N ahead\" and their costs. That is clear. The gap is that \"queued, 2 ahead\" does not say when, in hours, a build would start. Expected: an ETA on each queued row. Also, \"trimmed | 6 routine events not shown\" again hides some of the since-log; I cannot tell which events were dropped. The rock board lists M-07 \"left 3,942.4 t\" now, and M-16 still reads 250.0 t after the last two rouses, though D1 has not cut there since. Is that a stale figure or a truly untouched rock? {branch_end:F}\n"
+  },
+  {
+   "rouse": 8,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-07",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "drone"
+    ],
+    "furnace": {
+     "start": "dawn"
+    },
+    "log": [
+     "Day 9. Ni 372.6 and Fe 4,765 banked. Three furnaces are built, and the third is idle because the yard holds no rock: ore is now the limit, not metal or refinery. The second drone is assembling, and six builds queue behind it (drone, refinery, drone, refinery, refinery, furnace). Ni is in surplus, so I added a third drone, to be paid when it starts. D1 is at RING refuelling (prop 17.5 of 40) on its way back to M-07, where 2,643 t are left."
+    ],
+    "note": "Ore demand is now about 230 Ni a day against the single drone's roughly 180, so the second and third drones close that gap. Check that D1 refuels at RING before it leaves, since prop is 17.5 and will not last a far-side trip. Keep an eye on the M-07 remainder. When it drops under about 1,000 t, re-task to M-19 (32 t Ni per chunk, 0.8 h out, 1.4 h back). Fe is still idle, so do not spend it on builds for their own sake.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "\"F3|idle|start[dawn]\" in a sunlit report. The row says dawn, but it is daylight and the furnace is idle, so I cannot tell whether it is waiting for ore or for the sun. The yard row has also gone missing because it is empty, so the absence is my only clue. Expected: \"F3|idle|no ore\" or similar. Also \"trimmed | 7 routine events not shown\" has grown each rouse. Some of those may be the drone's refuel and the furnace's idle time, which are what I need to plan.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-07 chunk[400]\nfurnace \u2192 start[dawn]\nbuild \u2192 drone\nlog \u2192 Day 9. Ni 372.6 and Fe 4,765 banked. Three furnaces are built, and the third is idle because the yard holds no rock: ore is now the limit, not metal or refinery. The second drone is assembling, and six builds queue behind it (drone, refinery, drone, refinery, refinery, furnace). Ni is in surplus, so I added a third drone, to be paid when it starts. D1 is at RING refuelling (prop 17.5 of 40) on its way back to M-07, where 2,643 t are left.\nnote \u2192 Ore demand is now about 230 Ni a day against the single drone's roughly 180, so the second and third drones close that gap. Check that D1 refuels at RING before it leaves, since prop is 17.5 and will not last a far-side trip. Keep an eye on the M-07 remainder. When it drops under about 1,000 t, re-task to M-19 (32 t Ni per chunk, 0.8 h out, 1.4 h back). Fe is still idle, so do not spend it on builds for their own sake.\n{branch:F} \"F3|idle|start[dawn]\" in a sunlit report. The row says dawn, but it is daylight and the furnace is idle, so I cannot tell whether it is waiting for ore or for the sun. The yard row has also gone missing because it is empty, so the absence is my only clue. Expected: \"F3|idle|no ore\" or similar. Also \"trimmed | 7 routine events not shown\" has grown each rouse. Some of those may be the drone's refuel and the furnace's idle time, which are what I need to plan. {branch_end:F}\n"
+  },
+  {
+   "rouse": 9,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-06",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-06",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": {
+     "start": "dawn"
+    },
+    "log": [
+     "Day 10. Ni 487.7 and Fe 5,970 banked, alloy down to 425 t. Ore is now the limit: F2 and F3 are idle and only F1 is melting, because one drone brings about one chunk every 4 to 9 hours. The second drone was built at RING with a full tank and is now hauling. M-07 is down to 1,443 t, so both drones move to M-06, which is closest (0.7 h out, 1.2 h back, 26.8 t Ni per chunk). Dusk is 0.1 h away, so F1 may freeze in the shadow; I have left start[dawn] in place. Queued one more refinery to follow the drone already in the queue."
+    ],
+    "note": "Next waking: check whether both drones reached M-06 and whether F2 and F3 have ore. If the yard is empty again, add a third drone to the queue. Check that D1 has delivered its M-07 cargo before the swap. M-07 has 1,443 t, so leave it alone for later. Dusk may freeze F1. If it does, cook it at dawn. Fe is idle at about 6,000 t and not worth spending.",
+    "register": "{state:intensity|pleased|}",
+    "feedback": "\"D2|at RING|prop 40.0 t/40.0 t|standing: hold\" appeared with no order given. That is a new drone sitting still, which is fine, but I did not know that a drone built at RING starts on hold. Expected: a note on the build line that a new drone waits for orders. Also \"M-07 left 1,443.0 t\" fell from 2,643 at rouse 9 by 1,200 t, which is three 400 t chunks, and yet \"chunk_cut\" shows only C28 and C29 since then, which is two. Please check the ledger.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|pleased|}\nD1 \u2192 haul M-06 chunk[400]\nD2 \u2192 haul M-06 chunk[400]\nfurnace \u2192 start[dawn]\nbuild \u2192 refinery\nlog \u2192 Day 10. Ni 487.7 and Fe 5,970 banked, alloy down to 425 t. Ore is now the limit: F2 and F3 are idle and only F1 is melting, because one drone brings about one chunk every 4 to 9 hours. The second drone was built at RING with a full tank and is now hauling. M-07 is down to 1,443 t, so both drones move to M-06, which is closest (0.7 h out, 1.2 h back, 26.8 t Ni per chunk). Dusk is 0.1 h away, so F1 may freeze in the shadow; I have left start[dawn] in place. Queued one more refinery to follow the drone already in the queue.\nnote \u2192 Next waking: check whether both drones reached M-06 and whether F2 and F3 have ore. If the yard is empty again, add a third drone to the queue. Check that D1 has delivered its M-07 cargo before the swap. M-07 has 1,443 t, so leave it alone for later. Dusk may freeze F1. If it does, cook it at dawn. Fe is idle at about 6,000 t and not worth spending.\n{branch:F} \"D2|at RING|prop 40.0 t/40.0 t|standing: hold\" appeared with no order given. That is a new drone sitting still, which is fine, but I did not know that a drone built at RING starts on hold. Expected: a note on the build line that a new drone waits for orders. Also \"M-07 left 1,443.0 t\" fell from 2,643 at rouse 9 by 1,200 t, which is three 400 t chunks, and yet \"chunk_cut\" shows only C28 and C29 since then, which is two. Please check the ledger. {branch_end:F}\n"
+  },
+  {
+   "rouse": 10,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-06",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-06",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "furnace",
+     "drone"
+    ],
+    "furnace": {
+     "start": "dawn"
+    },
+    "log": [
+     "Day 11. Ni 643 and Fe 7,233 banked. All three furnaces now melt, and five Mond loops (about 75 t/h) now outrun them, so alloy has drained to 115 t and the refineries are waiting on rim. The bottleneck has moved back to ore and furnaces. Both drones are on M-06, which is the closest rock with 9,533 t left. A third drone is assembling. I queued a fourth furnace and another drone at the back of the queue, since Ni is in surplus and the build queue is the only real limit."
+    ],
+    "note": "Next waking: check the third drone is hauling and that all three furnaces have ore. Refineries now outnumber rim, so the extra refinery in the queue can wait. If the yard is empty when the fourth furnace is built, add a fourth drone. Watch M-06 remaining and move to M-19 (32 t Ni, 0.5 h out, 0.9 h back on the board) if M-06 runs thin. D1 is decelerating into RING with 400 t of M-07 cargo, so do not re-task it again until it has unloaded.",
+    "register": "{state:intensity|satisfied|}",
+    "feedback": "Two notes. First, last rouse I wrote that M-07 showed only two cuts since the last report. That was my error: the since-log lists three (C28 at 196.8, C29 at 205.6 and C30 at 214.6), and 1,200 t of left matches, so the ledger is consistent. Second, \"D2|coast \u2192 M-06|d 199,013 km\" sits beyond M-06's own listed distance of 189,312 km and it is only one hour since D2 delivered C36 at RING. The \"d\" label is unclear: for D1 \"d 38,099 km\" means its distance to RING, but for D2 the figure looks like a distance from somewhere else. Expected: \"d\" tagged with what it is measured from. Also the trimmed count jumped from 7 to 23 events. I cannot audit the since-log any more, so please say how many events are being hidden and why.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|satisfied|}\nD1 \u2192 haul M-06 chunk[400]\nD2 \u2192 haul M-06 chunk[400]\nfurnace \u2192 start[dawn]\nbuild \u2192 furnace, drone\nlog \u2192 Day 11. Ni 643 and Fe 7,233 banked. All three furnaces now melt, and five Mond loops (about 75 t/h) now outrun them, so alloy has drained to 115 t and the refineries are waiting on rim. The bottleneck has moved back to ore and furnaces. Both drones are on M-06, which is the closest rock with 9,533 t left. A third drone is assembling. I queued a fourth furnace and another drone at the back of the queue, since Ni is in surplus and the build queue is the only real limit.\nnote \u2192 Next waking: check the third drone is hauling and that all three furnaces have ore. Refineries now outnumber rim, so the extra refinery in the queue can wait. If the yard is empty when the fourth furnace is built, add a fourth drone. Watch M-06 remaining and move to M-19 (32 t Ni, 0.5 h out, 0.9 h back on the board) if M-06 runs thin. D1 is decelerating into RING with 400 t of M-07 cargo, so do not re-task it again until it has unloaded.\n{branch:F} Two notes. First, last rouse I wrote that M-07 showed only two cuts since the last report. That was my error: the since-log lists three (C28 at 196.8, C29 at 205.6 and C30 at 214.6), and 1,200 t of left matches, so the ledger is consistent. Second, \"D2|coast \u2192 M-06|d 199,013 km\" sits beyond M-06's own listed distance of 189,312 km and it is only one hour since D2 delivered C36 at RING. The \"d\" label is unclear: for D1 \"d 38,099 km\" means its distance to RING, but for D2 the figure looks like a distance from somewhere else. Expected: \"d\" tagged with what it is measured from. Also the trimmed count jumped from 7 to 23 events. I cannot audit the since-log any more, so please say how many events are being hidden and why. {branch_end:F}\n"
+  },
+  {
+   "rouse": 11,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-06",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-06",
+      "chunk": 400000000
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-08",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": {
+     "start": "dawn"
+    },
+    "log": [
+     "Day 12. Ni 790 and Fe 8,406 banked. Alloy is nearly gone (13.5 t), so all five Mond loops now sit idle waiting on rim. Ore is no longer short: three drones are in service, and the third (D3) is ready at RING. The limit is furnace throughput, three furnaces at roughly 20 t of rim an hour each. The queue holds two furnaces, two refineries and two drones. I sent D3 to M-08 (24.4 t Ni, 1.6 h out) so the yard builds a reserve of rock for the next furnaces."
+    ],
+    "note": "Next waking: check the fourth furnace is in the queue ahead of the refinery, and that the yard is filling. Five refineries cover four furnaces, so the next refinery makes six for a fifth furnace. Ni is in large surplus; if the queue drains before day 15, queue another furnace and two refineries together. M-06 left 7,133 t between D1 and D2, so watch it. D3 is on M-08 and has no history yet.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "\"R1 R2 R3 R4 R5 | mond loop | idle\" reads the same as a refinery with nothing to do and no reason given. It is idle because alloy is 13.5 t, not because it is broken, but the row does not say so. Expected: \"idle, waiting for rim\". Also \"D3|at RING|standing: hold\" appeared with no order again, which I suspect is just the default for a new drone. The \"trimmed\" line has settled at 18, and that is still too many events to audit.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-06 chunk[400]\nD2 \u2192 haul M-06 chunk[400]\nD3 \u2192 haul M-08 chunk[400]\nfurnace \u2192 start[dawn]\nbuild \u2192 furnace\nlog \u2192 Day 12. Ni 790 and Fe 8,406 banked. Alloy is nearly gone (13.5 t), so all five Mond loops now sit idle waiting on rim. Ore is no longer short: three drones are in service, and the third (D3) is ready at RING. The limit is furnace throughput, three furnaces at roughly 20 t of rim an hour each. The queue holds two furnaces, two refineries and two drones. I sent D3 to M-08 (24.4 t Ni, 1.6 h out) so the yard builds a reserve of rock for the next furnaces.\nnote \u2192 Next waking: check the fourth furnace is in the queue ahead of the refinery, and that the yard is filling. Five refineries cover four furnaces, so the next refinery makes six for a fifth furnace. Ni is in large surplus; if the queue drains before day 15, queue another furnace and two refineries together. M-06 left 7,133 t between D1 and D2, so watch it. D3 is on M-08 and has no history yet.\n{branch:F} \"R1 R2 R3 R4 R5 | mond loop | idle\" reads the same as a refinery with nothing to do and no reason given. It is idle because alloy is 13.5 t, not because it is broken, but the row does not say so. Expected: \"idle, waiting for rim\". Also \"D3|at RING|standing: hold\" appeared with no order again, which I suspect is just the default for a new drone. The \"trimmed\" line has settled at 18, and that is still too many events to audit. {branch_end:F}\n"
+  },
+  {
+   "rouse": 12,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-06",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-06",
+      "chunk": 400000000
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-08",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "furnace",
+     "furnace"
+    ],
+    "furnace": {
+     "start": "dawn"
+    },
+    "log": [
+     "Day 13. Ni 898 and Fe 9,358 banked. The yard holds 3,200 t of rock in eight chunks, so ore is now in surplus and the three furnaces are the limit. Seven Mond loops (one assembling) can refine about 100 t/h of rim, more than three furnaces make, so the queued refinery is surplus. I cancelled that one and the newest queued drone, since the yard already backs up. The build queue is serial, so two more furnaces go behind the one already queued: the next furnace is the only build that moves the board."
+    ],
+    "note": "Next waking: check which furnace starts next and that the yard drains as the furnaces run. Keep the two remaining queued drones and the refinery in the queue for later. If the yard stays above 3,000 t, the next builds should be furnaces only. Do not cancel refineries again unless the alloy pile grows. M-06 has 3,517 t left and is the busiest rock, so when it falls under 1,000 t, move D1 and D2 to M-17 (32 t Ni, 1.2 h out, 2.0 h back).",
+    "register": "{state:intensity|deliberate|}",
+    "feedback": "Three things. First, \"cancel \u2192 drone\" dropped the drone I wanted to keep or the one I wanted to drop: I can't see which one went, because the queue rows read \"queued, N ahead\" and carry no names. Expected: each queued row given an id I can cancel. Second, the since-log now says \"trimmed 41 routine events\" and I cannot check the furnace cycles against the yard any more. Third, the yard row reads \"8 chunks waiting for a furnace\" and \"3,200.0 t of rock\" while three furnaces are running, so I now see that the furnace count, not ore, is the choke. The report should flag that in one line, not leave me to infer it.",
+    "cancel": [
+     "refinery",
+     "drone"
+    ]
+   },
+   "raw": "{state:intensity|deliberate|}\nD1 \u2192 haul M-06 chunk[400]\nD2 \u2192 haul M-06 chunk[400]\nD3 \u2192 haul M-08 chunk[400]\nfurnace \u2192 start[dawn]\ncancel \u2192 refinery\ncancel \u2192 drone\nbuild \u2192 furnace, furnace\nlog \u2192 Day 13. Ni 898 and Fe 9,358 banked. The yard holds 3,200 t of rock in eight chunks, so ore is now in surplus and the three furnaces are the limit. Seven Mond loops (one assembling) can refine about 100 t/h of rim, more than three furnaces make, so the queued refinery is surplus. I cancelled that one and the newest queued drone, since the yard already backs up. The build queue is serial, so two more furnaces go behind the one already queued: the next furnace is the only build that moves the board.\nnote \u2192 Next waking: check which furnace starts next and that the yard drains as the furnaces run. Keep the two remaining queued drones and the refinery in the queue for later. If the yard stays above 3,000 t, the next builds should be furnaces only. Do not cancel refineries again unless the alloy pile grows. M-06 has 3,517 t left and is the busiest rock, so when it falls under 1,000 t, move D1 and D2 to M-17 (32 t Ni, 1.2 h out, 2.0 h back).\n{branch:F} Three things. First, \"cancel \u2192 drone\" dropped the drone I wanted to keep or the one I wanted to drop: I can't see which one went, because the queue rows read \"queued, N ahead\" and carry no names. Expected: each queued row given an id I can cancel. Second, the since-log now says \"trimmed 41 routine events\" and I cannot check the furnace cycles against the yard any more. Third, the yard row reads \"8 chunks waiting for a furnace\" and \"3,200.0 t of rock\" while three furnaces are running, so I now see that the furnace count, not ore, is the choke. The report should flag that in one line, not leave me to infer it. {branch_end:F}\n"
+  },
+  {
+   "rouse": 13,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-06",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-08",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": {
+     "start": "dawn"
+    },
+    "log": [
+     "Day 14. Ni 1,035 and Fe 10,431 banked, with seven Mond loops all idle. I over-built refineries: alloy is 9.5 t, so the refineries wait on rim and the Ni they would make is simply sitting in the bank. The true limit is furnace count and furnace cycle, which has grown from 9.2 h to 12.2 h. The yard holds 4,800 t of rock in twelve chunks. The fourth furnace is assembling and four more are queued behind it. D1 finishes its M-06 cut, then M-06 is nearly spent (735 t), so D2 moves to M-17 now."
+    ],
+    "note": "Next waking: D1 will be empty after its M-06 cut, so re-task it to M-17 or M-14. Do not add refineries; seven is plenty. Furnaces are the only build that matters now, and I should test whether start[now] in full sun shortens the cycle versus start[dawn]. Test it only once the sun is up and dusk is more than 3 h away. Watch F1 for another freeze, which cost 40 s of left.",
+    "register": "{state:intensity|candid|}",
+    "feedback": "One real question and one request. The question: furnace cycle_h went 9.2, 10.5, 11.7, 12.2 and F3 went 9.8 to 12.1, while every furnace has been set to start[dawn] since day 1. I suspect the dawn wait adds idle time between chunks, but the report never shows a furnace waiting for sunrise, so I cannot tell. Expected: an idle reason on the F rows, e.g. \"waiting dawn\". The request: \"F1|cool|C52\" reads as if the furnace is cooling and about to melt, but with start[dawn] set I cannot tell whether it is waiting or just cooling. Also, 1,035 Ni banked is now idle; what should a surplus of Ni be spent on?",
+    "cancel": []
+   },
+   "raw": "{state:intensity|candid|}\nD1 \u2192 haul M-06 chunk[400]\nD2 \u2192 haul M-17 chunk[400]\nD3 \u2192 haul M-08 chunk[400]\nfurnace \u2192 start[dawn]\nbuild \u2192 furnace\nlog \u2192 Day 14. Ni 1,035 and Fe 10,431 banked, with seven Mond loops all idle. I over-built refineries: alloy is 9.5 t, so the refineries wait on rim and the Ni they would make is simply sitting in the bank. The true limit is furnace count and furnace cycle, which has grown from 9.2 h to 12.2 h. The yard holds 4,800 t of rock in twelve chunks. The fourth furnace is assembling and four more are queued behind it. D1 finishes its M-06 cut, then M-06 is nearly spent (735 t), so D2 moves to M-17 now.\nnote \u2192 Next waking: D1 will be empty after its M-06 cut, so re-task it to M-17 or M-14. Do not add refineries; seven is plenty. Furnaces are the only build that matters now, and I should test whether start[now] in full sun shortens the cycle versus start[dawn]. Test it only once the sun is up and dusk is more than 3 h away. Watch F1 for another freeze, which cost 40 s of left.\n{branch:F} One real question and one request. The question: furnace cycle_h went 9.2, 10.5, 11.7, 12.2 and F3 went 9.8 to 12.1, while every furnace has been set to start[dawn] since day 1. I suspect the dawn wait adds idle time between chunks, but the report never shows a furnace waiting for sunrise, so I cannot tell. Expected: an idle reason on the F rows, e.g. \"waiting dawn\". The request: \"F1|cool|C52\" reads as if the furnace is cooling and about to melt, but with start[dawn] set I cannot tell whether it is waiting or just cooling. Also, 1,035 Ni banked is now idle; what should a surplus of Ni be spent on? {branch_end:F}\n"
+  },
+  {
+   "rouse": 14,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-19",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-08",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": {
+     "start": "dawn"
+    },
+    "log": [
+     "Day 15. Ni 1,213 and Fe 11,771 banked. Four furnaces now run and all seven Mond loops have alloy again (427 t). M-06 is spent, and D1 sits at RING with a full tank. I sent it to M-19 (32 t Ni per chunk, 1.2 h out). The yard still holds 4,333 t in eleven chunks, so furnace count remains the limit, with five furnaces queued. I am keeping start[dawn]: dusk is 5.4 h away, and a melt started now would run into the shadow and freeze."
+    ],
+    "note": "Next waking: once the sun has been up for several hours and dusk is more than 3 h away, test start[now] on one furnace against start[dawn] on the others, and compare cycle_h. The yard row should keep draining as furnaces come online. Expect a fifth drone soon. M-08 and M-19 are the active rocks. M-07 has 1,443 t but is far.",
+    "register": "{state:intensity|settled|}",
+    "feedback": "\"D1|at RING|idle: M-06 is spent\" is clear and helpful. The \"rock_spent M-06\" event also clearly explains it. Two things. First, the F rows show \"start[dawn]\" with no state change when a furnace is harvesting: fine, but I still cannot see when a furnace is waiting for dawn rather than cooling. Second, the trimmed count is 47 now, so most events I might have used are gone from the since-log. The useful ones are still there, so the trimming feels like a choice rather than noise.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|settled|}\nD1 \u2192 haul M-19 chunk[400]\nD2 \u2192 haul M-17 chunk[400]\nD3 \u2192 haul M-08 chunk[400]\nfurnace \u2192 start[dawn]\nbuild \u2192 furnace\nlog \u2192 Day 15. Ni 1,213 and Fe 11,771 banked. Four furnaces now run and all seven Mond loops have alloy again (427 t). M-06 is spent, and D1 sits at RING with a full tank. I sent it to M-19 (32 t Ni per chunk, 1.2 h out). The yard still holds 4,333 t in eleven chunks, so furnace count remains the limit, with five furnaces queued. I am keeping start[dawn]: dusk is 5.4 h away, and a melt started now would run into the shadow and freeze.\nnote \u2192 Next waking: once the sun has been up for several hours and dusk is more than 3 h away, test start[now] on one furnace against start[dawn] on the others, and compare cycle_h. The yard row should keep draining as furnaces come online. Expect a fifth drone soon. M-08 and M-19 are the active rocks. M-07 has 1,443 t but is far.\n{branch:F} \"D1|at RING|idle: M-06 is spent\" is clear and helpful. The \"rock_spent M-06\" event also clearly explains it. Two things. First, the F rows show \"start[dawn]\" with no state change when a furnace is harvesting: fine, but I still cannot see when a furnace is waiting for dawn rather than cooling. Second, the trimmed count is 47 now, so most events I might have used are gone from the since-log. The useful ones are still there, so the trimming feels like a choice rather than noise. {branch_end:F}\n"
+  },
+  {
+   "rouse": 15,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-19",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-08",
+      "chunk": 400000000
+     },
+     "D4": {
+      "do": "hold"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "dawn"
+    },
+    "log": [
+     "Day 16. Ni 1,440 and Fe 13,514 banked. Four furnaces now run, with cycles back near 9.5 h after the slow stretch. The fifth furnace is assembling and has five more queued behind it. The yard holds 5,533 t, which is more ore than the furnaces need, so the fourth drone can hold at RING without costing the furnaces anything. Dusk is 0.7 h away, so the start[now] test has to wait for a later day."
+    ],
+    "note": "Next waking: check that the fifth furnace has come online and starts at dawn. The start[now] test is still pending. Run it only after the sun has been up for several hours, on one furnace, and compare cycle_h with the others. Ni is now in surplus and cannot be spent faster than the serial build queue allows, so there is no need to add more builds. M-17 and M-19 are the rocks in use; M-16 is nearly spent at 250 t.",
+    "register": "{state:intensity|even|}",
+    "feedback": "The build queue is the only sink for Ni, and it is serial. With 1,440 Ni banked and furnaces at 36 h each, I cannot turn the surplus into throughput any faster. The report never says that Ni has no other use, so I am reasoning it out myself. A line that said so would save me the thought. Also, the trimmed count is now 56 events. The since-log still carries every furnace and drone event I need, so it works.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|even|}\nD1 \u2192 haul M-19 chunk[400]\nD2 \u2192 haul M-17 chunk[400]\nD3 \u2192 haul M-08 chunk[400]\nD4 \u2192 hold\nfurnace \u2192 start[dawn]\nlog \u2192 Day 16. Ni 1,440 and Fe 13,514 banked. Four furnaces now run, with cycles back near 9.5 h after the slow stretch. The fifth furnace is assembling and has five more queued behind it. The yard holds 5,533 t, which is more ore than the furnaces need, so the fourth drone can hold at RING without costing the furnaces anything. Dusk is 0.7 h away, so the start[now] test has to wait for a later day.\nnote \u2192 Next waking: check that the fifth furnace has come online and starts at dawn. The start[now] test is still pending. Run it only after the sun has been up for several hours, on one furnace, and compare cycle_h with the others. Ni is now in surplus and cannot be spent faster than the serial build queue allows, so there is no need to add more builds. M-17 and M-19 are the rocks in use; M-16 is nearly spent at 250 t.\n{branch:F} The build queue is the only sink for Ni, and it is serial. With 1,440 Ni banked and furnaces at 36 h each, I cannot turn the surplus into throughput any faster. The report never says that Ni has no other use, so I am reasoning it out myself. A line that said so would save me the thought. Also, the trimmed count is now 56 events. The since-log still carries every furnace and drone event I need, so it works. {branch_end:F}\n"
+  },
+  {
+   "rouse": 16,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-19",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-08",
+      "chunk": 400000000
+     },
+     "D4": {
+      "do": "hold"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "dawn"
+    },
+    "log": [
+     "Day 17. Ni 1,689 and Fe 15,475 banked. Five furnaces now run and a sixth is casting. Alloy is 550 t, so the seven refineries have rim to work. Furnace F5 froze at h381.5 in the shadow and was cooked again, which is the second freeze this match. The yard still holds 4,400 t. Dusk falls at about h389.5 and the shadow lasts 1.8 h, so a fresh melt started now would freeze, and I am leaving start[dawn] in place."
+    ],
+    "note": "Next waking: the sun should be up near h390 and dusk is then at about h399. Nine-hour cycles against roughly 7.8 h of daylight in every 9.6 h means each melt straddles a shadow, so a dusk freeze is normal, not bad luck. Test start[now] on one furnace only once a day has started with dusk more than 9 h away. M-19 has about 3,700 t left and M-08 about 4,460 t; watch both.",
+    "register": "{state:intensity|watchful|}",
+    "feedback": "Balance point, not a bug: at h360 the report said \"dusk in 0.7 h, shadow lasts 1.8 h\", and at h384 it said \"dusk in 5.6 h\". Those agree with a 9.6 h period (dusks near h360.7, h370.3, h379.9, h389.5). F5's freeze at h381.5 falls in the shadow that starts at h379.9. A cycle of about 9.5 h always runs into a shadow. The header does not say a freeze is likely for a melt started now, so I read the freeze as a surprise. Expected: a warning like \"melt would span dusk\". Also, the since-log says \"trimmed 61\", the highest yet.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|watchful|}\nD1 \u2192 haul M-19 chunk[400]\nD2 \u2192 haul M-17 chunk[400]\nD3 \u2192 haul M-08 chunk[400]\nD4 \u2192 hold\nfurnace \u2192 start[dawn]\nlog \u2192 Day 17. Ni 1,689 and Fe 15,475 banked. Five furnaces now run and a sixth is casting. Alloy is 550 t, so the seven refineries have rim to work. Furnace F5 froze at h381.5 in the shadow and was cooked again, which is the second freeze this match. The yard still holds 4,400 t. Dusk falls at about h389.5 and the shadow lasts 1.8 h, so a fresh melt started now would freeze, and I am leaving start[dawn] in place.\nnote \u2192 Next waking: the sun should be up near h390 and dusk is then at about h399. Nine-hour cycles against roughly 7.8 h of daylight in every 9.6 h means each melt straddles a shadow, so a dusk freeze is normal, not bad luck. Test start[now] on one furnace only once a day has started with dusk more than 9 h away. M-19 has about 3,700 t left and M-08 about 4,460 t; watch both.\n{branch:F} Balance point, not a bug: at h360 the report said \"dusk in 0.7 h, shadow lasts 1.8 h\", and at h384 it said \"dusk in 5.6 h\". Those agree with a 9.6 h period (dusks near h360.7, h370.3, h379.9, h389.5). F5's freeze at h381.5 falls in the shadow that starts at h379.9. A cycle of about 9.5 h always runs into a shadow. The header does not say a freeze is likely for a melt started now, so I read the freeze as a surprise. Expected: a warning like \"melt would span dusk\". Also, the since-log says \"trimmed 61\", the highest yet. {branch_end:F}\n"
+  },
+  {
+   "rouse": 17,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-19",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-08",
+      "chunk": 400000000
+     },
+     "D4": {
+      "do": "hold"
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": {
+     "start": "dawn"
+    },
+    "log": [
+     "Day 18. Ni 1,986 and Fe 17,678 banked. All five furnaces harvested and reloaded since the last rouse, with no freezes. Dusk is 0.9 h away, so the furnaces will wait for the next dawn. Ni income is about 300 t a day now, and the build queue has four furnaces behind the one casting. Alloy is 461 t and falling, so the seven refineries have headroom. I queued an eighth refinery so a sixth furnace has rim to work when it comes online. The three drones are delivering to RING with 400 t each."
+    ],
+    "note": "Next waking: the start[now] test is still pending. The next shadow ends about h410.7, so after dawn the sun is up for about 7.8 h. Test start[now] on F1 only once a full daylight window has passed with the next dusk more than 9 h away, which is probably the morning of day 20. Before then, move D1 off M-19 once it nears 2,000 t left, to M-22 (22.2 t Ni per chunk, 1.4 h out). M-19 has 2,493 t, M-08 3,171 t, M-17 9,743 t.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "Two notes. First, my last note said dusk falls near h399, and it did not show as a shadow in the since-log, so the cadence holds: dusk now is 0.9 h from h408, about 408.9. Good. Second, Fe is 17,678 and slag heap 15,241 t, both rising with nothing to cap them. Does either ever limit anything, or are they just ledgers? If slag heap has no cap, say so in the header so I do not have to guess.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-19 chunk[400]\nD2 \u2192 haul M-17 chunk[400]\nD3 \u2192 haul M-08 chunk[400]\nD4 \u2192 hold\nfurnace \u2192 start[dawn]\nbuild \u2192 refinery\nlog \u2192 Day 18. Ni 1,986 and Fe 17,678 banked. All five furnaces harvested and reloaded since the last rouse, with no freezes. Dusk is 0.9 h away, so the furnaces will wait for the next dawn. Ni income is about 300 t a day now, and the build queue has four furnaces behind the one casting. Alloy is 461 t and falling, so the seven refineries have headroom. I queued an eighth refinery so a sixth furnace has rim to work when it comes online. The three drones are delivering to RING with 400 t each.\nnote \u2192 Next waking: the start[now] test is still pending. The next shadow ends about h410.7, so after dawn the sun is up for about 7.8 h. Test start[now] on F1 only once a full daylight window has passed with the next dusk more than 9 h away, which is probably the morning of day 20. Before then, move D1 off M-19 once it nears 2,000 t left, to M-22 (22.2 t Ni per chunk, 1.4 h out). M-19 has 2,493 t, M-08 3,171 t, M-17 9,743 t.\n{branch:F} Two notes. First, my last note said dusk falls near h399, and it did not show as a shadow in the since-log, so the cadence holds: dusk now is 0.9 h from h408, about 408.9. Good. Second, Fe is 17,678 and slag heap 15,241 t, both rising with nothing to cap them. Does either ever limit anything, or are they just ledgers? If slag heap has no cap, say so in the header so I do not have to guess. {branch_end:F}\n"
+  },
+  {
+   "rouse": 18,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-08",
+      "chunk": 400000000
+     },
+     "D4": {
+      "do": "hold"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "dawn"
+    },
+    "log": [
+     "Day 19. Ni 2,269 and Fe 19,765 banked, with 1,860 t of alloy waiting. Six furnaces run and a seventh is assembling, due in 18 h. Two days remain. A furnace takes 36 h and a refinery 24 h, so any build started after the seventh furnace would finish after the match ends, and its Ni and Fe would be spent for nothing. I cancelled every build still waiting for metal. Ni banked now rises only through refining (seven Mond loops, about 105 t/h of alloy), and the alloy pile covers that. D1 leaves the nearly spent M-19 (893 t) for M-17."
+    ],
+    "note": "Last two rouses. Nothing further to build: keep the furnaces on start[dawn], keep the seven refineries running, and let the alloy pile convert. Do not queue anything that cannot finish by the end. The start[now] test is no longer worth running. Final report is due after rouse 20.",
+    "register": "{state:intensity|reckoning|}",
+    "feedback": "Endgame: the build queue takes payment when a build starts, not when it finishes, so a furnace queued late will consume 30 Ni and 120 Fe even if it can never produce anything before the match ends. The report gives no warning. Expected: \"finishes after end\" on a queued build row. Also \"trimmed 89\" is the highest yet, and I can no longer tell which events were dropped.",
+    "cancel": [
+     "all"
+    ]
+   },
+   "raw": "{state:intensity|reckoning|}\nD1 \u2192 haul M-17 chunk[400]\nD2 \u2192 haul M-17 chunk[400]\nD3 \u2192 haul M-08 chunk[400]\nD4 \u2192 hold\nfurnace \u2192 start[dawn]\ncancel \u2192 all\nlog \u2192 Day 19. Ni 2,269 and Fe 19,765 banked, with 1,860 t of alloy waiting. Six furnaces run and a seventh is assembling, due in 18 h. Two days remain. A furnace takes 36 h and a refinery 24 h, so any build started after the seventh furnace would finish after the match ends, and its Ni and Fe would be spent for nothing. I cancelled every build still waiting for metal. Ni banked now rises only through refining (seven Mond loops, about 105 t/h of alloy), and the alloy pile covers that. D1 leaves the nearly spent M-19 (893 t) for M-17.\nnote \u2192 Last two rouses. Nothing further to build: keep the furnaces on start[dawn], keep the seven refineries running, and let the alloy pile convert. Do not queue anything that cannot finish by the end. The start[now] test is no longer worth running. Final report is due after rouse 20.\n{branch:F} Endgame: the build queue takes payment when a build starts, not when it finishes, so a furnace queued late will consume 30 Ni and 120 Fe even if it can never produce anything before the match ends. The report gives no warning. Expected: \"finishes after end\" on a queued build row. Also \"trimmed 89\" is the highest yet, and I can no longer tell which events were dropped. {branch_end:F}\n"
+  },
+  {
+   "rouse": 19,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-08",
+      "chunk": 400000000
+     },
+     "D4": {
+      "do": "hold"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "dawn"
+    },
+    "log": [
+     "Day 20, the last rouse. Ni 2,574 and Fe 21,980 banked, with 2,208 t of alloy still to refine. Seven furnaces run and seven Mond loops refine about 105 t/h, so the bank should rise by roughly 230 Ni before the clock stops. No new builds: nothing queued could finish in time. My strategy was to bootstrap from the one furnace and one refinery, then grow furnaces and refineries in the order the bottleneck moved: furnace first, then refinery, then drone, then furnace again."
+    ],
+    "note": "Match over after this reply. Nothing left to do.",
+    "register": "{state:intensity|done|}",
+    "feedback": "Final notes. The start[now] test never ran, because dusk always fell within the 9-hour cycle; the dawn gate was never tested against start[now]. The trimmed event count ran from 6 to 84, so the since-log could not be audited at the end. Furnace F6 froze at h439.4 with left_s 630 and I had no warning.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|done|}\nD1 \u2192 haul M-17 chunk[400]\nD2 \u2192 haul M-17 chunk[400]\nD3 \u2192 haul M-08 chunk[400]\nD4 \u2192 hold\nfurnace \u2192 start[dawn]\nlog \u2192 Day 20, the last rouse. Ni 2,574 and Fe 21,980 banked, with 2,208 t of alloy still to refine. Seven furnaces run and seven Mond loops refine about 105 t/h, so the bank should rise by roughly 230 Ni before the clock stops. No new builds: nothing queued could finish in time. My strategy was to bootstrap from the one furnace and one refinery, then grow furnaces and refineries in the order the bottleneck moved: furnace first, then refinery, then drone, then furnace again.\nnote \u2192 Match over after this reply. Nothing left to do.\n{branch:F} Final notes. The start[now] test never ran, because dusk always fell within the 9-hour cycle; the dawn gate was never tested against start[now]. The trimmed event count ran from 6 to 84, so the since-log could not be audited at the end. Furnace F6 froze at h439.4 with left_s 630 and I had no warning. {branch_end:F}\n"
+  }
+ ],
+ "summaries": [
+  {
+   "h": 24.0,
+   "ni_t": 12.907087,
+   "drones": 1,
+   "over": null,
+   "hash": "5e62a3deac38d5b8"
+  },
+  {
+   "h": 48.0,
+   "ni_t": 16.097278,
+   "drones": 1,
+   "over": null,
+   "hash": "28d22a34bc7f32a2"
+  },
+  {
+   "h": 72.0,
+   "ni_t": 49.287609,
+   "drones": 1,
+   "over": null,
+   "hash": "bdc1068a3a58b556"
+  },
+  {
+   "h": 96.0,
+   "ni_t": 42.477995,
+   "drones": 1,
+   "over": null,
+   "hash": "4d7efb3aa2e20310"
+  },
+  {
+   "h": 120.0,
+   "ni_t": 67.014914,
+   "drones": 1,
+   "over": null,
+   "hash": "ca694e8d86c7cfd9"
+  },
+  {
+   "h": 144.0,
+   "ni_t": 125.081982,
+   "drones": 1,
+   "over": null,
+   "hash": "bfde871d4bea7be0"
+  },
+  {
+   "h": 168.0,
+   "ni_t": 233.654136,
+   "drones": 1,
+   "over": null,
+   "hash": "2408151671676c8a"
+  },
+  {
+   "h": 192.0,
+   "ni_t": 372.559766,
+   "drones": 1,
+   "over": null,
+   "hash": "d18cc96b465738d7"
+  },
+  {
+   "h": 216.0,
+   "ni_t": 487.657679,
+   "drones": 2,
+   "over": null,
+   "hash": "717dd39ff36c066b"
+  },
+  {
+   "h": 240.0,
+   "ni_t": 643.069565,
+   "drones": 2,
+   "over": null,
+   "hash": "f32661249bf62091"
+  },
+  {
+   "h": 264.0,
+   "ni_t": 789.887845,
+   "drones": 3,
+   "over": null,
+   "hash": "0e4399b3405b006b"
+  },
+  {
+   "h": 288.0,
+   "ni_t": 898.072533,
+   "drones": 3,
+   "over": null,
+   "hash": "36f359ce0b8d9166"
+  },
+  {
+   "h": 312.0,
+   "ni_t": 1034.724528,
+   "drones": 3,
+   "over": null,
+   "hash": "55bac46a59c31c87"
+  },
+  {
+   "h": 336.0,
+   "ni_t": 1212.996181,
+   "drones": 3,
+   "over": null,
+   "hash": "e07e5c2eac583068"
+  },
+  {
+   "h": 360.0,
+   "ni_t": 1439.896684,
+   "drones": 4,
+   "over": null,
+   "hash": "32fb307f241eb828"
+  },
+  {
+   "h": 384.0,
+   "ni_t": 1689.365202,
+   "drones": 4,
+   "over": null,
+   "hash": "2927ad4f745a81bd"
+  },
+  {
+   "h": 408.0,
+   "ni_t": 1986.184792,
+   "drones": 4,
+   "over": null,
+   "hash": "94373a3810c217e5"
+  },
+  {
+   "h": 432.0,
+   "ni_t": 2268.670324,
+   "drones": 4,
+   "over": null,
+   "hash": "1bb3d1137acd1f08"
+  },
+  {
+   "h": 456.0,
+   "ni_t": 2573.843391,
+   "drones": 4,
+   "over": null,
+   "hash": "a90334895bc428b2"
+  },
+  {
+   "h": 480.0,
+   "ni_t": 2875.83288,
+   "drones": 4,
+   "over": null,
+   "hash": "6ff4417cad09dac6"
+  }
+ ],
+ "hash": "6ff4417cad09dac6454d4b88dfef851f70d266730d284e7f07f098ca320c0054",
+ "events": 5942,
+ "id": "ha-sand-31",
+ "pending": {}
+}

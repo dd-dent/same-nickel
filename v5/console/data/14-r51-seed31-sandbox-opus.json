@@ -1,0 +1,837 @@
+{
+ "game": "same-nickel",
+ "rules": "5.1",
+ "seed": 31,
+ "mode": "sandbox",
+ "rouses": 20,
+ "seats": {
+  "P": "mind"
+ },
+ "replies": [
+  {
+   "rouse": 0,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-16",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "drone"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:goal|sandbox} goal for 20 days: double every kind of works, aiming 3 drones, 2 furnaces, 2 refineries by day 20, fed from the close M-13..M-16 cluster first."
+    ],
+    "note": "day1: D1 on M-16 (0.70 metal, ~26 t Ni/chunk). Drone queued (Ni12 Fe30). Watch dusk vs melt timing.",
+    "register": "{state:intensity|curious[0.7]|deliberate[0.6]|}",
+    "feedback": "First read: clear. Unsure whether furnace start[now] with an empty furnace just waits for rock or burns a cycle; and whether the queued drone waits for metal or gets refused.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|curious[0.7]|deliberate[0.6]|}\nD1 \u2192 haul M-16 chunk[400]\nfurnace \u2192 start[now]\nbuild \u2192 drone\nlog \u2192 {state:goal|sandbox} goal for 20 days: double every kind of works, aiming 3 drones, 2 furnaces, 2 refineries by day 20, fed from the close M-13..M-16 cluster first.\nnote \u2192 day1: D1 on M-16 (0.70 metal, ~26 t Ni/chunk). Drone queued (Ni12 Fe30). Watch dusk vs melt timing.\n{branch:F} First read: clear. Unsure whether furnace start[now] with an empty furnace just waits for rock or burns a cycle; and whether the queued drone waits for metal or gets refused. {branch_end:F}\n"
+  },
+  {
+   "rouse": 1,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-06",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "refinery",
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:bottleneck|refinery} One Mond loop does 360 t alloy/day \u2248 1.3 chunks; furnace does ~2.3; drone ~4. The pinch is refining, so: refinery next, then furnace, and D1 switches to M-06 (Ni 0.130 of metal) for more nickel per tonne refined."
+    ],
+    "note": "day2: alloy 290 t backlog, 2 chunks in yard. Refinery is the bottleneck; Ni per alloy is the lever. D2 casting (queued day1 \u2014 probably premature). Queue: refinery, furnace.",
+    "register": "{state:intensity|analytic[0.7]|}",
+    "feedback": "The cutting line \"cutting 232.2 t\" was a little unclear \u2014 232 t cut so far out of 400, I assume. Delighted by the since-log; it let me find the bottleneck straight from timestamps. Note the legend's \"15 t/h\" combined with \"batch 20.0 t\" hides the daily throughput; a line like \"refines \u2248360 t alloy/day\" would help.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|analytic[0.7]|}\nD1 \u2192 haul M-06 chunk[400]\nfurnace \u2192 start[now]\nbuild \u2192 refinery, furnace\nlog \u2192 {state:bottleneck|refinery} One Mond loop does 360 t alloy/day \u2248 1.3 chunks; furnace does ~2.3; drone ~4. The pinch is refining, so: refinery next, then furnace, and D1 switches to M-06 (Ni 0.130 of metal) for more nickel per tonne refined.\nnote \u2192 day2: alloy 290 t backlog, 2 chunks in yard. Refinery is the bottleneck; Ni per alloy is the lever. D2 casting (queued day1 \u2014 probably premature). Queue: refinery, furnace.\n{branch:F} The cutting line \"cutting 232.2 t\" was a little unclear \u2014 232 t cut so far out of 400, I assume. Delighted by the since-log; it let me find the bottleneck straight from timestamps. Note the legend's \"15 t/h\" combined with \"batch 20.0 t\" hides the daily throughput; a line like \"refines \u2248360 t alloy/day\" would help. {branch_end:F}\n"
+  },
+  {
+   "rouse": 2,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-06",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "hold"
+     }
+    },
+    "builds": [
+     "refinery",
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:plan|balance} Alloy backlog 600 t and rising: refining is the choke. Queue now refinery, refinery, furnace. D2 parks at RING; one drone already outruns the furnace."
+    ],
+    "note": "day3: two refineries \u2248 one furnace's output. Keep D2 parked until a 2nd furnace exists. Alloy is ~9-10% Ni; Ni is the scarce coin, Fe piles up.",
+    "register": "{state:intensity|steady[0.7]|}",
+    "feedback": "No surprises this day. Small thing: D2 came out with standing \"hold\", sensible.",
+    "cancel": [
+     "furnace"
+    ]
+   },
+   "raw": "{state:intensity|steady[0.7]|}\nD1 \u2192 haul M-06 chunk[400]\nD2 \u2192 hold\nfurnace \u2192 start[now]\ncancel \u2192 furnace\nbuild \u2192 refinery, furnace\nlog \u2192 {state:plan|balance} Alloy backlog 600 t and rising: refining is the choke. Queue now refinery, refinery, furnace. D2 parks at RING; one drone already outruns the furnace.\nnote \u2192 day3: two refineries \u2248 one furnace's output. Keep D2 parked until a 2nd furnace exists. Alloy is ~9-10% Ni; Ni is the scarce coin, Fe piles up.\n{branch:F} No surprises this day. Small thing: D2 came out with standing \"hold\", sensible. {branch_end:F}\n"
+  },
+  {
+   "rouse": 3,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-06",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "hold"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:waiting|R2 assembling} R2 lands in ~4 h; R3 funds when Ni reaches 40 t. Yard stock 3 chunks is a buffer for the second furnace later."
+    ],
+    "note": "day4: R2 assembling. After R3, the furnace. Slag heap growing fast (1,016 t) \u2014 does it matter? Watch.",
+    "register": "{state:intensity|patient[0.7]|}",
+    "feedback": "Two small puzzles. (1) \"cast|item refinery\" at h60.4 then \"assemble 4.4 h left\" \u2014 I read cast\u2192assemble as two stages of the 24 h build, fine, but the legend only gives one total. (2) F1 shows \"cool|T 1,146 K\" after slag_scooped, before the rim is cut; I first feared a dusk freeze. A word like \"cooling to cut\" would calm that. Also slag heap 1,016 t: is it a resource, a hazard, or scenery?",
+    "cancel": []
+   },
+   "raw": "{state:intensity|patient[0.7]|}\nD1 \u2192 haul M-06 chunk[400]\nD2 \u2192 hold\nfurnace \u2192 start[now]\nlog \u2192 {state:waiting|R2 assembling} R2 lands in ~4 h; R3 funds when Ni reaches 40 t. Yard stock 3 chunks is a buffer for the second furnace later.\nnote \u2192 day4: R2 assembling. After R3, the furnace. Slag heap growing fast (1,016 t) \u2014 does it matter? Watch.\n{branch:F} Two small puzzles. (1) \"cast|item refinery\" at h60.4 then \"assemble 4.4 h left\" \u2014 I read cast\u2192assemble as two stages of the 24 h build, fine, but the legend only gives one total. (2) F1 shows \"cool|T 1,146 K\" after slag_scooped, before the rim is cut; I first feared a dusk freeze. A word like \"cooling to cut\" would calm that. Also slag heap 1,016 t: is it a resource, a hazard, or scenery? {branch_end:F}\n"
+  },
+  {
+   "rouse": 4,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-06",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "hold"
+     }
+    },
+    "builds": [
+     "refinery",
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:growth|compounding} Ni income ~70 t/day with two loops. R3 near done; queue: furnace, refinery, furnace. Target ratio 3 loops : 2 furnaces, then repeat."
+    ],
+    "note": "day5: yard 5 chunks (2,000 t) \u2014 plenty of rock; D2 will be needed only with 3+ furnaces. Keep queue full; builds are serial so idle queue time is lost time.",
+    "register": "{state:intensity|building[0.7]|}",
+    "feedback": "Fe is piling up (1,156 t) with nothing to spend it on beyond builds \u2014 Ni is the only real constraint. Is there anything to do with Fe surplus?",
+    "cancel": []
+   },
+   "raw": "{state:intensity|building[0.7]|}\nD1 \u2192 haul M-06 chunk[400]\nD2 \u2192 hold\nfurnace \u2192 start[now]\nbuild \u2192 refinery, furnace\nlog \u2192 {state:growth|compounding} Ni income ~70 t/day with two loops. R3 near done; queue: furnace, refinery, furnace. Target ratio 3 loops : 2 furnaces, then repeat.\nnote \u2192 day5: yard 5 chunks (2,000 t) \u2014 plenty of rock; D2 will be needed only with 3+ furnaces. Keep queue full; builds are serial so idle queue time is lost time.\n{branch:F} Fe is piling up (1,156 t) with nothing to spend it on beyond builds \u2014 Ni is the only real constraint. Is there anything to do with Fe surplus? {branch_end:F}\n"
+  },
+  {
+   "rouse": 5,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-06",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "hold"
+     }
+    },
+    "builds": [
+     "furnace",
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:flip|furnace-bound now} Three loops drank the alloy backlog in a day (Ni 152 t banked). The pinch is back on the furnace, and the real limit is the serial build queue, not metal. Queue: F2 (17.7 h), R4, F3, F4, R5."
+    ],
+    "note": "day6: build time is the limit; keep the queue always deep. Ratio ~1.4 loops per furnace (furnace \u2248500 t alloy/day, loop 360). Wake D2 when there are 3 furnaces or the yard falls under 3 chunks.",
+    "register": "{state:intensity|brisk[0.8]|}",
+    "feedback": "The swing from refinery-bound to furnace-bound in one day was satisfying \u2014 the game's pipeline is readable. Nice that Ni per alloy rose from ~9% to 12% when I switched to the high-Ni rock M-06.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|brisk[0.8]|}\nD1 \u2192 haul M-06 chunk[400]\nD2 \u2192 hold\nfurnace \u2192 start[now]\nbuild \u2192 furnace, refinery\nlog \u2192 {state:flip|furnace-bound now} Three loops drank the alloy backlog in a day (Ni 152 t banked). The pinch is back on the furnace, and the real limit is the serial build queue, not metal. Queue: F2 (17.7 h), R4, F3, F4, R5.\nnote \u2192 day6: build time is the limit; keep the queue always deep. Ratio ~1.4 loops per furnace (furnace \u2248500 t alloy/day, loop 360). Wake D2 when there are 3 furnaces or the yard falls under 3 chunks.\n{branch:F} The swing from refinery-bound to furnace-bound in one day was satisfying \u2014 the game's pipeline is readable. Nice that Ni per alloy rose from ~9% to 12% when I switched to the high-Ni rock M-06. {branch_end:F}\n"
+  },
+  {
+   "rouse": 6,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-06",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-19",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "drone"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:fleet|D2 wakes} F2 online. Furnace-bound means nickel per chunk is the lever now, so D2 goes to M-19 (\u224832 t Ni/chunk, near side this hour). Queue: R4, F3, F4, R5, D3."
+    ],
+    "note": "day7: two drones, two furnaces. Chunk Ni: M-17 32.2, M-19 32.0, M-07 30.1 best. M-06 at 5,664 t left \u2014 ~14 chunks.",
+    "register": "{state:intensity|brisk[0.8]|}",
+    "feedback": "Nice touch: F2 \"assembled ... mirror_km 4.0\". I don't know what the mirror size changes (F1's mirror never shown) \u2014 is a bigger mirror a faster melt? Also F2's status line has no \"last cycle\" yet, which is honest.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|brisk[0.8]|}\nD1 \u2192 haul M-06 chunk[400]\nD2 \u2192 haul M-19 chunk[400]\nfurnace \u2192 start[now]\nbuild \u2192 drone\nlog \u2192 {state:fleet|D2 wakes} F2 online. Furnace-bound means nickel per chunk is the lever now, so D2 goes to M-19 (\u224832 t Ni/chunk, near side this hour). Queue: R4, F3, F4, R5, D3.\nnote \u2192 day7: two drones, two furnaces. Chunk Ni: M-17 32.2, M-19 32.0, M-07 30.1 best. M-06 at 5,664 t left \u2014 ~14 chunks.\n{branch:F} Nice touch: F2 \"assembled ... mirror_km 4.0\". I don't know what the mirror size changes (F1's mirror never shown) \u2014 is a bigger mirror a faster melt? Also F2's status line has no \"last cycle\" yet, which is honest. {branch_end:F}\n"
+  },
+  {
+   "rouse": 7,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-06",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-19",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "furnace",
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:furnace-bound|hard} Yard holds 10 chunks, all four loops idle, Ni 284 t banked. Only furnaces matter now. Dropped the queued drone; queue: F3 (5.7 h), F4, R5, F5, F6."
+    ],
+    "note": "day8: furnace-bound. Rock stock 4,000 t = ~2 furnace-days for 2 furnaces. Two drones deliver ~8-9 chunks/day; 4 furnaces eat ~10/day. Revisit drone at F5.",
+    "register": "{state:intensity|focused[0.8]|}",
+    "feedback": "D1's standing haul on M-06 is now sending it 177,000 km \"round the giant retrograde\" because M-06 swung far \u2014 the standing order kept the rock, not the distance. Fair, but a one-line warning in the report when a standing route goes far side would save a long trip. Also \"trimmed|18 routine events not shown\" \u2014 good call, report stays readable.",
+    "cancel": [
+     "drone"
+    ]
+   },
+   "raw": "{state:intensity|focused[0.8]|}\nD1 \u2192 haul M-06 chunk[400]\nD2 \u2192 haul M-19 chunk[400]\nfurnace \u2192 start[now]\ncancel \u2192 drone\nbuild \u2192 furnace, furnace\nlog \u2192 {state:furnace-bound|hard} Yard holds 10 chunks, all four loops idle, Ni 284 t banked. Only furnaces matter now. Dropped the queued drone; queue: F3 (5.7 h), F4, R5, F5, F6.\nnote \u2192 day8: furnace-bound. Rock stock 4,000 t = ~2 furnace-days for 2 furnaces. Two drones deliver ~8-9 chunks/day; 4 furnaces eat ~10/day. Revisit drone at F5.\n{branch:F} D1's standing haul on M-06 is now sending it 177,000 km \"round the giant retrograde\" because M-06 swung far \u2014 the standing order kept the rock, not the distance. Fair, but a one-line warning in the report when a standing route goes far side would save a long trip. Also \"trimmed|18 routine events not shown\" \u2014 good call, report stays readable. {branch_end:F}\n"
+  },
+  {
+   "rouse": 8,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-19",
+      "chunk": 400000000
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:retask|D1} D1 off M-06 (it swung to the far side) onto M-17, the richest rock at \u224832 t Ni/chunk and 15,700 t deep. F3 lands in ~6 h; queue F4, R5, F5, F6. Ni 415 t banked and climbing."
+    ],
+    "note": "day9: Ni piling (415 t) because builds are serial. Rock: M-17 deep and rich; M-19 3,693 t left (~9 chunks).",
+    "register": "{state:intensity|steady[0.8]|}",
+    "feedback": "Does a retask take effect while D1 is mid-return with cargo, or after it delivers? I assumed after delivery. Also: Ni is now piling at ~130 t/day with nothing to spend it on because builds are one-at-a-time \u2014 in a sandbox that makes the queue length the whole game. A second build slot, buyable with Ni, would be a lovely sink.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady[0.8]|}\nD1 \u2192 haul M-17 chunk[400]\nD2 \u2192 haul M-19 chunk[400]\nfurnace \u2192 start[now]\nlog \u2192 {state:retask|D1} D1 off M-06 (it swung to the far side) onto M-17, the richest rock at \u224832 t Ni/chunk and 15,700 t deep. F3 lands in ~6 h; queue F4, R5, F5, F6. Ni 415 t banked and climbing.\nnote \u2192 day9: Ni piling (415 t) because builds are serial. Rock: M-17 deep and rich; M-19 3,693 t left (~9 chunks).\n{branch:F} Does a retask take effect while D1 is mid-return with cargo, or after it delivers? I assumed after delivery. Also: Ni is now piling at ~130 t/day with nothing to spend it on because builds are one-at-a-time \u2014 in a sandbox that makes the queue length the whole game. A second build slot, buyable with Ni, would be a lovely sink. {branch_end:F}\n"
+  },
+  {
+   "rouse": 9,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-19",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "refinery",
+     "furnace",
+     "refinery",
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:queue|deep to the end} F3 online, three furnaces running ~10 h cycles. Queue laid out to day 20: F4, R5, F5, F6, R6, F7, R7, F8. Yard 12 chunks, 4,800 t rock."
+    ],
+    "note": "day10: queue is set through ~h450. Watch: rock stock vs furnace count (each furnace eats ~2.4 chunks/day); add D3 if yard < 6.",
+    "register": "{state:intensity|steady[0.8]|}",
+    "feedback": "Status JSON \"ni_banked_t\" is the score-ish number, I assume; in sandbox it reads like a counter of unspent wealth, which rewards not building. My goal is works, not hoard.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady[0.8]|}\nD1 \u2192 haul M-17 chunk[400]\nD2 \u2192 haul M-19 chunk[400]\nfurnace \u2192 start[now]\nbuild \u2192 refinery, furnace, refinery, furnace\nlog \u2192 {state:queue|deep to the end} F3 online, three furnaces running ~10 h cycles. Queue laid out to day 20: F4, R5, F5, F6, R6, F7, R7, F8. Yard 12 chunks, 4,800 t rock.\nnote \u2192 day10: queue is set through ~h450. Watch: rock stock vs furnace count (each furnace eats ~2.4 chunks/day); add D3 if yard < 6.\n{branch:F} Status JSON \"ni_banked_t\" is the score-ish number, I assume; in sandbox it reads like a counter of unspent wealth, which rewards not building. My goal is works, not hoard. {branch_end:F}\n"
+  },
+  {
+   "rouse": 10,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-19",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "drone",
+     "furnace",
+     "furnace",
+     "refinery",
+     "furnace",
+     "refinery",
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:fleet|D3 jumps the queue} F4 online; four furnaces eat ~10 chunks/day and two drones on long routes bring ~8. Re-laid the queue to put D3 first after R5."
+    ],
+    "note": "day11: tried \"cancel \u2192 all\" then re-queue with drone first. CHECK the queue \u2014 if cancel all dropped only one build, fix duplicates. M-19 nearly spent (675 t): retask D2 to M-23 or M-08 next rouse.",
+    "register": "{state:intensity|tinkering[0.7]|}",
+    "feedback": "Legend ambiguity: \"cancel \u2192 a kind, or all, drops the newest build still waiting for metal\" \u2014 I can't tell whether \"all\" drops every waiting build or just the single newest one of any kind. I want to reorder the queue (put a drone ahead) and there's no insert/priority verb.",
+    "cancel": [
+     "all"
+    ]
+   },
+   "raw": "{state:intensity|tinkering[0.7]|}\nD1 \u2192 haul M-17 chunk[400]\nD2 \u2192 haul M-19 chunk[400]\nfurnace \u2192 start[now]\ncancel \u2192 all\nbuild \u2192 drone, furnace, furnace, refinery, furnace, refinery, furnace\nlog \u2192 {state:fleet|D3 jumps the queue} F4 online; four furnaces eat ~10 chunks/day and two drones on long routes bring ~8. Re-laid the queue to put D3 first after R5.\nnote \u2192 day11: tried \"cancel \u2192 all\" then re-queue with drone first. CHECK the queue \u2014 if cancel all dropped only one build, fix duplicates. M-19 nearly spent (675 t): retask D2 to M-23 or M-08 next rouse.\n{branch:F} Legend ambiguity: \"cancel \u2192 a kind, or all, drops the newest build still waiting for metal\" \u2014 I can't tell whether \"all\" drops every waiting build or just the single newest one of any kind. I want to reorder the queue (put a drone ahead) and there's no insert/priority verb. {branch_end:F}\n"
+  },
+  {
+   "rouse": 11,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-16",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-08",
+      "chunk": 400000000
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:retask|both drones} M-19 spent. Most of the ring has swung far side; the near three are M-16, M-13, M-08. D1 \u2192 M-16, D2 \u2192 M-08. D3 casts in ~12 h. \"cancel \u2192 all\" cleared the whole waiting queue, so re-ordering works."
+    ],
+    "note": "day12: cancel all = clears every waiting build. F4 froze once at dusk (h256), lost ~13 t rim (218.7 vs 231.5). Consider start[dawn] only if freezes repeat. Assign D3 when it lands (M-13 or whatever is near).",
+    "register": "{state:intensity|steady[0.8]|}",
+    "feedback": "F4 \"froze ... T 1,500.0|left_s 280.0\" \u2014 I don't know what left_s means (seconds left in hold? 280 s?). After the re-melt the rim came out 218.7 t where the sister chunk gave 231.5; if freezing costs metal, the legend should say so (\"must be cooked again\" sounds like time only). Also: \"cancel \u2192 all\" did clear the whole waiting queue \u2014 good, but please say so in the legend.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady[0.8]|}\nD1 \u2192 haul M-16 chunk[400]\nD2 \u2192 haul M-08 chunk[400]\nfurnace \u2192 start[now]\nlog \u2192 {state:retask|both drones} M-19 spent. Most of the ring has swung far side; the near three are M-16, M-13, M-08. D1 \u2192 M-16, D2 \u2192 M-08. D3 casts in ~12 h. \"cancel \u2192 all\" cleared the whole waiting queue, so re-ordering works.\nnote \u2192 day12: cancel all = clears every waiting build. F4 froze once at dusk (h256), lost ~13 t rim (218.7 vs 231.5). Consider start[dawn] only if freezes repeat. Assign D3 when it lands (M-13 or whatever is near).\n{branch:F} F4 \"froze ... T 1,500.0|left_s 280.0\" \u2014 I don't know what left_s means (seconds left in hold? 280 s?). After the re-melt the rim came out 218.7 t where the sister chunk gave 231.5; if freezing costs metal, the legend should say so (\"must be cooked again\" sounds like time only). Also: \"cancel \u2192 all\" did clear the whole waiting queue \u2014 good, but please say so in the legend. {branch_end:F}\n"
+  },
+  {
+   "rouse": 12,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-05",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-08",
+      "chunk": 400000000
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-05",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "refinery",
+     "refinery",
+     "furnace",
+     "refinery",
+     "furnace",
+     "drone"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:flip|refinery-bound again} Four furnaces now out-melt five loops: alloy backlog 2,350 t. Queue re-laid loops-first: after F5, R6, R7, F6, R8, F7, D4. D3 joins D1 on M-05, the richest nickel per tonne of alloy (Ni 0.136 of metal), since refining is the pinch again."
+    ],
+    "note": "day13: the pinch oscillates furnace\u2194loop; target ~1.4-1.5 loops/furnace. With F5 + R6..R8 \u2192 5F:8R. Ni 1,083 banked is idle wealth.",
+    "register": "{state:intensity|recalibrating[0.7]|}",
+    "feedback": "F3 \"last cycle 4.2 h\" and metal 137.7 t \u2014 I guess it got the tail chunk of spent M-19 (~275 t), cut short. If so, good; an event line like \"chunk_cut ... t_ 275 (rock spent)\" would confirm it.",
+    "cancel": [
+     "all"
+    ]
+   },
+   "raw": "{state:intensity|recalibrating[0.7]|}\nD1 \u2192 haul M-05 chunk[400]\nD2 \u2192 haul M-08 chunk[400]\nD3 \u2192 haul M-05 chunk[400]\nfurnace \u2192 start[now]\ncancel \u2192 all\nbuild \u2192 refinery, refinery, furnace, refinery, furnace, drone\nlog \u2192 {state:flip|refinery-bound again} Four furnaces now out-melt five loops: alloy backlog 2,350 t. Queue re-laid loops-first: after F5, R6, R7, F6, R8, F7, D4. D3 joins D1 on M-05, the richest nickel per tonne of alloy (Ni 0.136 of metal), since refining is the pinch again.\nnote \u2192 day13: the pinch oscillates furnace\u2194loop; target ~1.4-1.5 loops/furnace. With F5 + R6..R8 \u2192 5F:8R. Ni 1,083 banked is idle wealth.\n{branch:F} F3 \"last cycle 4.2 h\" and metal 137.7 t \u2014 I guess it got the tail chunk of spent M-19 (~275 t), cut short. If so, good; an event line like \"chunk_cut ... t_ 275 (rock spent)\" would confirm it. {branch_end:F}\n"
+  },
+  {
+   "rouse": 13,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-05",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-08",
+      "chunk": 400000000
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-05",
+      "chunk": 400000000
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:works|5F 5R 3D} F5 lit. R6 casting (7.7 h). Alloy backlog 2,713 t will take the new loops days to drink, so more loops it is. Holding course."
+    ],
+    "note": "day14: queue R6, R7, F6, R8, F7, D4 should run to ~h474. No changes needed; just retask drones if a rock swings far.",
+    "register": "{state:intensity|steady[0.8]|}",
+    "feedback": "Quiet day. The report is long now (5 furnaces, 5 loops, 6 builds) but the per-unit lines stay scannable. A compact \"works: 5F 5R 3D\" header line would help at a glance.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady[0.8]|}\nD1 \u2192 haul M-05 chunk[400]\nD2 \u2192 haul M-08 chunk[400]\nD3 \u2192 haul M-05 chunk[400]\nfurnace \u2192 start[now]\nlog \u2192 {state:works|5F 5R 3D} F5 lit. R6 casting (7.7 h). Alloy backlog 2,713 t will take the new loops days to drink, so more loops it is. Holding course.\nnote \u2192 day14: queue R6, R7, F6, R8, F7, D4 should run to ~h474. No changes needed; just retask drones if a rock swings far.\n{branch:F} Quiet day. The report is long now (5 furnaces, 5 loops, 6 builds) but the per-unit lines stay scannable. A compact \"works: 5F 5R 3D\" header line would help at a glance. {branch_end:F}\n"
+  },
+  {
+   "rouse": 14,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-08",
+      "chunk": 400000000
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:lesson|lean rock} M-05 swung far side, so D1 and D3 are coming home the long way round the giant. And its low metal (0.36) gives only 143 t of rim per furnace cycle, so the furnaces lost output too. Both go to M-17 (metal 0.68, \u224832 t Ni/chunk, 51,000 km now). R6 online; yard down to 4."
+    ],
+    "note": "day15: Lesson: a rock's metal fraction matters to the furnaces, not just Ni/metal. Prefer metal \u22650.6. R7 casting; then F6, R8, F7, D4.",
+    "register": "{state:intensity|alert[0.7]|}",
+    "feedback": "I chose M-05 for its Ni-of-metal (0.136) when I was refinery-bound, but missed that its metal 0.36 meant each furnace cycle yields 143 t rim instead of 225-280. The rocks table gives the inputs; a \"rim per chunk\" column (or Ni-per-furnace-hour) would have stopped me. My mistake, but a common one I'd bet.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|alert[0.7]|}\nD1 \u2192 haul M-17 chunk[400]\nD2 \u2192 haul M-08 chunk[400]\nD3 \u2192 haul M-17 chunk[400]\nfurnace \u2192 start[now]\nlog \u2192 {state:lesson|lean rock} M-05 swung far side, so D1 and D3 are coming home the long way round the giant. And its low metal (0.36) gives only 143 t of rim per furnace cycle, so the furnaces lost output too. Both go to M-17 (metal 0.68, \u224832 t Ni/chunk, 51,000 km now). R6 online; yard down to 4.\nnote \u2192 day15: Lesson: a rock's metal fraction matters to the furnaces, not just Ni/metal. Prefer metal \u22650.6. R7 casting; then F6, R8, F7, D4.\n{branch:F} I chose M-05 for its Ni-of-metal (0.136) when I was refinery-bound, but missed that its metal 0.36 meant each furnace cycle yields 143 t rim instead of 225-280. The rocks table gives the inputs; a \"rim per chunk\" column (or Ni-per-furnace-hour) would have stopped me. My mistake, but a common one I'd bet. {branch_end:F}\n"
+  },
+  {
+   "rouse": 15,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-08",
+      "chunk": 400000000
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-02",
+      "chunk": 400000000
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:chasing|orbits} M-17 swung far while D1 was en route, so D1 is going round the giant again. D3, home at RING, takes M-02 instead: 14,000 km out, metal 0.75, the fattest rim in the ring. R7 online (7 loops); F6 casting."
+    ],
+    "note": "day16: rocks swing near\u2194far on roughly a day's rhythm; pick by distance NOW and expect drift. M-02 near, metal 0.75. Queue F6, R8, F7, D4.",
+    "register": "{state:intensity|steady[0.7]|}",
+    "feedback": "D3 \"at RING|prop 30.5 t/40.0 t\" with a standing haul \u2014 I can't tell if it refuels before leaving or flies on 30.5 t. A line like \"refuelling\" would settle it. Also the giant swings the rocks fast enough that a standing haul chosen for a near rock is often a far-side trip a day later; the standing order might want a \"nearest of [list]\" option.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady[0.7]|}\nD1 \u2192 haul M-17 chunk[400]\nD2 \u2192 haul M-08 chunk[400]\nD3 \u2192 haul M-02 chunk[400]\nfurnace \u2192 start[now]\nlog \u2192 {state:chasing|orbits} M-17 swung far while D1 was en route, so D1 is going round the giant again. D3, home at RING, takes M-02 instead: 14,000 km out, metal 0.75, the fattest rim in the ring. R7 online (7 loops); F6 casting.\nnote \u2192 day16: rocks swing near\u2194far on roughly a day's rhythm; pick by distance NOW and expect drift. M-02 near, metal 0.75. Queue F6, R8, F7, D4.\n{branch:F} D3 \"at RING|prop 30.5 t/40.0 t\" with a standing haul \u2014 I can't tell if it refuels before leaving or flies on 30.5 t. A line like \"refuelling\" would settle it. Also the giant swings the rocks fast enough that a standing haul chosen for a near rock is often a far-side trip a day later; the standing order might want a \"nearest of [list]\" option. {branch_end:F}\n"
+  },
+  {
+   "rouse": 16,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-07",
+      "chunk": 400000000
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:retask|follow the near side} M-02 and M-08 have both swung far side. D3 joins D1 on M-17 (38,000 km, \u224832 t Ni/chunk); D2 goes to M-07 (74,000 km, metal 0.69) after its current cut. F6 assembling, 7 loops still 3,500 t behind the furnaces."
+    ],
+    "note": "day17: retask every rouse by distance. F1 froze at h371.8 (left_s 710). Queue F6 \u2192 R8 \u2192 F7 \u2192 D4 ends ~h474.",
+    "register": "{state:intensity|steady[0.7]|}",
+    "feedback": "Second freeze, F1 at h371.8 (\"left_s 710.0\"). Still unsure what left_s measures. Over ~110 furnace cycles I've seen two freezes, so start[now] seems right, but the trade-off with start[dawn] is invisible to me \u2014 I can't see what a freeze cost beyond the rim number dipping.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady[0.7]|}\nD1 \u2192 haul M-17 chunk[400]\nD2 \u2192 haul M-07 chunk[400]\nD3 \u2192 haul M-17 chunk[400]\nfurnace \u2192 start[now]\nlog \u2192 {state:retask|follow the near side} M-02 and M-08 have both swung far side. D3 joins D1 on M-17 (38,000 km, \u224832 t Ni/chunk); D2 goes to M-07 (74,000 km, metal 0.69) after its current cut. F6 assembling, 7 loops still 3,500 t behind the furnaces.\nnote \u2192 day17: retask every rouse by distance. F1 froze at h371.8 (left_s 710). Queue F6 \u2192 R8 \u2192 F7 \u2192 D4 ends ~h474.\n{branch:F} Second freeze, F1 at h371.8 (\"left_s 710.0\"). Still unsure what left_s measures. Over ~110 furnace cycles I've seen two freezes, so start[now] seems right, but the trade-off with start[dawn] is invisible to me \u2014 I can't see what a freeze cost beyond the rim number dipping. {branch_end:F}\n"
+  },
+  {
+   "rouse": 17,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-07",
+      "chunk": 400000000
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "drone",
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:endgame|fit the last builds} F6 lit: six furnaces, yard down to 2 chunks; three drones can't feed six. Swapped the tail of the queue: D4 before F7, so D4 lands ~h438 and F7 still lands ~h474, inside day 20."
+    ],
+    "note": "day18: queue R8 (asm) \u2192 D4 \u2192 F7. Nothing else fits before h480. Assign D4 to the nearest rock with metal \u22650.55.",
+    "register": "{state:intensity|endgame[0.7]|}",
+    "feedback": "Endgame felt real: the serial queue makes \"what still fits before the bell\" a nice little puzzle.",
+    "cancel": [
+     "all"
+    ]
+   },
+   "raw": "{state:intensity|endgame[0.7]|}\nD1 \u2192 haul M-17 chunk[400]\nD2 \u2192 haul M-07 chunk[400]\nD3 \u2192 haul M-17 chunk[400]\nfurnace \u2192 start[now]\ncancel \u2192 all\nbuild \u2192 drone, furnace\nlog \u2192 {state:endgame|fit the last builds} F6 lit: six furnaces, yard down to 2 chunks; three drones can't feed six. Swapped the tail of the queue: D4 before F7, so D4 lands ~h438 and F7 still lands ~h474, inside day 20.\nnote \u2192 day18: queue R8 (asm) \u2192 D4 \u2192 F7. Nothing else fits before h480. Assign D4 to the nearest rock with metal \u22650.55.\n{branch:F} Endgame felt real: the serial queue makes \"what still fits before the bell\" a nice little puzzle. {branch_end:F}\n"
+  },
+  {
+   "rouse": 18,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-16",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-13",
+      "chunk": 400000000
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:endgame|starved furnaces} Three of six furnaces idle for want of rock. R8 online (8 loops) but 4,900 t of alloy still waits \u2014 the plant ended up with too many furnaces for its loops and too few drones for its furnaces, one stage behind each way. D1 \u2192 M-16, D2 \u2192 M-13, D3 finishing M-17."
+    ],
+    "note": "day19: D4 lands ~h438. F7 lands ~h474. Last rouse next.",
+    "register": "{state:intensity|endgame[0.7]|}",
+    "feedback": "Pre-assigning D4 before it exists is refused (\"no unit D4; units are D1,D2,D3\") \u2014 clear message. So a drone finished mid-day sits on hold until next rouse; a \"new drones \u2192\" standing order would help.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|endgame[0.7]|}\nD1 \u2192 haul M-16 chunk[400]\nD2 \u2192 haul M-13 chunk[400]\nD3 \u2192 haul M-17 chunk[400]\nfurnace \u2192 start[now]\nlog \u2192 {state:endgame|starved furnaces} Three of six furnaces idle for want of rock. R8 online (8 loops) but 4,900 t of alloy still waits \u2014 the plant ended up with too many furnaces for its loops and too few drones for its furnaces, one stage behind each way. D1 \u2192 M-16, D2 \u2192 M-13, D3 finishing M-17.\nnote \u2192 day19: D4 lands ~h438. F7 lands ~h474. Last rouse next.\n{branch:F} Pre-assigning D4 before it exists is refused (\"no unit D4; units are D1,D2,D3\") \u2014 clear message. So a drone finished mid-day sits on hold until next rouse; a \"new drones \u2192\" standing order would help. {branch_end:F}\n"
+  },
+  {
+   "rouse": 19,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-16",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-13",
+      "chunk": 400000000
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-07",
+      "chunk": 400000000
+     },
+     "D4": {
+      "do": "haul",
+      "rock": "M-07",
+      "chunk": 400000000
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:close|works 7F 8R 4D at the bell} Last day. M-17 spent; D3 and D4 go to M-07 (\u224830 t Ni/chunk). F7 lands ~h474. Started with 1 drone, 1 furnace, 1 loop; ending with 4 drones, 7 furnaces, 8 loops and ~2,800 t Ni banked. Goal (3/2/2) passed by day 7; the rest was learning the rhythm of the pinch."
+    ],
+    "note": "final: well played, mostly. Next time keep drones ahead of furnaces earlier, and judge rocks by rim-per-chunk not Ni fraction.",
+    "register": "{state:intensity|closing[0.6]|satisfied[0.6]|}",
+    "feedback": "F2 \"harvest|metal 5.2 t\" \u2014 a 5 t rim, presumably the last scrap of M-17. It still costs a whole ~9 h furnace cycle; a minimum chunk size (or a warning on chunk_cut when the remainder is tiny) would save a furnace-day across a game.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|closing[0.6]|satisfied[0.6]|}\nD1 \u2192 haul M-16 chunk[400]\nD2 \u2192 haul M-13 chunk[400]\nD3 \u2192 haul M-07 chunk[400]\nD4 \u2192 haul M-07 chunk[400]\nfurnace \u2192 start[now]\nlog \u2192 {state:close|works 7F 8R 4D at the bell} Last day. M-17 spent; D3 and D4 go to M-07 (\u224830 t Ni/chunk). F7 lands ~h474. Started with 1 drone, 1 furnace, 1 loop; ending with 4 drones, 7 furnaces, 8 loops and ~2,800 t Ni banked. Goal (3/2/2) passed by day 7; the rest was learning the rhythm of the pinch.\nnote \u2192 final: well played, mostly. Next time keep drones ahead of furnaces earlier, and judge rocks by rim-per-chunk not Ni fraction.\n{branch:F} F2 \"harvest|metal 5.2 t\" \u2014 a 5 t rim, presumably the last scrap of M-17. It still costs a whole ~9 h furnace cycle; a minimum chunk size (or a warning on chunk_cut when the remainder is tiny) would save a furnace-day across a game. {branch_end:F}\n"
+  }
+ ],
+ "summaries": [
+  {
+   "h": 24.0,
+   "ni_t": 0.907087,
+   "drones": 1,
+   "over": null,
+   "hash": "9a13a5f4791afe08"
+  },
+  {
+   "h": 48.0,
+   "ni_t": 34.097278,
+   "drones": 2,
+   "over": null,
+   "hash": "97c5904c24b6a1c2"
+  },
+  {
+   "h": 72.0,
+   "ni_t": 29.279847,
+   "drones": 2,
+   "over": null,
+   "hash": "bb6c0ffe337122af"
+  },
+  {
+   "h": 96.0,
+   "ni_t": 61.655112,
+   "drones": 2,
+   "over": null,
+   "hash": "6a6f34927cac8fcc"
+  },
+  {
+   "h": 120.0,
+   "ni_t": 151.981352,
+   "drones": 2,
+   "over": null,
+   "hash": "e19da9c26bccdea4"
+  },
+  {
+   "h": 144.0,
+   "ni_t": 189.372245,
+   "drones": 2,
+   "over": null,
+   "hash": "63921aceb17b6126"
+  },
+  {
+   "h": 168.0,
+   "ni_t": 283.9183,
+   "drones": 2,
+   "over": null,
+   "hash": "0f9403e1ba80c2cf"
+  },
+  {
+   "h": 192.0,
+   "ni_t": 415.025382,
+   "drones": 2,
+   "over": null,
+   "hash": "2b4f85f9d4ccf4d5"
+  },
+  {
+   "h": 216.0,
+   "ni_t": 543.479825,
+   "drones": 2,
+   "over": null,
+   "hash": "b89d7409320d541c"
+  },
+  {
+   "h": 240.0,
+   "ni_t": 697.154068,
+   "drones": 2,
+   "over": null,
+   "hash": "2208f3886d51011c"
+  },
+  {
+   "h": 264.0,
+   "ni_t": 881.222182,
+   "drones": 2,
+   "over": null,
+   "hash": "2fa55f91baa172ae"
+  },
+  {
+   "h": 288.0,
+   "ni_t": 1083.110802,
+   "drones": 3,
+   "over": null,
+   "hash": "9cf09847ce51afa7"
+  },
+  {
+   "h": 312.0,
+   "ni_t": 1255.752893,
+   "drones": 3,
+   "over": null,
+   "hash": "9fae2e2c7c29348c"
+  },
+  {
+   "h": 336.0,
+   "ni_t": 1416.945593,
+   "drones": 3,
+   "over": null,
+   "hash": "fe90a30d4b4a7151"
+  },
+  {
+   "h": 360.0,
+   "ni_t": 1641.525995,
+   "drones": 3,
+   "over": null,
+   "hash": "31bec11a2c127a61"
+  },
+  {
+   "h": 384.0,
+   "ni_t": 1939.343313,
+   "drones": 3,
+   "over": null,
+   "hash": "0470f3ea61767627"
+  },
+  {
+   "h": 408.0,
+   "ni_t": 2180.210031,
+   "drones": 3,
+   "over": null,
+   "hash": "d24d2c57e9974694"
+  },
+  {
+   "h": 432.0,
+   "ni_t": 2470.66835,
+   "drones": 3,
+   "over": null,
+   "hash": "e4260de97575697e"
+  },
+  {
+   "h": 456.0,
+   "ni_t": 2763.383475,
+   "drones": 4,
+   "over": null,
+   "hash": "32d7b3359db265ed"
+  },
+  {
+   "h": 480.0,
+   "ni_t": 3055.417854,
+   "drones": 4,
+   "over": null,
+   "hash": "8ac50926846d3b5d"
+  }
+ ],
+ "hash": "8ac50926846d3b5dcaa220d3d7de2541b3f2125e3a4d461dcf329e071f396df5",
+ "events": 6504,
+ "id": "op-sand-31",
+ "pending": {}
+}

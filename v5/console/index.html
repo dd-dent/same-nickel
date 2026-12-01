@@ -225,7 +225,7 @@ function ei(t){const E=D.EV;let lo=-1,hi=E.length-1;while(lo<hi){const m=(lo+hi+
 function rpos(id,t){const r=D.rail[id];if(!r)return null;const a=r.phase0+r.n*t;return[r.radius*Math.cos(a),r.radius*Math.sin(a)]}
 function rvel(id,t){const r=D.rail[id];const a=r.phase0+r.n*t,v=r.radius*r.n;return[-v*Math.sin(a),v*Math.cos(a)]}
 function shipAt(i,id){const f=D.FR[i];return f&&f.ships.find(s=>s.id===id)}
-// Hermite between 600 s frames; a docked ship rides its body's rail exactly
+// Hermite between frames (600 s, or 1800 s on long matches); a docked ship rides its body's rail exactly
 function ship(id,t){const F=D.falls&&D.falls[id];if(F&&t>=F.t0){if(t>F.t1)return null;const P=F.path;let k=1;while(k<P.length-1&&P[k][0]<t)k++;const p0=P[k-1],p1=P[k],h=Math.max(1e-9,p1[0]-p0[0]),u=clamp((t-p0[0])/h,0,1);
   const base=shipAt(fi(F.t0),id)||{id};return{s:{...base,at:null,to:null,phase:'falling',ax:0,ay:0},p:[lerp(p0[1],p1[1],u),lerp(p0[2],p1[2],u)],v:[(p1[1]-p0[1])/h,(p1[2]-p0[2])/h],falling:true}}
  const i=fi(t),a=shipAt(i,id);if(!a)return null;const b=shipAt(i+1,id);
@@ -490,7 +490,7 @@ function renderLedger(){const lg=ledAt(T);if(!lg)return renderLedgerFrames();con
  prevVals=Object.fromEntries(keys.map(k=>[k,L.g[k]]));
  goalBar(st);
  $('#seal2').innerHTML=(okM&&okN&&lg.mass_g===first.mass_g&&f.ni_g===first.ni_g)?`<span class="ok">Same nickel, to the gram.</span> Every holder's pool folds to the engine's total mass of ${G(lg.mass_g)} g, and the nickel column to its ${G(f.ni_g)} g, the same as at T+0.`:`<span style="color:var(--warn)">The fold does not close.</span> Holders sum to ${G(L.all-L.sk)} g against ${G(lg.mass_g)} g, nickel ${G(L.nis)} g against ${G(f.ni_g)} g.`}
-function goalBar(st){const won=lastEv(T,e=>e.kind==='target_reached'),niShown=won&&T>=D.FR[D.FR.length-1].t?Math.max(st.ni,Math.round(won.ni_t*1e6)):st.ni;const goal=D.sys.mode==='race'?300e6:Math.max(300e6,(D.END&&D.END.ni_banked_t||0)*1e6),k=clamp(niShown/goal,0,1);$('#goal i').style.width=(k*100)+'%';$('#goal span').textContent=D.sys.mode==='race'?`${t1(niShown/1e6)} of 300 t refined nickel banked`:`${t1(niShown/1e6)} t refined nickel banked · sandbox, no target`}
+function goalBar(st){const won=lastEv(T,e=>e.kind==='target_reached'),niShown=won&&T>=D.FR[D.FR.length-1].t?Math.max(st.ni,Math.round(won.ni_t*1e6)):st.ni;const goal=D.sys.mode==='race'?(D.sys.target_ni_g||300e6):Math.max(300e6,(D.END&&D.END.ni_banked_t||0)*1e6),k=clamp(niShown/goal,0,1);$('#goal i').style.width=(k*100)+'%';$('#goal span').textContent=D.sys.mode==='race'?`${t1(niShown/1e6)} of ${t1((D.sys.target_ni_g||300e6)/1e6)} t refined nickel banked`:`${t1(niShown/1e6)} t refined nickel banked · sandbox, no target`}
 function renderLedgerFrames(){const f=D.FR[fi(T)],st=f.stock_g;
  const cargo=f.ships.reduce((a,s)=>a+s.cargo_g,0),prop=f.ships.reduce((a,s)=>a+s.prop_g,0),furn=f.furnaces.reduce((a,x)=>a+x.slag_g+x.metal_g,0),built=f.built_g.ni+f.built_g.fe;
  const rows=[['Refined nickel',st.ni,'ni'],['Refined iron',st.fe],['Alloy waiting for the Mond loops',st.alloy_ni+st.alloy_fe],['Slag heap',st.slag],['Spin furnaces',furn],['Chunks aboard drones',cargo],['Drone ice',prop],['Ice at RING',st.ice],['New plant',built]];
@@ -548,7 +548,7 @@ function renderTTY(){const i=pi(T);if(i===lastTTY)return;lastTTY=i;const from=Ma
 $('#raw').addEventListener('click',()=>{rawTTY=!rawTTY;$('#raw').setAttribute('aria-pressed',rawTTY);lastTTY=-2});
 
 // ---------- header, seal, strip ----------
-function renderHeader(){const s=D.sys,e=D.END;$('#sub').textContent=`seed ${s.seed} · ${s.mode==='race'?'race to 300 t of refined nickel':'sandbox, no target'} · rules ${s.rules}${e&&e.over?` · ${e.over.by==='target'?'target reached':'ended ('+e.over.by+')'} at T+${fmtT(e.over.t)}`:''}`;
+function renderHeader(){const s=D.sys,e=D.END;$('#sub').textContent=`seed ${s.seed} · ${s.mode==='race'?`race to ${t1((s.target_ni_g||300e6)/1e6)} t of refined nickel`:'sandbox, no target'} · rules ${s.rules}${e&&e.over?` · ${e.over.by==='target'?'target reached':'ended ('+e.over.by+')'} at T+${fmtT(e.over.t)}`:''}`;
  const seal=$('#seal'),v=e&&e.verified,chain=Object.keys(D.hashAt).sort((a,b)=>a-b).map(k=>D.hashAt[k].slice(0,4)).join('›');
  seal.className='seal'+(v?'':' bad');seal.innerHTML=`<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.5" fill="none" stroke="${v?'#79d3a3':'#ff8a6b'}" stroke-width="1.5"/>${v?'<path d="M6.5 11.5l3 3 6-7" fill="none" stroke="#79d3a3" stroke-width="2"/>':'<path d="M7 7l8 8M15 7l-8 8" stroke="#ff8a6b" stroke-width="2"/>'}</svg><span title="checked by the sn5 replay that cut this stream"><b>${v?'Tape verified':'Not verified'}</b>${chain?` · day hashes ${esc(chain)}`:''}${D.tape&&D.tape.hash?` · final ${esc(D.tape.hash.slice(0,8))}`:''}</span>`}
 const strip=$('#strip'),stx=strip.getContext('2d');

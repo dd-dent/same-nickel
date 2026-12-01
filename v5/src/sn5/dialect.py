@@ -98,7 +98,9 @@ def ship_line(world, s):
         if task["do"] == "haul" and world.rocks[task["rock"]].mass <= 0:
             doing += f"|idle: {task['rock']} is spent"
         if s.cutting:
-            doing += f"|cutting {_t(sum(s.cutting[k] for k in ('slag', 'fe', 'ni')))}"
+            doing += f"|cutting {_t(sum(s.cutting[k] for k in ('slag', 'fe', 'ni')))} so far"
+            if s.at in world.rocks:  # the rock under the saw, even after a mid-cut re-task
+                doing += f"|{s.at} has {_t(world.rocks[s.at].mass)} left"
     else:
         rail = world.body(s.dest)
         tx, ty, tvx, tvy = rail.state(world.t)
@@ -131,20 +133,23 @@ def report(world, seat, note=None, refusals=None):
                  f"|slag heap {_t(st['slag'])}|ice {_t(st['ice'])}|")
     for f in world.furnaces:
         if f.stage == IDLE:
-            lines.append(f"&status:{f.id}|idle|start[{f.start}]|{_last_cycle(f)}")
+            why = "no chunk in the yard|" if not world.yard else ""
+            lines.append(f"&status:{f.id}|idle|{why}start[{f.start}]|{_last_cycle(f)}")
         else:
             temp, fs, fm = f.state()
             lines.append(f"&status:{f.id}|{f.stage}|{f.chunk_id}|T {temp:,.0f} K|"
                          f"slag {_t(f.slag)}|metal {_t(f.fe + f.ni)}|start[{f.start}]|{_last_cycle(f)}")
     if world.yard:
-        lines.append(f"&status:yard|{len(world.yard)} chunks waiting for a furnace|"
+        n = len(world.yard)
+        lines.append(f"&status:yard|{n} chunk{'' if n == 1 else 's'} waiting for a furnace|"
                      f"{_t(sum(c['slag'] + c['fe'] + c['ni'] for c in world.yard))} of rock|")
     for i, r in enumerate(world.refineries):
         if r:
             lines.append(f"&status:R{i + 1}|mond loop|batch {_t(r['fe'] + r['ni'])} alloy|{_h(r['left'])} left|"
                          f"{world.k('REFINE_T_PER_H'):g} t/h|")
         else:
-            lines.append(f"&status:R{i + 1}|mond loop|idle|")
+            lines.append(f"&status:R{i + 1}|mond loop|idle|no alloy to refine|" if not
+                         (st["alloy_fe"] + st["alloy_ni"]) else f"&status:R{i + 1}|mond loop|idle|")
     for i, b in enumerate(world.builds):
         spec = world.k("BUILDS")[b["kind"]]
         if b["stage"] == "wait" and i > 0:
@@ -169,8 +174,11 @@ def report(world, seat, note=None, refusals=None):
             continue
         flag = "|far side" if far else ""
         per = cfg.DEFAULT_CHUNK * rock.metal * rock.ni
-        lines.append(f"{rid}|{_km(d)}{flag}|≈{out:.1f} h out, {back:.1f} h back|left {_t(rock.mass)}|"
-                     f"metal {rock.metal:.2f}|Ni {rock.ni:.3f} of metal|≈{_t(per)} Ni per 400 t chunk|")
+        left_n = -(-rock.mass // cfg.DEFAULT_CHUNK)
+        lines.append(f"{rid}|{_km(d)}{flag}|≈{out:.1f} h out, {back:.1f} h back|left {_t(rock.mass)}, "
+                     f"≈{left_n} chunk{'' if left_n == 1 else 's'}|metal {rock.metal:.2f}|"
+                     f"Ni {rock.ni:.3f} of metal|≈{_t(per)} Ni in a {_t(cfg.DEFAULT_CHUNK * rock.metal)} "
+                     f"rim per 400 t chunk|")
     lines.append("{branch_end:rocks}")
 
     since = [e for e in world.events if e["t"] >= rouse_start(world)]
@@ -258,12 +266,14 @@ def reply_shape(world):
     out.append(f"legend: haul ROCK [chunk[t]] [cruise[km/s]] | home | hold, e.g. D1 → haul M-03 chunk[{eg}]. "
                f"chunk default 400 t, at most {top:g} t; no cruise = flip-and-burn at full drive. "
                "A standing haul on a spent rock idles at RING until you re-task it. "
-               "hold stays where the drone is; a cut in progress pauses.")
+               "hold stays where the drone is; a cut in progress pauses. A new drone rolls out at RING on hold.")
     out.append("legend: laden drive " + ", ".join(
         f"{c:g} t chunk ≈ {_laden_g(c):.2f} g" for c in (200, 300, 400, 600, 800, 1200) if c <= top)
         + f"; the giant pulls {_pull_g(cfg.STATION_R):.2f} g at RING and {_pull_g(cfg.SAFE_R):.2f} g "
         f"at {cfg.SAFE_R / 1e6:,.0f},000 km, where routes round it pass.")
-    cancel = ("cancel → a kind, or all, drops the newest build still waiting for metal" if world.since("5.1")
+    cancel = ("cancel → a kind drops the newest build of that kind still waiting for metal, cancel → all "
+              "drops every waiting build, and several cancel lines are fine; a build that has started "
+              "casting stands" if world.since("5.1")
               else "a queued build cannot be cancelled")
     out.append("legend: builds run one at a time in queue order and are paid from banked Ni and Fe when "
                f"they start; {cancel}. "
