@@ -151,7 +151,9 @@ def test_any_hive_orders_conserve_every_gram_and_replay(seed, rouses, data):
 # -- the door
 
 def _parse(text):
-    return parse(World(7, "race", "5.2", seats=("H",)), text)
+    w = World(7, "race", "5.2", seats=("H",))
+    w.rocks["M-02"].pool = {"slag": 0, "fe": 0, "ni": 0}  # spent (the books don't matter here)
+    return parse(w, text)
 
 
 def test_weights_parse_to_thousandths():
@@ -172,6 +174,7 @@ def test_weights_parse_to_thousandths():
     ("D1 → haul M-03", "the hive speaks in weights"),
     ("{state:weighted|forage NEST[lots]|}", "weight is a number"),
     ("{state:weighted|forage|}", "VERB TARGET[weight]"),
+    ("{state:weighted|forage M-02[1.0]|}", "M-02 is spent"),
 ])
 def test_the_door_refuses_with_the_fix(line, fix):
     _, refusals = _parse(line)
@@ -245,3 +248,15 @@ def test_a_melt_that_will_meet_dusk_is_flagged():
     assert not shadow_warnings(w, 8.0 * cfg.HOUR)
     w.furnaces[0].start = "dawn"
     assert not shadow_warnings(w, 2.0 * cfg.HOUR)
+
+
+def test_a_report_for_a_seat_the_table_lacks_is_refused():
+    assert Match(3, "race", {"P": "mind"}, rouses=1, rules="5.2").report("H").startswith("&refused|no seat H|")
+    assert Match(3, "race", {"H": "mind"}, rouses=1, rules="5.2").report("P").startswith("&refused|no seat P|")
+
+
+def test_a_hand_made_hive_tape_under_5_1_fails_cleanly():
+    tape = Match(7, "race", H, rouses=1, rules="5.2").to_tape()
+    tape["rules"] = "5.1"
+    m, problems = Match.replay(tape)
+    assert m is None and "5.2" in problems[0]

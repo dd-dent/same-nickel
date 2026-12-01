@@ -134,8 +134,9 @@ class Hive:
             "guard": {NEST: 1000},
             "brood": dict(h["brood0"]),
         }
-        self.stuck = []  # (from, to) pairs already reported as out of reach; a view, kept for quiet
+        self.stuck = []  # [from, to] pairs reported out of reach today; cleared each rouse so it is said again
         self.clock = 0  # steps since the last hourly tick
+        self.hours = 0  # hourly ticks so far
 
     # -- bookkeeping
     def holdings(self):
@@ -159,7 +160,7 @@ class Hive:
         return {"nest": self.nest.to_json(), "sites": [self.sites[s].to_json() for s in sorted(self.sites)],
                 "bank": self.bank, "thrown": self.thrown, "cohorts": [k.to_json() for k in self.cohorts],
                 "lost": [k.to_json() for k in self.lost], "next_cohort": self.next_cohort,
-                "weights": self.weights, "clock": self.clock}
+                "weights": self.weights, "clock": self.clock, "stuck": self.stuck, "hours": self.hours}
 
     def caste_total(self, caste):
         n = sum(s.grams(caste) for s in self.sites.values())
@@ -180,6 +181,9 @@ class Hive:
         self.clock += 1
         if self.clock >= cfg.STEPS_PER_H:
             self.clock = 0
+            self.hours += 1
+            if self.hours % cfg.ROUSE_H == 0:
+                self.stuck = []
             self._hour(world)
 
     def _fly(self, world, k, t, dt):
@@ -310,7 +314,9 @@ class Hive:
     def _allocate(self, world, caste, kind):
         h = cfg.HIVE
         weights = self.weights[kind]
-        live = {t: w for t, w in weights.items() if t == NEST or t in world.rocks}
+        # a rock eaten out stops drawing workers; soldiers may still guard it
+        live = {t: w for t, w in weights.items()
+                if t == NEST or (t in world.rocks and (kind == "guard" or world.rocks[t].mass > 0))}
         want = shares(self.caste_total(caste), live)
         have = {sid: self.sites[sid].grams(caste) if sid in self.sites else 0 for sid in set(want) | set(self.sites)}
         deficit = {}

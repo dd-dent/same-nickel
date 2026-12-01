@@ -44,6 +44,8 @@ class Match:
 
     # -- the narrow surface
     def report(self, seat):
+        if seat not in self.seats:  # an answer, not an exception: the door never throws on a look
+            return f"&refused|no seat {seat}|this table seats {', '.join(sorted(self.seats))}|"
         return report(self.world, seat, self.notes.get(seat), self.last_refusals.get(seat))
 
     def submit(self, seat, text):
@@ -123,7 +125,10 @@ class Match:
         m = cls.__new__(cls)
         m.seed, m.mode, m.rouses = tape["seed"], tape["mode"], tape["rouses"]
         m.seats = dict(tape["seats"])
-        m.world = World(m.seed, m.mode, tape["rules"], seats=tuple(m.seats))
+        try:
+            m.world = World(m.seed, m.mode, tape["rules"], seats=tuple(m.seats))
+        except ValueError as e:
+            return None, [f"tape cannot be built: {e}"]
         m.world.observer = observer
         m.rouse, m.replies, m.summaries = 0, [], []
         m.pending, m.notes, m.last_refusals, m.done = {}, {}, {}, False
