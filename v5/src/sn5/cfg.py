@@ -58,7 +58,7 @@ DEFAULT_CHUNK = 400 * G_PER_T
 # into the giant with fuel aboard (tape 08). 5.1 caps it at the drive's rated
 # load: 0 falls in 2,160 fuzzed homebound trips at 400 t with heavy-aware
 # routing; 450 t still lost 1 in 720.
-CHUNK_MAX = {"5.0": 2_000 * G_PER_T, "5.1": 400 * G_PER_T}
+CHUNK_MAX = 2_000 * G_PER_T  # 5.0; 5.1's 400 t is in BY_RULES
 RESERVE_PROP = 12 * G_PER_T  # what a drone wants in the tank to leave
 
 # -- the spin furnace (GUESS: a 4 km thin-film mirror)
@@ -111,6 +111,7 @@ BY_RULES = {
     # furnace and loop. Minds have beaten these seats before; expect ~14.
     "5.1": {
         "TARGET_NI": 2_000 * G_PER_T,
+        "CHUNK_MAX": 400 * G_PER_T,
         "START": {"drones": 1, "ice": 200 * G_PER_T, "ni": 0, "fe": 0},
         "BUILDS": {
             "drone": {"ni": 12 * G_PER_T, "fe": 30 * G_PER_T, "cast_h": 6.0, "assemble_h": 12.0},

@@ -253,7 +253,7 @@ def reply_shape(world):
     out.append("log → <CHOFF for the spectator>")
     out.append("note → <CHOFF for your next waking self>")
     out.append("{branch:F} <optional playtester feedback, plain words ok> {branch_end:F}")
-    top = cfg.CHUNK_MAX[world.rules] / G_PER_T
+    top = world.k("CHUNK_MAX") / G_PER_T
     eg = 300 if world.since("5.1") else 600
     out.append(f"legend: haul ROCK [chunk[t]] [cruise[km/s]] | home | hold, e.g. D1 → haul M-03 chunk[{eg}]. "
                f"chunk default 400 t, at most {top:g} t; no cruise = flip-and-burn at full drive. "
@@ -332,17 +332,17 @@ def parse(world, text):
             orders["note"] = (orders["note"] + "\n" if orders["note"] else "") + what
         elif key == "build":
             for item in [x.strip().lower() for x in what.split(",") if x.strip()]:
-                if item in cfg.BUILDS:
+                if item in world.k("BUILDS"):
                     orders["builds"].append(item)
                 elif not item.startswith("<"):
-                    refusals.append(f"&refused|build {item}|fix: one of {', '.join(cfg.BUILDS)}|")
+                    refusals.append(f"&refused|build {item}|fix: one of {', '.join(world.k('BUILDS'))}|")
         elif key == "cancel":
             if not world.since("5.1"):
                 refusals.append(f"&refused|{line}|fix: cancel arrives in rules 5.1; this match is "
                                 f"{world.rules}|")
                 continue
             for item in [x.strip().lower() for x in what.split(",") if x.strip()]:
-                if item in cfg.BUILDS or item == "all":
+                if item in world.k("BUILDS") or item == "all":
                     orders["cancel"].append(item)
                 elif not item.startswith("<"):
                     refusals.append(f"&refused|cancel {item}|fix: cancel → drone, furnace, "
@@ -392,7 +392,7 @@ def _task(world, what, line, refusals):
             refusals.append(f"&refused|{line}|fix: {k}[number]|")
             return None
         if k == "chunk":
-            top = cfg.CHUNK_MAX[world.rules] / G_PER_T
+            top = world.k("CHUNK_MAX") / G_PER_T
             if not 10.0 <= x <= top:
                 why = ""
                 if world.since("5.1") and x > top:

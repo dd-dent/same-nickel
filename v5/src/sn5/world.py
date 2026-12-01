@@ -176,8 +176,10 @@ class World:
     # -- orders
     def set_task(self, sid, task):
         ship = self.ships[sid]
-        if self.since("5.1") and task.get("chunk", 0) > cfg.CHUNK_MAX[self.rules]:
-            task = dict(task, chunk=cfg.CHUNK_MAX[self.rules])  # the parser refuses; this is a backstop
+        top = self.k("CHUNK_MAX")
+        if self.since("5.1") and task.get("chunk", 0) > top:
+            # the parser refuses these with the reason; only direct API callers reach here
+            task = dict(task, chunk=top)
         ship.task = task
         ship.cruise = float(task.get("cruise", 0.0))
         if ship.at is None:  # retarget in flight
@@ -189,13 +191,19 @@ class World:
     def cancel_build(self, kind):
         """5.1: drop the newest build of `kind` (or every one, for 'all') that is
         still waiting for metal. Casting has spent the metal; that one stands."""
+        n = 0
         for i in range(len(self.builds) - 1, -1, -1):
             b = self.builds[i]
             if b["stage"] == "wait" and kind in ("all", b["kind"]):
                 self.builds.pop(i)
                 self.emit("build_cancelled", item=b["kind"])
+                n += 1
                 if kind != "all":
-                    return
+                    break
+        if not n:
+            self.emit("cancel_missed", item=kind, why="nothing of that kind is waiting for metal; "
+                      "a build that has started casting stands")
+        return n
 
     def queue_build(self, kind):
         self.builds.append({"kind": kind, "stage": "wait", "left": 0.0})
@@ -440,8 +448,13 @@ class World:
         return {k: v for k, v in out.items() if v}
 
     def k(self, name):
-        """A rules-dependent constant: the ruleset's override, else cfg's."""
-        return cfg.BY_RULES.get(self.rules, {}).get(name, getattr(cfg, name))
+        """A rules-dependent constant: the newest override at or before this
+        world's rules (so 5.2 inherits 5.1's), else cfg's module constant."""
+        mine = rules_key(self.rules)
+        for r in reversed(KNOWN_RULES):
+            if rules_key(r) <= mine and name in cfg.BY_RULES.get(r, {}):
+                return cfg.BY_RULES[r][name]
+        return getattr(cfg, name)
 
     def since(self, rules):
         """Gate for behaviour added in `rules`: `if w.since("5.1"): ...`.
