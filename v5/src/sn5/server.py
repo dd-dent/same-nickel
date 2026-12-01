@@ -1,5 +1,9 @@
 """The match server: the narrow door seats sit down through.
 
+One server process per match root: `_live` is per process, so two servers
+(say stdio and HTTP) pointed at the same directory can overwrite each
+other's tapes. Give each its own root until there is a lock on disk.
+
 Four verbs (plus a list): match_new, report, orders, status. No filesystem,
 no execution, nothing a seat can reach but its own report and its own
 orders. Persistence is the tape itself: a match on disk is its tape plus
@@ -14,6 +18,8 @@ from pathlib import Path
 
 from . import cfg
 from .match import Match, Refused
+
+MAX_ROUSES = 200
 
 
 class MatchServer:
@@ -57,9 +63,14 @@ class MatchServer:
         if seed is None:
             seed = secrets.randbits(32)
         seats = seats or {"P": "mind"}
+        rouses = int(rouses)
+        if not 1 <= rouses <= MAX_ROUSES:
+            raise ValueError(f"rouses must be 1..{MAX_ROUSES}")
+        if mode not in ("race", "sandbox"):
+            raise ValueError("mode must be race or sandbox")
         with self._lock:
             mid = f"sn5-{seed}-{secrets.token_hex(3)}"
-            m = Match(int(seed), mode, seats, int(rouses))
+            m = Match(int(seed), mode, seats, rouses)
             self._live[mid] = m
             self._save(mid, m)
         return {"id": mid, **m.status()}

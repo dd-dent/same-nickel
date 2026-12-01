@@ -155,11 +155,19 @@ class World:
     def nickel_total(self):
         return sum(p.get("ni", 0) + p.get("alloy_ni", 0) for _, p in self._holdings())
 
+    MASS_KEYS = ("slag", "fe", "ni", "ice", "exhaust", "alloy_fe", "alloy_ni")
+
     def mass_total(self):
-        """All matter, less the ice the skimmer has lifted from the ring."""
+        """All matter, less the ice the skimmer has lifted from the ring.
+        Counts only the named mass keys, so a new field can't hide a leak:
+        a pool holding an unknown key fails loudly instead."""
         n = 0
-        for _, p in self._holdings():
-            n += sum(v for k, v in p.items() if k not in ("left", "id", "rock"))
+        for where, p in self._holdings():
+            for k, v in p.items():
+                if k in self.MASS_KEYS:
+                    n += v
+                elif k not in ("left", "id", "rock"):
+                    raise KeyError(f"unclassified key {k!r} in {where}")
         return n - self.ledger["ice_skimmed"]
 
     # -- orders

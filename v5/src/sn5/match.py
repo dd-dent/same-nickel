@@ -74,14 +74,22 @@ class Match:
 
     # -- the clock
     def _auto(self):
-        if self.done:
-            return
-        for seat, kind in self.seats.items():
-            if kind == "rules" and seat not in self.pending:
-                self.submit(seat, rules_reply(self.world))
-                return  # submit advanced or will, recursion handles the rest
+        """Let rule seats answer, rouse after rouse, until a mind is needed."""
+        while not self.done:
+            todo = [s for s, k in self.seats.items() if k == "rules" and s not in self.pending]
+            if not todo:
+                return
+            for seat in todo:
+                text = rules_reply(self.world)
+                orders, refusals = parse(self.world, text)
+                if refusals:
+                    raise RuntimeError(f"rule seat wrote a refused reply: {refusals}")
+                self.pending[seat] = (orders, text)
+            if not all(s in self.pending for s in self.seats):
+                return
+            self._advance(auto=False)
 
-    def _advance(self):
+    def _advance(self, auto=True):
         for seat in sorted(self.pending):
             orders, raw = self.pending[seat]
             self.replies.append({"rouse": self.rouse, "seat": seat, "orders": orders, "raw": raw})
@@ -95,7 +103,8 @@ class Match:
         if self.world.over or self.rouse >= self.rouses:
             self.done = True
             return
-        self._auto()
+        if auto:
+            self._auto()
 
     # -- tapes
     def to_tape(self):

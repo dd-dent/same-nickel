@@ -37,6 +37,20 @@ def step(ship, rail, t, dt):
     if ship.prop <= 0:
         a_max = 0.0
 
+    if a_max <= 0.0:
+        # Dry tank: no guidance, no thrust, just a ballistic coast.
+        ax = ay = 0.0
+        phase = COAST
+        h = 0.5 * dt
+        ship.vx += gsx * h
+        ship.vy += gsy * h
+        ship.x += ship.vx * dt
+        ship.y += ship.vy * dt
+        gx, gy = gravity(ship.x, ship.y)
+        ship.vx += gx * h
+        ship.vy += gy * h
+        return False, phase, d, vrel
+
     if blocked(ship.x, ship.y, tx, ty):
         # The giant is in the way: ride the ring around it. The reference is
         # local circular velocity; on top of that, hold a radius well clear of
@@ -66,6 +80,10 @@ def step(ship, rail, t, dt):
         low2 = vc * vc - push
         low = -sqrt(-low2) if low2 < 0.0 else sqrt(low2)
         cap_pro, cap_retro = top - vc, vc - low  # extra speed either way
+        if cap_pro < 1.0:
+            cap_pro = 1.0
+        if cap_retro < 1.0:
+            cap_retro = 1.0
         if ship.route == 0.0:
             t_s = path_short / (cap_pro if short > 0.0 else cap_retro)
             t_l = path_long / (cap_retro if short > 0.0 else cap_pro)

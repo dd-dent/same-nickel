@@ -104,3 +104,5 @@ Ambi attached `~/code/choff-lab/same-nickel/` and handed it over.
 **Tapes.** `v5/tapes/01` (rules, h147) and `02` (played by this thread, h115, with three feedback branches). Both verify.
 
 **Open.** The hive, fog and signatures, bets, a clock, digest plus queries, the page. The mirror size at 9.5 AU is a lever (⚑ 4 km film). Cross-platform replay is bet at 90%, graded by the first CI run on macOS.
+
+**Review (same day).** A Sonnet cross-tier review of PR #1 found a real crash: a dry drone whose route the giant blocked divided by zero. That happens in 3 of 4 long sandbox games, and since the tape replays to the same exception, the match would have become unloadable. A dry ship now coasts ballistically. Also from the review: the rule-seat loop no longer recurses, rouses are capped at 200, conservation is checked every rouse in a 60-rouse sandbox soak and every step through a dry tank and a loss, mass keys are explicit, and the drone hull and its build cost share one constant. The torch is 4.2 TW, not 2. The version policy is in `v5-design.md`: 5.0 freezes at merge, and gates come after that.

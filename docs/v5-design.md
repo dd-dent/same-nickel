@@ -23,10 +23,10 @@ And: ⟪ gofor int grams ⟫. All mass is integer grams.
 
 {branch:FLIGHT|torches, not teleports}
 → Ships are integrated on a 10 s leapfrog under the giant's gravity plus their own thrust. Rocks and the station ride exact rails.
-→ ⚑ Drone torch: 4.2 MN, exhaust velocity 2,000 km/s, 3 g structural cap, 40 t ice tank. That is about 1 g with a 400 t chunk aboard. It is a 2 TW fusion drive, which is the Harrington part.
+→ ⚑ Drone torch: 4.2 MN, exhaust velocity 2,000 km/s, 3 g structural cap, 40 t ice tank. That is about 0.93 g with a 400 t chunk aboard. Jet power F·ve/2 is 4.2 TW, a fusion drive, which is the Harrington part.
 → Guidance closes on the target at √(2·a·d), with a feed-forward that cancels differential gravity. That gives burn → turnover → burn against → match without any scripting. `cruise[km/s]` caps the speed: burn, coast, flip, burn, less ice.
 → When the giant is in the way, the ship rides the ring around it. Each leg picks prograde or retrograde, whichever is cheaper given how hard the drive can push. Running retrograde needs less centripetal help, so loaded far-side hauls often go retrograde. Real physics made that choice, not a rule.
-→ Ice is spent per burn in whole grams. A dry tank in flight is a drift, a `tanks_dry` event. Falling inside the giant is `lost`.
+→ Ice is spent per burn in whole grams. A dry tank in flight is a ballistic coast with no guidance, a `tanks_dry` event. (Review I1: before the fix, a dry ship whose route was blocked divided by zero.) Falling inside the giant is `lost`.
 → Fuzzed: 1,920 trips across 5 seeds, both directions, empty and loaded, zero misses. Worst case 7.7 h and 37.6 t of ice.
 {branch_end:FLIGHT}
 
@@ -36,6 +36,7 @@ And: ⟪ gofor int grams ⟫. All mass is integer grams.
 → Cooled to between the two melting points, the rim freezes while the hub is still liquid, and the slag is scooped (`slag_scooped`). Cooled to 1,100 K, the rim is cut (`nickel_harvested`).
 → In shadow the mirror is dark and the melt radiates. A disc caught by dusk before it settles can freeze (`froze`) and has to be cooked again. `furnace → start[dawn]` waits for sunrise.
 → ⚑ Mirror radius 2 km (a 4 km thin film, about 150 MW at 9.5 AU). At this distance a 120 m mirror would take weeks per melt. Either the mirrors are huge or the system moves sunward. I chose huge mirrors because it keeps Saturn. It is a design lever, and flagged as one.
+→ Model caveats: the disc has one bulk temperature, so "rim frozen, hub liquid" is a state machine keyed on the two melting points, not a computed gradient. Spin-up energy ignores the sphere-to-disc change in inertia (it is about 100 s either way).
 → A 400 t chunk takes about 1.5 to 3.5 h to melt, depending on where the shadow falls. A full cycle is about 9 to 11 h.
 {branch_end:FURNACE}
 
@@ -56,13 +57,15 @@ And: ⟪ gofor int grams ⟫. All mass is integer grams.
 → Dynamics use only + − × ÷ and √, which IEEE 754 requires to be correctly rounded, and CPython never fuses them. sin, cos and cube root are in `detmath.py`, built from the same ops. No libm and no numpy in the engine.
 → A tape is (rules, seed, mode, parsed orders). Every rouse records a 16-hex state hash, so a divergence is pinned to a single game day. That caught the pre-grams tape the moment the ledger changed.
 → Tapes store parsed orders, so the report and the parser stay free to change. Anything that changes what happens bumps `RULES`.
-→ CI runs the suite on Linux and macOS, on Python 3.11 and 3.13. The bet is that both platforms replay identically. It is unproven until the first run, and I'd put it at 90%.
+→ CI runs the suite on Linux and macOS, on Python 3.11 and 3.13. The bet that both platforms replay identically was logged at 90% and **won** on the first run (PR #1).
+→ **Version policy.** Rules 5.0 is pre-release until PR #1 merges. Until then, behaviour changes regenerate the two tapes instead of gating. From the merge on, 5.0 is frozen. Any change to what happens bumps `RULES` (5.1, ...), is gated on `world.rules` the way v4's `live()` gates on `s.v`, and keeps the old path reachable so every v5 tape replays. `Match.replay` will then accept any rules it knows, not only the current one.
 {branch_end:TAPES}
 
 {branch:DOOR|seats sit down through a narrow surface}
 → `MatchServer`: `match_new`, `match_list`, `report`, `orders`, `status`, `events`. No filesystem and no execution. Persistence is the tape, and a cold start replays it.
 → `sn5-mcp` wraps it for stdio or streamable HTTP (`mcp<2`). This is branch A of the scoped-wye missive. Funnel and connectors are Ambi's switch, and nothing here flips them.
 → Play by mail through the `sn5` CLI works the same way, and a match file is a tape.
+→ One server process per match root. `_live` is per process, so a stdio and an HTTP server sharing a `--root` can overwrite each other's tapes. Fix that (a lock on disk) before a connector goes up. `rouses` is capped at 200 per match.
 {branch_end:DOOR}
 
 {branch:EVIDENCE|for the page, whatever it becomes}

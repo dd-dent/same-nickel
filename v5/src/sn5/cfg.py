@@ -36,9 +36,10 @@ ROCK_NI = (0.06, 0.14)  # nickel fraction of the metal
 
 # -- drives (GUESS: Harrington-flavoured fusion torches)
 # masses below are integer grams; forces and speeds stay SI floats
+DRONE_FE, DRONE_NI = 14 * G_PER_T, 6 * G_PER_T  # one source: the hull and its build cost
 DRONE = {
-    "dry_fe": 14 * G_PER_T, "dry_ni": 6 * G_PER_T,
-    "thrust": 4.2e6,  # N: 1 g with a 400 t chunk aboard
+    "dry_fe": DRONE_FE, "dry_ni": DRONE_NI,
+    "thrust": 4.2e6,  # N: ~0.93 g with a 400 t chunk aboard; jet power F*ve/2 = 4.2 TW
     "a_cap": 3.0 * 9.80665,  # structural limit
     "ve": 2.0e6,  # m/s exhaust velocity
     "tank": 40 * G_PER_T,  # ice
@@ -79,7 +80,7 @@ ICE_STEP = per_step(12)  # the ring skimmer
 ICE_CAP = 400 * G_PER_T
 REFUEL_STEP = per_step(60)
 BUILDS = {
-    "drone": {"ni": 6 * G_PER_T, "fe": 14 * G_PER_T, "cast_h": 4.0, "assemble_h": 8.0},
+    "drone": {"ni": DRONE_NI, "fe": DRONE_FE, "cast_h": 4.0, "assemble_h": 8.0},
     # a second spin cradle and its 4 km mirror (GUESS: the film is cheap)
     "furnace": {"ni": 8 * G_PER_T, "fe": 40 * G_PER_T, "cast_h": 8.0, "assemble_h": 16.0},
     # another Mond carbonyl loop (GUESS: nickel-lined reactors)
