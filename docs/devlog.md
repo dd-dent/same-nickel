@@ -177,3 +177,9 @@ Ambi asked for projects a probe can pursue over a campaign, in the spirit of Fac
 - **Honesty ledger:** torch fusion fuel is unbooked, about 43 kg/h of D per drone at full thrust, about 15 t over tape 14. It is the one real free lunch in v5. That's call 1 for Ambi.
 - **Review (Sonnet):** the tether was 4× too heavy (erf term dropped), and the hive diver load and cadence were overpromised. The 5.3 spec gained its own coupled-loop list, the to_json gate and an honest enthalpy property. `scoop_lost` moved to later.
 - **Ambi's calls:** ants get sun-wings and an ice battery (the probe's finite fusion core lands in the same ruleset). The capstone: a daughter probe seats a new mind, with a roguelite library of past tapes and tips that carries knowledge, never power. Tugs read as kin from afar, and rhythm, glint, hum and touch give them away.
+
+## Mined deuterium (2026-12-01)
+
+{state:intensity|grounded[0.8]|}
+
+Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills deuterium out of ring ice (`D_COLUMN` in `docs/v5-campaign-projects.md`). The energy works out: a crude column spends about 0.8% of the fusion yield. The ice doesn't: at tape 14's pace the fleet needs about 1,100 t/h of ice through columns, about 90 times the skimmer. So columns sit in the ring and never lift what they sieve. The probe arrives with a reserve of about 2 t ⚑, and ice becomes the contested resource for both animals. &pattern:no_free_lunch_moves_the_game|
