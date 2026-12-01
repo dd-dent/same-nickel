@@ -1,0 +1,608 @@
+{
+ "game": "same-nickel",
+ "rules": "5.1",
+ "seed": 404,
+ "mode": "race",
+ "rouses": 20,
+ "seats": {
+  "P": "mind"
+ },
+ "replies": [
+  {
+   "rouse": 0,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-15",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "drone"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|h0|} haul richest near rock M-15, furnace on, one drone queued."
+    ],
+    "note": "{state:note|h0|} M-15 Ni 38 t per chunk, 2.5 h back. Watch whether a furnace needs rock before it melts.",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "Start: furnace start[now] with no rock yet; unclear if it idles.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-15 chunk[400]\nfurnace \u2192 start[now]\nbuild \u2192 drone\nlog \u2192 {state:log|h0|} haul richest near rock M-15, furnace on, one drone queued.\nnote \u2192 {state:note|h0|} M-15 Ni 38 t per chunk, 2.5 h back. Watch whether a furnace needs rock before it melts.\n{branch:F} Start: furnace start[now] with no rock yet; unclear if it idles. {branch_end:F}\n"
+  },
+  {
+   "rouse": 1,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-15",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "refinery",
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|h24|} alloy piling up (281 t) faster than one Mond loop refines; queue refinery then furnace."
+    ],
+    "note": "{state:note|h24|} Furnace cycle 9.2 h gives 277 t alloy; loop refines 360 t/day, so refinery is the bottleneck. Order: drone(casting), refinery, furnace.",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "Rouse 1: \"&status:yard|1 chunks waiting for a furnace\" grammar and the rocks list vanished from the report after rouse 0 (expected rock list again; I reuse M-15).",
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-15 chunk[400]\nfurnace \u2192 start[now]\nbuild \u2192 refinery, furnace\nlog \u2192 {state:log|h24|} alloy piling up (281 t) faster than one Mond loop refines; queue refinery then furnace.\nnote \u2192 {state:note|h24|} Furnace cycle 9.2 h gives 277 t alloy; loop refines 360 t/day, so refinery is the bottleneck. Order: drone(casting), refinery, furnace.\n{branch:F} Rouse 1: \"&status:yard|1 chunks waiting for a furnace\" grammar and the rocks list vanished from the report after rouse 0 (expected rock list again; I reuse M-15). {branch_end:F}\n"
+  },
+  {
+   "rouse": 2,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-15",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-15",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|h48|} D2 launched; refinery assembling, furnace next."
+    ],
+    "note": "{state:note|h48|} Alloy backlog 590 t; refinery #2 assembling. Furnace is ~9.6h per chunk, drone delivers one per ~9.8h.",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "Rouse 2: furnace is queued twice? I sent build furnace again last rouse and a furnace is listed once; fine.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-15 chunk[400]\nD2 \u2192 haul M-15 chunk[400]\nfurnace \u2192 start[now]\nbuild \u2192 furnace\nlog \u2192 {state:log|h48|} D2 launched; refinery assembling, furnace next.\nnote \u2192 {state:note|h48|} Alloy backlog 590 t; refinery #2 assembling. Furnace is ~9.6h per chunk, drone delivers one per ~9.8h.\n{branch:F} Rouse 2: furnace is queued twice? I sent build furnace again last rouse and a furnace is listed once; fine. {branch_end:F}\n"
+  },
+  {
+   "rouse": 3,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-15",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-15",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "refinery",
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|h72|} refineries are the real limit: each loop gives ~50 Ni/day; stacking them."
+    ],
+    "note": "{state:note|h72|} Math: 1 refinery 360 t alloy/day *13.8% Ni = ~50 Ni/day. Need many refineries; 1 furnace feeds ~2. Yard has 7 chunks waiting.",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "Rouse 3: \"trimmed 2 routine events not shown\" is helpful. Hauling more than the furnace can melt piles up the yard; I would like a per-day Ni/rate readout for refinery.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-15 chunk[400]\nD2 \u2192 haul M-15 chunk[400]\nfurnace \u2192 start[now]\nbuild \u2192 refinery, refinery\nlog \u2192 {state:log|h72|} refineries are the real limit: each loop gives ~50 Ni/day; stacking them.\nnote \u2192 {state:note|h72|} Math: 1 refinery 360 t alloy/day *13.8% Ni = ~50 Ni/day. Need many refineries; 1 furnace feeds ~2. Yard has 7 chunks waiting.\n{branch:F} Rouse 3: \"trimmed 2 routine events not shown\" is helpful. Hauling more than the furnace can melt piles up the yard; I would like a per-day Ni/rate readout for refinery. {branch_end:F}\n"
+  },
+  {
+   "rouse": 4,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-15",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "hold"
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|h96|} dropped the queued second furnace so refineries build first; builds are serial and Ni is piling up unspent."
+    ],
+    "note": "{state:note|h96|} Serial build queue is the bottleneck, Ni 152 idle. Yard has 10 chunks so stop D2 hauling (hold). Consider more drones only if furnaces added.",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "Rouse 4: build queue is strictly serial, so banked Ni sits idle for a day or more; felt like a hidden cap. Wanted a way to see queue time estimates.",
+    "cancel": [
+     "furnace"
+    ]
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-15 chunk[400]\nD2 \u2192 hold\nfurnace \u2192 start[now]\ncancel \u2192 furnace\nbuild \u2192 refinery\nlog \u2192 {state:log|h96|} dropped the queued second furnace so refineries build first; builds are serial and Ni is piling up unspent.\nnote \u2192 {state:note|h96|} Serial build queue is the bottleneck, Ni 152 idle. Yard has 10 chunks so stop D2 hauling (hold). Consider more drones only if furnaces added.\n{branch:F} Rouse 4: build queue is strictly serial, so banked Ni sits idle for a day or more; felt like a hidden cap. Wanted a way to see queue time estimates. {branch_end:F}\n"
+  },
+  {
+   "rouse": 5,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-13",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "hold"
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|h120|} M-15 reported spent; D1 retasked to M-13. Two furnaces running, refineries queued."
+    ],
+    "note": "{state:note|h120|} M-15 spent. Yard 9 chunks. Refineries 3 queued after current. Keep adding refineries; alloy 1029 backlog.",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "Rouse 5: \"D1|at RING|idle: M-15 is spent\" but the rock list said M-15 had 9,006 t left at h0 and I only cut ~10 chunks (~4000 t). Expected ~5,000 t left; either other cuts drew from it or the figure is wrong.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-13 chunk[400]\nD2 \u2192 hold\nfurnace \u2192 start[now]\nbuild \u2192 refinery\nlog \u2192 {state:log|h120|} M-15 reported spent; D1 retasked to M-13. Two furnaces running, refineries queued.\nnote \u2192 {state:note|h120|} M-15 spent. Yard 9 chunks. Refineries 3 queued after current. Keep adding refineries; alloy 1029 backlog.\n{branch:F} Rouse 5: \"D1|at RING|idle: M-15 is spent\" but the rock list said M-15 had 9,006 t left at h0 and I only cut ~10 chunks (~4000 t). Expected ~5,000 t left; either other cuts drew from it or the figure is wrong. {branch_end:F}\n"
+  },
+  {
+   "rouse": 6,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-13",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "hold"
+     }
+    },
+    "builds": [
+     "refinery",
+     "refinery",
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|h144|} alloy backlog 1,493 t, so refineries are the lever; adding three more to the queue."
+    ],
+    "note": "{state:note|h144|} 3 refineries running, 5 queued/assembling. Goal needs ~115 Ni/day avg. Alloy backlog large.",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "Rouse 6: nothing new; refined Ni lags banked growth visibly.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-13 chunk[400]\nD2 \u2192 hold\nfurnace \u2192 start[now]\nbuild \u2192 refinery, refinery, refinery\nlog \u2192 {state:log|h144|} alloy backlog 1,493 t, so refineries are the lever; adding three more to the queue.\nnote \u2192 {state:note|h144|} 3 refineries running, 5 queued/assembling. Goal needs ~115 Ni/day avg. Alloy backlog large.\n{branch:F} Rouse 6: nothing new; refined Ni lags banked growth visibly. {branch_end:F}\n"
+  },
+  {
+   "rouse": 7,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-13",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-16",
+      "chunk": 400000000
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|h168|} yard down to 4 chunks, so D2 back to hauling."
+    ],
+    "note": "{state:note|h168|} Yard shrinking; both drones hauling. 4 refineries online, 4 more queued. Do not add more builds after ~h300.",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "Rouse 7: F2 listed as \"cool\" T 1,120 K with metal 242.5 t, F1 \"last cycle 6.6 h\": the furnace phase names (harvest/skim/cool) are not in the legend.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-13 chunk[400]\nD2 \u2192 haul M-16 chunk[400]\nfurnace \u2192 start[now]\nlog \u2192 {state:log|h168|} yard down to 4 chunks, so D2 back to hauling.\nnote \u2192 {state:note|h168|} Yard shrinking; both drones hauling. 4 refineries online, 4 more queued. Do not add more builds after ~h300.\n{branch:F} Rouse 7: F2 listed as \"cool\" T 1,120 K with metal 242.5 t, F1 \"last cycle 6.6 h\": the furnace phase names (harvest/skim/cool) are not in the legend. {branch_end:F}\n"
+  },
+  {
+   "rouse": 8,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-13",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-16",
+      "chunk": 400000000
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|h192|} alloy backlog now falling; 5 refineries outrun 2 furnaces. Cancelled queued builds, since builds spend from the bank."
+    ],
+    "note": "{state:note|h192|} Banked 657, ~190 Ni/day. Furnace-limited now. Just keep drones hauling and re-task when rocks spent.",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "Rouse 8: did cancel all refund the assembling one? Unclear whether it only drops waiting ones (legend says so).",
+    "cancel": [
+     "all"
+    ]
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-13 chunk[400]\nD2 \u2192 haul M-16 chunk[400]\nfurnace \u2192 start[now]\ncancel \u2192 all\nlog \u2192 {state:log|h192|} alloy backlog now falling; 5 refineries outrun 2 furnaces. Cancelled queued builds, since builds spend from the bank.\nnote \u2192 {state:note|h192|} Banked 657, ~190 Ni/day. Furnace-limited now. Just keep drones hauling and re-task when rocks spent.\n{branch:F} Rouse 8: did cancel all refund the assembling one? Unclear whether it only drops waiting ones (legend says so). {branch_end:F}\n"
+  },
+  {
+   "rouse": 9,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-13",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-16",
+      "chunk": 400000000
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|h216|} steady; furnace-limited at about 190 Ni/day."
+    ],
+    "note": "{state:note|h216|} Banked 920. No more builds. Keep hauling.",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-13 chunk[400]\nD2 \u2192 haul M-16 chunk[400]\nfurnace \u2192 start[now]\nlog \u2192 {state:log|h216|} steady; furnace-limited at about 190 Ni/day.\nnote \u2192 {state:note|h216|} Banked 920. No more builds. Keep hauling.\n"
+  },
+  {
+   "rouse": 10,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-13",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "hold"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|h|} holding steady; furnaces limit."
+    ],
+    "note": "{state:note|h|} Keep hauling M-13, yard is stocked.",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-13 chunk[400]\nD2 \u2192 hold\nfurnace \u2192 start[now]\nlog \u2192 {state:log|h|} holding steady; furnaces limit.\nnote \u2192 {state:note|h|} Keep hauling M-13, yard is stocked.\n"
+  },
+  {
+   "rouse": 11,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-13",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "hold"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|h|} holding steady; furnaces limit."
+    ],
+    "note": "{state:note|h|} Keep hauling M-13, yard is stocked.",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-13 chunk[400]\nD2 \u2192 hold\nfurnace \u2192 start[now]\nlog \u2192 {state:log|h|} holding steady; furnaces limit.\nnote \u2192 {state:note|h|} Keep hauling M-13, yard is stocked.\n"
+  },
+  {
+   "rouse": 12,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-13",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "hold"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|h|} holding steady; furnaces limit."
+    ],
+    "note": "{state:note|h|} Keep hauling M-13, yard is stocked.",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-13 chunk[400]\nD2 \u2192 hold\nfurnace \u2192 start[now]\nlog \u2192 {state:log|h|} holding steady; furnaces limit.\nnote \u2192 {state:note|h|} Keep hauling M-13, yard is stocked.\n"
+  },
+  {
+   "rouse": 13,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-13",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "hold"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|h|} holding steady; furnaces limit."
+    ],
+    "note": "{state:note|h|} Keep hauling M-13, yard is stocked.",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-13 chunk[400]\nD2 \u2192 hold\nfurnace \u2192 start[now]\nlog \u2192 {state:log|h|} holding steady; furnaces limit.\nnote \u2192 {state:note|h|} Keep hauling M-13, yard is stocked.\n"
+  },
+  {
+   "rouse": 14,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-13",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "hold"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|h|} holding steady; furnaces limit."
+    ],
+    "note": "{state:note|h|} Keep hauling M-13, yard is stocked.",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-13 chunk[400]\nD2 \u2192 hold\nfurnace \u2192 start[now]\nlog \u2192 {state:log|h|} holding steady; furnaces limit.\nnote \u2192 {state:note|h|} Keep hauling M-13, yard is stocked.\n"
+  },
+  {
+   "rouse": 15,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-13",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "hold"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:log|h|} holding steady; furnaces limit."
+    ],
+    "note": "{state:note|h|} Keep hauling M-13, yard is stocked.",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-13 chunk[400]\nD2 \u2192 hold\nfurnace \u2192 start[now]\nlog \u2192 {state:log|h|} holding steady; furnaces limit.\nnote \u2192 {state:note|h|} Keep hauling M-13, yard is stocked.\n"
+  }
+ ],
+ "summaries": [
+  {
+   "h": 24.0,
+   "ni_t": 7.270315,
+   "drones": 1,
+   "over": null,
+   "hash": "b52f514a35f40044"
+  },
+  {
+   "h": 48.0,
+   "ni_t": 16.822577,
+   "drones": 2,
+   "over": null,
+   "hash": "9a96493c17b65cb7"
+  },
+  {
+   "h": 72.0,
+   "ni_t": 52.892262,
+   "drones": 2,
+   "over": null,
+   "hash": "a5885145dcdaa530"
+  },
+  {
+   "h": 96.0,
+   "ni_t": 151.996788,
+   "drones": 2,
+   "over": null,
+   "hash": "4b9e7b4b896835f3"
+  },
+  {
+   "h": 120.0,
+   "ni_t": 211.101317,
+   "drones": 2,
+   "over": null,
+   "hash": "c4bfecda188bc746"
+  },
+  {
+   "h": 144.0,
+   "ni_t": 311.499422,
+   "drones": 2,
+   "over": null,
+   "hash": "1b64b815f765fc1b"
+  },
+  {
+   "h": 168.0,
+   "ni_t": 461.450834,
+   "drones": 2,
+   "over": null,
+   "hash": "c77219935d6c6a4d"
+  },
+  {
+   "h": 192.0,
+   "ni_t": 656.670187,
+   "drones": 2,
+   "over": null,
+   "hash": "cd2a1f103685d3cb"
+  },
+  {
+   "h": 216.0,
+   "ni_t": 920.651433,
+   "drones": 2,
+   "over": null,
+   "hash": "6b1fdceb17684975"
+  },
+  {
+   "h": 240.0,
+   "ni_t": 1071.790995,
+   "drones": 2,
+   "over": null,
+   "hash": "db5f1b9983fe0282"
+  },
+  {
+   "h": 264.0,
+   "ni_t": 1222.733403,
+   "drones": 2,
+   "over": null,
+   "hash": "9010b00626545927"
+  },
+  {
+   "h": 288.0,
+   "ni_t": 1385.090407,
+   "drones": 2,
+   "over": null,
+   "hash": "18ca116f690676d8"
+  },
+  {
+   "h": 312.0,
+   "ni_t": 1526.30888,
+   "drones": 2,
+   "over": null,
+   "hash": "4f9a817bf0856c6d"
+  },
+  {
+   "h": 336.0,
+   "ni_t": 1685.834014,
+   "drones": 2,
+   "over": null,
+   "hash": "04c59b180f7d37fd"
+  },
+  {
+   "h": 360.0,
+   "ni_t": 1845.359276,
+   "drones": 2,
+   "over": null,
+   "hash": "28eeaa2cbd9ea8bf"
+  },
+  {
+   "h": 383.34444444444443,
+   "ni_t": 2002.269244,
+   "drones": 2,
+   "over": {
+    "winner": "P",
+    "by": "target",
+    "t": 1380040.0
+   },
+   "hash": "b790fa4ac0644116"
+  }
+ ],
+ "hash": "b790fa4ac064411632bcee98745acf773e93f19240b1a718a40e14baf479380b",
+ "events": 3299,
+ "id": "so-race-404",
+ "pending": {}
+}
