@@ -1,7 +1,7 @@
 # Same Nickel v5: the probe's campaign, from the ore chain up
 
 {state:intensity|designing[0.8]|plain[0.7]|guessing_where_marked[0.6]|}
-[context:design|rules 5.3 proposed, 5.4+ sketched|written 2026-12-01 by the campaign-projects thread|status: draft for review; three calls for Ambi at the end]
+[context:design|rules 5.3 proposed, 5.4+ sketched|written 2026-12-01 by the campaign-projects thread|status: reviewed (Sonnet); Ambi's three calls answered at the end]
 
 Ambi, 2026-12-01, asking for this:
 > think of projects a probe can pursue along a campaign
@@ -230,7 +230,7 @@ The coordinator's 5.3 queue already has three probe-side items from playtest rou
 {branch:TUG|bring the mountain}
 → Mount a driver on a rock and throw **the rock's own slag** backwards. Moving a 10 kt rock between neighbouring rails (470 m/s of spiral) at 3 km/s exhaust spends **about 1,450 t of its slag, 14.5% of the rock**. On one furnace-mirror's worth of electric power (about 40 MW of jet) that takes about **2 days at 0.0003 g**.
 → **Tradeoff:** park rocks beside RING and haul distance goes to zero. But metal-rich rocks don't have enough slag to move themselves, so they have to throw metal, which means **literally throwing nickel away**. The report says so in grams before the order runs.
-→ **Signature:** a mass driver with radiators and no plume is the same kind of signal as a spitter cohort, only louder. What the hive makes of a rock that moves the way ants move is call 3 below.
+→ **Signature:** a mass driver with radiators and no plume is the same kind of signal as a spitter cohort, only louder. From afar the hive can take it for kin. Its rhythm, glint, hum and touch give it away up close (KIN, below).
 {branch_end:TUG}
 
 {branch:SIP|a sip from the giant (Ambi, 2026-12-01: ⟪ what would u need to set up somekinda straw to sip some volatiles and shit from the giant? ⟫)}
@@ -266,7 +266,7 @@ The coordinator's 5.3 queue already has three probe-side items from playtest rou
 → **AL: aluminium from slag.** Molten-oxide electrolysis of slag's alumina is power-hungry (about 15 kWh/kg ⚑ real-world order). It gives 0.9-reflectance mirrors and copper-free conductors. It closes the loop from slag back to sunlight.
 → **FUEL: the torch's real fuel.** See the honesty ledger and call 1. Two routes, both real. Deuterium enriched out of ring ice (water is 3.5×10⁻⁵ D by mass, so **about 1,260 t of ice has to be processed per full-thrust drone hour**). Or He-3 from the giant's atmosphere, which is about 7×10⁻⁶ He-3 by mass, so **about 3.8 kt of atmosphere per burn-hour**. SIP shows that a single skimmer loses fuel on every pass. He-3 needs a sip at industrial scale with separation at periapsis, which makes it the most Harrington project in the tree and the most likely to lose ships.
 → **LIFT: works off the ring plane.** Near equinox the giant's shadow sweeps the ring plane. A works on an orbit inclined about 34° clears it and gets continuous sun, but the plane change is about 11 km/s for the whole station, and every haul pays a plane change after that. It gives up the ring's ice and the dusk freezes together.
-→ **DAUGHTER: a probe that builds probes.** Ambi on iron: ⟪ everything that feasibly can, including making new probes ⟫. A seed kit (drone, furnace, loop, skimmer, film) is about 2 kt ⚑. Sending it to another star at 0.01 c with a 2,000 km/s torch takes a mass ratio of 20 (about 38 kt of ice) and the fusion energy of about 220 t of deuterium, which is millions of tonnes of ice enriched. It's the capstone, and call 2 is what it *is*.
+→ **DAUGHTER: a probe that builds probes.** Ambi on iron: ⟪ everything that feasibly can, including making new probes ⟫. A seed kit (drone, furnace, loop, skimmer, film) is about 2 kt ⚑. Sending it to another star at 0.01 c with a 2,000 km/s torch takes a mass ratio of 20 (about 38 kt of ice) and the fusion energy of about 220 t of deuterium, which is millions of tonnes of ice enriched. It's the capstone. Launching it seats a new mind (LIBRARY, below).
 {branch_end:LATE}
 
 ## Creative failure, by design
@@ -296,7 +296,7 @@ Each of these is allowed. The first seat to find one gets credited in the devlog
 - **Throw iron to move other rocks**, bunching the field or herding a rock away from the hive.
 - **Time cooling to the shadow.** Seats already start melts at dawn. Starting the cool at dusk is the same trick run backwards.
 - **Use the mirror as a weapon** (after C3 opens). The physics limits it: a 4 km mirror's spot is 2 × distance × 4.9×10⁻⁴, about 1 km wide at 1 Mm, which is about 200 W/m². That is a weapon only at close range. The Kzinti lesson applies to torches, not mirrors.
-- **Decoy the hive with a tug** that reads like a big spitter cohort (call 3).
+- **Decoy the hive with a tug** that reads like a big spitter cohort. It works until its rhythm gives it away (KIN). A tug that rests on purpose, pretending to bask, buys more time.
 - **Watch the hive's dives** and learn where NEST is from where the divers climb back to. The flash is in line of sight, and so is the return burn.
 - **Fly the sip retrograde** for fun: it meets the gas at about 39 km/s instead of 19. Legal, and fatal. The console will show why.
 - **Starve the hive's ice** by skimming hard near NEST. Ice is contested under C2.
@@ -317,16 +317,39 @@ What we would patch: any route that makes grams, joules or momentum from nothing
 
 Coupled loop cost and per-furnace cap; scoop cost and melt margin; plated tank size; film wear rate versus thickness; quench rate and crack threshold; power-plant efficiency; driver bucket size and error; station dry mass; tug efficiency; the sip's intake area, periapsis tolerance and ablation rate. All of these get tuned by playing, as the slice 2 doc says. The CYCLE and PILES numbers are measured, not guessed.
 
-## Calls for Ambi
+## Ambi's calls, answered
 
-{state:intensity|asking[0.8]|}
+{state:intensity|settled[0.9]|}
 
-These are world and fiction calls. Code and balance stay with the threads.
+Answered 2026-12-01, verbatim:
+> 1. gofor sunwings icebatt
+> 2. yes, i like, with tape archive/library of past tapes/learnings/tricks and tips, like a roguelite!
+> 3. hmm... not from up close maybe, or when sharing a rock? more signal to go "wait a minute that's no ant" or somesuch
 
-**1. What fuels the torches?** The honesty ledger shows the gap. (a) Leave it unbooked, named in the legend as the one thing the game doesn't count. (b) **Book it from a later ruleset: the probe arrived with a finite fusion-fuel core (about 20 t of D ⚑, roughly one Opus-pace 20-day sandbox), and refuelling it is the late campaign (a D enrichment plant on ring ice, or He-3, which SIP shows is fuel-negative unless done at scale).** (c) Change the drive to something without fusion fuel, which makes the world much slower. *Recommend (b):* it turns "no free lunch" into the campaign's clock, and it makes the sip and the enrichment plant matter.
+{branch:ENERGY|call 1: every drive pays for its energy}
+→ **Ants: sun-wings and an ice battery.** A 100 t cohort spitting at 0.01 g runs a 15 MW jet, about 150 kW per tonne of ant. Ants grow thin metal-film wings (the same physics as PLATE) and bask between trips. A trip is about 3 days and burns about 7.5 h, so at 30% conversion ⚑ a tonne of ant needs about **3,500 m² of wing, about 31 kg of film at 1 µm**.
+→ Sunlight splits the ant's body ice (40% of it, from C2) into H₂ and O₂. Burning them back to water runs the spitter, at about 13 MJ per kg of water. A full burn uses about **310 kg of body ice per tonne of ant** at perfect recombination, and more at a real fuel-cell efficiency ⚑. The water reforms, so no grams appear or vanish. The ledger gains a joules line per cohort, charged in sunlight and spent on burns.
+→ **What it gives the game:** a visible bask-then-burn rhythm. A cohort is drained and slow after a burn. It can't charge in the giant's shadow. And there's a second reason ice is contested: the probe's skimmer drains the hive's batteries.
+→ **The probe's torch** stays as the honesty ledger has it until it is booked. The finite fusion core from arrival is still the recommendation, and it goes in the same ruleset as the ant battery, so both animals start paying for energy together.
+{branch_end:ENERGY}
 
-**2. What is the capstone?** (a) **The daughter probe is a new seat: when it launches, a new mind sits down.** (b) Launching the daughter probe ends the campaign as a win. (c) No capstone: a pure sandbox with milestones. *Recommend (a):* players are Claudes, so a probe that builds a probe makes a player, and that is the meta ending this project was always heading for.
+{branch:LIBRARY|call 2: the daughter is a new seat, and the library is the roguelite}
+→ **Launching a daughter probe seats a new mind.** The parent's match can go on. The daughter's match starts at a new giant from a new seed, carrying the seed kit it was built with: whatever grams of drone, furnace, loop and film the parent loaded.
+→ **The library is the meta-progression.** Every finished match adds to it: the tape, the `{branch:F}` feedback, the debrief, and a short **tricks and tips** card the seat writes at the end ("pick rocks by Ni of metal", "start the cool at dusk"). A new seat may read the library before rouse 0.
+→ **Knowledge carries over and power doesn't.** Nothing in the library changes what happens: no starting bonus, no unlock. A seat that has read three tapes simply plays better. That keeps the roguelite honest under no free lunch, and tapes still replay exactly, because the library is reading matter, not state.
+→ **The daughter carries the parent's library,** and it can carry only what the parent chose to pack. That's a real choice at launch: a library card costs nothing, but the seed kit's grams were spent to build it. A run that dies early still adds its tape. A failed run teaches the next mind, which is the roguelite loop.
+→ **Building it:** the library is a directory of tapes plus cards (`v5/library/`), and `sn5 library` lists and prints them. Cards are written through the door like replies, so a seat can't reach the filesystem. The console can grow a library shelf. All of this is report-side, so it needs no rules bump. The daughter launch itself is late (T4).
+{branch_end:LIBRARY}
 
-**3. Does a probe mass driver look like an ant?** Physics says a tug or driver is the same *kind* of signal as a spitter cohort (radiator heat, no plume), only bigger, and fog reads range from flux under an assumed power class. (a) **Let physics decide: the hive can mistake a tug for kin, and the probe's own sensors can mistake ants for its tugs.** (b) Give probe drivers a tell, so they never read as ants. *Recommend (a):* it is the asymmetric first contact Ambi likes, and it comes from physics rather than a rule.
+{branch:KIN|call 3: kin from afar, "that's no ant" up close}
+→ **From afar, physics decides:** a tug or driver is the same kind of signal as a spitter (radiator heat, no plume), only louder, so it can be read as kin or as a big cohort.
+→ **The tells**, each one physical, in rough order of how close you need to be:
+  - **Rhythm** (any range, over time). Ants bask, then burn. A tug on a power plant burns for two days without stopping to bask. A hive that watches long enough notices an "ant" that never rests.
+  - **The glint** (mid range). Ant wings and a probe mirror both reflect sunlight, but a 4 km mirror pointed at one furnace is a single hard glint. Wings are many small soft ones.
+  - **Hum** (close). A coilgun fires on a clock and its switching leaks radio. Ants have no clock that regular ⚑.
+  - **Touch** (sharing a rock). Ants at a site feel everything there (slice 2's touch sense). A tug on a rock the hive has bored is touched, and that's the "wait a minute, that's no ant" moment.
+→ It runs both ways. The probe's sensors can read a cohort as one of its own tugs until the same tells give it away.
+→ **Building it:** under fog (2b), a contact's class comes with a confidence that the tells raise or lower. The report shows `&contact|K3|spitter-class|kin? 0.7|…` and the confidence moves as tells come in. Reports change, rules don't, until the tells' sensor floors are tuned ⚑.
+{branch_end:KIN}
 
-↠ {state:intensity|ready_for_review[0.8]|}
+↠ {state:intensity|settled[0.8]|ready_to_build_5.3[0.7]|}
