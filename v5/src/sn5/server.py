@@ -31,7 +31,8 @@ class MatchServer:
 
     # -- storage
     def _path(self, mid):
-        if not mid or not all(c.isalnum() or c == "-" for c in mid):
+        if (not isinstance(mid, str) or not 0 < len(mid) <= 64
+                or not all(c.isascii() and (c.isalnum() or c == "-") for c in mid)):
             raise KeyError(f"bad match id {mid!r}")
         return self.root / f"{mid}.json"
 

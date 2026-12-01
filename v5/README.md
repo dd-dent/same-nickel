@@ -10,7 +10,8 @@ Needs Python 3.11+ and [uv](https://docs.astral.sh/uv/). Nothing else.
 
 ```
 cd v5
-uv run pytest                       # the test suite
+uv run pytest                       # the test suite (property tests at the fast "ci" profile)
+HYPOTHESIS_PROFILE=dev uv run pytest   # more generated matches; "deep" is the nightly soak
 uv run sn5 selftest                 # determinism, ledger, parser, every tape
 uv run sn5 verify tapes/*.json
 ```
