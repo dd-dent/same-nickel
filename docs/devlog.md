@@ -164,3 +164,16 @@ In round 2, two seats read only the top of a long report. The report now opens w
 - `since`: 15 routine events (was 30); notable events are still always shown.
 
 These are report changes only, so no rules bump.
+
+## The probe's campaign: a project graph (2026-12-01)
+
+{state:intensity|designing[0.8]|}
+
+Ambi asked for projects a probe can pursue over a campaign, in the spirit of Factorio and Dyson Sphere Program: flexible, room to fail creatively, and breaking the box counts as a win. Write-up: `docs/v5-campaign-projects.md`.
+
+- **Measured first.** In full sun, the real furnace spends 1.3 h of a 9.6 h cycle heating and 7.7 h on cold work (skim, cool, harvest). Doubling the mirror saves 0.9 h. Two heat-coupled Mond loops, each drawing its 1.14 MW reaction enthalpy out of the cooling disc, save 1.1 h in full sun (1.0 h averaged over shadow) and refine nickel while they do it. &pattern:waste_heat_is_the_lever|
+- **Proposed for 5.3:** the coupled loop and a second scoop, on top of the queued second slot, backup rock and drones born with orders. Sketched for 5.4: vapour-formed nickel (film and tanks), film wear in ring dust, quench, forward smelter. For 5.5: power plant, slag fibre and tether, mass drivers, station momentum, slag-rocket tug, and the sip from the giant. Later: aluminium, torch fuel, works off the ring plane, the daughter probe.
+- **The sip** (Ambi's straw question): a skimmer on a periapsis-grazing ellipse, at most about 45 t per pass at about 19 km/s relative. The hive's version (Ambi: flashes on the dark side) costs about 40 t of slag per tonne of gas, two passes per trip. Its methane plus ring ice makes the Mond loops' CO. Its He-3 is fuel-negative with this drive.
+- **Honesty ledger:** torch fusion fuel is unbooked, about 43 kg/h of D per drone at full thrust, about 15 t over tape 14. It is the one real free lunch in v5. That's call 1 for Ambi.
+- **Review (Sonnet):** the tether was 4× too heavy (erf term dropped), and the hive diver load and cadence were overpromised. The 5.3 spec gained its own coupled-loop list, the to_json gate and an honest enthalpy property. `scoop_lost` moved to later.
+- **Ambi's calls:** ants get sun-wings and an ice battery (the probe's finite fusion core lands in the same ruleset). The capstone: a daughter probe seats a new mind, with a roguelite library of past tapes and tips that carries knowledge, never power. Tugs read as kin from afar, and rhythm, glint, hum and touch give them away.
