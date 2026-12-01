@@ -287,3 +287,13 @@ def test_nest_eats_at_most_its_5_3_faces():
     w.run_hours(1)
     assert before - w.hive.nest.mass <= w.k("HIVE")["nest_eat_max"]
     assert w.k("HIVE")["nest_eat_max"] < cfg.HIVE["site_eat_max"]
+
+
+def test_a_lost_cohort_keeps_its_last_position_in_the_stream():
+    from sn5.stream import hive_frame
+    w = World(7, "sandbox", "5.2", seats=("H",))
+    k = _crawler(w.hive.nest.rail, 0.0, 10)
+    k.x, k.y = 50e6, -3e6
+    w.hive.lost.append(k)
+    (lost,) = hive_frame(w)["lost"]
+    assert (lost["id"], lost["x"], lost["y"]) == ("K1", 50e6, -3e6)
