@@ -8,10 +8,10 @@ into burn, coast, flip, burn, and saves ice.
 """
 
 from . import cfg
-from .detmath import sqrt
+from .detmath import PI, TAU, atan2, log, sqrt
 from .system import gravity
 
-ACCEL, COAST, DECEL = "accel", "coast", "decel"
+ACCEL, COAST, DECEL, CRAWL = "accel", "coast", "decel", "crawl"
 
 
 def ship_mass(ship):
@@ -130,6 +130,12 @@ def step(ship, rail, t, dt, heavy_aware=False):
         ux, uy = -rx / d, -ry / d
     ax = ffx + (ux * v_want - rvx) / cfg.GUIDE_TAU
     ay = ffy + (uy * v_want - rvy) / cfg.GUIDE_TAU
+    return _burn(ship, ax, ay, a_max, ffx, ffy, ux, uy, spare, gsx, gsy, dt, m, d, vrel)
+
+
+def _burn(ship, ax, ay, a_max, ffx, ffy, ux, uy, spare, gsx, gsy, dt, m, d, vrel):
+    """Clamp the commanded acceleration to the drive, pay for it in whole
+    grams, and integrate one step. Shared by the torch chase and the crawl."""
     a = sqrt(ax * ax + ay * ay)
     if a > a_max:
         k = a_max / a
@@ -145,7 +151,9 @@ def step(ship, rail, t, dt, heavy_aware=False):
     ship.exhaust += grams
     ship.thrust_a = (ax, ay)  # a view for spectators; not state, not hashed
     along = (ax - ffx) * ux + (ay - ffy) * uy
-    if along > 0.2 * spare:
+    if spare is None:
+        phase = CRAWL if grams > 0 else COAST
+    elif along > 0.2 * spare:
         phase = ACCEL
     elif along < -0.2 * spare:
         phase = DECEL
@@ -163,6 +171,156 @@ def step(ship, rail, t, dt, heavy_aware=False):
     ship.vx += (gx + ax) * h
     ship.vy += (gy + ay) * h
     return False, phase, d, vrel
+
+
+def crawl_step(ship, rail, t, dt):
+    """Low-thrust guidance (rules 5.2, the hive's spitters). Returns as `step`.
+
+    A 0.01 g drive cannot hold a straight chase against the giant, and a
+    phase gap of half an orbit is hundreds of megametres of arc. So a
+    crawler phases like a satellite. It picks a goal radius inside its
+    target's rail to gain on it (outside to fall back), gets there by
+    Hohmann transfers, and lets the goal slide back to the rail as the gap
+    closes. A transfer burn is ~100 m/s against an orbit of ~10 h, so a
+    burn of minutes at an apsis is close to the impulsive ideal: it fires
+    only at an apsis, aims for the orbit whose other apsis is the goal, and
+    coasts quiet in between. Inside CRAWL_HANDOFF it hands over to the
+    straight chase of `step`. `ship.crawl_burn` carries a burn across steps,
+    and `ship.crawl_band` the radii this leg may use (None at launch)."""
+    tx, ty, tvx, tvy = rail.state(t)
+    rx, ry = ship.x - tx, ship.y - ty
+    d = sqrt(rx * rx + ry * ry)
+    m = ship_mass(ship)
+    a_max = ship.thrust / m
+    if a_max > ship.a_cap:
+        a_max = ship.a_cap
+    if d < cfg.CRAWL_HANDOFF or ship.prop <= 0:
+        ship.crawl_burn = False
+        return step(ship, rail, t, dt)
+    rvx, rvy = ship.vx - tvx, ship.vy - tvy
+    vrel = sqrt(rvx * rvx + rvy * rvy)
+
+    x, y, vx, vy = ship.x, ship.y, ship.vx, ship.vy
+    rs = sqrt(x * x + y * y)
+    erx, ery = x / rs, y / rs
+    rt = rail.radius
+    gm = cfg.GM
+    gap = atan2(x * ty - y * tx, x * tx + y * ty)  # + : target ahead, prograde
+    # commit to a way round while the gap is wide, so it cannot dither at pi
+    if -PI / 2.0 < gap < PI / 2.0:
+        ship.route = 1.0 if gap >= 0.0 else -1.0
+    elif ship.route == 0.0:
+        ship.route = crawl_route(rs, rt, gap)
+    if ship.route > 0.0 and gap < 0.0:
+        gap += TAU
+    elif ship.route < 0.0 and gap > 0.0:
+        gap -= TAU
+    arc = rt * gap
+    gap_m = arc if arc > 0.0 else -arc
+
+    # how far to stray: drift fast enough to close the gap in a few
+    # transfer times, no faster than the offset cap allows
+    k_drift = 1.5 * rail.n  # drift speed per metre of offset
+    u = gap_m / (cfg.CRAWL_CLOSE * PI / rail.n)
+    if u > k_drift * cfg.CRAWL_OFFSET:
+        u = k_drift * cfg.CRAWL_OFFSET
+    off = u / k_drift
+    goal = rt - off if arc > 0.0 else rt + off
+
+    # what the pellets allow, fixed once per leg (re-deciding it every step
+    # would let a crawler that has strayed stray again from where it is):
+    # the climb between the rails is owed anyway; straying beyond them
+    # costs twice its change in circular speed
+    vc = sqrt(gm / rs)
+    if ship.crawl_band is None:
+        vt = sqrt(gm / rt)
+        dry = (ship.dry + ship.cargo_mass) / 1000.0
+        dv_left = ship.ve * log(m / dry)
+        owed = vc - vt if vc > vt else vt - vc
+        spare_dv = cfg.CRAWL_BUDGET * (dv_left - owed - cfg.CRAWL_RESERVE)
+        stray = spare_dv * rt / vt if spare_dv > 0.0 else 0.0
+        if stray < cfg.CRAWL_CREEP:  # never stall on the rail: creep in on the reserve
+            stray = cfg.CRAWL_CREEP
+        ship.crawl_band = [(rs if rs < rt else rt) - stray, (rs if rs > rt else rt) + stray]
+    lo, hi = ship.crawl_band
+    if goal < lo:
+        goal = lo
+    if goal > hi:
+        goal = hi
+    # a long burn is no Hohmann: hop at most CRAWL_HOP per transfer, so each
+    # burn stays minutes long and near its apsis
+    if goal > rs + cfg.CRAWL_HOP:
+        goal = rs + cfg.CRAWL_HOP
+    elif goal < rs - cfg.CRAWL_HOP:
+        goal = rs - cfg.CRAWL_HOP
+    if goal < cfg.CRAWL_FLOOR:
+        goal = cfg.CRAWL_FLOOR
+
+    # the orbit through here whose apsis on the goal side is the goal.
+    # Only its tangential speed is ours to set; the radial speed belongs to
+    # the orbit, so it enters the sum. Equal angular momentum and energy at
+    # r and at the goal give vt^2 = (2GM(1/r - 1/g) - vr^2) / (1 - r^2/g^2).
+    # Near the goal, or with no tangential answer, settle for circular.
+    vr = vx * erx + vy * ery
+    q = rs / goal
+    den = 1.0 - q * q
+    num = 2.0 * gm * (1.0 / rs - 1.0 / goal) - vr * vr
+    if (den if den > 0.0 else -den) < cfg.CRAWL_ROUND_BAND or num / den <= 0.0:
+        v_goal = vc
+    else:
+        v_goal = sqrt(num / den)
+    err = v_goal - (vy * erx - vx * ery)
+    mag = err if err > 0.0 else -err
+    at_apsis = (vr if vr > 0.0 else -vr) < cfg.CRAWL_APSIS
+    if ship.crawl_burn:
+        ship.crawl_burn = mag > cfg.CRAWL_TOL
+    else:
+        ship.crawl_burn = at_apsis and mag > cfg.CRAWL_START
+    gsx, gsy = gravity(x, y)
+    if not ship.crawl_burn:
+        ax = ay = 0.0
+    else:
+        a = mag / cfg.GUIDE_TAU
+        if a > a_max:
+            a = a_max
+        if err < 0.0:
+            a = -a
+        ax, ay = -ery * a, erx * a
+    return _burn(ship, ax, ay, a_max, 0.0, 0.0, 0.0, 0.0, None, gsx, gsy, dt, m, d, vrel)
+
+
+def crawl_route(rs, rt, gap):
+    """Which way round to phase across a wide gap. Within 3/4 of pi of the
+    target, the short way. Wider, the way the climb between the rails
+    already drifts: from outside, a lower target runs ahead and so comes
+    round from behind."""
+    if -0.75 * PI < gap < 0.75 * PI:
+        return 1.0 if gap >= 0.0 else -1.0
+    return -1.0 if rs > rt else 1.0
+
+
+def crawl_dv(rs, rt, gap, route=0.0):
+    """Delta-v (m/s) a crawler needs from radius rs to a rail at rt that is
+    `gap` radians ahead: the climb between the rails, a phasing offset big
+    enough to close the gap in CRAWL_MAX_H, the reserve for the final chase,
+    and a margin for finite burns. Launch only with this much aboard."""
+    gm = cfg.GM
+    if route == 0.0:
+        route = crawl_route(rs, rt, gap)
+    if route > 0.0 and gap < 0.0:
+        gap += TAU
+    elif route < 0.0 and gap > 0.0:
+        gap -= TAU
+    vs, vt = sqrt(gm / rs), sqrt(gm / rt)
+    owed = vs - vt if vs > vt else vt - vs
+    n = sqrt(gm / (rt * rt * rt))
+    # the climb itself drifts: half the rails' rate difference, for half an orbit
+    ns = sqrt(gm / (rs * rs * rs))
+    gap -= (n - ns) * 0.5 * (PI / n)
+    arc = rt * (gap if gap > 0.0 else -gap)
+    off = arc / (1.5 * n * cfg.CRAWL_MAX_H * cfg.HOUR)
+    phasing = vt * off / rt  # out and back, two Hohmann pairs of vt * off / (4 rt) each
+    return cfg.CRAWL_MARGIN * (owed + phasing) + cfg.CRAWL_RESERVE
 
 
 def hypot2(x, y):

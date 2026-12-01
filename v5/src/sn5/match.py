@@ -14,7 +14,7 @@ from .mass import tonnes
 from .seats import rules_reply
 from .world import World
 
-SEATS = ("P",)  # slice 1: the probe alone in the field
+SEATS = ("P", "H")  # the probe; and from rules 5.2, the hive
 
 
 def state_hash(world):
@@ -32,7 +32,7 @@ class Match:
     def __init__(self, seed, mode="race", seats=None, rouses=cfg.ROUSES, rules=RULES):
         self.seed, self.mode, self.rouses = seed, mode, rouses
         self.seats = dict(seats or {"P": "mind"})
-        self.world = World(seed, mode, rules)
+        self.world = World(seed, mode, rules, seats=tuple(self.seats))
         self.rouse = 0
         self.replies = []  # {"rouse","seat","orders","raw"}
         self.summaries = []  # one per completed rouse
@@ -44,6 +44,8 @@ class Match:
 
     # -- the narrow surface
     def report(self, seat):
+        if seat not in self.seats:  # an answer, not an exception: the door never throws on a look
+            return f"&refused|no seat {seat}|this table seats {', '.join(sorted(self.seats))}|"
         return report(self.world, seat, self.notes.get(seat), self.last_refusals.get(seat),
                       end_t=self.rouses * cfg.ROUSE_H * cfg.HOUR)
 
@@ -55,7 +57,7 @@ class Match:
             raise Refused([f"&refused|no seat {seat}|"])
         if seat in self.pending:
             raise Refused([f"&refused|{seat} already replied for rouse {self.rouse}|"])
-        orders, refusals = parse(self.world, text)
+        orders, refusals = parse(self.world, text, seat)
         if refusals:
             self.last_refusals[seat] = refusals
             raise Refused(refusals)
@@ -71,7 +73,8 @@ class Match:
                 "of": self.rouses, "hour": w.t / cfg.HOUR, "done": self.done,
                 "waiting_on": [s for s in self.seats if s not in self.pending and not self.done],
                 "ni_banked_t": tonnes(w.stock["ni"]), "drones": len(w.ships),
-                "furnaces": len(w.furnaces), "over": w.over}
+                "furnaces": len(w.furnaces), "over": w.over} | (
+                    {"hive_bank_t": tonnes(w.hive.bank), "cohorts": len(w.hive.cohorts)} if w.hive else {})
 
     # -- the clock
     def _auto(self):
@@ -81,8 +84,8 @@ class Match:
             if not todo:
                 return
             for seat in todo:
-                text = rules_reply(self.world)
-                orders, refusals = parse(self.world, text)
+                text = rules_reply(self.world, seat)
+                orders, refusals = parse(self.world, text, seat)
                 if refusals:
                     raise RuntimeError(f"rule seat wrote a refused reply: {refusals}")
                 self.pending[seat] = (orders, text)
@@ -123,7 +126,10 @@ class Match:
         m = cls.__new__(cls)
         m.seed, m.mode, m.rouses = tape["seed"], tape["mode"], tape["rouses"]
         m.seats = dict(tape["seats"])
-        m.world = World(m.seed, m.mode, tape["rules"])
+        try:
+            m.world = World(m.seed, m.mode, tape["rules"], seats=tuple(m.seats))
+        except ValueError as e:
+            return None, [f"tape cannot be built: {e}"]
         m.world.observer = observer
         m.rouse, m.replies, m.summaries = 0, [], []
         m.pending, m.notes, m.last_refusals, m.done = {}, {}, {}, False

@@ -120,3 +120,44 @@ BY_RULES = {
         },
     },
 }
+
+# -- the hive's crawl (5.2; GUESS). A spitter at 0.01 g cannot fly the torch
+#    chase: it phases like a satellite instead, dropping inside its target's
+#    rail to gain on it or rising outside to let it come round.
+CRAWL_OFFSET = 5_000e3  # m, the most a crawler strays from its target's rail to phase
+CRAWL_FLOOR = 85_000e3  # m, never phase lower than this
+CRAWL_HANDOFF = 500e3  # m, inside this the crawler chases straight
+CRAWL_RESERVE = 300.0  # m/s of delta-v held back for the final chase
+CRAWL_CLOSE = 1.5  # drift to close the gap in this many half-orbits of the target
+CRAWL_APSIS = 5.0  # m/s of radial speed under which a crawler counts itself at an apsis
+CRAWL_START = 5.0  # m/s off the wanted orbit before a crawler lights its driver
+CRAWL_TOL = 1.0  # m/s off it when the driver goes quiet
+CRAWL_ROUND_BAND = 2e-3  # within ~0.1% of the goal radius, just make the orbit round
+CRAWL_BUDGET = 0.5  # share of the spare delta-v a crawler will spend straying to phase
+CRAWL_MAX_H = 96.0  # a launch must be able to close its phase gap in this many hours
+CRAWL_MARGIN = 1.3  # finite burns and corrections, over the impulsive ideal
+CRAWL_CHASE = 40.0  # m/s, top closing speed of a crawler's final straight chase
+CRAWL_HOP = 5_000e3  # m, the most one transfer changes a crawler's radius
+CRAWL_CREEP = 300e3  # m, the stray a crawler allows itself even on its reserve
+
+# -- the hive (5.2; GUESS throughout, tuned by play). Masses in grams, rates
+#    as integer permille or percent so the books stay exact.
+HIVE = {
+    "nest_t": 40_000,  # NEST, the home moonlet, drawn after the 24 rocks
+    "body_fe": 500, "body_ni": 100,  # permille of a body; ice is the rest (C2: metal and ice)
+    "eat_permille": 100,  # ore an hour per t of workers: 0.1 t/h
+    "site_eat_max": 10 * G_PER_T,  # g/h: the faces one bore offers
+    "ni_keep_pct": 65,  # nickel a worker keeps (to the larder); the rest goes to pellets
+    "graze_permille": 10,  # ring ice an hour per t of workers: 0.01 t/h
+    "brood_g_h": 2 * G_PER_T,  # NEST turns larder into bodies (and bank) this fast
+    "bore_g_h": 24 * G_PER_T,  # worker-gram-hours to bore a rock, once
+    "cohort_g": 50 * G_PER_T,  # no smaller cohorts, unless a site moves out whole
+    "pellet_pct": 150,  # pellets a cohort loads, as percent of its dry mass
+    "thrust_g": 0.01, "a_cap_g": 0.02,  # C1: spitters, tiny thrust
+    "ve": 3_000.0,  # m/s, the spitter's mass driver
+    "target_bank": 100 * G_PER_T,  # race: Ni banked at NEST (the rules seat reaches it near rouse 18)
+    "start": {"worker": 60 * G_PER_T, "soldier": 10 * G_PER_T,
+              "larder": {"fe": 5 * G_PER_T, "ni": 1 * G_PER_T, "ice": 5 * G_PER_T},
+              "pellets": 150 * G_PER_T},
+    "brood0": {"worker": 600, "soldier": 100, "bank": 300},
+}

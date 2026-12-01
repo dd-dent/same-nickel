@@ -27,7 +27,8 @@ def _open(path):
 
 def cmd_new(a):
     srv, mid = _open(a.file)
-    m = Match(a.seed if a.seed is not None else 7, a.mode, {"P": "rules" if a.rules else "mind"}, a.rouses)
+    seat = "H" if a.hive else "P"
+    m = Match(a.seed if a.seed is not None else 7, a.mode, {seat: "rules" if a.rules else "mind"}, a.rouses)
     srv._live[mid] = m
     srv._save(mid, m)
     print(json.dumps(m.status(), indent=1))
@@ -49,7 +50,7 @@ def cmd_reply(a):
 def cmd_rules(a):
     srv, mid = _open(a.file)
     m = srv._get(mid)
-    r = srv.orders(mid, a.seat, rules_reply(m.world))
+    r = srv.orders(mid, a.seat, rules_reply(m.world, a.seat))
     print(json.dumps(r, indent=1))
 
 
@@ -97,7 +98,8 @@ def main(argv=None):
     p.add_argument("--seed", type=int)
     p.add_argument("--mode", default="race", choices=["race", "sandbox"])
     p.add_argument("--rouses", type=int, default=20)
-    p.add_argument("--rules", action="store_true", help="rules play the probe")
+    p.add_argument("--rules", action="store_true", help="rules play the seat")
+    p.add_argument("--hive", action="store_true", help="seat H, the hive, alone (rules 5.2)")
     p.set_defaults(fn=cmd_new)
     for name, fn in (("report", cmd_report), ("status", cmd_status), ("rules", cmd_rules)):
         p = sub.add_parser(name)

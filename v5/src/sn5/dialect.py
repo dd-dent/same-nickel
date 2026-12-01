@@ -208,6 +208,9 @@ def _flow(world, since):
 
 
 def report(world, seat, note=None, refusals=None, end_t=None):
+    if seat == "H":
+        from . import hive_dialect
+        return hive_dialect.report(world, note, refusals)
     st = world.stock
     lines = []
     h = world.t / cfg.HOUR
@@ -397,8 +400,11 @@ _HAUL = re.compile(r"^haul\s+(M-\d+)((?:\s+\w+\[[^\]]*\])*)\s*$", re.I)
 _OPT = re.compile(r"(\w+)\[([^\]]*)\]")
 
 
-def parse(world, text):
+def parse(world, text, seat="P"):
     """Return (orders, refusals). Orders is a JSON-able dict; refusals are CHOFF lines."""
+    if seat == "H":
+        from . import hive_dialect
+        return hive_dialect.parse(world, text)
     orders = {"tasks": {}, "builds": [], "furnace": None, "log": [], "note": None,
               "register": None, "feedback": None}
     if world.since("5.1"):
@@ -525,6 +531,10 @@ def _task(world, what, line, refusals):
 
 
 def apply(world, orders):
+    if "hive" in orders:
+        from . import hive_dialect
+        hive_dialect.apply(world, orders)
+        return
     for sid, task in sorted(orders["tasks"].items()):
         if sid in world.ships:
             world.set_task(sid, dict(task))
