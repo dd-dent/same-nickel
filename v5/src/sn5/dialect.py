@@ -8,7 +8,7 @@ import re
 
 from . import cfg
 from .flight import blocked, brachistochrone_h
-from .furnace import IDLE
+from .furnace import HEAT, IDLE, SPIN, STRATIFY
 from .mass import G_PER_T
 from .system import sunlit
 
@@ -114,6 +114,9 @@ def ship_line(world, s):
 
 
 def report(world, seat, note=None, refusals=None):
+    if seat == "H":
+        from . import hive_dialect
+        return hive_dialect.report(world, note, refusals)
     st = world.stock
     lines = []
     h = world.t / cfg.HOUR
@@ -136,6 +139,7 @@ def report(world, seat, note=None, refusals=None):
             temp, fs, fm = f.state()
             lines.append(f"&status:{f.id}|{f.stage}|{f.chunk_id}|T {temp:,.0f} K|"
                          f"slag {_t(f.slag)}|metal {_t(f.fe + f.ni)}|start[{f.start}]|{_last_cycle(f)}")
+    lines.extend(shadow_warnings(world, to_dusk))
     if world.yard:
         lines.append(f"&status:yard|{len(world.yard)} chunks waiting for a furnace|"
                      f"{_t(sum(c['slag'] + c['fe'] + c['ni'] for c in world.yard))} of rock|")
@@ -221,6 +225,28 @@ def report(world, seat, note=None, refusals=None):
     return "\n".join(lines)
 
 
+MELTING = (SPIN, HEAT, STRATIFY)
+FIRST_GUESS_H = 6.0  # a melt's length before any furnace has run one
+
+
+def shadow_warnings(world, to_dusk):
+    """Report-only (playtest round 2): flag a melt that will likely meet dusk.
+    Judged from the last finished cycle, so it is a warning, not a forecast."""
+    if not world.lit:
+        return []
+    out = []
+    for f in world.furnaces:
+        about_to = f.stage == IDLE and world.yard and f.start == "now"
+        if not (about_to or (f.stage in MELTING and f.start == "now")):
+            continue
+        took = f.last_cycle / cfg.HOUR if f.last_cycle else FIRST_GUESS_H
+        if to_dusk / cfg.HOUR < took:
+            out.append(f"&status:warn|{f.id}|dusk in {_h(to_dusk)}, and a cycle took {took:.1f} h"
+                       f"{'' if f.last_cycle else ' (a guess: none has run yet)'}|a melt caught by the "
+                       f"shadow can freeze; start[dawn] waits for sunrise|")
+    return out
+
+
 def _last_cycle(f):
     return f"last cycle {f.last_cycle / cfg.HOUR:.1f} h|" if f.last_cycle else ""
 
@@ -287,8 +313,11 @@ _HAUL = re.compile(r"^haul\s+(M-\d+)((?:\s+\w+\[[^\]]*\])*)\s*$", re.I)
 _OPT = re.compile(r"(\w+)\[([^\]]*)\]")
 
 
-def parse(world, text):
+def parse(world, text, seat="P"):
     """Return (orders, refusals). Orders is a JSON-able dict; refusals are CHOFF lines."""
+    if seat == "H":
+        from . import hive_dialect
+        return hive_dialect.parse(world, text)
     orders = {"tasks": {}, "builds": [], "furnace": None, "log": [], "note": None,
               "register": None, "feedback": None}
     if world.since("5.1"):
@@ -415,6 +444,10 @@ def _task(world, what, line, refusals):
 
 
 def apply(world, orders):
+    if "hive" in orders:
+        from . import hive_dialect
+        hive_dialect.apply(world, orders)
+        return
     for sid, task in sorted(orders["tasks"].items()):
         if sid in world.ships:
             world.set_task(sid, dict(task))

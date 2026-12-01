@@ -12,6 +12,7 @@ from . import KNOWN_RULES, RULES, cfg, flight, rules_key
 from .detmath import TAU, sqrt
 from .mass import G_PER_T, take, tonnes, total
 from .furnace import IDLE, Furnace
+from .hive import NEST, Hive
 from .rng import Rng
 from .system import Rail, sunlit
 
@@ -80,10 +81,15 @@ class Ship:
 
 
 class World:
-    def __init__(self, seed, mode="race", rules=RULES):
+    def __init__(self, seed, mode="race", rules=RULES, seats=("P",)):
         if rules not in KNOWN_RULES:
             raise ValueError(f"unknown rules {rules!r}; this engine knows {', '.join(KNOWN_RULES)}")
         self.rules = rules
+        seats = tuple(seats)
+        if "H" in seats and rules_key(rules) < (5, 2):
+            raise ValueError(f"the hive arrives in rules 5.2; this match is {rules}")
+        # H is the hive; any other seat speaks for the probe (a table may share it)
+        self.probe = any(s != "H" for s in seats)
         self.seed, self.mode = seed, mode
         self.t = 0.0
         self.events = []
@@ -103,9 +109,17 @@ class World:
                 grams = rng.randint(int(lo), int(hi)) * G_PER_T
                 self.rocks[rid] = Rock(rid, rail, grams, rng.uniform(*cfg.ROCK_METAL),
                                        rng.uniform(*cfg.ROCK_NI))
+        # 5.2: the hive's home, drawn after the rocks so their draws stand
+        self.hive = None
+        if "H" in seats:
+            nr = rng.uniform(*cfg.FIELD_R)
+            nph = self.station.phase0 + 3.141592653589793 + rng.uniform(-0.5, 0.5)
+            grams = cfg.HIVE["nest_t"] * G_PER_T
+            self.hive = Hive(Rock(NEST, Rail(nr, nph), grams, rng.uniform(*cfg.ROCK_METAL),
+                                  rng.uniform(*cfg.ROCK_NI)))
         self.ships = {}
         self.lost = []  # the giant keeps their nickel; the ledger still counts it
-        for i in range(self.k("START")["drones"]):
+        for i in range(self.k("START")["drones"] if self.probe else 0):
             s = Ship(f"D{i + 1}")
             s.prop = s.tank
             self.ships[s.id] = s
@@ -119,6 +133,8 @@ class World:
         self.builds = []  # queue of {"kind","stage","left"}
         self.chunks_cut = 0
         self.ledger = {"ice_skimmed": 0}
+        if self.hive:
+            self.ledger["ice_grazed"] = 0
         self.lit = sunlit(*self.station.pos(0.0))
         self.ni0 = self.nickel_total()
         self.mass0 = self.mass_total()
@@ -131,7 +147,11 @@ class World:
         self.events.append(ev)
 
     def body(self, bid):
-        return self.station if bid == HOME else self.rocks[bid].rail
+        if bid == HOME:
+            return self.station
+        if bid == NEST:
+            return self.hive.nest.rail
+        return self.rocks[bid].rail
 
     def _holdings(self):
         """Every pool of matter in the world, as (where, {component: grams})."""
@@ -154,6 +174,8 @@ class World:
         yield "built", self.stock_built
         for b in self.builds:
             yield "foundry", {"fe": b.get("fe", 0), "ni": b.get("ni", 0)}
+        if self.hive:
+            yield from self.hive.holdings()
 
     def nickel_total(self):
         return sum(p.get("ni", 0) + p.get("alloy_ni", 0) for _, p in self._holdings())
@@ -171,7 +193,7 @@ class World:
                     n += v
                 elif k not in ("left", "id", "rock"):
                     raise KeyError(f"unclassified key {k!r} in {where}")
-        return n - self.ledger["ice_skimmed"]
+        return n - self.ledger["ice_skimmed"] - self.ledger.get("ice_grazed", 0)
 
     # -- orders
     def set_task(self, sid, task):
@@ -221,6 +243,11 @@ class World:
     def step(self):
         dt = cfg.DT
         t = self.t
+        if self.hive:
+            self.hive.step(self, dt)
+        if not self.probe:
+            self.t = t + dt
+            return
         for sid in sorted(self.ships):
             self._ship(self.ships[sid], t, dt)
         lit = sunlit(*self.station.pos(t))
@@ -243,7 +270,7 @@ class World:
         self.stock["ice"] += ice
         self.ledger["ice_skimmed"] += ice
         self.t = t + dt
-        if self.mode == "race" and self.stock["ni"] >= self.k("TARGET_NI"):
+        if self.mode == "race" and not self.over and self.stock["ni"] >= self.k("TARGET_NI"):
             self.over = {"winner": "P", "by": "target", "t": self.t}
             self.emit("target_reached", ni_t=tonnes(self.stock["ni"]))
 
@@ -469,15 +496,18 @@ class World:
             "stock": self.stock, "built": self.stock_built, "yard": self.yard, "furnaces": [f.to_json() for f in self.furnaces],
             "refineries": self.refineries, "builds": self.builds, "ledger": self.ledger,
             "lit": self.lit, "n_events": len(self.events),
-        }
+        } | ({"probe": self.probe, "hive": self.hive.to_json()} if self.hive else {})
 
     def summary(self):
         import hashlib
         import json
         blob = json.dumps(self.to_json(), sort_keys=True, separators=(",", ":"))
-        return {"h": self.t / cfg.HOUR, "ni_t": tonnes(self.stock["ni"]),
-                "drones": len(self.ships), "over": self.over,
-                "hash": hashlib.sha256(blob.encode()).hexdigest()[:16]}
+        out = {"h": self.t / cfg.HOUR, "ni_t": tonnes(self.stock["ni"]),
+               "drones": len(self.ships), "over": self.over,
+               "hash": hashlib.sha256(blob.encode()).hexdigest()[:16]}
+        if self.hive:
+            out["hive_bank_t"] = tonnes(self.hive.bank)
+        return out
 
     @staticmethod
     def km(m):

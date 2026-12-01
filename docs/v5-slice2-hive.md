@@ -1,7 +1,7 @@
 # Same Nickel v5, slice 2: the hive in a real place
 
 {state:intensity|designing[0.8]|plain[0.7]|guessing_where_marked[0.6]|}
-[context:design|rules 5.2 proposed|written 2026-12-01 by the v5 thread|status: Ambi's calls answered 2026-12-01; building 2a]
+[context:design|rules 5.2|written 2026-12-01 by the v5 thread|status: Ambi's calls answered 2026-12-01; 2a built (see BUILT_2A), 2b next]
 
 Slice 1 put one animal, the probe, in a real field. Slice 2 adds the second animal, the hive of space ants who were there first, plus the fog that makes two animals a game. The spine from the brief still holds: two different animals, chess by mail, CHOFF behind a door, the tape has the final word, same nickel.
 
@@ -99,6 +99,19 @@ Answered 2026-12-01, verbatim:
 → **Ledger**: sites, cohorts, larders, pellet piles and the bank are holders, so the property suite checks every gram with no new test code.
 {branch_end:SPEC_2A}
 
+{branch:BUILT_2A|what 2a became, and where it moved off the pin (2026-12-01)}
+{state:intensity|reporting[0.8]|surprised_by_orbital_mechanics[0.5]|}
+→ **The crawl.** Cohorts could not fly `flight.step`: 0 of 216 fuzzed trips arrived. At 0.01 g a straight chase cannot hold against the giant, and a phase gap of half an orbit is hundreds of megametres of arc. So cohorts got `flight.crawl_step`. A crawler phases like a satellite: it picks a goal radius inside its target's rail to gain on it, or outside to fall back. It reaches that radius by Hohmann transfers that fire only at an apsis, hop at most 5 Mm, and stray at most 5 Mm. As the gap closes, the goal slides back to the rail. Inside 500 km it hands over to the straight chase, capped at 40 m/s. A transfer burn is about 100 m/s against an orbit of about 10 h, so a burn of minutes is close to the impulsive ideal. Two continuous laws failed first: velocity tracking spent its pellets on radial speed, and a cut-down Q-law let its two goals fight.
+→ **Reach is physics.** A field crossing costs about 2.7 km/s. A full pellet load (1.5× dry at ve 3 km/s) buys 2.75. So far rocks are out of reach from NEST, and the hive forages its own neighbourhood. That is C1 doing its job. A launch is checked first with `flight.crawl_dv`: the climb between the rails, plus a phasing offset that closes the gap within 96 h, plus a 300 m/s reserve, all × 1.3 ⚑. A crawl the pellets cannot make waits and says so once (`out_of_reach`). Fuzz over 9 seeds, 3 NEST placements, 2 start times and 24 rocks both ways: **2,087 of 2,087 feasible trips arrived**, and 633 were judged out of reach at launch. Trips take 75 h on average and 196 h at most. Ants are slow, and a rock round the giant is a week away.
+→ **New deterministic math:** `detmath.atan2` (octant fold, three half-angle steps, a short series) and `detmath.log` (exact frexp, then atanh). Both are within a few ulp of libm.
+→ **Numbers moved** ⚑: eating is 0.1 t/h per t of workers (the pin said 0.05), capped at 10 t/h per site. Brood is 2 t/h (the pin said 1). The race target is **100 t** (the pin said 300). With these, the rule seat wins at rouse 15, 17 and 20 on seeds 31, 7 and 404, and banks 71 t by rouse 20 on 2026. As always, that shows termination, not balance.
+→ **The larder walks home.** Once a foraging site's larder holds 50 t, carriers (workers bearing their own mass of it) crawl it to NEST. The hourly allocation then sends them back. The traffic is the economy, and in 2b it will be the signature.
+→ **Pellets carry nickel** (35% of what workers eat). So pellets thrown in flight are booked as a `thrown` pool with its composition, not as a bare exhaust count. Otherwise the nickel check would have caught it, and it did.
+→ **Iron piles up.** NEST's larder ends a race holding about 1 kt of Fe. Bodies are nickel-limited (they need 10% Ni, and ore runs about 6%). That is the glut from Ambi's v5 call, showing up on its own.
+→ Seats: `H` is the hive, and any other seat speaks for the probe, so shared tables still work. `raid` is refused with no probe, and with a probe it waits for contact.
+→ Tape `10` is the hive rule seat on seed 31. It wins at rouse 15 and verifies. Stream frames do not carry the hive yet; that is 2b's EVIDENCE branch.
+{branch_end:BUILT_2A}
+
 ## Build order
 
 1. **2a: the hive alone.** Hive economy, bores, cohorts and the weighted dialect, with a rule seat for the hive. It must terminate, and conservation holds under the property suite.
@@ -112,4 +125,4 @@ Each step is its own PR with the cross-tier review. Rule-seat results only show 
 
 The spitter's ve and thrust; the ant body recipe; bore effort; cohort threshold; detection thresholds for telescope and drone; plume lethal range; how fast soldiers chew a hull. All of these get tuned by playing, not by argument. The first three hang on C1 and C2.
 
-↠ {state:intensity|waiting_on_calls[0.7]|ready_to_build_2a[0.6]|}
+↠ {state:intensity|2a_built[0.8]|fog_next[0.7]|}

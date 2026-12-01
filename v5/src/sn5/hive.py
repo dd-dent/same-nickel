@@ -1,0 +1,405 @@
+"""The hive (rules 5.2): space ants who were in the field first.
+
+{state:intensity|building[0.8]|plain[0.7]|} The hive is populations in
+grams, not ants with names: workers and soldiers at NEST and at each rock
+they have bored, larders of what they ate, piles of the pellets they throw.
+A mind steers it with weights only. Each hour the engine splits every caste
+across the weighted targets by largest remainder, and when a site holds
+50 t more than its share, a cohort crawls across the field to where it is
+wanted, spitting pellets at 0.01 g (`flight.crawl_step`).
+
+Every gram is booked, as for the probe: a body is iron, nickel and ice;
+eating moves a rock's grams into a larder and a pellet pile; grazing lifts
+ring ice into the larder (and the ledger counts it, as it counts the
+skimmer's); brood turns larder into bodies; `bank` moves larder nickel into
+NEST's bank. Pellets thrown in flight go to the cohort's exhaust.
+
+Economy ticks once an hour of sim time; cohorts fly every step.
+"""
+
+from . import cfg, flight
+from .detmath import atan2, log, sqrt
+from .mass import take, tonnes, total
+
+NEST = "NEST"
+CASTES = ("worker", "soldier")
+BODY = ("fe", "ni", "ice")
+ORE = ("slag", "fe", "ni")
+G = 9.80665
+
+
+def empty(keys):
+    return {k: 0 for k in keys}
+
+
+def body_of(grams):
+    """A body of `grams`, split by the recipe in whole grams (ice takes the rest)."""
+    fe = grams * cfg.HIVE["body_fe"] // 1000
+    ni = grams * cfg.HIVE["body_ni"] // 1000
+    return {"fe": fe, "ni": ni, "ice": grams - fe - ni}
+
+
+def shares(grams, weights):
+    """Split integer grams by integer weights (thousandths) by largest
+    remainder; ties go to the earlier sorted key. Conserving and fixed."""
+    keys = sorted(weights)
+    tot = sum(weights[k] for k in keys)
+    if tot <= 0 or grams <= 0:
+        return {k: 0 for k in keys}
+    out = {k: grams * weights[k] // tot for k in keys}
+    left = grams - sum(out.values())
+    order = sorted(keys, key=lambda k: (-((grams * weights[k]) % tot), k))
+    for k in order[:left]:
+        out[k] += 1
+    return out
+
+
+class Site:
+    """Where ants are: NEST, or a rock they have reached."""
+
+    def __init__(self, sid, bored=False):
+        self.id = sid
+        self.castes = {c: empty(BODY) for c in CASTES}
+        self.larder = empty(BODY)
+        self.pellets = empty(ORE)
+        self.bore = cfg.HIVE["bore_g_h"] if bored else 0  # worker-gram-hours spent boring
+
+    @property
+    def bored(self):
+        return self.bore >= cfg.HIVE["bore_g_h"]
+
+    def grams(self, caste):
+        return total(self.castes[caste], BODY)
+
+    def to_json(self):
+        return {"id": self.id, "castes": self.castes, "larder": self.larder,
+                "pellets": self.pellets, "bore": self.bore}
+
+
+class Cohort:
+    """A crawling body of ants with its own pellets: flies `crawl_step`."""
+
+    kind = "cohort"
+
+    def __init__(self, cid, frm, dest, castes, cargo, pellets, why):
+        self.id, self.frm, self.dest, self.why = cid, frm, dest, why
+        self.castes, self.cargo, self.pellets = castes, cargo, pellets
+        self.prop = total(pellets, ORE)
+        self.exhaust = 0  # flight's gram count; the books use `thrown`, which knows its nickel
+        self.thrown = empty(ORE)
+        m = (self.dry + self.cargo_mass + self.prop) / 1000.0
+        self.thrust = cfg.HIVE["thrust_g"] * G * m  # fixed at launch: the spitters it carries
+        self.a_cap = cfg.HIVE["a_cap_g"] * G
+        self.ve = cfg.HIVE["ve"]
+        self.x = self.y = self.vx = self.vy = 0.0
+        self.phase = None
+        self.cruise = cfg.CRAWL_CHASE
+        self.route = 0.0
+        self.crawl_burn = False
+        self.crawl_band = None
+        self.leg_start = 0.0
+        self.thrust_a = (0.0, 0.0)
+
+    @property
+    def dry(self):
+        return sum(total(p, BODY) for p in self.castes.values())
+
+    @property
+    def cargo_mass(self):
+        return total(self.cargo, BODY)
+
+    def to_json(self):
+        return {k: getattr(self, k) for k in (
+            "id", "frm", "dest", "why", "castes", "cargo", "pellets", "prop", "thrown",
+            "x", "y", "vx", "vy", "phase", "route", "crawl_burn", "crawl_band", "leg_start")}
+
+
+class Hive:
+    def __init__(self, nest_rock):
+        h = cfg.HIVE
+        self.nest = nest_rock  # a Rock with id NEST; ants eat it from the start
+        self.sites = {NEST: Site(NEST, bored=True)}
+        home = self.sites[NEST]
+        for c in CASTES:
+            home.castes[c] = body_of(h["start"][c])
+        home.larder = dict(h["start"]["larder"])
+        home.pellets = body_pellets(h["start"]["pellets"])
+        self.bank = 0
+        self.thrown = empty(ORE)  # pellets thrown by cohorts that have since landed
+        self.cohorts = []
+        self.lost = []
+        self.next_cohort = 1
+        self.weights = {
+            "forage": {NEST: 1000},
+            "guard": {NEST: 1000},
+            "brood": dict(h["brood0"]),
+        }
+        self.stuck = []  # (from, to) pairs already reported as out of reach; a view, kept for quiet
+        self.clock = 0  # steps since the last hourly tick
+
+    # -- bookkeeping
+    def holdings(self):
+        for sid in sorted(self.sites):
+            s = self.sites[sid]
+            for c in CASTES:
+                yield f"{sid}:{c}", s.castes[c]
+            yield f"{sid}:larder", s.larder
+            yield f"{sid}:pellets", s.pellets
+        yield NEST, self.nest.pool
+        yield "bank", {"ni": self.bank}
+        yield "thrown", self.thrown
+        for k in self.cohorts + self.lost:
+            for c in CASTES:
+                yield k.id, k.castes[c]
+            yield k.id, k.cargo
+            yield k.id, k.pellets
+            yield k.id, k.thrown
+
+    def to_json(self):
+        return {"nest": self.nest.to_json(), "sites": [self.sites[s].to_json() for s in sorted(self.sites)],
+                "bank": self.bank, "thrown": self.thrown, "cohorts": [k.to_json() for k in self.cohorts],
+                "lost": [k.to_json() for k in self.lost], "next_cohort": self.next_cohort,
+                "weights": self.weights, "clock": self.clock}
+
+    def caste_total(self, caste):
+        n = sum(s.grams(caste) for s in self.sites.values())
+        return n + sum(total(k.castes[caste], BODY) for k in self.cohorts)
+
+    def inbound(self, caste, dest):
+        return sum(total(k.castes[caste], BODY) for k in self.cohorts if k.dest == dest)
+
+    # -- orders
+    def set_weights(self, kind, weights):
+        self.weights[kind] = dict(weights)
+
+    # -- the clock
+    def step(self, world, dt):
+        t = world.t
+        for k in list(self.cohorts):
+            self._fly(world, k, t, dt)
+        self.clock += 1
+        if self.clock >= cfg.STEPS_PER_H:
+            self.clock = 0
+            self._hour(world)
+
+    def _fly(self, world, k, t, dt):
+        rail = world.body(k.dest)
+        burning = k.crawl_burn
+        arrived, phase, d, v = flight.crawl_step(k, rail, t, dt)
+        thrown = total(k.pellets, ORE) - k.prop
+        if thrown > 0:  # gone out the back, nickel and all, and still on the books
+            for key, g in take(k.pellets, thrown, ORE).items():
+                k.thrown[key] += g
+        if k.crawl_burn and not burning:
+            world.emit("spit", cohort=k.id, to=k.dest, d_km=d / 1000.0)
+        if k.x * k.x + k.y * k.y < cfg.R_GIANT * cfg.R_GIANT:
+            self.cohorts.remove(k)
+            self.lost.append(k)
+            world.emit("lost", cohort=k.id, cause="fell into the giant",
+                       moves=[[k.id, "giant", k.dry + k.cargo_mass + k.prop]])
+            return
+        if not arrived:
+            return
+        self.cohorts.remove(k)
+        site = self.sites.get(k.dest)
+        if site is None:
+            site = self.sites[k.dest] = Site(k.dest)
+        for c in CASTES:
+            for key in BODY:
+                site.castes[c][key] += k.castes[c][key]
+        for key in BODY:
+            site.larder[key] += k.cargo[key]
+        for key in ORE:
+            site.pellets[key] += k.pellets[key]
+        for key in ORE:
+            self.thrown[key] += k.thrown[key]
+        world.emit("cohort_arrive", cohort=k.id, at=k.dest, hours=(t - k.leg_start) / cfg.HOUR,
+                   workers_t=tonnes(total(k.castes["worker"], BODY)),
+                   soldiers_t=tonnes(total(k.castes["soldier"], BODY)),
+                   cargo_t=tonnes(k.cargo_mass), pellets_left_t=tonnes(k.prop),
+                   moves=[[k.id, k.dest, k.dry + k.cargo_mass + k.prop]])
+
+    def _hour(self, world):
+        h = cfg.HIVE
+        for sid in sorted(self.sites):
+            s = self.sites[sid]
+            w = s.grams("worker")
+            if w <= 0:
+                continue
+            rock = self.nest if sid == NEST else world.rocks[sid]
+            if not s.bored:
+                s.bore += w
+                if s.bored:
+                    world.emit("bored", site=sid)
+                continue
+            # eat: workers chew the rock's pool, capped by the faces a bore offers
+            ore = w * h["eat_permille"] // 1000
+            if ore > h["site_eat_max"]:
+                ore = h["site_eat_max"]
+            if ore > rock.mass:
+                ore = rock.mass
+            if ore > 0:
+                bite = take(rock.pool, ore, ORE)
+                keep = bite["ni"] * h["ni_keep_pct"] // 100
+                s.larder["ni"] += keep
+                s.larder["fe"] += bite["fe"]
+                s.pellets["ni"] += bite["ni"] - keep
+                s.pellets["slag"] += bite["slag"]
+                if rock.mass <= 0:
+                    world.emit("rock_spent", rock=sid, by="hive")
+            # graze: ring ice, booked like the skimmer's
+            ice = w * h["graze_permille"] // 1000
+            s.larder["ice"] += ice
+            world.ledger["ice_grazed"] += ice
+        self._brood(world)
+        self._haul_home(world)
+        for caste, kind in (("worker", "forage"), ("soldier", "guard")):
+            self._allocate(world, caste, kind)
+        if world.mode == "race" and self.bank >= h["target_bank"] and not world.over:
+            world.over = {"winner": "H", "by": "target", "t": world.t + cfg.DT}
+            world.emit("hive_target", bank_t=tonnes(self.bank))
+
+    def _brood(self, world):
+        h = cfg.HIVE
+        home = self.sites[NEST]
+        split = shares(h["brood_g_h"], self.weights["brood"])
+        for caste in CASTES:
+            want = split.get(caste, 0)
+            lar = home.larder
+            can = min(want, lar["fe"] * 1000 // h["body_fe"], lar["ni"] * 1000 // h["body_ni"],
+                      lar["ice"] * 1000 // (1000 - h["body_fe"] - h["body_ni"]))
+            if can <= 0:
+                continue
+            b = body_of(can)
+            if b["fe"] > lar["fe"] or b["ni"] > lar["ni"] or b["ice"] > lar["ice"]:
+                continue
+            for key in BODY:
+                lar[key] -= b[key]
+                home.castes[caste][key] += b[key]
+        bank = split.get("bank", 0)
+        if bank > home.larder["ni"]:
+            bank = home.larder["ni"]
+        if bank > 0:
+            home.larder["ni"] -= bank
+            self.bank += bank
+
+    def _haul_home(self, world):
+        """A foraging site's larder walks home once there is a cohort's worth:
+        workers carry their own mass of it, and the allocation sends them back."""
+        h = cfg.HIVE
+        for sid in sorted(self.sites):
+            if sid == NEST:
+                continue
+            s = self.sites[sid]
+            load = total(s.larder, BODY)
+            if load < h["cohort_g"]:
+                continue
+            carriers = s.grams("worker")
+            if carriers <= 0:
+                continue
+            cargo_g = load if load < carriers else carriers
+            bearers = cargo_g
+            castes = {c: empty(BODY) for c in CASTES}
+            castes["worker"] = take(s.castes["worker"], bearers, BODY)
+            cargo = take(s.larder, cargo_g, BODY)
+            if not self._launch(world, s, NEST, castes, cargo, "carry"):
+                for key in BODY:
+                    s.castes["worker"][key] += castes["worker"][key]
+                    s.larder[key] += cargo[key]
+
+    def _allocate(self, world, caste, kind):
+        h = cfg.HIVE
+        weights = self.weights[kind]
+        live = {t: w for t, w in weights.items() if t == NEST or t in world.rocks}
+        want = shares(self.caste_total(caste), live)
+        have = {sid: self.sites[sid].grams(caste) if sid in self.sites else 0 for sid in set(want) | set(self.sites)}
+        deficit = {}
+        for tgt in sorted(want):
+            d = want[tgt] - have.get(tgt, 0) - self.inbound(caste, tgt)
+            if d > 0:
+                deficit[tgt] = d
+        surplus = {}
+        for sid in sorted(self.sites):
+            d = have[sid] - want.get(sid, 0)
+            if d > 0:
+                surplus[sid] = d
+        for tgt in sorted(deficit):
+            for sid in sorted(surplus, key=lambda k: (-surplus[k], k)):
+                if sid == tgt or deficit[tgt] <= 0:
+                    continue
+                g = min(surplus[sid], deficit[tgt])
+                site = self.sites[sid]
+                whole = site.grams(caste)
+                if g < h["cohort_g"] and g < whole:
+                    continue  # no 10 kg cohorts; a site moves out whole, though
+                castes = {c: empty(BODY) for c in CASTES}
+                castes[caste] = take(site.castes[caste], g, BODY)
+                if self._launch(world, site, tgt, castes, empty(BODY), kind):
+                    surplus[sid] -= g
+                    deficit[tgt] -= g
+                else:
+                    for key in BODY:
+                        site.castes[caste][key] += castes[caste][key]
+
+    def _launch(self, world, site, dest, castes, cargo, why):
+        """Load pellets (up to PELLET_RATIO of dry, less if the pile is short)
+        and go, if the pellets can make the trip. Else put it all back."""
+        h = cfg.HIVE
+        dry = sum(total(p, BODY) for p in castes.values()) + total(cargo, BODY)
+        if dry <= 0:
+            return False
+        pile = total(site.pellets, ORE)
+        want = dry * h["pellet_pct"] // 100
+        pel = take(site.pellets, want if want < pile else pile, ORE)
+        src, dst = world.body(site.id), world.body(dest)
+        t = world.t
+        x, y, vx, vy = src.state(t)
+        tx, ty = dst.pos(t)
+        gap = atan2(x * ty - y * tx, x * tx + y * ty)
+        need = flight.crawl_dv(sqrt(x * x + y * y), dst.radius, gap)
+        mass = total(pel, ORE)
+        have = h["ve"] * log((dry + mass) / dry) if mass > 0 else 0.0
+        if have < need:
+            for key in ORE:
+                site.pellets[key] += pel[key]
+            pair = [site.id, dest]
+            if pair not in self.stuck:
+                self.stuck.append(pair)
+                world.emit("out_of_reach", frm=site.id, to=dest, why=why,
+                           need_kms=need / 1000.0, have_kms=have / 1000.0)
+            return False
+        if [site.id, dest] in self.stuck:
+            self.stuck.remove([site.id, dest])
+        k = Cohort(f"K{self.next_cohort}", site.id, dest, castes, cargo, pel, why)
+        self.next_cohort += 1
+        k.x, k.y, k.vx, k.vy = x, y, vx, vy
+        k.leg_start = t
+        self.cohorts.append(k)
+        world.emit("cohort_launch", cohort=k.id, frm=site.id, to=dest, why=why,
+                   workers_t=tonnes(total(castes["worker"], BODY)),
+                   soldiers_t=tonnes(total(castes["soldier"], BODY)),
+                   cargo_t=tonnes(total(cargo, BODY)), pellets_t=tonnes(mass),
+                   moves=[[site.id, k.id, dry + mass]])
+        return True
+
+
+def body_pellets(grams):
+    """A starting pellet pile: slag and iron, half and half."""
+    fe = grams // 2
+    return {"slag": grams - fe, "fe": fe, "ni": 0}
+
+
+def gap_to(world, frm, to):
+    """Phase gap (rad, + ahead) from body `frm` to body `to`, now."""
+    x, y = world.body(frm).pos(world.t)
+    tx, ty = world.body(to).pos(world.t)
+    return atan2(x * ty - y * tx, x * tx + y * ty)
+
+
+def reach_kms(world, frm, to):
+    """Delta-v a crawler needs from `frm` to `to` now, and what a full pellet
+    load (PELLET_RATIO of dry) buys, both km/s. A view for reports and seats."""
+    need = flight.crawl_dv(world.body(frm).radius, world.body(to).radius, gap_to(world, frm, to))
+    full = cfg.HIVE["ve"] * log(1.0 + cfg.HIVE["pellet_pct"] / 100.0)
+    return need / 1000.0, full / 1000.0
+
