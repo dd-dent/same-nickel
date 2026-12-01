@@ -53,6 +53,9 @@ def works_layout():
     }
 
 
+FOCAL_M = 3_000.0
+
+
 def system_header(world):
     return {
         "type": "system", "rules": RULES, "seed": world.seed, "mode": world.mode,
@@ -62,14 +65,19 @@ def system_header(world):
         "station": {"id": "RING", "rail": world.station.to_json()},
         "rocks": [r.to_json() for r in world.rocks.values()],
         "furnace": {"mirror_r": cfg.MIRROR_R, "disc_thick": cfg.DISC_THICK,
-                    "T_slag": cfg.T_SLAG, "T_metal": cfg.T_METAL, "T_harvest": cfg.HARVEST_T},
+                    "T_slag": cfg.T_SLAG, "T_metal": cfg.T_METAL, "T_harvest": cfg.HARVEST_T,
+                    # GUESS, presentational only: the engine has no optics beyond
+                    # mirror area x efficiency. A dish focused 3 km down-sun of the disc.
+                    "focal_m": FOCAL_M},
         "works": works_layout(),
         "rouse_h": cfg.ROUSE_H, "dt": cfg.DT,
     }
 
 
-def frame(world):
+def frame(world, since=None):
+    """`since` maps furnace id -> t its current stage began (view-side bookkeeping)."""
     from .system import sunlit
+    since = since or {}
     ships = []
     for s in world.ships.values():
         x, y = world.ship_pos(s)
@@ -85,7 +93,8 @@ def frame(world):
         furn.append({"id": f.id, "stage": f.stage, "chunk": f.chunk_id, "T": temp, "focus": f.focus,
                      "slag_g": f.slag, "metal_g": f.fe + f.ni, "molten": [fs, fm],
                      "disc_r": f.disc_radius() if f.stage != "idle" else 0.0,
-                     "timer_s": f.timer, "elapsed_s": f.elapsed, "start": f.start})
+                     "timer_s": f.timer, "elapsed_s": f.elapsed, "start": f.start,
+                     "stage_since_s": since.get(f.id, (None, None))[1]})
     loops = [{"id": f"R{i + 1}", "busy": bool(r), "left_s": r["left"] if r else 0.0,
               "alloy_g": (r["fe"] + r["ni"]) if r else 0} for i, r in enumerate(world.refineries)]
     return {"type": "frame", "t": world.t, "lit": world.lit, "ships": ships,
@@ -126,6 +135,12 @@ def plan(world, ship, t0):
 def stream(tape, every_s=600.0, ledger_s=3600.0):
     out = []
     st = {"next": 0.0, "ledger": 0.0, "ev": 0, "replan": False}
+    since = {}  # furnace id -> (stage, t it began); observed every step, so exact to dt
+
+    def note_stages(w):
+        for f in w.furnaces:
+            if since.get(f.id, (None,))[0] != f.stage:
+                since[f.id] = (f.stage, w.t)
 
     def flush_events(w):
         planned = set()
@@ -140,6 +155,7 @@ def stream(tape, every_s=600.0, ledger_s=3600.0):
         return planned
 
     def observe(w):
+        note_stages(w)
         planned = flush_events(w)
         if st["replan"]:
             st["replan"] = False
@@ -147,7 +163,7 @@ def stream(tape, every_s=600.0, ledger_s=3600.0):
                 if s.at is None and s.id not in planned:
                     out.append(plan(w, s, w.t))
         if w.t >= st["next"]:
-            out.append(frame(w))
+            out.append(frame(w, since))
             st["next"] = w.t + every_s
         if w.t >= st["ledger"]:
             out.append({"type": "ledger", "t": w.t, "holders": w.holders(),
@@ -175,6 +191,9 @@ def stream(tape, every_s=600.0, ledger_s=3600.0):
     flush_events(m.world)
     if m.summaries:
         out.append({"type": "rouse", "t": m.world.t, "rouse": m.rouse, **m.summaries[-1]})
+    note_stages(m.world)
+    if not out or out[-1].get("type") != "frame" or out[-1]["t"] != m.world.t:
+        out.append(frame(m.world, since))  # closing frame: the win state, not up to every_s stale
     out.insert(0, system_header(World(tape["seed"], tape["mode"])))
     out.append({"type": "end", "verified": not problems, "problems": problems, **m.status()})
     return out

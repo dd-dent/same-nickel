@@ -77,3 +77,18 @@ def test_stream_is_self_contained_for_a_viewer(tmp_path):
     for led in (x for x in lines if x["type"] == "ledger"):
         total = sum(sum(h.values()) for h in led["holders"].values())
         assert total - led["ice_skimmed_g"] == led["mass_g"]
+
+
+def test_stream_closes_on_the_final_state():
+    import json
+    from pathlib import Path
+    from sn5.stream import stream
+    tape = json.loads((Path(__file__).parent.parent / "tapes" / "02-seed2026-race-claude.json").read_text())
+    lines = stream(tape)
+    assert lines[0]["furnace"]["focal_m"] > 0
+    assert lines[-1]["type"] == "end" and lines[-1]["verified"]
+    last = lines[-2]
+    assert last["type"] == "frame"
+    assert last["stock_g"]["ni"] >= 300_000_000  # the win shows at the win, not 600 s earlier
+    for f in last["furnaces"]:
+        assert f["stage_since_s"] is not None and f["stage_since_s"] <= last["t"]
