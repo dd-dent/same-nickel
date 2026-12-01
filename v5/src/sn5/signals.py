@@ -33,6 +33,8 @@ def plume_w(thrust_n, ve):
 def waste_heat_w(thrust_n, ve, efficiency):
     """Heat a non-torch drive must shed while it burns (a mass driver's coils,
     an ant's spitter): jet power x (1/eta - 1). No free lunches."""
+    if not 0.0 < efficiency <= 1.0:
+        raise ValueError("efficiency must be in (0, 1]")
     return 0.5 * thrust_n * ve * (1.0 / efficiency - 1.0)
 
 

@@ -53,4 +53,16 @@ def test_a_burning_spitter_cohort_is_not_magic():
     assert 1.5e6 < heat < 1.7e6
     assert signals.detects("telescope", heat, CHORD)  # anywhere in sight of RING
     assert signals.detects("drone", heat, 30e6) and not signals.detects("drone", heat, 40e6)
-    assert heat < 1e-3 * signals.plume_w(cfg.DRONE["thrust"], cfg.DRONE["ve"])
+    assert 3.5e8 < signals.max_range("telescope", heat) < 3.7e8
+    assert 1.1e7 < signals.max_range("ant", heat) < 1.2e7
+    # the torch's light alone (the doc's convention) is three orders louder
+    assert heat * 1000 < signals.plume_w(cfg.DRONE["thrust"], cfg.DRONE["ve"])
+    import pytest
+    for eta in (0.0, -1.0, 1.5):
+        with pytest.raises(ValueError):
+            signals.waste_heat_w(1.0, 1.0, eta)
+
+
+def test_a_coasting_hull_is_seen_by_the_station_telescope_to_about_15_mm():
+    hull = signals.thermal_w(area_m2=200.0, temp_k=150.0)
+    assert 1.4e7 < signals.max_range("telescope", hull) < 1.6e7
