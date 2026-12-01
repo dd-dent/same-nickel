@@ -6,6 +6,10 @@ The spectator page for v5. It is the works console of the ring station: an orbit
 
 Published as a private artifact: https://claude.ai/artifact/3PR5FsF3oNJfamxuzWF9rU. Only the console thread republishes it, from `main` after a merge; other work lands here by PR.
 
+## Install it as an app
+
+The artifact declares the `desktop` capability, so the Claude desktop app offers "Install as app" (its menu, or the console's own Install button, which shows only where the app offers it). Installed, it opens in its own 1440×900 window with its own icon, and on macOS the header doubles as the title bar. It asks for no desktop permissions.
+
 ## Run it
 
 ```
