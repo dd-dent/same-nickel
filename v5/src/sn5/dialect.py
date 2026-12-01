@@ -126,7 +126,7 @@ def report(world, seat, note=None, refusals=None):
     rail = world.station
     lines.append(f"[context:RING|orbit r {_km(rail.radius)}|period {_h(rail.period)}|{sun}]")
     if world.mode == "race":
-        lines.append(f"&status:goal|bank {_t(cfg.TARGET_NI)} refined Ni|banked {_t(st['ni'])}|builds spend from it|")
+        lines.append(f"&status:goal|bank {_t(world.k('TARGET_NI'))} refined Ni|banked {_t(st['ni'])}|builds spend from it|")
     lines.append(f"&status:stock|Ni {_t(st['ni'])}|Fe {_t(st['fe'])}|alloy {_t(st['alloy_fe'] + st['alloy_ni'])}"
                  f"|slag heap {_t(st['slag'])}|ice {_t(st['ice'])}|")
     for f in world.furnaces:
@@ -142,11 +142,11 @@ def report(world, seat, note=None, refusals=None):
     for i, r in enumerate(world.refineries):
         if r:
             lines.append(f"&status:R{i + 1}|mond loop|batch {_t(r['fe'] + r['ni'])} alloy|{_h(r['left'])} left|"
-                         f"{cfg.REFINE_T_PER_H:g} t/h|")
+                         f"{world.k('REFINE_T_PER_H'):g} t/h|")
         else:
             lines.append(f"&status:R{i + 1}|mond loop|idle|")
     for i, b in enumerate(world.builds):
-        spec = cfg.BUILDS[b["kind"]]
+        spec = world.k("BUILDS")[b["kind"]]
         if b["stage"] == "wait" and i > 0:
             lines.append(f"&status:build|{b['kind']}|queued, {i} ahead|will cost Ni {_t(spec['ni'])} "
                          f"Fe {_t(spec['fe'])}|")
@@ -248,21 +248,27 @@ def reply_shape(world):
     out.append(f"furnace → start[{world.furnaces[0].start}]")
     queue = ", ".join(b["kind"] for b in world.builds) or "empty"
     out.append(f"build → <drone|furnace|refinery>, ...   (adds to the queue, now {queue}; omit to add nothing)")
+    if world.since("5.1"):
+        out.append("cancel → <drone|furnace|refinery|all>   (omit to cancel nothing)")
     out.append("log → <CHOFF for the spectator>")
     out.append("note → <CHOFF for your next waking self>")
     out.append("{branch:F} <optional playtester feedback, plain words ok> {branch_end:F}")
-    out.append("legend: haul ROCK [chunk[t]] [cruise[km/s]] | home | hold, e.g. D1 → haul M-03 chunk[600]. "
-               "chunk default 400 t; no cruise = flip-and-burn at full drive. "
+    top = cfg.CHUNK_MAX[world.rules] / G_PER_T
+    eg = 300 if world.since("5.1") else 600
+    out.append(f"legend: haul ROCK [chunk[t]] [cruise[km/s]] | home | hold, e.g. D1 → haul M-03 chunk[{eg}]. "
+               f"chunk default 400 t, at most {top:g} t; no cruise = flip-and-burn at full drive. "
                "A standing haul on a spent rock idles at RING until you re-task it. "
                "hold stays where the drone is; a cut in progress pauses.")
     out.append("legend: laden drive " + ", ".join(
-        f"{c:g} t chunk ≈ {_laden_g(c):.2f} g" for c in (400, 600, 800, 1200))
+        f"{c:g} t chunk ≈ {_laden_g(c):.2f} g" for c in (200, 300, 400, 600, 800, 1200) if c <= top)
         + f"; the giant pulls {_pull_g(cfg.STATION_R):.2f} g at RING and {_pull_g(cfg.SAFE_R):.2f} g "
         f"at {cfg.SAFE_R / 1e6:,.0f},000 km, where routes round it pass.")
+    cancel = ("cancel → a kind, or all, drops the newest build still waiting for metal" if world.since("5.1")
+              else "a queued build cannot be cancelled")
     out.append("legend: builds run one at a time in queue order and are paid from banked Ni and Fe when "
-               "they start; a queued build cannot be cancelled. "
+               f"they start; {cancel}. "
                + "; ".join(f"{k} Ni {v['ni'] / G_PER_T:g} t Fe {v['fe'] / G_PER_T:g} t, "
-                           f"{v['cast_h'] + v['assemble_h']:g} h" for k, v in cfg.BUILDS.items()) + ".")
+                           f"{v['cast_h'] + v['assemble_h']:g} h" for k, v in world.k('BUILDS').items()) + ".")
     out.append("legend: rocks ride their own orbits, so distances change by the hour. "
                "Drones refuel ice at RING; a dry tank in flight is a drift. "
                f"A skimmer adds ice at RING, up to {cfg.ICE_CAP / G_PER_T:g} t.")
@@ -270,7 +276,7 @@ def reply_shape(world):
                "scoops slag and cuts the rim. A melt caught by dusk can freeze and must be "
                "cooked again; start[dawn] waits for sunrise before heating. The rim (nickel_harvested) is "
                "still Ni-Fe alloy; "
-               f"each Mond loop refines {cfg.REFINE_T_PER_H:g} t/h of it into banked Ni and Fe.")
+               f"each Mond loop refines {world.k('REFINE_T_PER_H'):g} t/h of it into banked Ni and Fe.")
     return out
 
 
@@ -285,6 +291,8 @@ def parse(world, text):
     """Return (orders, refusals). Orders is a JSON-able dict; refusals are CHOFF lines."""
     orders = {"tasks": {}, "builds": [], "furnace": None, "log": [], "note": None,
               "register": None, "feedback": None}
+    if world.since("5.1"):
+        orders["cancel"] = []
     refusals = []
     lines = text.replace("\r", "").split("\n")
     in_fb, fb = False, []
@@ -328,6 +336,17 @@ def parse(world, text):
                     orders["builds"].append(item)
                 elif not item.startswith("<"):
                     refusals.append(f"&refused|build {item}|fix: one of {', '.join(cfg.BUILDS)}|")
+        elif key == "cancel":
+            if not world.since("5.1"):
+                refusals.append(f"&refused|{line}|fix: cancel arrives in rules 5.1; this match is "
+                                f"{world.rules}|")
+                continue
+            for item in [x.strip().lower() for x in what.split(",") if x.strip()]:
+                if item in cfg.BUILDS or item == "all":
+                    orders["cancel"].append(item)
+                elif not item.startswith("<"):
+                    refusals.append(f"&refused|cancel {item}|fix: cancel → drone, furnace, "
+                                    f"refinery or all (only builds still waiting for metal)|")
         elif key == "furnace":
             fm = _OPT.fullmatch(what.replace(" ", ""))
             if fm and fm.group(1) == "start" and fm.group(2) in ("now", "dawn"):
@@ -373,8 +392,14 @@ def _task(world, what, line, refusals):
             refusals.append(f"&refused|{line}|fix: {k}[number]|")
             return None
         if k == "chunk":
-            if not 10.0 <= x <= 2000.0:
-                refusals.append(f"&refused|{line}|fix: chunk between 10 and 2000 t|")
+            top = cfg.CHUNK_MAX[world.rules] / G_PER_T
+            if not 10.0 <= x <= top:
+                why = ""
+                if world.since("5.1") and x > top:
+                    why = (f"; above {top:g} t a laden drive ({_laden_g(x):.2f} g at {x:g} t) "
+                           f"can't hold itself off the giant ({_pull_g(cfg.SAFE_R):.2f} g "
+                           f"where routes pass it)")
+                refusals.append(f"&refused|{line}|fix: chunk between 10 and {top:g} t{why}|")
                 return None
             task["chunk"] = int(round(x * G_PER_T))
         elif k == "cruise":
@@ -393,6 +418,8 @@ def apply(world, orders):
     for sid, task in sorted(orders["tasks"].items()):
         if sid in world.ships:
             world.set_task(sid, dict(task))
+    for item in orders.get("cancel", ()):
+        world.cancel_build(item)
     for item in orders["builds"]:
         world.queue_build(item)
     if orders["furnace"]:
