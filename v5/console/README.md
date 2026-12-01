@@ -35,12 +35,12 @@ Older streams without these lines still play: velocities are differenced, the wo
 
 ## Guesses on the page
 
-- Each 4 km dish is drawn 3 km down-sun of its cradle (a focal length the engine does not state), turned to face the sun.
+- Each 4 km dish sits `focal_m` (3 km) down-sun of its cradle, turned to face the sun. The header carries the number, but the engine models the mirror only as area times efficiency, so it is a shared guess.
 - Slag heap drawn as a ball at 3 t/m³; rocks and chunks at the engine's 4.5 t/m³.
 - Furnace spin is slowed for the eye.
 
 ## Still missing from the stream
 
 1. **Fog.** The seat's report is there, but there is one seat. A "whose eyes" toggle waits for the hive.
-2. **A closing frame.** The last frame can trail the end by up to 600 s; the goal bar folds `target_reached` to cover it.
-3. **Stage progress.** `timer_s` and `elapsed_s` help, but stage boundaries still come from frames (±10 min).
+
+The closing frame and `stage_since_s` (stage progress to the step) are in since 983f315.

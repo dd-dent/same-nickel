@@ -182,10 +182,10 @@ function ingest(text,tape,label){
  const ships=[...new Set(FR.flatMap(f=>f.ships.map(s=>s.id)))];
  const fids=[...new Set(FR.flatMap(f=>f.furnaces.map(x=>x.id)))];
  // stage spans per furnace, so every stage has a progress
- const spans={};for(const id of fids){const S=[];let cur=null;for(const f of FR){const x=f.furnaces.find(q=>q.id===id);if(!x)continue;if(!cur||cur.stage!==x.stage){if(cur)cur.t1=f.t;cur={stage:x.stage,t0:f.t,t1:null};S.push(cur)}}if(cur)cur.t1=FR[FR.length-1].t;spans[id]=S}
+ const spans={};for(const id of fids){const S=[];let cur=null;for(const f of FR){const x=f.furnaces.find(q=>q.id===id);if(!x)continue;if(!cur||cur.stage!==x.stage){const t0=x.stage_since_s!=null?+x.stage_since_s:f.t;if(cur)cur.t1=t0;cur={stage:x.stage,t0,t1:null};S.push(cur)}}if(cur)cur.t1=FR[FR.length-1].t;spans[id]=S}
  const lit=[];let c=null;for(const f of FR){if(!c||c.lit!==f.lit){if(c)c.t1=f.t;c={lit:f.lit,t0:f.t,t1:null};lit.push(c)}}if(c)c.t1=FR[FR.length-1].t;
  const tmax=Math.max(FR[FR.length-1].t,EV.length?EV[EV.length-1].t:0);
- ROUSE_S=(+sys.rouse_h||24)*3600;
+ ROUSE_S=(+sys.rouse_h||24)*3600;MF=sys.furnace&&+sys.furnace.focal_m||3000;
  const REP=L.filter(l=>l.type==='reply'),REPORT=L.filter(l=>l.type==='report'),ROUSES=L.filter(l=>l.type==='rouse'),LED=L.filter(l=>l.type==='ledger');
  const plans={};for(const q of L.filter(l=>l.type==='plan'))(plans[q.ship]=plans[q.ship]||[]).push(q);
  const okTape=tape&&Array.isArray(tape.replies)&&tape.seed===sys.seed,mismatch=!!tape&&!okTape&&!REP.length;
@@ -254,7 +254,7 @@ const GUESS_WORKS={furnace:{first:[8000,0],step:[0,10000]},refinery:{first:[-300
 const WK=()=>D.sys.works||GUESS_WORKS;
 const nth=(id,spec)=>{const n=(parseInt(String(id).slice(1))||1)-1;return[spec.first[0]+spec.step[0]*n,spec.first[1]+spec.step[1]*n]};
 function local(RP,v){const r=Math.hypot(RP[0],RP[1]),ur=[RP[0]/r,RP[1]/r],up=[-ur[1],ur[0]];return[RP[0]+v[0]*ur[0]+v[1]*up[0],RP[1]+v[0]*ur[1]+v[1]*up[1]]}
-const MF=3000;
+let MF=3000;  // dish focal length; the header's furnace.focal_m when present
 const MR=()=>D.sys.furnace&&D.sys.furnace.mirror_r||2000; // GUESS focal length of the 4 km film dish
 
 function draw(){
