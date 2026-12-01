@@ -8,7 +8,8 @@ Reports and replies are written in CHOFF, with no prose in either direction. The
 
 | Path | What |
 |---|---|
-| `v4/` | Current rules. `engine.js` is the deterministic game, `seats.js` is the CHOFF dialect, the reply parser and the rule-driven stand-in seats, `index.html` is the spectator page. Also replays v3 tapes. |
+| `v5/` | The Python rewrite, in progress: real orbits and torch flight round a gas giant, a spin-furnace industry chain, integer-gram mass, a match server with an MCP door. See `v5/README.md` and `docs/v5-design.md`. |
+| `v4/` | Current rules for the published page. `engine.js` is the deterministic game, `seats.js` is the CHOFF dialect, the reply parser and the rule-driven stand-in seats, `index.html` is the spectator page. Also replays v3 tapes. |
 | `v2/` | The v2 rules and page, kept so the v2 tape still replays. |
 | `tapes/` | The five matches played so far, as copied from the page. |
 | `tools/sn.js` | The game without a browser: self-test, tape verification, rule-seat batches, and play by mail. |
@@ -21,7 +22,9 @@ The docs are also kept in the CHOFF SPACE Claude project as `claude/same-nickel.
 
 ## Running it
 
-Needs Node 18 or later. No dependencies.
+v5 needs Python 3.11+ and uv: `cd v5 && uv run pytest && uv run sn5 selftest`.
+
+The v2 and v4 tools below need Node 18 or later. No dependencies.
 
 ```
 node tools/sn.js selftest                  # determinism, parser, garbage orders, every tape

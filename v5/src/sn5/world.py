@@ -1,0 +1,445 @@
+"""The world: one station in the rings, a field of M-type moonlets, drones,
+and the industry that turns rock into drones. Everything here is driven by
+the step clock; minds only ever change standing orders between rouses.
+
+Events are the evidence. Every physical thing that happens worth seeing
+(a burn, a turnover, a dawn, a disc forming, slag scooped, a drone rolled
+out) is appended to `events` with its time, so a spectator can be shown the
+world rather than told about it.
+"""
+
+from . import RULES, cfg, flight
+from .detmath import TAU, sqrt
+from .mass import G_PER_T, take, tonnes, total
+from .furnace import IDLE, Furnace
+from .rng import Rng
+from .system import Rail, sunlit
+
+HOME = "RING"
+
+
+class Rock:
+    def __init__(self, rid, rail, grams, metal, ni):
+        self.id, self.rail = rid, rail
+        m = int(grams * metal)
+        n = int(m * ni)
+        self.pool = {"slag": grams - m, "fe": m - n, "ni": n}
+        self.metal, self.ni = metal, ni  # survey grades, as drawn
+
+    @property
+    def mass(self):
+        return total(self.pool)
+
+    def to_json(self):
+        return {"id": self.id, "rail": self.rail.to_json(), "pool": self.pool,
+                "metal": self.metal, "ni": self.ni}
+
+
+def chunk_mass(c):
+    return c["slag"] + c["fe"] + c["ni"]
+
+
+class Ship:
+    def __init__(self, sid, kind="drone"):
+        spec = cfg.DRONE
+        self.id, self.kind = sid, kind
+        self.dry_fe, self.dry_ni = spec["dry_fe"], spec["dry_ni"]
+        self.thrust, self.a_cap, self.ve = spec["thrust"], spec["a_cap"], spec["ve"]
+        self.tank, self.cut_step = spec["tank"], spec["cut_step"]
+        self.prop = 0  # grams of ice
+        self.exhaust = 0  # grams thrown out the back, ever
+        self.cargo = None  # a chunk: {"slag","fe","ni"} grams, plus "id", "rock"
+        self.x = self.y = self.vx = self.vy = 0.0
+        self.at = HOME  # docked body id, or None in flight
+        self.dest = None
+        self.phase = None
+        self.cruise = 0.0
+        self.task = {"do": "hold"}
+        self.cutting = None  # the chunk being cut, grams so far
+        self.dry_tanks = False
+        self.leg_start = 0.0
+        self.phase_seen = None
+        self.route = 0.0  # +1 prograde, -1 retrograde when riding round the giant
+        self.phase_since = 0.0
+        self.thrust_a = (0.0, 0.0)  # last commanded acceleration; a view, not in to_json
+
+    @property
+    def dry(self):
+        return self.dry_fe + self.dry_ni
+
+    @property
+    def cargo_mass(self):
+        c = self.cargo
+        return chunk_mass(c) if c else 0
+
+    def to_json(self):
+        return {k: getattr(self, k) for k in (
+            "id", "kind", "dry_fe", "dry_ni", "prop", "exhaust", "cargo", "x", "y",
+            "vx", "vy", "at", "dest", "phase", "cruise", "task", "cutting",
+            "dry_tanks", "leg_start", "phase_seen", "phase_since", "route")}
+
+
+class World:
+    def __init__(self, seed, mode="race"):
+        self.rules = RULES
+        self.seed, self.mode = seed, mode
+        self.t = 0.0
+        self.events = []
+        self.over = None
+        rng = Rng(seed)
+        self.station = Rail(cfg.STATION_R, 0.0)
+        self.rocks = {}
+        n = 0
+        for c in range(cfg.CLUSTERS):
+            cr = rng.uniform(*cfg.FIELD_R)
+            cphase = rng.uniform(0.0, TAU)
+            for _ in range(cfg.ROCKS_PER_CLUSTER):
+                n += 1
+                rid = f"M-{n:02d}"
+                rail = Rail(cr + rng.uniform(-400e3, 400e3), cphase + rng.uniform(-0.01, 0.01))
+                lo, hi = cfg.ROCK_MASS_T
+                grams = rng.randint(int(lo), int(hi)) * G_PER_T
+                self.rocks[rid] = Rock(rid, rail, grams, rng.uniform(*cfg.ROCK_METAL),
+                                       rng.uniform(*cfg.ROCK_NI))
+        self.ships = {}
+        self.lost = []  # the giant keeps their nickel; the ledger still counts it
+        for i in range(cfg.START["drones"]):
+            s = Ship(f"D{i + 1}")
+            s.prop = s.tank
+            self.ships[s.id] = s
+        self.next_ship = cfg.START["drones"] + 1
+        self.stock = {"ice": cfg.START["ice"], "ni": cfg.START["ni"], "fe": cfg.START["fe"],
+                      "alloy_fe": 0, "alloy_ni": 0, "slag": 0}
+        self.yard = []  # chunks waiting for the furnace
+        self.stock_built = {"ni": 0, "fe": 0}  # metal standing as furnaces and loops
+        self.furnaces = [Furnace("F1")]
+        self.refineries = [None]  # Mond loops: None idle, or {"fe","ni","left"}
+        self.builds = []  # queue of {"kind","stage","left"}
+        self.chunks_cut = 0
+        self.ledger = {"ice_skimmed": 0}
+        self.lit = sunlit(*self.station.pos(0.0))
+        self.ni0 = self.nickel_total()
+        self.mass0 = self.mass_total()
+        self.observer = None  # a view hook, called after every step; not state
+
+    # -- bookkeeping
+    def emit(self, kind, **fields):
+        ev = {"t": self.t, "kind": kind}
+        ev.update(fields)
+        self.events.append(ev)
+
+    def body(self, bid):
+        return self.station if bid == HOME else self.rocks[bid].rail
+
+    def _holdings(self):
+        """Every pool of matter in the world, as (where, {component: grams})."""
+        for r in self.rocks.values():
+            yield r.id, r.pool
+        for c in self.yard:
+            yield "yard", c
+        for s in list(self.ships.values()) + self.lost:
+            yield s.id, {"fe": s.dry_fe, "ni": s.dry_ni, "ice": s.prop, "exhaust": s.exhaust}
+            if s.cargo:
+                yield s.id, s.cargo
+            if s.cutting:
+                yield s.id, s.cutting
+        for f in self.furnaces:
+            yield f.id, {"slag": f.slag, "fe": f.fe, "ni": f.ni}
+        for i, r in enumerate(self.refineries):
+            if r:
+                yield f"R{i + 1}", r
+        yield "stock", {k: v for k, v in self.stock.items()}
+        yield "built", self.stock_built
+        for b in self.builds:
+            yield "foundry", {"fe": b.get("fe", 0), "ni": b.get("ni", 0)}
+
+    def nickel_total(self):
+        return sum(p.get("ni", 0) + p.get("alloy_ni", 0) for _, p in self._holdings())
+
+    MASS_KEYS = ("slag", "fe", "ni", "ice", "exhaust", "alloy_fe", "alloy_ni")
+
+    def mass_total(self):
+        """All matter, less the ice the skimmer has lifted from the ring.
+        Counts only the named mass keys, so a new field can't hide a leak:
+        a pool holding an unknown key fails loudly instead."""
+        n = 0
+        for where, p in self._holdings():
+            for k, v in p.items():
+                if k in self.MASS_KEYS:
+                    n += v
+                elif k not in ("left", "id", "rock"):
+                    raise KeyError(f"unclassified key {k!r} in {where}")
+        return n - self.ledger["ice_skimmed"]
+
+    # -- orders
+    def set_task(self, sid, task):
+        ship = self.ships[sid]
+        ship.task = task
+        ship.cruise = float(task.get("cruise", 0.0))
+        if ship.at is None:  # retarget in flight
+            if task["do"] == "home":
+                ship.dest = HOME
+            elif task["do"] == "haul" and ship.cargo is None and ship.dest != HOME:
+                ship.dest = task["rock"]
+
+    def queue_build(self, kind):
+        self.builds.append({"kind": kind, "stage": "wait", "left": 0.0})
+
+    # -- the clock
+    def run_hours(self, hours):
+        steps = int(round(hours * cfg.HOUR / cfg.DT))
+        for _ in range(steps):
+            if self.over:
+                return
+            self.step()
+            if self.observer:
+                self.observer(self)
+
+    def step(self):
+        dt = cfg.DT
+        t = self.t
+        for sid in sorted(self.ships):
+            self._ship(self.ships[sid], t, dt)
+        lit = sunlit(*self.station.pos(t))
+        if lit != self.lit:
+            self.lit = lit
+            self.emit("dawn" if lit else "dusk", at=HOME)
+        for f in self.furnaces:
+            if f.stage == IDLE and self.yard:
+                chunk = self.yard.pop(0)
+                f.load(chunk)
+                self.emit("chunk_loaded", furnace=f.id, chunk=chunk["id"],
+                          moves=[["yard", f.id, chunk_mass(chunk)]])
+            f.step(dt, lit, self.emit, self.stock)
+        self._refine(dt)
+        self._build(dt)
+        ice = cfg.ICE_STEP
+        room = cfg.ICE_CAP - self.stock["ice"]
+        if ice > room:
+            ice = room if room > 0 else 0
+        self.stock["ice"] += ice
+        self.ledger["ice_skimmed"] += ice
+        self.t = t + dt
+        if self.mode == "race" and self.stock["ni"] >= cfg.TARGET_NI:
+            self.over = {"winner": "P", "by": "target", "t": self.t}
+            self.emit("target_reached", ni_t=tonnes(self.stock["ni"]))
+
+    # -- drones
+    def _depart(self, ship, dest, t):
+        x, y, vx, vy = self.body(ship.at).state(t)
+        ship.x, ship.y, ship.vx, ship.vy = x, y, vx, vy
+        self.emit("depart", ship=ship.id, frm=ship.at, to=dest,
+                  cargo_t=tonnes(ship.cargo_mass), prop_t=tonnes(ship.prop))
+        ship.at, ship.dest, ship.phase, ship.phase_seen = None, dest, None, None
+        ship.route = 0.0
+        ship.leg_start = t
+
+    def _ship(self, ship, t, dt):
+        task = ship.task
+        if ship.at is None:
+            used0 = ship.exhaust
+            arrived, phase, d, v = flight.step(ship, self.body(ship.dest), t, dt)
+            if arrived:
+                ship.at, ship.phase = ship.dest, None
+                ship.thrust_a = (0.0, 0.0)
+                self.emit("arrive", ship=ship.id, at=ship.at,
+                          hours=(t - ship.leg_start) / cfg.HOUR, prop_t=tonnes(ship.prop))
+                return
+            if ship.prop <= 0 and not ship.dry_tanks:
+                ship.dry_tanks = True
+                self.emit("tanks_dry", ship=ship.id, d_km=d / 1000.0, v_kms=v / 1000.0)
+            x, y = ship.x, ship.y
+            if x * x + y * y < cfg.R_GIANT * cfg.R_GIANT:
+                self.emit("lost", ship=ship.id, cause="fell into the giant",
+                          moves=[[ship.id, "giant", ship.dry + ship.cargo_mass + ship.prop]])
+                self.lost.append(self.ships.pop(ship.id))
+                return
+            # a phase is evidence only once it has held for PHASE_HOLD
+            if phase != ship.phase_seen:
+                ship.phase_seen, ship.phase_since = phase, t
+            elif phase != ship.phase and t - ship.phase_since >= cfg.PHASE_HOLD:
+                if phase == flight.DECEL and ship.phase is not None:
+                    kind = "turnover"
+                else:
+                    kind = "coast" if phase == flight.COAST else "burn"
+                self.emit(kind, ship=ship.id, to=ship.dest, d_km=d / 1000.0, v_kms=v / 1000.0)
+                ship.phase = phase
+            return
+
+        if ship.at == HOME:
+            if ship.cargo:
+                c = ship.cargo
+                self.yard.append(c)
+                ship.cargo = None
+                self.emit("chunk_delivered", ship=ship.id, chunk=c["id"],
+                          moves=[[ship.id, "yard", chunk_mass(c)]])
+            if ship.prop < ship.tank and self.stock["ice"] > 0:
+                g = min(cfg.REFUEL_STEP, ship.tank - ship.prop, self.stock["ice"])
+                ship.prop += g
+                self.stock["ice"] -= g
+                ship.dry_tanks = False
+                if ship.prop < ship.tank and self.stock["ice"] > 0:
+                    return
+            if task["do"] == "haul":
+                rock = self.rocks[task["rock"]]
+                if rock.mass <= 0:
+                    return
+                if ship.prop >= cfg.RESERVE_PROP:
+                    self._depart(ship, rock.id, t)
+            return
+
+        # at a rock
+        if task["do"] == "hold":
+            return
+        if task["do"] == "home" or ship.cargo:
+            self._depart(ship, HOME, t)
+            return
+        if task["do"] == "haul" and task["rock"] != ship.at:
+            self._depart(ship, task["rock"], t)
+            return
+        rock = self.rocks[ship.at]
+        want = int(task.get("chunk", cfg.DEFAULT_CHUNK))
+        if ship.cutting is None:
+            if rock.mass <= 0:
+                return
+            ship.cutting = {"slag": 0, "fe": 0, "ni": 0}
+            self.emit("cutting", ship=ship.id, rock=rock.id, chunk_t=tonnes(want))
+        so_far = chunk_mass(ship.cutting)
+        g = min(ship.cut_step, want - so_far)
+        for k, v in take(rock.pool, g).items():
+            ship.cutting[k] += v
+        if chunk_mass(ship.cutting) >= want or rock.mass <= 0:
+            self.chunks_cut += 1
+            chunk = ship.cutting
+            chunk["id"] = f"C{self.chunks_cut}"
+            chunk["rock"] = rock.id
+            ship.cargo, ship.cutting = chunk, None
+            self.emit("chunk_cut", ship=ship.id, rock=rock.id, chunk=chunk["id"],
+                      moves=[[rock.id, ship.id, chunk_mass(chunk)]],
+                      t_=tonnes(chunk_mass(chunk)), ni_t=tonnes(chunk["ni"]))
+            if rock.mass <= 0:
+                self.emit("rock_spent", rock=rock.id)
+            self._depart(ship, HOME, t)
+
+    # -- the station's industry
+    def _refine(self, dt):
+        """Mond carbonyl loops: Ni(CO)4 forms at ~50 C and splits at ~230 C,
+        leaving pure nickel; the iron stays behind. Each loop runs a batch."""
+        st = self.stock
+        for i, r in enumerate(self.refineries):
+            loop = f"R{i + 1}"
+            if r is None:
+                alloy = st["alloy_fe"] + st["alloy_ni"]
+                if alloy <= 0:
+                    continue
+                busy = any(f.stage != IDLE for f in self.furnaces)
+                if alloy < cfg.REFINE_BATCH and busy:
+                    continue
+                g = min(alloy, cfg.REFINE_BATCH)
+                share = take(st, g, ("alloy_fe", "alloy_ni"))
+                hours = tonnes(g) / cfg.REFINE_T_PER_H
+                self.refineries[i] = {"fe": share["alloy_fe"], "ni": share["alloy_ni"],
+                                      "left": hours * cfg.HOUR}
+                self.emit("refining", loop=loop, alloy_t=tonnes(g), moves=[["alloy", loop, g]])
+                continue
+            r["left"] -= dt
+            if r["left"] <= 0.0:
+                st["fe"] += r["fe"]
+                st["ni"] += r["ni"]
+                self.emit("refined", loop=loop, ni_t=tonnes(r["ni"]), fe_t=tonnes(r["fe"]),
+                          moves=[[loop, "ni", r["ni"]], [loop, "fe", r["fe"]]])
+                self.refineries[i] = None
+
+    def _build(self, dt):
+        if not self.builds:
+            return
+        b = self.builds[0]
+        spec = cfg.BUILDS[b["kind"]]
+        st = self.stock
+        if b["stage"] == "wait":
+            if st["ni"] >= spec["ni"] and st["fe"] >= spec["fe"]:
+                st["ni"] -= spec["ni"]
+                st["fe"] -= spec["fe"]
+                b.update(stage="cast", left=spec["cast_h"] * cfg.HOUR, ni=spec["ni"], fe=spec["fe"])
+                self.emit("casting", item=b["kind"], ni_t=tonnes(spec["ni"]), fe_t=tonnes(spec["fe"]),
+                          moves=[["ni", "foundry", spec["ni"]], ["fe", "foundry", spec["fe"]]])
+            return
+        b["left"] -= dt
+        if b["left"] > 0.0:
+            return
+        if b["stage"] == "cast":
+            b.update(stage="assemble", left=spec["assemble_h"] * cfg.HOUR)
+            self.emit("cast", item=b["kind"])
+            return
+        self.builds.pop(0)
+        if b["kind"] == "refinery":
+            self.stock_built["ni"] += b["ni"]
+            self.stock_built["fe"] += b["fe"]
+            self.refineries.append(None)
+            self.emit("assembled", item="refinery", loop=f"R{len(self.refineries)}",
+                      moves=[["foundry", "built", b["ni"] + b["fe"]]])
+            return
+        if b["kind"] == "furnace":
+            self.stock_built["ni"] += b["ni"]
+            self.stock_built["fe"] += b["fe"]
+            f = Furnace(f"F{len(self.furnaces) + 1}")
+            f.start = self.furnaces[0].start
+            self.furnaces.append(f)
+            self.emit("assembled", item="furnace", furnace=f.id,
+                      moves=[["foundry", "built", b["ni"] + b["fe"]]],
+                      mirror_km=2.0 * cfg.MIRROR_R / 1000.0)
+            return
+        s = Ship(f"D{self.next_ship}", b["kind"])
+        self.next_ship += 1
+        self.ships[s.id] = s
+        self.emit("assembled", item=b["kind"], ship=s.id,
+                  moves=[["foundry", s.id, s.dry]])
+
+    # -- views
+    def ship_pos(self, ship):
+        if ship.at is None:
+            return ship.x, ship.y
+        return self.body(ship.at).pos(self.t)
+
+    def ship_vel(self, ship):
+        if ship.at is None:
+            return ship.vx, ship.vy
+        return self.body(ship.at).vel(self.t)
+
+    def holders(self):
+        """Every pool by holder, summed per holder: a ledger a viewer can fold."""
+        out = {}
+        for where, pool in self._holdings():
+            h = out.setdefault(where, {})
+            for k, v in pool.items():
+                if k in self.MASS_KEYS and v:
+                    h[k] = h.get(k, 0) + v
+        return {k: v for k, v in out.items() if v}
+
+    def to_json(self):
+        return {
+            "rules": self.rules, "seed": self.seed, "mode": self.mode, "t": self.t,
+            "over": self.over, "rocks": [r.to_json() for r in self.rocks.values()],
+            "ships": [s.to_json() for s in self.ships.values()],
+            "stock": self.stock, "built": self.stock_built, "yard": self.yard, "furnaces": [f.to_json() for f in self.furnaces],
+            "refineries": self.refineries, "builds": self.builds, "ledger": self.ledger,
+            "lit": self.lit, "n_events": len(self.events),
+        }
+
+    def summary(self):
+        import hashlib
+        import json
+        blob = json.dumps(self.to_json(), sort_keys=True, separators=(",", ":"))
+        return {"h": self.t / cfg.HOUR, "ni_t": tonnes(self.stock["ni"]),
+                "drones": len(self.ships), "over": self.over,
+                "hash": hashlib.sha256(blob.encode()).hexdigest()[:16]}
+
+    @staticmethod
+    def km(m):
+        return m / 1000.0
+
+    def dist(self, a, b):
+        ax, ay = a
+        bx, by = b
+        dx, dy = ax - bx, ay - by
+        return sqrt(dx * dx + dy * dy)

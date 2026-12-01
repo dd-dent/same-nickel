@@ -1,0 +1,126 @@
+"""sn5: the game without a page.
+
+    sn5 new match.json [--seed N] [--mode race|sandbox] [--rules]
+    sn5 report match.json              # the probe's report and reply shape
+    sn5 reply match.json reply.txt     # a CHOFF reply ("-" reads stdin)
+    sn5 rules match.json               # let the rules answer this rouse
+    sn5 status match.json
+    sn5 verify tapes/*.json            # replay and compare
+    sn5 stream tape.json [--every 600] # spectator JSON lines on stdout
+    sn5 selftest                       # determinism, parser, every tape
+"""
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from .match import Match
+from .seats import rules_reply
+from .server import MatchServer
+
+
+def _open(path):
+    p = Path(path)
+    return MatchServer(p.parent if str(p.parent) else "."), p.stem
+
+
+def cmd_new(a):
+    srv, mid = _open(a.file)
+    m = Match(a.seed if a.seed is not None else 7, a.mode, {"P": "rules" if a.rules else "mind"}, a.rouses)
+    srv._live[mid] = m
+    srv._save(mid, m)
+    print(json.dumps(m.status(), indent=1))
+
+
+def cmd_report(a):
+    srv, mid = _open(a.file)
+    print(srv.report(mid, a.seat))
+
+
+def cmd_reply(a):
+    srv, mid = _open(a.file)
+    text = sys.stdin.read() if a.reply == "-" else Path(a.reply).read_text()
+    r = srv.orders(mid, a.seat, text)
+    print(json.dumps(r, indent=1, ensure_ascii=False))
+    return 0 if r["ok"] else 1
+
+
+def cmd_rules(a):
+    srv, mid = _open(a.file)
+    m = srv._get(mid)
+    r = srv.orders(mid, a.seat, rules_reply(m.world))
+    print(json.dumps(r, indent=1))
+
+
+def cmd_status(a):
+    srv, mid = _open(a.file)
+    print(json.dumps(srv.status(mid), indent=1))
+
+
+def verify(path):
+    tape = json.loads(Path(path).read_text())
+    m, problems = Match.replay(tape)
+    return m, problems
+
+
+def cmd_verify(a):
+    bad = 0
+    for f in a.tapes:
+        m, problems = verify(f)
+        mark = "✓" if not problems else "✗"
+        bad += bool(problems)
+        s = m.status() if m else {}
+        print(f"{mark} {Path(f).name}: rouse {s.get('rouse')} h{s.get('hour', 0):.0f} "
+              f"Ni {s.get('ni_banked_t', 0):.1f} t {'; '.join(problems)}")
+    return 1 if bad else 0
+
+
+def cmd_stream(a):
+    from .stream import stream
+    tape = json.loads(Path(a.tape).read_text())
+    for line in stream(tape, a.every):
+        sys.stdout.write(json.dumps(line, separators=(",", ":")) + "\n")
+
+
+def cmd_selftest(a):
+    from . import selftest
+    return selftest.run(Path(__file__).resolve().parents[2] / "tapes")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="sn5", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("new")
+    p.add_argument("file")
+    p.add_argument("--seed", type=int)
+    p.add_argument("--mode", default="race", choices=["race", "sandbox"])
+    p.add_argument("--rouses", type=int, default=20)
+    p.add_argument("--rules", action="store_true", help="rules play the probe")
+    p.set_defaults(fn=cmd_new)
+    for name, fn in (("report", cmd_report), ("status", cmd_status), ("rules", cmd_rules)):
+        p = sub.add_parser(name)
+        p.add_argument("file")
+        p.add_argument("--seat", default="P")
+        p.set_defaults(fn=fn)
+    p = sub.add_parser("reply")
+    p.add_argument("file")
+    p.add_argument("reply")
+    p.add_argument("--seat", default="P")
+    p.set_defaults(fn=cmd_reply)
+    p = sub.add_parser("verify")
+    p.add_argument("tapes", nargs="+")
+    p.set_defaults(fn=cmd_verify)
+    p = sub.add_parser("stream")
+    p.add_argument("tape")
+    p.add_argument("--every", type=float, default=600.0)
+    p.set_defaults(fn=cmd_stream)
+    p = sub.add_parser("selftest")
+    p.set_defaults(fn=cmd_selftest)
+    a = ap.parse_args(argv)
+    return a.fn(a) or 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

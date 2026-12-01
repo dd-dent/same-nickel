@@ -1,0 +1,36 @@
+name: v5
+on:
+  push:
+    paths: ["v5/**", ".github/workflows/v5.yml"]
+  pull_request:
+    paths: ["v5/**", ".github/workflows/v5.yml"]
+
+jobs:
+  test:
+    # Two platforms on purpose: tapes must replay bit for bit on both.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        python: ["3.11", "3.13"]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: v5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv run --group dev pytest -q
+      - run: uv run sn5 selftest
+      - run: uv run sn5 verify tapes/*.json
+
+  v4:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node tools/sn.js selftest

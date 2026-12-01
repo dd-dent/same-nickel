@@ -1,0 +1,162 @@
+"""A match: a world, seats, rouses, and the tape.
+
+A tape is (rules, seed, mode, parsed replies). Replaying it rebuilds the
+world bit for bit; each rouse's summary and the final state hash are
+recorded so a replay can say whether it verified.
+"""
+
+import hashlib
+import json
+
+from . import RULES, cfg
+from .dialect import apply, parse, report
+from .mass import tonnes
+from .seats import rules_reply
+from .world import World
+
+SEATS = ("P",)  # slice 1: the probe alone in the field
+
+
+def state_hash(world):
+    blob = json.dumps(world.to_json(), sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(blob.encode()).hexdigest()
+
+
+class Refused(Exception):
+    def __init__(self, refusals):
+        super().__init__("\n".join(refusals))
+        self.refusals = refusals
+
+
+class Match:
+    def __init__(self, seed, mode="race", seats=None, rouses=cfg.ROUSES):
+        self.seed, self.mode, self.rouses = seed, mode, rouses
+        self.seats = dict(seats or {"P": "mind"})
+        self.world = World(seed, mode)
+        self.rouse = 0
+        self.replies = []  # {"rouse","seat","orders","raw"}
+        self.summaries = []  # one per completed rouse
+        self.pending = {}
+        self.notes = {}
+        self.last_refusals = {}
+        self.done = False
+        self._auto()
+
+    # -- the narrow surface
+    def report(self, seat):
+        return report(self.world, seat, self.notes.get(seat), self.last_refusals.get(seat))
+
+    def submit(self, seat, text):
+        """Record a reply. Raises Refused with the fixes if it does not parse."""
+        if self.done:
+            raise Refused(["&refused|match over|"])
+        if seat not in self.seats:
+            raise Refused([f"&refused|no seat {seat}|"])
+        if seat in self.pending:
+            raise Refused([f"&refused|{seat} already replied for rouse {self.rouse}|"])
+        orders, refusals = parse(self.world, text)
+        if refusals:
+            self.last_refusals[seat] = refusals
+            raise Refused(refusals)
+        self.last_refusals.pop(seat, None)
+        self.pending[seat] = (orders, text)
+        if all(s in self.pending for s in self.seats):
+            self._advance()
+        return orders
+
+    def status(self):
+        w = self.world
+        return {"rules": RULES, "seed": self.seed, "mode": self.mode, "rouse": self.rouse,
+                "of": self.rouses, "hour": w.t / cfg.HOUR, "done": self.done,
+                "waiting_on": [s for s in self.seats if s not in self.pending and not self.done],
+                "ni_banked_t": tonnes(w.stock["ni"]), "drones": len(w.ships),
+                "furnaces": len(w.furnaces), "over": w.over}
+
+    # -- the clock
+    def _auto(self):
+        """Let rule seats answer, rouse after rouse, until a mind is needed."""
+        while not self.done:
+            todo = [s for s, k in self.seats.items() if k == "rules" and s not in self.pending]
+            if not todo:
+                return
+            for seat in todo:
+                text = rules_reply(self.world)
+                orders, refusals = parse(self.world, text)
+                if refusals:
+                    raise RuntimeError(f"rule seat wrote a refused reply: {refusals}")
+                self.pending[seat] = (orders, text)
+            if not all(s in self.pending for s in self.seats):
+                return
+            self._advance(auto=False)
+
+    def _advance(self, auto=True):
+        for seat in sorted(self.pending):
+            orders, raw = self.pending[seat]
+            self.replies.append({"rouse": self.rouse, "seat": seat, "orders": orders, "raw": raw})
+            if orders.get("note") is not None:
+                self.notes[seat] = orders["note"]
+            apply(self.world, orders)
+        self.pending = {}
+        self.world.run_hours(cfg.ROUSE_H)
+        self.rouse += 1
+        self.summaries.append(self.world.summary())
+        if self.world.over or self.rouse >= self.rouses:
+            self.done = True
+            return
+        if auto:
+            self._auto()
+
+    # -- tapes
+    def to_tape(self):
+        return {"game": "same-nickel", "rules": RULES, "seed": self.seed, "mode": self.mode,
+                "rouses": self.rouses, "seats": self.seats, "replies": self.replies,
+                "summaries": self.summaries, "hash": state_hash(self.world),
+                "events": len(self.world.events)}
+
+    @classmethod
+    def replay(cls, tape, observer=None, on_rouse=None):
+        """Rebuild a match from a tape's parsed orders. Returns (match, problems)."""
+        if tape.get("rules") != RULES:
+            return None, [f"tape rules {tape.get('rules')} != engine {RULES}"]
+        m = cls.__new__(cls)
+        m.seed, m.mode, m.rouses = tape["seed"], tape["mode"], tape["rouses"]
+        m.seats = dict(tape["seats"])
+        m.world = World(m.seed, m.mode)
+        m.world.observer = observer
+        m.rouse, m.replies, m.summaries = 0, [], []
+        m.pending, m.notes, m.last_refusals, m.done = {}, {}, {}, False
+        by_rouse = {}
+        for r in tape["replies"]:
+            by_rouse.setdefault(r["rouse"], []).append(r)
+        while not m.done and m.rouse in by_rouse:
+            if on_rouse:
+                on_rouse(m, by_rouse[m.rouse])
+            for r in by_rouse[m.rouse]:
+                m.pending[r["seat"]] = (r["orders"], r["raw"])
+            m._advance_replay()
+        if not m.done:
+            m._auto()
+        problems = []
+        rec = tape.get("summaries", [])
+        for i, (a, b) in enumerate(zip(rec, m.summaries)):
+            if a != b:
+                problems.append(f"rouse {i + 1}: recorded {a} replayed {b}")
+        if len(rec) != len(m.summaries):
+            problems.append(f"recorded {len(rec)} rouses, replayed {len(m.summaries)}")
+        if tape.get("hash") and tape["hash"] != state_hash(m.world):
+            problems.append("final state hash differs")
+        return m, problems
+
+    def _advance_replay(self):
+        for seat in sorted(self.pending):
+            orders, raw = self.pending[seat]
+            self.replies.append({"rouse": self.rouse, "seat": seat, "orders": orders, "raw": raw})
+            if orders.get("note") is not None:
+                self.notes[seat] = orders["note"]
+            apply(self.world, orders)
+        self.pending = {}
+        self.world.run_hours(cfg.ROUSE_H)
+        self.rouse += 1
+        self.summaries.append(self.world.summary())
+        if self.world.over or self.rouse >= self.rouses:
+            self.done = True

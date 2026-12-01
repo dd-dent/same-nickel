@@ -1,0 +1,91 @@
+# Same Nickel v5: design notes
+
+{state:intensity|plain[0.8]|built[0.7]|guessing_where_marked[0.6]|}
+[context:design_doc|rules 5.0|slice 1|written 2026-12-01 by the v5 thread, a Claude Code session in the SAME-NICKEL project]
+
+v5 is a clean break, in Python. Ambi's calls on the brief's four questions, 2026-12-01:
+
+1. Python.
+2. Clean break: v4 is alpha and vestigial. `v2/`, `v4/` and `tapes/` stay untouched and `node tools/sn.js selftest` stays green. v5 has its own tapes in `v5/tapes/`.
+3. Real scales and real physics, Honor Harrington flavour (accel, decel, turnover, burns, transfers), plus visible industry: the vacuum spin furnace, slag scooped, nickel harvested, refined, cast, assembled.
+4. The published page: open. Ambi's frame for it and for v5 as a whole: ⟪ the players make decisions/set policy affecting a real world / the evidence for this real world is showing, not telling / sandbox ⟫.
+
+And: ⟪ gofor int grams ⟫. All mass is integer grams.
+
+## What slice 1 is
+
+{branch:WORLD|a real place}
+→ A Saturn-class giant (GM 3.793e16, R 58,232 km) at 9.54 AU. Sunlight 14.95 W/m² from +x.
+→ ⚑ Set near equinox, so the giant's cylindrical shadow sweeps the ring plane. At RING (r 105,000 km, period 9.6 h) that works out to 1.8 h of dark per orbit. v4's "dark 4 h in 20" now falls out of the geometry.
+→ 24 M-type moonlets in 6 clusters at 92,000 to 122,000 km, on circular rails, each with its own period. The field rotates under you: a rock 29 Mm away at h0 is on the far side two days later. Synodic periods are about a day and a half.
+→ Each rock is a pool of slag, iron and nickel in grams. Grades are drawn: metal 0.35 to 0.85, nickel 0.06 to 0.14 of the metal.
+{branch_end:WORLD}
+
+{branch:FLIGHT|torches, not teleports}
+→ Ships are integrated on a 10 s leapfrog under the giant's gravity plus their own thrust. Rocks and the station ride exact rails.
+→ ⚑ Drone torch: 4.2 MN, exhaust velocity 2,000 km/s, 3 g structural cap, 40 t ice tank. That is about 0.93 g with a 400 t chunk aboard. Jet power F·ve/2 is 4.2 TW, a fusion drive, which is the Harrington part.
+→ Guidance closes on the target at √(2·a·d), with a feed-forward that cancels differential gravity. That gives burn → turnover → burn against → match without any scripting. `cruise[km/s]` caps the speed: burn, coast, flip, burn, less ice.
+→ When the giant is in the way, the ship rides the ring around it. Each leg picks prograde or retrograde, whichever is cheaper given how hard the drive can push. Running retrograde needs less centripetal help, so loaded far-side hauls often go retrograde. Real physics made that choice, not a rule.
+→ Ice is spent per burn in whole grams. A dry tank in flight is a ballistic coast with no guidance, a `tanks_dry` event. (Review I1: before the fix, a dry ship whose route was blocked divided by zero.) Falling inside the giant is `lost`.
+→ Fuzzed: 1,920 trips across 5 seeds, both directions, empty and loaded, zero misses. Worst case 7.7 h and 37.6 t of ice.
+{branch_end:FLIGHT}
+
+{branch:FURNACE|the doner}
+→ A chunk is spun up (about 13 rpm for 1 g at a 5 m disc rim), then cooked under a mirror. The furnace runs an enthalpy budget: concentrated sunlight in, εσAT⁴ out from a surface that grows from sphere to disc as it melts.
+→ Melting points: slag 1,500 K, metal 1,800 K, each with latent heat. Held molten for 0.5 h, the metal settles to the rim (`disc_formed`).
+→ Cooled to between the two melting points, the rim freezes while the hub is still liquid, and the slag is scooped (`slag_scooped`). Cooled to 1,100 K, the rim is cut (`nickel_harvested`).
+→ In shadow the mirror is dark and the melt radiates. A disc caught by dusk before it settles can freeze (`froze`) and has to be cooked again. `furnace → start[dawn]` waits for sunrise.
+→ ⚑ Mirror radius 2 km (a 4 km thin film, about 150 MW at 9.5 AU). At this distance a 120 m mirror would take weeks per melt. Either the mirrors are huge or the system moves sunward. I chose huge mirrors because it keeps Saturn. Ambi, 2026-12-01: ⟪ keep ⟫.
+→ Model caveats: the disc has one bulk temperature, so "rim frozen, hub liquid" is a state machine keyed on the two melting points, not a computed gradient. Spin-up energy ignores the sphere-to-disc change in inertia (it is about 100 s either way).
+→ A 400 t chunk takes about 1.5 to 3.5 h to melt, depending on where the shadow falls. A full cycle is about 9 to 11 h.
+{branch_end:FURNACE}
+
+{branch:STATION|the rest of the chain}
+→ Alloy goes through Mond carbonyl loops, 15 t/h each. Ni(CO)₄ forms at about 50 °C and splits at about 230 °C, leaving pure nickel behind with the iron. Each batch is a `refining` / `refined` event.
+→ Builds take one slot: wait for metal → `casting` → `cast` → `assembled`. Drone: 6 t Ni + 14 t Fe. Furnace: 8 + 40. Refinery loop: 10 + 30. ⚑ all.
+→ An ice skimmer lifts 12 t/h from the ring, capped at 400 t. Drones refuel at RING.
+{branch_end:STATION}
+
+{branch:LEDGER|same nickel, literally}
+→ Integer grams everywhere. A split of a mixed pool goes through `mass.take`: floor each share, then hand the leftover grams one at a time to whichever component has the most still in the pool. That is the whole remainder policy.
+→ Burns are booked as round(m·a/ve·dt) grams, and the drive delivers what that ice buys.
+→ `World.mass_total()` (everything, exhaust included, minus ice lifted from the ring) and `nickel_total()` are asserted equal to the gram, every test run. Every spectator frame carries both.
+→ Mass-moving events carry `moves: [[from, to, grams]]`, after the foundry-ledger prototype.
+{branch_end:LEDGER}
+
+{branch:TAPES|why the fracas doesn't happen}
+→ Dynamics use only + − × ÷ and √, which IEEE 754 requires to be correctly rounded, and CPython never fuses them. sin, cos and cube root are in `detmath.py`, built from the same ops. No libm and no numpy in the engine.
+→ A tape is (rules, seed, mode, parsed orders). Every rouse records a 16-hex state hash, so a divergence is pinned to a single game day. That caught the pre-grams tape the moment the ledger changed.
+→ Tapes store parsed orders, so the report and the parser stay free to change. Anything that changes what happens bumps `RULES`.
+→ CI runs the suite on Linux and macOS, on Python 3.11 and 3.13. The bet that both platforms replay identically was logged at 90% and **won** on the first run (PR #1).
+→ **Version policy.** Rules 5.0 is pre-release until PR #1 merges. Until then, behaviour changes regenerate the two tapes instead of gating. From the merge on, 5.0 is frozen. Any change to what happens bumps `RULES` (5.1, ...), is gated on `world.rules` the way v4's `live()` gates on `s.v`, and keeps the old path reachable so every v5 tape replays. `Match.replay` will then accept any rules it knows, not only the current one.
+{branch_end:TAPES}
+
+{branch:DOOR|seats sit down through a narrow surface}
+→ `MatchServer`: `match_new`, `match_list`, `report`, `orders`, `status`, `events`. No filesystem and no execution. Persistence is the tape, and a cold start replays it.
+→ `sn5-mcp` wraps it for stdio or streamable HTTP (`mcp<2`). This is branch A of the scoped-wye missive. Funnel and connectors are Ambi's switch, and nothing here flips them.
+→ Play by mail through the `sn5` CLI works the same way, and a match file is a tape.
+→ One server process per match root. `_live` is per process, so a stdio and an HTTP server sharing a `--root` can overwrite each other's tapes. Fix that (a lock on disk) before a connector goes up. `rouses` is capped at 200 per match.
+{branch_end:DOOR}
+
+{branch:EVIDENCE|for the page, whatever it becomes}
+→ `sn5 stream tape.json` writes JSON lines. A `system` header has every rail, so a viewer draws orbits itself. `frame` lines at a set cadence carry ships, furnaces (stage, T, focus, molten fractions, disc radius), stocks in grams, and the conservation totals. `event` lines come in time order, and an `end` line says whether the replay verified.
+→ It is built by replay, so it costs the server nothing and any old tape can be watched.
+{branch_end:EVIDENCE}
+
+→merge{WORLD,FLIGHT,FURNACE,STATION,LEDGER,TAPES,DOOR,EVIDENCE}
+
+## What the first two tapes showed
+
+- `01-seed7-race-rules`: the rule seat banks 300 t of refined Ni by h147. It terminates. As always, that says nothing about balance.
+- `02-seed2026-race-claude`: played by the v5 thread itself through the CLI, 5 rouses, 301.8 t by h115. The bottleneck walked down the chain: one furnace, then the single Mond loop (about 20 h of refining per 400 t chunk), then furnaces again. Watching M-23 slide from 29 Mm to the far side in two days was the moment the orbits felt real. Its feedback branches ask for throughput per stage, where a rock will be in 12 h, and the ice cost of a recall.
+
+## Not built, in rough order
+
+- **The hive.** Slice 2. Ants are not probes: weights not names, touch senses, bores. In a real-physics world the hive's drive, and whether it has one, is a design question for Ambi.
+- **Fog and sensing.** Slice 1 shows the probe everything. Signatures should come with the hive: a burn is loud, a coast is quiet.
+- **Bets and Brier.** Not yet. `log`, `note`, register and `{branch:F}` are recorded.
+- **A clock.** Rouses advance when every seat has replied. A real-time cadence belongs in the server.
+- **Report digest plus queries,** once the field outgrows one prompt.
+- **Iron sinks.** Each chunk leaves about ten times as much iron as nickel. Ambi: ⟪ everything that feasibly can, including making new probes. maybe ant barter if ants and probe make peace. or just let it pile up. space is big. ⟫ So: iron-heavy builds, a probe that builds probes, and barter if the hive and the probe ever make peace. Letting it pile up stays legal.
+- **The page** (Ambi's call 4). Ambi: ⟪ a blend. observatory nailed the furnace ⟫. That means a blended viewer that takes the observatory prototype's furnace view and feeds it from `sn5 stream`. The stream is shaped for a static viewer: orbits from rails, ships from frames, discs from furnace frames, a scrub bar with logs as subtitles.
