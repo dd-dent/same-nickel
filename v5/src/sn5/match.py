@@ -46,7 +46,8 @@ class Match:
     def report(self, seat):
         if seat not in self.seats:  # an answer, not an exception: the door never throws on a look
             return f"&refused|no seat {seat}|this table seats {', '.join(sorted(self.seats))}|"
-        return report(self.world, seat, self.notes.get(seat), self.last_refusals.get(seat))
+        return report(self.world, seat, self.notes.get(seat), self.last_refusals.get(seat),
+                      end_t=self.rouses * cfg.ROUSE_H * cfg.HOUR)
 
     def submit(self, seat, text):
         """Record a reply. Raises Refused with the fixes if it does not parse."""

@@ -139,10 +139,49 @@ Ambi: ⟪ What about, well, playtesting? ⟫ Six subagent seats (Opus, Sonnet, H
 - *Tapes.* All eight 5.0 tapes verify. Tape 09 is the 5.1 rule seat, winning at rouse 19.
 - *Numbering.* The hive moves to 5.2.
 
+## v5 playtest round 2, rules 5.1 (2026-12-01)
+
+{state:intensity|grounded[0.8]|}
+
+Six seats played again, this time on a frozen worktree. Tapes are `v5/tapes/10`–`15`, and all verify. Write-up: `docs/v5-playtest-2026-12-01-r2.md`.
+
+- **5.1 held.** Races now run to day 15–16 of 20 for every tier, the bottleneck walks through each stage, and no drone was lost.
+- **The chunk cap was never tested by a mind.** Every seat stayed at exactly `chunk[400]`; the legend taught it before the refusal had to.
+- **Report fixes:** cancel semantics, chunks left per rock, why an idle machine is idle, the race target in the console.
+- **Next asks (5.2):** a Ni sink or second build slot, fallback hauls, new drones with orders, dusk-risk warnings.
+- **Two Sonnet "empty block" claims** came from reading only the head of the report. Its length is now a usability problem. &pattern:long_report_truncated_by_reader|
+
+## The report puts the decisions first (2026-12-01)
+
+{state:intensity|grounded[0.8]|}
+
+In round 2, two seats read only the top of a long report. The report now opens with what a seat should act on and moves the reference material down.
+
+- `attention`: idle or holding drones, a rock with two chunks or fewer left, a furnace heating with dusk under 3 h away, and a queued build that can't finish before the match ends.
+- `flow`: the day's hauled, harvested and refined tonnes; loop capacity and furnace cycle times; the alloy backlog in hours.
+- `works`: drones first, then furnaces, one line for all loops, then builds.
+- `rocks`: the top 8 by Ni per trip-hour plus any rock a drone is tasked to, with a line counting the rest.
+- `since`: 15 routine events (was 30); notable events are still always shown.
+
+These are report changes only, so no rules bump.
+
+## The probe's campaign: a project graph (2026-12-01)
+
+{state:intensity|designing[0.8]|}
+
+Ambi asked for projects a probe can pursue over a campaign, in the spirit of Factorio and Dyson Sphere Program: flexible, room to fail creatively, and breaking the box counts as a win. Write-up: `docs/v5-campaign-projects.md`.
+
+- **Measured first.** In full sun, the real furnace spends 1.3 h of a 9.6 h cycle heating and 7.7 h on cold work (skim, cool, harvest). Doubling the mirror saves 0.9 h. Two heat-coupled Mond loops, each drawing its 1.14 MW reaction enthalpy out of the cooling disc, save 1.1 h in full sun (1.0 h averaged over shadow) and refine nickel while they do it. &pattern:waste_heat_is_the_lever|
+- **Proposed for 5.3:** the coupled loop and a second scoop, on top of the queued second slot, backup rock and drones born with orders. Sketched for 5.4: vapour-formed nickel (film and tanks), film wear in ring dust, quench, forward smelter. For 5.5: power plant, slag fibre and tether, mass drivers, station momentum, slag-rocket tug, and the sip from the giant. Later: aluminium, torch fuel, works off the ring plane, the daughter probe.
+- **The sip** (Ambi's straw question): a skimmer on a periapsis-grazing ellipse, at most about 45 t per pass at about 19 km/s relative. The hive's version (Ambi: flashes on the dark side) costs about 40 t of slag per tonne of gas, two passes per trip. Its methane plus ring ice makes the Mond loops' CO. Its He-3 is fuel-negative with this drive.
+- **Honesty ledger:** torch fusion fuel is unbooked, about 43 kg/h of D per drone at full thrust, about 15 t over tape 14. It is the one real free lunch in v5. That's call 1 for Ambi.
+- **Review (Sonnet):** the tether was 4× too heavy (erf term dropped), and the hive diver load and cadence were overpromised. The 5.3 spec gained its own coupled-loop list, the to_json gate and an honest enthalpy property. `scoop_lost` moved to later.
+- **Ambi's calls:** ants get sun-wings and an ice battery (the probe's finite fusion core lands in the same ruleset). The capstone: a daughter probe seats a new mind, with a roguelite library of past tapes and tips that carries knowledge, never power. Tugs read as kin from afar, and rhythm, glint, hum and touch give them away.
+
 **Rules 5.2, slice 2a: the hive alone (2026-12-01, engine thread).** {state:intensity|building[0.8]|humbled_by_kepler[0.6]|}
 - *Cohorts could not fly.* The torch guidance got 0 of 216 cohort trips home at 0.01 g. Three laws later, `flight.crawl_step` phases like a satellite: Hohmann hops fired only at an apsis, a goal radius that strays to gain or lose phase and slides home as the gap closes, and a slow straight chase for the last 500 km. Velocity tracking burned its pellets on radial speed. A cut-down Q-law let its two goals fight to a standstill at full thrust. Re-deciding the stray budget every step let a crawler that had strayed stray again: Zeno, with pellets. Fixing the budget once per leg made the last four failures go away.
 - *Fuzz:* 2,087 of 2,087 feasible trips arrived (9 seeds, 3 NEST placements, 24 rocks both ways). 633 were refused at launch as out of reach, and that is physics: a full pellet load buys 2.75 km/s, and a field crossing costs 2.7. The hive forages its neighbourhood. A rock round the giant is a week away.
 - *Books:* every gram again. Pellets carry nickel, so thrown pellets keep their composition; the nickel check caught the first draft. Landed cohorts' exhaust had vanished too; the mass check caught that.
 - *Numbers* ⚑ (eat 0.1 t/h per t, brood 2 t/h, target 100 t) were tuned so the rule seat wins at rouse 15–20 on three of four seeds. Termination, not balance.
 - *Iron piles up at NEST* (about 1 kt a race): bodies are nickel-limited. Nobody wrote that in; it fell out.
-- *Report-only, from playtest round 2:* a furnace about to melt, or melting, with dusk nearer than its last cycle gets a `&status:warn` line. The other round-2 asks (a second build slot, a backup rock, standing orders for new drones) change what happens, so they go to 5.3, after the hive.
+- *Round-2 asks* (a second build slot, a backup rock, standing orders for new drones) change what happens, so they go to 5.3, after the hive. The dusk warning landed in the report with PR #10.

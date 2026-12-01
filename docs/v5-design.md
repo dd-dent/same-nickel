@@ -65,7 +65,7 @@ And: ⟪ gofor int grams ⟫. All mass is integer grams.
   - `cancel → kind|all` for builds still waiting for metal.
   - The rebalance in `cfg.BY_RULES["5.1"]`: target 2,000 t, one starting drone, builds about 3× dearer. A drone's cost beyond its hull stands as its berth in `built`.
   - Tape `09` is the rule seat under 5.1. It wins at rouse 19. Each later ruleset is a new key in `KNOWN_RULES` and `BY_RULES`, and it freezes at merge.
-→ **5.2** (2026-12-01, slice 2a): the hive. It exists only when a match seats `H`, and `World` refuses `H` under 5.0 and 5.1. A 5.2 match with the probe alone plays exactly as 5.1. NEST is drawn after the rocks, so the field is the same. New `to_json` keys (`hive`, `probe`, `ledger.ice_grazed`) appear only in hive worlds. Cohorts fly `flight.crawl_step`, and the numbers live in `cfg.HIVE` and `cfg.CRAWL_*`. Details and fuzz results are in `v5-slice2-hive.md`, branch BUILT_2A. Tape `10` is the hive rule seat.
+→ **5.2** (2026-12-01, slice 2a): the hive. It exists only when a match seats `H`, and `World` refuses `H` under 5.0 and 5.1. A 5.2 match with the probe alone plays exactly as 5.1. NEST is drawn after the rocks, so the field is the same. New `to_json` keys (`hive`, `probe`, `ledger.ice_grazed`) appear only in hive worlds. Cohorts fly `flight.crawl_step`, and the numbers live in `cfg.HIVE` and `cfg.CRAWL_*`. Details and fuzz results are in `v5-slice2-hive.md`, branch BUILT_2A. Tape `16` is the hive rule seat.
 {branch_end:TAPES}
 
 {branch:DOOR|seats sit down through a narrow surface}

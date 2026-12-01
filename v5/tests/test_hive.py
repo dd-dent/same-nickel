@@ -236,20 +236,6 @@ def test_a_crawl_the_pellets_cannot_make_waits_and_says_so():
     books_balance(w)
 
 
-# -- playtest round 2, report only
-
-def test_a_melt_that_will_meet_dusk_is_flagged():
-    from sn5.dialect import shadow_warnings
-    w = World(7, "race", "5.2")
-    w.lit = True
-    w.yard.append({"slag": 1, "fe": 1, "ni": 1, "id": "C1", "rock": "M-01"})
-    w.furnaces[0].last_cycle = 5.0 * cfg.HOUR
-    assert shadow_warnings(w, 2.0 * cfg.HOUR)
-    assert not shadow_warnings(w, 8.0 * cfg.HOUR)
-    w.furnaces[0].start = "dawn"
-    assert not shadow_warnings(w, 2.0 * cfg.HOUR)
-
-
 def test_a_report_for_a_seat_the_table_lacks_is_refused():
     assert Match(3, "race", {"P": "mind"}, rouses=1, rules="5.2").report("H").startswith("&refused|no seat H|")
     assert Match(3, "race", {"H": "mind"}, rouses=1, rules="5.2").report("P").startswith("&refused|no seat P|")

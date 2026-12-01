@@ -109,7 +109,7 @@ Answered 2026-12-01, verbatim:
 → **Pellets carry nickel** (35% of what workers eat). So pellets thrown in flight are booked as a `thrown` pool with its composition, not as a bare exhaust count. Otherwise the nickel check would have caught it, and it did.
 → **Iron piles up.** NEST's larder ends a race holding about 1 kt of Fe. Bodies are nickel-limited (they need 10% Ni, and ore runs about 6%). That is the glut from Ambi's v5 call, showing up on its own.
 → Seats: `H` is the hive, and any other seat speaks for the probe, so shared tables still work. `raid` is refused with no probe, and with a probe it waits for contact.
-→ Tape `10` is the hive rule seat on seed 31. It wins at rouse 15 and verifies. Stream frames do not carry the hive yet; that is 2b's EVIDENCE branch.
+→ Tape `16` is the hive rule seat on seed 31. It wins at rouse 15 and verifies. Stream frames do not carry the hive yet; that is 2b's EVIDENCE branch.
 {branch_end:BUILT_2A}
 
 ## Build order
