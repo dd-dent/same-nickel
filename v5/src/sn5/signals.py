@@ -30,6 +30,12 @@ def plume_w(thrust_n, ve):
     return PLUME_LIGHT * 0.5 * thrust_n * ve
 
 
+def waste_heat_w(thrust_n, ve, efficiency):
+    """Heat a non-torch drive must shed while it burns (a mass driver's coils,
+    an ant's spitter): jet power x (1/eta - 1). No free lunches."""
+    return 0.5 * thrust_n * ve * (1.0 / efficiency - 1.0)
+
+
 def thermal_w(area_m2, temp_k, emissivity=cfg.EMISSIVITY):
     t2 = temp_k * temp_k
     return emissivity * cfg.SIGMA * area_m2 * t2 * t2

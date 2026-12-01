@@ -44,3 +44,13 @@ def test_max_range_is_where_detection_stops(p, sensor):
     if r > 2.0:
         assert signals.detects(sensor, p, r * 0.999)
         assert not signals.detects(sensor, p, r * 1.001)
+
+
+def test_a_burning_spitter_cohort_is_not_magic():
+    """Ambi, 2026-12-01: no free lunches. A 100 t cohort at 0.01 g, ve 3 km/s,
+    eta 0.9 (the design doc's guesses) sheds ~1.6 MW while it burns."""
+    heat = signals.waste_heat_w(1e5 * 0.0981, 3000.0, 0.9)
+    assert 1.5e6 < heat < 1.7e6
+    assert signals.detects("telescope", heat, CHORD)  # anywhere in sight of RING
+    assert signals.detects("drone", heat, 30e6) and not signals.detects("drone", heat, 40e6)
+    assert heat < 1e-3 * signals.plume_w(cfg.DRONE["thrust"], cfg.DRONE["ve"])
