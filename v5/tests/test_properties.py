@@ -26,6 +26,13 @@ EMPTY = "{state:intensity|waiting[0.5]|}"
 def books_balance(w):
     assert w.mass_total() == w.mass0, f"mass drifted at t={w.t}"
     assert w.nickel_total() == w.ni0, f"nickel drifted at t={w.t}"
+    for f in w.furnaces:  # 5.3: and every joule of a furnace's heat
+        if f.heat is not None:
+            b = f.heat
+            books = (b["mirror"] - b["radiated"] - b["skimmed"] - b["rim"] - b["reset"]
+                     - b["drawn"] + b["clamp"])
+            assert abs(books - f.h) <= 1e-9 * max(1.0, b["mirror"] + b["radiated"]), \
+                f"{f.id} heat books off by {books - f.h:g} J at t={w.t}"
 
 
 def play(seed, mode, rouses, data, garbage_odds=0.25):

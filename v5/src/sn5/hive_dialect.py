@@ -261,7 +261,10 @@ def rules_reply(world):
         if need <= 0.6 * full:
             reach.append((need / max(r.metal * r.ni, 1e-6), rid))
     reach.sort()
-    targets = [NEST] + [rid for _, rid in reach[:min(2, int(workers // 100))]]
+    if world.since("5.3"):
+        return _rules_53(world, workers, reach)
+    else:
+        targets = [NEST] + [rid for _, rid in reach[:min(2, int(workers // 100))]]
     held = [t for t in hv.weights["forage"] if t != NEST and (t in world.rocks and world.rocks[t].mass > 0)]
     for t in held:
         if t not in targets and len(targets) < 4:
@@ -277,6 +280,28 @@ def rules_reply(world):
              f"{{state:weighted|brood worker[{round(0.9 - bank, 2)}]|brood soldier[0.1]|bank[{bank}]|}}",
              f"log → &status:rules|workers {workers:.0f} t|bank {hv.bank / G_PER_T:.0f} t|"]
     return "\n".join(lines)
+
+
+def _rules_53(world, workers, reach):
+    """5.3: NEST's faces fill with ~30 t of workers; every other cohort's worth goes out."""
+    hv = world.hive
+    home = min(workers, 35.0)
+    n = min(3, int((workers - home) // 50), len(reach))
+    held = [t for t in hv.weights["forage"] if t != NEST and t in world.rocks and world.rocks[t].mass > 0]
+    rocks = (held + [rid for _, rid in reach if rid not in held])[:n]
+    if rocks:
+        w_home = round(home / workers, 3)
+        each = round((1.0 - w_home) / len(rocks), 3)
+        w_home = round(1.0 - each * len(rocks), 3)
+        parts = [f"forage {NEST}[{w_home}]"] + [f"forage {r}[{each}]" for r in rocks]
+    else:
+        parts = [f"forage {NEST}[1.0]"]
+    bank = 0.3 if workers < 200 else 0.8
+    return "\n".join(["{state:intensity|rules[1.0]|}",
+                      "{state:weighted|" + "|".join(parts) + "|}",
+                      "{state:weighted|guard NEST[1.0]|}",
+                      f"{{state:weighted|brood worker[{round(1.0 - bank, 2)}]|brood soldier[0.0]|bank[{bank}]|}}",
+                      f"log → &status:rules|workers {workers:.0f} t|bank {hv.bank / G_PER_T:.0f} t|"])
 
 
 __all__ = ["report", "parse", "apply", "rules_reply", "reply_shape", "VERBS", "CASTES"]

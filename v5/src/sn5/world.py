@@ -11,7 +11,7 @@ world rather than told about it.
 from . import KNOWN_RULES, RULES, cfg, flight, rules_key
 from .detmath import TAU, sqrt
 from .mass import G_PER_T, take, tonnes, total
-from .furnace import IDLE, Furnace
+from .furnace import HARVEST, IDLE, Furnace
 from .hive import NEST, Hive
 from .rng import Rng
 from .system import Rail, sunlit
@@ -128,9 +128,12 @@ class World:
                       "alloy_fe": 0, "alloy_ni": 0, "slag": 0}
         self.yard = []  # chunks waiting for the furnace
         self.stock_built = {"ni": 0, "fe": 0}  # metal standing as furnaces and loops
-        self.furnaces = [Furnace("F1")]
+        self.furnaces = [Furnace("F1", ledger=self.since("5.3"))]
         self.refineries = [None]  # Mond loops: None idle, or {"fe","ni","left"}
-        self.builds = []  # queue of {"kind","stage","left"}
+        self.builds = []  # queue of {"kind","stage","left"} (5.3: maybe "target", "task")
+        # 5.3: build slots, and Mond loops coupled to a furnace's heat
+        self.slots = 1
+        self.coupled = []  # {"id","furnace","batch": None or {"fe","ni","left","dur"},"cold"}
         self.chunks_cut = 0
         self.ledger = {"ice_skimmed": 0}
         if self.hive:
@@ -170,6 +173,9 @@ class World:
         for i, r in enumerate(self.refineries):
             if r:
                 yield f"R{i + 1}", r
+        for c in self.coupled:
+            if c["batch"]:
+                yield c["id"], {"fe": c["batch"]["fe"], "ni": c["batch"]["ni"]}
         yield "stock", {k: v for k, v in self.stock.items()}
         yield "built", self.stock_built
         for b in self.builds:
@@ -227,8 +233,39 @@ class World:
                       "a build that has started casting stands")
         return n
 
-    def queue_build(self, kind):
-        self.builds.append({"kind": kind, "stage": "wait", "left": 0.0})
+    def queue_build(self, kind, target=None, task=None):
+        """5.3: `target` names the furnace a scoop or coupled loop goes on;
+        `task` is the standing order a new drone rolls out with."""
+        b = {"kind": kind, "stage": "wait", "left": 0.0}
+        if target is not None:
+            b["target"] = target
+        if task is not None:
+            b["task"] = dict(task)
+        self.builds.append(b)
+
+    def furnace(self, fid):
+        for f in self.furnaces:
+            if f.id == fid:
+                return f
+        return None
+
+    def _next_haul(self, ship):
+        """5.3: a haul whose rock is spent moves on to its first backup that isn't."""
+        task = ship.task
+        if task["do"] != "haul" or self.rocks[task["rock"]].mass > 0 or not task.get("then"):
+            return False
+        rest = list(task["then"])
+        while rest and self.rocks[rest[0]].mass <= 0:
+            rest.pop(0)
+        if not rest:
+            return False
+        new = {k: v for k, v in task.items() if k != "then"}
+        new["rock"] = rest[0]
+        if rest[1:]:
+            new["then"] = rest[1:]
+        self.emit("haul_next", ship=ship.id, spent=task["rock"], to=rest[0])
+        ship.task = new
+        return True
 
     # -- the clock
     def run_hours(self, hours):
@@ -262,6 +299,8 @@ class World:
                           moves=[["yard", f.id, chunk_mass(chunk)]])
             f.step(dt, lit, self.emit, self.stock)
         self._refine(dt)
+        if self.coupled:
+            self._couple(dt)
         self._build(dt)
         ice = cfg.ICE_STEP
         room = cfg.ICE_CAP - self.stock["ice"]
@@ -285,6 +324,9 @@ class World:
         ship.leg_start = t
 
     def _ship(self, ship, t, dt):
+        if self.since("5.3") and self._next_haul(ship):
+            if ship.at is None and ship.cargo is None and ship.dest != HOME:
+                ship.dest = ship.task["rock"]
         task = ship.task
         if ship.at is None:
             used0 = ship.exhaust
@@ -401,44 +443,118 @@ class World:
                           moves=[[loop, "ni", r["ni"]], [loop, "fe", r["fe"]]])
                 self.refineries[i] = None
 
-    def _build(self, dt):
-        if not self.builds:
-            return
-        b = self.builds[0]
-        spec = self.k("BUILDS")[b["kind"]]
+    def _couple(self, dt):
+        """5.3: a coupled loop's decomposers split Ni(CO)4 on its furnace's
+        heat, not a mirror's. It runs only while that furnace holds a melt
+        at COUPLED_T or hotter, and it can't take heat the melt doesn't have."""
         st = self.stock
-        if b["stage"] == "wait":
-            if st["ni"] >= spec["ni"] and st["fe"] >= spec["fe"]:
-                st["ni"] -= spec["ni"]
-                st["fe"] -= spec["fe"]
-                b.update(stage="cast", left=spec["cast_h"] * cfg.HOUR, ni=spec["ni"], fe=spec["fe"])
-                self.emit("casting", item=b["kind"], ni_t=tonnes(spec["ni"]), fe_t=tonnes(spec["fe"]),
-                          moves=[["ni", "foundry", spec["ni"]], ["fe", "foundry", spec["fe"]]])
-            return
-        b["left"] -= dt
-        if b["left"] > 0.0:
-            return
-        if b["stage"] == "cast":
-            b.update(stage="assemble", left=spec["assemble_h"] * cfg.HOUR)
-            self.emit("cast", item=b["kind"])
-            return
-        self.builds.pop(0)
+        for c in self.coupled:
+            f = self.furnace(c["furnace"])
+            temp = f.state()[0]
+            warm = f.stage != IDLE and temp >= cfg.COUPLED_T
+            if not warm:
+                if not c["cold"]:
+                    c["cold"] = True
+                    self.emit("loop_cold", loop=c["id"], furnace=f.id,
+                              why=(f"{f.id} has no chunk" if f.stage == IDLE
+                                   else f"{f.id} at {temp:.0f} K"))
+                continue
+            if c["cold"]:
+                c["cold"] = False
+                self.emit("loop_warm", loop=c["id"], furnace=f.id)
+            batch = c["batch"]
+            if batch is None:
+                alloy = st["alloy_fe"] + st["alloy_ni"]
+                if alloy <= 0:
+                    continue
+                busy = any(g.stage != IDLE for g in self.furnaces)
+                if alloy < cfg.REFINE_BATCH and busy and f.stage != HARVEST:
+                    continue
+                g = min(alloy, cfg.REFINE_BATCH)
+                share = take(st, g, ("alloy_fe", "alloy_ni"))
+                dur = tonnes(g) / self.k("REFINE_T_PER_H") * cfg.HOUR
+                c["batch"] = {"fe": share["alloy_fe"], "ni": share["alloy_ni"], "left": dur, "dur": dur}
+                self.emit("refining", loop=c["id"], alloy_t=tonnes(g), moves=[["alloy", c["id"], g]])
+                continue
+            want = batch["ni"] * cfg.MOND_J_PER_G_NI * dt / batch["dur"]
+            drawn = want if want < f.h else f.h
+            f.h -= drawn
+            f.heat["drawn"] += drawn
+            batch["left"] -= dt
+            if batch["left"] <= 0.0:
+                st["fe"] += batch["fe"]
+                st["ni"] += batch["ni"]
+                self.emit("refined", loop=c["id"], ni_t=tonnes(batch["ni"]), fe_t=tonnes(batch["fe"]),
+                          moves=[[c["id"], "ni", batch["ni"]], [c["id"], "fe", batch["fe"]]])
+                c["batch"] = None
+
+    def _build(self, dt):
+        """Builds run in queue order, as many at once as the works has slots
+        (one before 5.3). A build waiting for metal holds back those behind it."""
+        st = self.stock
+        done = []
+        for b in self.builds[:self.slots]:
+            spec = self.k("BUILDS")[b["kind"]]
+            if b["stage"] == "wait":
+                if st["ni"] >= spec["ni"] and st["fe"] >= spec["fe"]:
+                    st["ni"] -= spec["ni"]
+                    st["fe"] -= spec["fe"]
+                    b.update(stage="cast", left=spec["cast_h"] * cfg.HOUR, ni=spec["ni"], fe=spec["fe"])
+                    self.emit("casting", item=b["kind"], ni_t=tonnes(spec["ni"]), fe_t=tonnes(spec["fe"]),
+                              moves=[["ni", "foundry", spec["ni"]], ["fe", "foundry", spec["fe"]]])
+                    continue
+                break
+            b["left"] -= dt
+            if b["left"] > 0.0:
+                continue
+            if b["stage"] == "cast":
+                b.update(stage="assemble", left=spec["assemble_h"] * cfg.HOUR)
+                self.emit("cast", item=b["kind"])
+                continue
+            done.append(b)
+        if done:
+            self.builds = [b for b in self.builds if not any(b is d for d in done)]
+            for b in done:
+                self._assemble(b)
+
+    def _stand(self, b):
+        """The build's metal now stands as a machine at RING; the books keep it."""
+        self.stock_built["ni"] += b["ni"]
+        self.stock_built["fe"] += b["fe"]
+        return [["foundry", "built", b["ni"] + b["fe"]]]
+
+    def _assemble(self, b):
         if b["kind"] == "refinery":
-            self.stock_built["ni"] += b["ni"]
-            self.stock_built["fe"] += b["fe"]
+            moves = self._stand(b)
             self.refineries.append(None)
-            self.emit("assembled", item="refinery", loop=f"R{len(self.refineries)}",
-                      moves=[["foundry", "built", b["ni"] + b["fe"]]])
+            self.emit("assembled", item="refinery", loop=f"R{len(self.refineries)}", moves=moves)
             return
         if b["kind"] == "furnace":
-            self.stock_built["ni"] += b["ni"]
-            self.stock_built["fe"] += b["fe"]
-            f = Furnace(f"F{len(self.furnaces) + 1}")
+            moves = self._stand(b)
+            f = Furnace(f"F{len(self.furnaces) + 1}", ledger=self.since("5.3"))
             f.start = self.furnaces[0].start
             self.furnaces.append(f)
-            self.emit("assembled", item="furnace", furnace=f.id,
-                      moves=[["foundry", "built", b["ni"] + b["fe"]]],
+            self.emit("assembled", item="furnace", furnace=f.id, moves=moves,
                       mirror_km=2.0 * cfg.MIRROR_R / 1000.0)
+            return
+        if b["kind"] == "slot":
+            moves = self._stand(b)
+            self.slots = min(self.slots + 1, cfg.SLOTS_MAX)
+            self.emit("assembled", item="slot", slots=self.slots, moves=moves)
+            return
+        if b["kind"] == "scoop":
+            moves = self._stand(b)
+            f = self.furnace(b["target"])
+            f.scoops = min(f.scoops + 1, cfg.SCOOPS_MAX)
+            self.emit("assembled", item="scoop", furnace=f.id, scoops=f.scoops, moves=moves)
+            return
+        if b["kind"] == "coupled":
+            moves = self._stand(b)
+            fid = b["target"]
+            n = sum(1 for c in self.coupled if c["furnace"] == fid)
+            lid = f"{fid}{'abcdefgh'[n]}"
+            self.coupled.append({"id": lid, "furnace": fid, "batch": None, "cold": True})
+            self.emit("assembled", item="coupled", loop=lid, furnace=fid, moves=moves)
             return
         s = Ship(f"D{self.next_ship}", b["kind"])
         self.next_ship += 1
@@ -451,6 +567,8 @@ class World:
             self.stock_built["ni"] += berth_ni
             self.stock_built["fe"] += berth_fe
             moves.append(["foundry", "built", berth_ni + berth_fe])
+        if "task" in b:  # 5.3: born with a standing order
+            self.set_task(s.id, dict(b["task"]))
         self.emit("assembled", item=b["kind"], ship=s.id, moves=moves)
 
     # -- views
@@ -496,7 +614,8 @@ class World:
             "stock": self.stock, "built": self.stock_built, "yard": self.yard, "furnaces": [f.to_json() for f in self.furnaces],
             "refineries": self.refineries, "builds": self.builds, "ledger": self.ledger,
             "lit": self.lit, "n_events": len(self.events),
-        } | ({"probe": self.probe, "hive": self.hive.to_json()} if self.hive else {})
+        } | ({"probe": self.probe, "hive": self.hive.to_json()} if self.hive else {}) | (
+            {"slots": self.slots, "coupled": self.coupled} if self.since("5.3") else {})
 
     def summary(self):
         import hashlib

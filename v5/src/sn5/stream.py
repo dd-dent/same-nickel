@@ -96,12 +96,21 @@ def frame(world, since=None):
                      "disc_r": f.disc_radius() if f.stage != "idle" else 0.0,
                      "timer_s": f.timer, "elapsed_s": f.elapsed, "start": f.start,
                      "stage_since_s": since.get(f.id, (None, None))[1]})
+        if f.heat is not None:  # 5.3: scoops on the hub, and heat the coupled loops drank
+            furn[-1].update(scoops=f.scoops, drawn_j=f.heat["drawn"])
     loops = [{"id": f"R{i + 1}", "busy": bool(r), "left_s": r["left"] if r else 0.0,
               "alloy_g": (r["fe"] + r["ni"]) if r else 0} for i, r in enumerate(world.refineries)]
-    return {"type": "frame", "t": world.t, "lit": world.lit, "ships": ships,
-            "furnaces": furn, "refineries": loops, "builds": world.builds,
-            "stock_g": dict(world.stock), "built_g": dict(world.stock_built),
-            "yard": len(world.yard), "mass_g": world.mass_total(), "ni_g": world.nickel_total()}
+    frame = {"type": "frame", "t": world.t, "lit": world.lit, "ships": ships,
+             "furnaces": furn, "refineries": loops, "builds": world.builds,
+             "stock_g": dict(world.stock), "built_g": dict(world.stock_built),
+             "yard": len(world.yard), "mass_g": world.mass_total(), "ni_g": world.nickel_total()}
+    if world.since("5.3"):
+        frame["slots"] = world.slots
+        frame["coupled"] = [{"id": c["id"], "furnace": c["furnace"], "cold": c["cold"],
+                             "busy": bool(c["batch"]), "left_s": c["batch"]["left"] if c["batch"] else 0.0,
+                             "alloy_g": (c["batch"]["fe"] + c["batch"]["ni"]) if c["batch"] else 0}
+                            for c in world.coupled]
+    return frame
 
 
 def plan(world, ship, t0):

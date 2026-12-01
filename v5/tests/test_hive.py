@@ -246,3 +246,44 @@ def test_a_hand_made_hive_tape_under_5_1_fails_cleanly():
     tape["rules"] = "5.1"
     m, problems = Match.replay(tape)
     assert m is None and "5.2" in problems[0]
+
+
+# -- 5.3: the home rock stops paying on its own (playtest round 3)
+
+STAY_HOME = ("{state:weighted|forage NEST[1.0]|}\n"
+             "{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}")
+
+
+@pytest.mark.parametrize("seed", [7, 31])
+def test_under_5_3_staying_home_cannot_win_and_foraging_can(seed):
+    home = Match(seed, "race", {"H": "mind"}, rules="5.3")
+    while not home.done:
+        home.submit("H", STAY_HOME)
+    assert not home.world.over and home.world.hive.bank < cfg.HIVE["target_bank"] // 2
+    out = Match(seed, "race", H, rules="5.3")
+    assert out.world.over and out.world.over["winner"] == "H", out.summaries[-1]
+    books_balance(out.world)
+
+
+def test_a_5_3_forage_site_pellets_its_iron_and_carries_nickel():
+    w = World(7, "sandbox", "5.3", seats=("H",))
+    site_fe = []
+
+    def look(w):
+        for sid, s in w.hive.sites.items():
+            if sid != NEST and s.bored:
+                site_fe.append(s.larder["fe"])
+
+    w.hive.set_weights("forage", {NEST: 300, "M-01": 700})
+    w.observer = look
+    w.run_hours(120)
+    assert site_fe and max(site_fe) == 0
+    books_balance(w)
+
+
+def test_nest_eats_at_most_its_5_3_faces():
+    w = World(7, "sandbox", "5.3", seats=("H",))
+    before = w.hive.nest.mass
+    w.run_hours(1)
+    assert before - w.hive.nest.mass <= w.k("HIVE")["nest_eat_max"]
+    assert w.k("HIVE")["nest_eat_max"] < cfg.HIVE["site_eat_max"]
