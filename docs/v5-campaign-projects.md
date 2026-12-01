@@ -39,7 +39,7 @@ I ran the real `furnace.py` on a 400 t chunk (60% metal, 10% Ni of metal), in fu
 | harvest | 1.20 | the saw (200 t/h) |
 | **cycle** | **9.6** (10.3 average with shadow, 12.0 worst) | |
 
-Sunlight is 1.3 h of the cycle. The other **7.7 h are cold work**. Doubling the mirror saves 0.9 h on average with shadow, and quadrupling it saves 1.3 h. **More mirror is the wrong upgrade.** The leverage is at the cold end: the scoop, the cooling, and putting the furnace's waste heat to work.
+Sunlight is 1.3 h of the cycle. The other **7.7 h are cold work**. Doubling the mirror saves 0.9 h on average with shadow, and quadrupling its area saves 1.2 h. **More mirror is the wrong upgrade.** The leverage is at the cold end: the scoop, the cooling, and putting the furnace's waste heat to work.
 
 The coupled Mond loop turns out to be exactly that. A decomposer refining 1.5 t/h of nickel draws 1.14 MW, the reaction enthalpy (2.73 GJ per tonne Ni). That heat comes out of the cooling disc, which radiates about 6 MW on average while it cools:
 
@@ -50,11 +50,11 @@ The coupled Mond loop turns out to be exactly that. A decomposer refining 1.5 t/
 | 2 | 2.54 h | 8.48 h | 9.31 h |
 | 3 | 2.23 h | 8.18 h | 9.02 h |
 
-**Two coupled loops speed the furnace more than doubling its mirror**, and they refine nickel while they do it. That is the kind of synergy the tree should be made of: one machine's waste is another machine's input, and the console can show it.
+**Two coupled loops speed the furnace more than doubling its mirror** (1.0 h against 0.9 h, both averaged over shadow), and they refine nickel while they do it. That is the kind of synergy the tree should be made of: one machine's waste is another machine's input, and the console can show it.
 {branch_end:CYCLE}
 
 {branch:PILES|what a campaign accumulates}
-Tape 14 (Opus, sandbox, rules 5.1, 20 days) finished with **25.3 kt of iron, 24.9 kt of slag and 3.1 kt of nickel** in stock, after 2.9 kt of ice skimmed and 346 full-thrust drone hours. The race tape 12 piled up 15 kt of iron. Any sink that matters has to be **kilotonne-scale**. Mid-game Ni sinks can be smaller, because Ni is what scores.
+Tape 14 (Opus, sandbox, rules 5.1, 20 days) finished with **25.3 kt of iron, 24.9 kt of slag and 3.1 kt of nickel** in stock, plus a 6.8 kt alloy backlog, after 2.9 kt of ice skimmed and 346 full-thrust drone hours. The race tape 12 piled up 15 kt of iron. Any sink that matters has to be **kilotonne-scale**. Mid-game Ni sinks can be smaller, because Ni is what scores.
 {branch_end:PILES}
 
 ## The graph
@@ -127,13 +127,14 @@ graph LR
 
 ## T1: rules 5.3
 
-5.3 already has three items queued from the playtests: a second build slot, a backup rock for hauls, and drones born with orders. This doc adds two.
+The coordinator's 5.3 queue already has three probe-side items from playtest round 2: a second build slot, a backup rock for hauls, and drones born with orders. This doc adds two.
 
 {branch:COUPLED|the heat-coupled Mond loop}
 → **Makes:** refined Ni, at the same 15 t/h of alloy as a stand-alone loop.
 → **Costs** ⚑: 30 t Ni and 50 t Fe, 8 h cast and 16 h assemble (a stand-alone loop is 40 + 80 under 5.1). It is built onto a furnace (`build → coupled F2`), at most 3 per furnace ⚑, because the decomposers ring the disc and share its view.
-→ **Physics:** the formation side (Ni + 4CO → Ni(CO)₄ at about 50 °C) is exothermic and dumps 1.14 MW per loop into a 1,030 m² radiator at 323 K, in the station's own shade. The decomposer (about 230 °C) takes the same 1.14 MW back, here from the furnace. A stand-alone loop would need a 174 m film mirror for that heat, plus storage to ride through dusk. The engine books the draw as enthalpy taken from the furnace's `h`: 2.73 GJ per tonne of Ni refined.
+→ **Physics:** the formation side (Ni + 4CO → Ni(CO)₄ at about 50 °C) is exothermic and dumps 1.14 MW per loop (at 10% Ni in the alloy; 0.7–1.6 MW across the field's grades) into a radiator at 323 K in the station's own shade. That is 1,030 m² at 1.14 MW with ε 0.9 on both faces; size it, and cost it, for 1.6 MW. The decomposer (about 230 °C) takes the same heat back, here from the furnace. A stand-alone loop would need a film mirror of 174 m radius for that heat, plus storage to ride through dusk. The engine books the draw as enthalpy taken from the furnace's `h`: 2.73 GJ per tonne of Ni refined.
 → **Tradeoff:** it is cheaper, and it speeds its furnace's cooling (CYCLE table). But it **only runs while its furnace is loaded and the disc is above 503 K**. An idle furnace means cold loops. A works built on coupled loops has to keep its yard full, so the haul matters again. In shadow a coupled loop keeps running on the melt's stored heat, which a sun-heated loop could not.
+→ **Balance** ⚑: it is cheaper than a stand-alone loop, refines at the same rate, and gets free heat, so a full-yard works would build nothing else. The cap per furnace and the cold stalls are the brakes. Tune the cost by play.
 → **Fails:** `loop_cold` when the yard runs dry. On a chunk that is mostly slag, the disc is small and cools fast, so the loops get less time per cycle. During stratify the draw is small against the mirror. In shadow it adds to the melt's losses, and I saw no extra freezes in 48 phases, but the 5.3 fuzz should look for them.
 → **Shows:** a ring of decomposers glowing dull red around the disc, a dark radiator wing in the station's shade, and the disc's cooling curve bending steeper when they draw. The report reads `R3 coupled to F2 · cold, F2 has no chunk`.
 {branch_end:COUPLED}
@@ -141,16 +142,18 @@ graph LR
 {branch:SCOOP|a second scoop}
 → **Makes:** a faster skim. Skim is 2.9 h of the cycle at 60 t/h.
 → **Costs** ⚑: 2 t Ni and 20 t Fe, 8 h assembly, at most 3 per furnace. Mostly iron, so it is a small iron sink and a large time saving: two scoops take about 1.4 h off each cycle.
-→ **Physics:** the furnace holds the hub at 1,650 K with the mirror while it scoops, and the scooped slag carries away about 2 MJ/kg. At 120 t/h that is about 65 MW, still inside the mirror's 150. A third scoop at 180 t/h needs about 100 MW, so in shadow the hub cools while it is being scooped. The mirror finally matters there.
+→ **Physics:** the furnace holds the hub at 1,650 K with the mirror while it scoops. The scooped slag carries away about 2 MJ/kg, and the disc radiates about 17 MW besides. Two scoops at 120 t/h need about 82 MW and three need about 115 MW, both inside the mirror's 150 in sun. In shadow there is no mirror, so the hub cools under any number of scoops, and more scoops cool it faster.
 → **Tradeoff:** scoops cost little but buy time only on slag-rich chunks. A seat that picks rocks by Ni grade (as Opus did) gets less out of them.
-→ **Fails:** iron scoops in 1,650 K slag have 160 K of margin. A furnace pushed toward `T_MAX` (1,950 K) **melts its own scoop into the hub**: `scoop_lost`. The scoop's iron goes into the melt and comes out in the next harvest, so the same nickel stays literal.
+→ **Fails (later, not 5.3):** scooping starts on the metal plateau at 1,800 K, only 11 K below iron's melting point. So scoops have to be actively cooled iron, like a blast furnace's water-cooled staves. A scoop whose cooling falls behind melts into the hub (`scoop_lost`), and its iron comes out in the next harvest. That needs a seat control, such as a skim set-point, to be anyone's fault, so it waits until one exists. 5.3 has no `scoop_lost`.
 → **Shows:** two arms on the disc, and slag streaming off at twice the rate.
 {branch_end:SCOOP}
 
 {branch:ENGINE_53|how 5.3 lands in code}
-→ Gated on `world.since("5.3")`, with costs in `cfg.BY_RULES["5.3"]`. 5.0–5.2 tapes replay unchanged.
-→ A coupled loop is a refinery entry with a `furnace` field. `_refine` advances it only when that furnace is loaded and `T ≥ 503 K`, and subtracts `ni_g / 58.693 × 160.4 kJ` from `furnace.h` for each step it runs. That is the only new energy path, so a Hypothesis property can check it: furnace enthalpy lost = radiated + skimmed + harvested + drawn.
-→ A scoop is a furnace attribute `scoops` that multiplies `SKIM_STEP`. `scoop_lost` happens when a stage reaches T_MAX with `scoops > 1`. The lost scoop's grams go into the furnace's `fe` and `ni` through `mass.take`.
+→ "5.3" goes into `KNOWN_RULES` after 5.2 (the hive) merges. Everything is gated on `world.since("5.3")`, with costs in `cfg.BY_RULES["5.3"]`.
+→ **No new `to_json` key below 5.3.** The slice 2 lesson applies: keys feed `state_hash`, so a key that appears in a 5.0–5.2 world breaks every tape. `scoops`, the coupled-loop list and the drawn-heat counter are written only when `world.since("5.3")`.
+→ **Coupled loops get their own list**, `world.coupled = [{"furnace": "F2", "batch": None}]`, not a slot in `world.refineries` (an idle refinery is `None` there, so it can't hold a link). They take alloy from the same shared stock as stand-alone loops. A coupled loop **starts a batch only when its furnace is loaded and `T ≥ 503 K`**, and a running batch **pauses** when either stops being true. Each step it runs, it subtracts `ni_g / 58.693 × 160.4 kJ` from `furnace.h`, **never more than `h` holds** (a loop can't spend heat that isn't there).
+→ **Scoops reach the furnace by its constructor:** `Furnace(fid, scoops=1)`. The skim step is `SKIM_STEP × scoops`, so `scoops == 1` is byte-identical to today.
+→ **The enthalpy property has to count what the furnace already does.** `furnace.py` has three non-conservative lines: the clamp `if self.h < 0: self.h = 0` (creates a little energy, a small free lunch, now named), the proportional removal during harvest (heat carried off with the cut rim), and the reset `self.h = 0.0` at harvest end (discards what is left). Under 5.3, counters book each one. The property is: mirror in − radiated − skimmed − carried by the rim − discarded at reset − drawn + clamp-created = change in `h`, to float tolerance.
 → The report adds a heat line per furnace (`drawn by R3, R4 · 2.3 MW`). The legend gives the two tables above in one line each.
 {branch_end:ENGINE_53}
 
@@ -159,7 +162,7 @@ graph LR
 {branch:PLATE|the vapour-forming bay (spin plating)}
 → **Makes:** nickel parts formed straight from carbonyl. Ni(CO)₄ decomposes on any surface at about 200 °C, so instead of letting it plate out as pellets, you hand it a heated form. This is a real process: vapour-formed nickel shells and foils are made industrially today.
 → **Costs** ⚑: 20 t Ni and 60 t Fe. A bay takes its carbonyl feed from a loop (coupled or stand-alone), so **every gram of nickel either goes to the bank or into a part**. It's a policy choice, shown as a split: `R3 → bank 60% · bay 40%`.
-→ **Physics:** throughput is the loop's, 1.5 t/h of Ni. A spinning drum peels foil: at 1 µm (8.9 g/m²) that is 170,000 m²/h. A 2 km-radius mirror (12.6 km²) is **112 t of Ni and 74 h at 1 µm, or 11 t and 7.5 h at 100 nm**. Deposition on a thick form is about 0.25 mm/h ⚑, which is fast enough to grow tank shells in a day.
+→ **Physics:** throughput is the loop's, 1.5 t/h of Ni. A spinning drum peels foil: at 1 µm (8.9 g/m²) that is 170,000 m²/h. A 2 km-radius mirror (12.6 km²) is **112 t of Ni and 75 h at 1 µm, or 11 t and 7.5 h at 100 nm**. Deposition on a thick form is about 0.25 mm/h ⚑, which is fast enough to grow tank shells in a day.
 → **Products:**
   - **film**: rolls by area and thickness. It feeds mirrors (more area on a furnace, a dusk heater for stand-alone loops, a power plant).
   - **tank**: plated shells that double a drone's ice tank from 40 to 80 t ⚑. That gives range, but laden mass goes up, and laden g is what keeps a drone off the giant. The 400 t chunk cap is computed with a full tank.
@@ -204,7 +207,7 @@ graph LR
 {branch_end:FIBRE}
 
 {branch:TETHER|a rotating catch tether at RING}
-→ A hop between neighbouring rails meets RING at about 235 m/s. A tapered rotating tether with a 235 m/s tip weighs about 0.42× its payload, so **a tether for 400 t chunks is about 165 t of slag fibre**.
+→ A hop between neighbouring rails meets RING at about 235 m/s. A tapered rotating tether with a 235 m/s tip weighs about 0.10× its payload (√π·x·eˣ²·erf x, with x = 235/1,050), so **a tether for 400 t chunks is about 42 t of slag fibre**. That's cheap. It's a modest slag sink, and its real cost is the momentum it hands the station.
 → It catches a chunk thrown by a driver (DRIVER) or released by a drone that never brakes. That saves the drone's arrival burn, which is its biggest ice line when laden.
 → **No free lunch:** every catch dumps the chunk's momentum into the station (MOM).
 → **Fails:** a cable that snaps under a mistimed catch whips. The tip's kinetic energy goes into the cable, which breaks into pieces on new orbits (`tether_parted`). The grams scatter as debris holders that drones can recover. It's the most spectacular failure in the tree, and nothing is lost from the ledger.
@@ -218,7 +221,7 @@ graph LR
 {branch_end:DRIVER}
 
 {branch:MOM|the station gets a mass and a momentum}
-→ Today RING rides an exact rail. Catches and throws make that impossible to keep: a 400 t catch at 235 m/s moves a 5 kt station ⚑ by 19 m/s. Under 5.5 **the station is a body with mass** (everything built plus everything stocked), and its rail moves when momentum goes in or out.
+→ Today RING rides an exact rail. Catches and throws make that impossible to keep: a 400 t catch at 235 m/s moves a station of about 50 kt (tape 14's stock and works) by about 2 m/s. That is small per catch, but a driver line catches hundreds. Under 5.5 **the station is a body with mass** (everything built plus everything stocked), and its rail moves when momentum goes in or out.
 → **This is the big iron sink.** You pay back the catches by throwing iron outbound, as ballast to a spoil rock, or out of the field. Ore in, iron out, and the momentum ledger balances. It is literal reaction mass from 25 kt of iron.
 → Slag works too (a station slag thruster). Every gram thrown is a holder until it lands or leaves, so the ledger stays exact.
 → **Fails:** ignore it, and the station's orbit walks. Too many unbalanced catches and RING drifts sunward of its dusk timetable, or inward, toward the giant. The report shows the station's periapsis.
@@ -232,11 +235,11 @@ graph LR
 
 {branch:SIP|a sip from the giant (Ambi, 2026-12-01: ⟪ what would u need to set up somekinda straw to sip some volatiles and shit from the giant? ⟫)}
 → **A literal straw is out.** The giant's well is GM/R ≈ 6.5×10⁸ J/kg, ten times Earth's, and a cable from the cloud tops would have to reach synchronous orbit at about 112 Mm. No material comes close, not even an idealised carbon one. The straw is a **skimmer on an ellipse**: apoapsis at RING, periapsis grazing the cloud tops, one pass every **6.6 h**.
-→ **Physics:** at periapsis it moves at about 28.8 km/s. The atmosphere co-rotates at about 10 km/s at the equator, so a prograde pass meets the gas at about **18.8 km/s**. Every kilogram scooped arrives with that much momentum to cancel and about 180 MJ of kinetic energy to shed as heat. A drone's 4.2 MN torch can cancel the drag of at most about **220 kg/s**, which is about **45 t per 200 s pass**, and that pass dumps **about 40 GW** of heat into the intake. The scooper's design problem is the heat shield and the radiators, not the scoop.
-→ **The drive decides whether this works.** The scooper has to throw mass back at more than 18.8 km/s, or each pass costs more than it brings home. A fusion torch at 2,000 km/s can heat scooped hydrogen and throw a sliver of it, keeping about 99%. A fission-thermal or chemical drive (≤9 km/s) can't sip at all. So the sip exists because of the torch, and it is tied to call 1.
+→ **Physics:** at periapsis it moves at about 28.9 km/s. The atmosphere co-rotates at about 9.7 km/s at the cloud tops, so a prograde pass meets the gas at about **19 km/s**. Every kilogram scooped arrives with that much momentum to cancel and about 180 MJ of kinetic energy to shed as heat. A drone's 4.2 MN torch can cancel the drag of at most about **215 kg/s**, which is about **45 t per 200 s pass**, and that pass dumps **about 40 GW** of heat into the intake. The scooper's design problem is the heat shield and the radiators, not the scoop.
+→ **The drive decides whether this works.** The scooper has to throw mass back at more than 19 km/s, or each pass costs more than it brings home. A fusion torch at 2,000 km/s can heat scooped hydrogen and throw a sliver of it, keeping about 99%. A fission-thermal or chemical drive (≤9 km/s) can't sip at all. So the sip exists because of the torch, and it is tied to call 1.
 → **Makes** (by mass, from the giant's mix ⚑ ≈ H₂ 90%, He 6%, CH₄ 3.4%, NH₃ 0.1%): per pass, about 40 t of hydrogen (torch propellant that saves ring ice, stored at 20 K in plated tanks, boiling off), **1.5 t of methane**, about 45 kg of ammonia (the only nitrogen source in the system), and **0.3 kg of He-3**.
 → **What the methane is for: CO.** Steam reforming (CH₄ + H₂O → CO + 3H₂ at about 1,100 K, 206 kJ/mol) needs heat at a temperature only the furnace has, so it is another waste-heat coupling, like COUPLED. The oxygen comes from ring ice. That closes the honesty ledger's CO make-up item.
-→ **He-3 doesn't pay.** Each pass burns about 2.4 kg of D-He3-class fuel holding off the drag, to bring home 0.3 kg of He-3. **He-3 diving is fuel-negative with this drive.** It would need a much bigger intake or a separation plant at periapsis. Players should find that out, and they shouldn't be able to make it free.
+→ **He-3 doesn't pay.** Each pass burns about 2.4 kg of D-He3 fuel holding off the drag, about 1.4 kg of it He-3, to bring home 0.3 kg of He-3. **He-3 diving is fuel-negative with this drive.** It would need a much bigger intake or a separation plant at periapsis. Players should find that out, and they shouldn't be able to make it free.
 → **Costs** ⚑: a heavy drone hull with a plated intake and shield (TANK, RAD), about 3× a drone. Its periapsis has to be held to a few km. Too high and it scoops nothing. Too low and drag beats thrust.
 → **Fails:** `periapsis_low` (drag above thrust, the orbit decays) leads to `lost`, a burning streak at the cloud tops on the console, and the giant keeps the grams. The intake ablates over passes ⚑ and gets re-plated.
 → **Shows:** a long ellipse dipping behind the giant's limb every 6.6 h, a plasma sheath on each pass, and a tanker coming home frosted.
@@ -249,12 +252,12 @@ graph LR
 
 {branch:HIVE_SIP|a late hive option, never the default}
 → **The idea:** ants dive to the cloud tops, scoop NH₃, CH₄ and hydrogen, and spit pellets to make up the drag. Every pass is a reentry flare plus a hot burn. It's the hive's loudest act, and possibly the probe's first sighting of anything alive.
-→ **One correction from the physics.** The gas arrives at about 18.8 km/s relative and pellets leave at 3 km/s, so cancelling the drag of 1 kg scooped takes **about 6.3 kg of pellets thrown**. If the pellets are the scooped volatiles frozen on the climb out, every pass loses more than it gains. So divers carry **rock pellets down** (slag and iron, the hive's own waste) and bring **volatiles home**. The sip is a trade: about 6 t of slag for each tonne of volatiles. That's no free lunch, but it's worth it to a hive whose ice the probe's skimmer is draining.
-→ **Getting there is the hard part.** Dropping periapsis to the cloud tops from a rock at 92 Mm takes about 2.4 km/s, and from RING's radius about 2.9 km/s. Coming home takes the same again. A round trip is 4.8–5.8 km/s, a mass ratio of **4.9–6.9** at 3 km/s. 2a cohorts carry at most 1.5× their dry mass in pellets, which buys about 2.75 km/s. That reaches the giant but can't get back. So diving needs a **diver load** of about 5–8× dry mass, a hive choice that only a fat, slag-rich nest can afford. That's why it's late and never the default.
-→ **Thrust is spread over the orbit.** At 0.01 g, a cohort makes up about 2.3 km/s per 5.9–6.6 h orbit. Drag only bites at periapsis, so the burn can happen anywhere on the loop. Pellets cap the sip at roughly **a tenth of the cohort's mass per pass** ⚑, which puts a 100 t cohort at about 10 t per pass.
-→ **The signature.** Scooping 10 t in a 200 s pass deposits about **10 GW** at the intake, most of it into a plasma sheath. Against the giant's night side, that is a **flash that every sensor with a line of sight sees**: the inexplicable flash. The spitting afterwards is a 1.6 MW-class waste-heat burn, the raspberry. A probe that has never seen an ant sees *something* dive into the giant every six hours and come back.
+→ **One correction from the physics.** The gas arrives at about 19 km/s relative and pellets leave at 3 km/s, so cancelling the drag of 1 kg scooped takes **about 6.3 kg of pellets thrown**. If the pellets are the scooped volatiles frozen on the climb out, every pass loses more than it gains. So divers carry **rock pellets down** (slag and iron, the hive's own waste) and bring **volatiles home**. The scoop is about 90% hydrogen, and hydrogen is what the hive would want it for: hot H₂ reduces the FeO in slag to iron and **water** ⚑ (a real process, run at 700–900 °C). So ants make ice out of the giant and their own waste. That is no free lunch. It's worth it only to a hive whose ice the probe's skimmer is draining.
+→ **Getting there is the hard part.** Dropping periapsis to the cloud tops from a rock at 92 Mm takes about 2.4 km/s, and from RING's radius about 2.9 km/s. Coming home takes the same again. A round trip is 4.8–5.8 km/s, a mass ratio of **4.9–6.9** at 3 km/s. 2a cohorts carry at most 1.5× their dry mass in pellets, which buys about 2.75 km/s. That reaches the giant but can't get back. Transit alone takes pellets of **3.9–6× dry mass**, and every pass costs about 0.63× dry more (63 t of pellets to scoop 10 t). A cohort leaving a 92 Mm rock with 8× dry in pellets can afford **two passes** and still get home, with about 20 t of gas per 100 t of ants, for 800 t of pellets. **About 40 t of slag per tonne of gas.** Only a fat, slag-rich nest can afford it. That's why it's late and never the default.
+→ **Thrust is spread over the orbit.** At 0.01 g, a cohort makes up about 2.1–2.3 km/s per 5.9–6.6 h orbit. A pass itself hits the cohort with about 0.5 g of drag for 200 s, 50 times its own thrust, so the ants ride it out braced, and it's the burns over the rest of the orbit that pay it back. Drag only bites at periapsis, so the burn can happen anywhere on the loop. Pellets cap the sip at roughly **a tenth of the cohort's mass per pass** ⚑, which puts a 100 t cohort at about 10 t per pass.
+→ **The signature.** Scooping 10 t in a 200 s pass deposits about **9 GW** at the intake, most of it into a plasma sheath. Against the giant's night side, that is a **flash that every sensor with a line of sight sees**: the inexplicable flash. The spitting afterwards is a 1.6 MW-class waste-heat burn, the raspberry. A probe that has never seen an ant sees *something* flash twice on the dark side, six hours apart, then go quiet, and later a hot burn climbs away. A hive with several diving cohorts flashes more often. The cadence is a count of divers.
 → **Losses.** Some ants burn up on every pass ⚑ (a few % of the cohort, more on a deep pass). The giant keeps their grams, and the ledger counts them the way it counts a lost drone. A pass that goes too deep loses the cohort.
-→ **Rules:** gated with the hive under a later ruleset (after 2c), behind a hive weight like `{state:weighted|forage M-07[0.7]|dive[0.3]|}`. It reuses `flight.crawl_step` and the probe's SIP numbers, so the two animals' sips are the same physics at different scales.
+→ **Rules:** gated with the hive under a later ruleset (after 2c), behind a hive weight like `{state:weighted|forage M-07[0.7]|dive[0.3]|}`. It reuses the cohort flight law from 2a (`flight.crawl_step`, in PR #9) and the probe's SIP numbers, so the two animals' sips are the same physics at different scales.
 {branch_end:HIVE_SIP}
 
 ## T4: later, the campaign's far end
@@ -276,7 +279,7 @@ Every failure in this tree has three properties. It **leaves evidence** on the c
 |---|---|---|---|
 | `froze` (have) | dusk before the disc settles | stay in the disc | reheat |
 | `loop_cold` | coupled loop, empty yard | stay in the loop | keep the yard full |
-| `scoop_lost` | furnace pushed toward T_MAX | into the melt | harvested next cycle |
+| `scoop_lost` (later) | scoop cooling falls behind | into the melt | harvested next cycle |
 | film dimming | thin film, ring dust | lost as dust ⚑ (booked as `worn`) | re-plate |
 | cracked rim | quench too hard | alloy carries slag | loop rejects it to the heap |
 | `tether_parted` | mistimed catch | cable pieces on new rails | drones recover them |
@@ -304,8 +307,9 @@ What we would patch: any route that makes grams, joules or momentum from nothing
 
 {state:intensity|honest[0.9]|}
 
-- **Torch fusion fuel is not booked.** A 4.2 TW jet needs at least about 43 kg/h of D (catalysed D-D or D-He3). Tape 14's 346 burn-hours would have used about 15 t. That fuel came from nowhere. It is **the one real free lunch in v5**, and call 1 is how to close it.
-- **Stand-alone loops have an implied heater** (a 174 m mirror and storage). It is cheap enough that leaving it implicit is fine. Coupled loops make it explicit by contrast.
+- **Torch fusion fuel is not booked.** A 4.2 TW jet needs at least about 43 kg/h of D for catalysed D-D, or about 17 kg/h of D plus 26 kg/h of He-3 for D-He3. Tape 14's 346 burn-hours would have used about 15 t. That fuel came from nowhere. It is **the biggest free lunch in v5**, and call 1 is how to close it.
+- **Electric loads are unbooked:** the spin motor (50 kW), the ring skimmer lifting 12 t/h, the 200 t/h saw, casting and assembly. All are small next to the mirror. T3's power plant is where the station starts paying for them.
+- **Stand-alone loops have an implied heater** (a film mirror of 174 m radius, plus storage). It is cheap enough that leaving it implicit is fine. Coupled loops make it explicit by contrast.
 - **The carbonyl loop's CO inventory** has no make-up losses. Real loops lose some. M-type rock has little carbon, so make-up CO would come from ring ice's trace CO/CO₂ ⚑. The real fix is SIP's methane, reformed with ring ice into CO using furnace heat.
 - **Cobalt and the platinum-group metals** in M-type metal (about 0.5% Co, ppm PGMs) are ignored. Carbonyl separates cobalt too. It would be a later mass key, gated like everything else, and it is the natural bushing and catalyst material.
 
