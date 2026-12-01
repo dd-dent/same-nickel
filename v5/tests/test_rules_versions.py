@@ -36,3 +36,10 @@ def test_a_world_plays_and_records_the_rules_it_was_made_with():
     assert m.world.rules == "5.0" and m.to_tape()["rules"] == "5.0"
     assert m.world.since("5.0") and not m.world.since("5.1")
     assert rules_key("5.10") > rules_key("5.9")
+
+
+def test_a_tape_without_a_final_hash_does_not_pass_unchecked():
+    tape = json.loads((TAPES / "01-seed7-race-rules.json").read_text())
+    del tape["hash"]
+    _, problems = Match.replay(tape)
+    assert any("no final hash" in p for p in problems)

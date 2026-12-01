@@ -194,6 +194,7 @@ def stream(tape, every_s=600.0, ledger_s=3600.0):
     note_stages(m.world)
     if not out or out[-1].get("type") != "frame" or out[-1]["t"] != m.world.t:
         out.append(frame(m.world, since))  # closing frame: the win state, not up to every_s stale
+    # the header is the world at t=0 (rock pools as surveyed), not the end state
     out.insert(0, system_header(World(tape["seed"], tape["mode"], tape["rules"])))
     out.append({"type": "end", "verified": not problems, "problems": problems, **m.status()})
     return out

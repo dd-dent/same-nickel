@@ -10,10 +10,8 @@ flux and an assumed power class, so it comes as a band unless two sensors
 triangulate. A 4.2 TW torch is seen field-wide because it is 4.2 TW.
 """
 
-from math import sqrt
-
 from . import cfg
-from .detmath import PI
+from .detmath import PI, sqrt
 
 # GUESS: share of jet power that escapes as light the far field can see
 # (bremsstrahlung, hot plume edges). Even 1e-3 of 4.2 TW is a 4 GW beacon.
@@ -21,9 +19,10 @@ PLUME_LIGHT = 1e-3
 # GUESS: detection floors in W/m^2. Against a black sky a good IR telescope
 # sees a warm hull across the system ("no stealth in space"). Inside a sunlit
 # ring the floor is set by clutter (glinting ice, warm dust), not by the
-# instrument, so these are clutter floors: the station telescope sees a cold
-# hull to ~15 Mm, a drone to ~1.5 Mm, an ant by touch and heat.
-FLOOR = {"telescope": 1e-12, "drone": 1e-10, "ant": 1e-8}
+# instrument, so these are clutter floors: the station telescope sees a 200 m^2
+# hull at 150 K to ~15 Mm (at 200 K, ~27 Mm), a drone to ~1.5 Mm. Ants feel
+# heat on their ring: a torch to ~580 Mm, which is the whole field.
+FLOOR = {"telescope": 1e-12, "drone": 1e-10, "ant": 1e-9}
 
 
 def plume_w(thrust_n, ve):
@@ -43,13 +42,39 @@ def flux(power_w, d_m):
     return power_w / (4.0 * PI * d_m * d_m)
 
 
+def line_clear(sx, sy, tx, ty, radius=cfg.R_GIANT):
+    """True if the segment between two points misses a sphere of `radius`
+    at the origin (the giant). Exact ops only."""
+    dx, dy = tx - sx, ty - sy
+    dd = dx * dx + dy * dy
+    if dd <= 0.0:
+        return True
+    u = -(sx * dx + sy * dy) / dd
+    if u < 0.0:
+        u = 0.0
+    elif u > 1.0:
+        u = 1.0
+    px, py = sx + u * dx, sy + u * dy
+    return px * px + py * py >= radius * radius
+
+
 def detects(sensor, power_w, d_m):
     return flux(power_w, d_m) >= FLOOR[sensor]
+
+
+def sees(sensor, power_w, sx, sy, tx, ty):
+    """Detection with the giant in the way: line of sight, then flux."""
+    if not line_clear(sx, sy, tx, ty):
+        return False
+    dx, dy = tx - sx, ty - sy
+    return detects(sensor, power_w, sqrt(dx * dx + dy * dy))
 
 
 def range_band(seen_flux, p_lo, p_hi):
     """A single sensor knows flux, not power. Given the power class it assumes
     (p_lo..p_hi W), the range is a band: d = sqrt(P / (4 pi F))."""
+    if not seen_flux > 0.0:
+        raise ValueError("no flux, no range")
     k = 4.0 * PI * seen_flux
     return sqrt(p_lo / k), sqrt(p_hi / k)
 

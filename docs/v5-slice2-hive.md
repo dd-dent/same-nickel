@@ -10,9 +10,9 @@ This doc has two layers. **Ambi's calls** are fiction-level choices: what ants *
 ## What the physics already decides
 
 {branch:GIVEN|facts the field imposes, before any fiction}
-→ Orbital speed at RING is 19 km/s. Moving between neighbouring rails costs about 450 m/s and about 5 h on a Hohmann arc. Crossing the whole field (92 → 122 Mm) costs about 2.7 km/s.
-→ A probe torch is 4.2 TW. At 100 Mm its plume delivers about 3×10⁻⁵ W/m², so it is the brightest thing in the sky after the sun and the giant. **Every probe burn is visible from anywhere in the field.** That needs no rule.
-→ A body with a 1 MW drive at 30 Mm delivers about 10⁻¹⁰ W/m². A coasting body radiates only its own warmth. **Anything that is not a torch is nearly invisible at field ranges.**
+→ Orbital speed is 17.6 to 20.3 km/s across the field (19 at RING). On a Hohmann arc, a hop between neighbouring rails (100 → 105 Mm) is two burns of about 235 m/s, 470 total, and takes 4.6 h. Crossing the whole field (92 → 122 Mm) is about 2.7 km/s total and takes 5 h.
+→ Convention (`signals.py`): what a sensor sees from a drive is its *plume light*, a fraction ⚑ 10⁻³ of jet power F·ve/2. A probe torch is 4.2 TW of jet and about 4.2 GW of light. At 100 Mm that is about 3×10⁻⁸ W/m², and at the longest unblocked sight line in the field (214 Mm, a chord grazing the giant) it is about 7×10⁻⁹. Both are far above the station telescope's and the drones' floors. **Every probe burn is seen by every probe sensor with a line of sight.** That needs no rule. The giant blocks lines of sight. Bodies on opposite sides cannot see each other at all.
+→ A 100 t ant cohort spitting at 0.01 g has a jet of about 15 MW and light of about 15 kW. The station telescope sees that burn to about 34 Mm, and a drone sees it to about 3.4 Mm. Coasting, it radiates only its own warmth. **The quiet animal is visible only nearby, and only while it burns.**
 → So the asymmetry v4 drew by hand (probe sees far and counts things, hive feels by touch) falls out of drive power. The loud animal is the probe. That is a better story than the v4 sensor radii, and it costs nothing to keep honest.
 {branch_end:GIVEN}
 
@@ -21,7 +21,7 @@ This doc has two layers. **Ambi's calls** are fiction-level choices: what ants *
 {state:intensity|asking[0.9]|}
 
 **C1. How do ants move between rocks?** This is the big one. It sets the hive's whole tempo.
-- **(a) Spitters** ⟵ lean. Ants throw rock. They have a biological mass driver with ve ≈ 3 km/s ⚑ and tiny thrust, about 0.01 g ⚑. A cohort crossing the field burns a few times its own mass in pellets, takes a day or more, and is almost invisible while it does. The pellets are slag and iron, so **the hive eats the probe's waste stream as propellant**. The slag heap and the iron glut become things the hive wants, which opens contention and barter without a single new rule.
+- **(a) Spitters** ⟵ lean. Ants throw rock. They have a biological mass driver with ve ≈ 3 km/s ⚑ and tiny thrust, about 0.01 g ⚑. At that thrust a crossing is a slow spiral, not a Hohmann arc: at least 7.5 h of burning for the 2.7 km/s, and about 1.4 times the cohort's dry mass in pellets (mass ratio 2.4). It is quiet beyond a few tens of Mm. The pellets are slag and iron, so **the hive eats the probe's waste stream as propellant**. The slag heap and the iron glut become things the hive wants, which opens contention and barter without a single new rule.
 - **(b) Ring-riders.** No drive at all. Ants hop only between bodies that pass close, and the hive spreads by drift and seeding over weeks. The hive is nearly immobile, everywhere at once, and slow. It is beautiful, but a 20-rouse match may be too short for it to matter.
 - **(c) Bio-torch.** A weak fusion organ. Ants fly the way drones do, only smaller. It is simplest to build, but the two animals converge, and the brief says symmetry would be cheaper and worse.
 
@@ -37,7 +37,7 @@ This doc has two layers. **Ambi's calls** are fiction-level choices: what ants *
 
 **C4. Who knows what at the start?**
 - Lean: keep v4's brief. The probe's arrival survey found nothing else under power, and that is true, because ants have no torches.
-- The hive feels the probe's first burn as heat across the ring within the hour. So the hive knows something arrived, and the probe does not know anything lives here. Minds discover each other through evidence.
+- The hive feels the probe's first burn as ring heat at any of its sites with a line of sight. An ant floor of 10⁻⁹ W/m² ⚑ feels a torch out to about 580 Mm, which covers the whole field except where the giant blocks. So the hive knows something arrived, and the probe does not know anything lives here. Minds discover each other through evidence.
 
 **C5. Peace and barter (Ambi's iron-glut answer).**
 - Lean: no talk channel in slice 2. Instead the probe gets one verb, `drop` (leave a pile at a rock), and ants eat whatever lies where they forage. If the probe drops iron near a bore and soldiers stop chewing its drones, that *is* barter, shown and not told. A channel for words can come later, if minds start doing this anyway.
@@ -57,18 +57,22 @@ This doc has two layers. **Ambi's calls** are fiction-level choices: what ants *
 {branch:FOG|signatures, not sensor radii}
 → Every body emits each step: plume power when it is thrusting (torch or spitter), plus thermal from its mass and temperature. Furnaces and the skimmer are emitters too. A furnace at 1,800 K under a 4 km mirror is a lighthouse.
 → ⚑ Honest caveat: against a black sky there is no stealth in space, and a good IR telescope sees a warm hull across the system. Inside a sunlit ring the limit is clutter (glinting ice, warm dust), so floors are clutter floors. `signals.py` puts the station telescope at about 15 Mm on a cold 200 m² hull, a drone at about 1.5 Mm, and any torch burn at field-wide range.
-→ **Probe senses:** a station telescope and drone sensors, passive. A contact needs flux above a threshold ⚑. Range comes from flux, so it is uncertain unless two sensors triangulate. The report shows contacts as `&contact|C3|bearing 212°|range 18–30 Mm|last h41|`, with no identities.
+→ **Probe senses:** a station telescope and drone sensors, passive. A contact needs flux above a threshold ⚑. Range comes from flux, so it is uncertain unless two sensors triangulate. The report shows contacts as `&contact|C3|bearing SSW|range 18–30 Mm|last h41|`, with no identities. Bearings are one of 16 compass bins, decided by sign and ratio comparisons, so no `atan2` is needed. libm stays out of anything a rules seat reads.
 → **Hive senses:** touch (anything at a site where it has ants), ring heat (any torch plume crossing its sites, with a rough bearing), and death-feel (where its grams stop being alive).
 → **Info-flow rule:** a report is a function of what that seat sensed, never of world state directly. This is testable. A Hypothesis property can assert that the probe's report never names a hive site it has not detected, and vice versa.
 {branch_end:FOG}
 
 {branch:LEDGER|same nickel, still literal}
-→ New holders: hive sites, cohorts, pellet piles, wreck piles. `MASS_KEYS` gains `ice` in bodies if C2 says ice (it already exists as propellant).
+→ New holders: hive sites, cohorts, pellet piles, wreck piles. `ice` is already a mass key (propellant), so ant bodies reuse it under C2. A body recipe splits integer grams through `mass.take`. Largest-remainder ties break by sorted site id.
+→ Pellets thrown in transit go to the cohort's `exhaust` bin, the same sink as torch ice. They are gone, but counted. Pellet piles only exist where ants excrete at rest (at a site), and those are holders the hive and `drop` can use.
+→ The race win condition counts each side's own bank: refined Ni at RING for the probe, brood stock at NEST for the hive. ⚑ The target per side is a tuning question.
 → `mass_total()` and `nickel_total()` extend over the new holders. The property suite then checks conservation through hive play with no new test code, because it reads `holders()`.
 {branch_end:LEDGER}
 
 {branch:TAPES|5.0 stays frozen}
-→ Slice 2 is rules **5.1**. A world gates every hive path on `world.rules >= (5, 1)` and on a hive seat being present. `Match.replay` accepts any rules it knows. Both 5.0 tapes must still verify, and that goes in CI.
+→ Slice 2 is rules **5.1**. A world gates every hive path on `world.since("5.1")` and on a hive seat being present.
+→ Three things must be gated, not just the dynamics. First, **fog**: reports are regenerated on replay, so a 5.0 tape must still render the unfogged probe report. Second, **new `to_json` keys**: `state_hash` covers them, so they appear only under 5.1. Third, **`cfg` constants**: a changed number silently breaks every 5.0 tape, so per-rules constants live in a table keyed by rules, not as edits in place.
+→ A tape with no final hash now fails replay ("no final hash") rather than passing unchecked. `Match.replay` accepts any rules it knows. Both 5.0 tapes must still verify, and that goes in CI.
 → Seats become `{"P": kind, "H": kind}`. The dialects differ by seat: the probe has names and arrows, the hive has weights only. The door refuses a probe verb from the hive and vice versa, with the fix printed.
 {branch_end:TAPES}
 

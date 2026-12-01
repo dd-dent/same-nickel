@@ -4,12 +4,26 @@ from hypothesis import strategies as st
 from sn5 import cfg, signals
 
 TORCH = signals.plume_w(cfg.DRONE["thrust"], cfg.DRONE["ve"])
-FIELD = 122e6 + 122e6  # opposite sides of the field, the worst case
+# the longest unblocked sight line in the field: a chord at the outer edge
+# that just grazes the giant
+CHORD = 2.0 * (122e6 ** 2 - cfg.R_GIANT ** 2) ** 0.5
 
 
-def test_a_torch_burn_is_seen_across_the_whole_field_by_every_probe_sensor():
-    for sensor in ("telescope", "drone"):
-        assert signals.detects(sensor, TORCH, FIELD), sensor
+def test_a_torch_burn_is_seen_on_every_unblocked_line_in_the_field():
+    for sensor in ("telescope", "drone", "ant"):
+        assert signals.detects(sensor, TORCH, CHORD), sensor
+
+
+def test_the_giant_blocks_the_far_side():
+    assert not signals.sees("telescope", TORCH, 105e6, 0.0, -105e6, 0.0)
+    assert signals.sees("telescope", TORCH, 105e6, 0.0, 0.0, 105e6)  # a quarter turn round
+    assert signals.line_clear(105e6, 0.0, 105e6, 0.0)
+
+
+def test_no_flux_has_no_range():
+    import pytest
+    with pytest.raises(ValueError):
+        signals.range_band(0.0, 1.0, 2.0)
 
 
 def test_a_coasting_drone_is_quiet_beyond_close_range():

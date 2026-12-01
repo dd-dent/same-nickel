@@ -144,7 +144,9 @@ class Match:
                 problems.append(f"rouse {i + 1}: recorded {a} replayed {b}")
         if len(rec) != len(m.summaries):
             problems.append(f"recorded {len(rec)} rouses, replayed {len(m.summaries)}")
-        if tape.get("hash") and tape["hash"] != state_hash(m.world):
+        if not tape.get("hash"):
+            problems.append("tape has no final hash, so it cannot be checked")
+        elif tape["hash"] != state_hash(m.world):
             problems.append("final state hash differs")
         return m, problems
 
