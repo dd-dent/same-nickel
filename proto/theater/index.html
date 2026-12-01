@@ -1,0 +1,506 @@
+<title>Same Nickel Theater</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed: a tactical plot you watch replay, Honor Harrington's CIC at night
+   IDEA a replay deck: one recorded match, the world drawn true, the minds' words as subtitles
+   PICTURE the ring system plot, co-rotating with RING, torches and turnover, shadow cone, fog
+   COLOUR near-black space, probe ice blue, hive ochre-red, molten orange-white, verified green
+   TYPE IBM Plex Sans Condensed + IBM Plex Mono for CHOFF
+   LAYOUT laptop: plot left, seat panel right, scrubber under both; phone: plot, scrubber, panel */
+:root{color-scheme:dark;--bg:#06080c;--panel:#0d1118;--line:#1f2733;--ink:#dfe6ee;--dim:#8794a6;--probe:#8fd8ff;--hive:#ee7a45;--melt:#ffb15c;--ok:#5fd39a;--bad:#ff5d5d;--slag:#6e6a64}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 "IBM Plex Sans Condensed",system-ui,sans-serif;margin:0;overflow-x:clip}
+.wrap{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px;display:grid;gap:10px;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto minmax(0,1fr) auto;height:100%}
+header{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+h1{font-size:26px;line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700}
+h1 small{font-weight:400;color:var(--dim);font-size:15px;letter-spacing:0;margin-left:8px}
+.badge{display:flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:6px;font-size:14px;cursor:pointer;background:var(--panel)}
+.badge b{font-weight:700}
+.badge.ok{border-color:color-mix(in srgb,var(--ok) 50%,transparent)}.badge.ok b{color:var(--ok)}
+.badge.bad{border-color:var(--bad)}.badge.bad b{color:var(--bad)}
+.badge .dot{width:9px;height:9px;border-radius:50%;background:currentColor}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{background:transparent;color:var(--dim);border:0;padding:6px 11px;font:inherit;font-size:14px;cursor:pointer;min-height:34px}
+.seg button[aria-pressed=true]{background:#1a2230;color:var(--ink)}
+.seg button[data-f=P][aria-pressed=true]{color:var(--probe)}.seg button[data-f=A][aria-pressed=true]{color:var(--hive)}
+.sp{flex:1}
+button.plain{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font:inherit;font-size:14px;cursor:pointer;min-height:34px}
+button.plain:hover,.seg button:hover{color:#fff}
+#stage{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,#0b1019,#05070a)}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#cam{position:absolute;right:10px;top:10px;width:210px;height:236px;border:1px solid var(--line);border-radius:8px;background:#07090dee}
+#cam canvas{position:absolute;inset:0;width:100%;height:100%}
+#subs{position:absolute;left:12px;right:236px;bottom:10px;font:13px/1.4 "IBM Plex Mono",monospace;pointer-events:none}
+#subs div{background:#06080cd0;padding:2px 7px;border-left:2px solid var(--dim);margin-top:3px;width:fit-content;max-width:100%;overflow-wrap:anywhere}
+#subs .P{border-color:var(--probe)}#subs .A{border-color:var(--hive)}
+#clock{position:absolute;left:12px;top:10px;font:600 22px/1 "IBM Plex Sans Condensed";pointer-events:none}
+#clock span{display:block;font:400 13px/1.5 "IBM Plex Sans Condensed";color:var(--dim)}
+#tip{position:absolute;pointer-events:none;background:#0d1118f0;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:13px/1.4 "IBM Plex Mono",monospace;max-width:260px}
+#zoom{position:absolute;left:12px;bottom:10px;display:none}
+aside{grid-row:2/4;grid-column:2;display:flex;flex-direction:column;border:1px solid var(--line);border-radius:8px;background:var(--panel);overflow:hidden}
+aside .tabs{display:flex;border-bottom:1px solid var(--line)}
+aside .tabs button{flex:1;background:none;border:0;color:var(--dim);font:600 15px "IBM Plex Sans Condensed";padding:10px;cursor:pointer;border-bottom:2px solid transparent;min-height:44px}
+aside .tabs button[aria-pressed=true]{color:var(--ink)}
+aside .tabs button[data-s=P][aria-pressed=true]{border-color:var(--probe)}aside .tabs button[data-s=A][aria-pressed=true]{border-color:var(--hive)}
+#seat{overflow:auto;padding:12px 14px;flex:1}
+#seat h3{font-size:13px;color:var(--dim);font-weight:600;margin:14px 0 4px}
+#seat h3:first-child{margin-top:0}
+#seat pre{margin:0;font:12.5px/1.5 "IBM Plex Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+#seat .state{font:13px "IBM Plex Mono",monospace;color:var(--melt)}
+#seat .fb{border-left:2px solid var(--melt);padding-left:8px;color:var(--ink);font-style:italic}
+#seat .bet{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font:12.5px "IBM Plex Mono",monospace}
+.hit{color:var(--ok)}.miss{color:var(--bad)}
+#seat details{margin-top:14px;border-top:1px solid var(--line);padding-top:8px}
+#seat summary{cursor:pointer;color:var(--dim);font-size:13px}
+.deck{grid-column:1;display:grid;gap:8px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#tl{position:relative;height:46px}
+#tl canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.ledger{display:flex;height:16px;border-radius:3px;overflow:hidden;border:1px solid var(--line)}
+.ledger i{display:block;height:100%}
+.lk{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13px;color:var(--dim)}
+.lk span{white-space:nowrap}.lk i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.lk b{color:var(--ink);font-weight:600}
+.note{font-size:13px;color:var(--dim)}
+#vdlg{grid-column:1/-1;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px;font-size:14px}
+#vdlg ul{margin:6px 0;padding-left:18px}
+@media(max-width:980px){.wrap{grid-template-columns:minmax(0,1fr);grid-template-rows:auto;height:auto}#stage{height:62svh;min-height:380px}aside{grid-row:auto;grid-column:1;max-height:70svh;order:3}.deck{grid-column:1;order:2}#stage{order:1}}
+@media(max-width:600px){#cam{width:150px;height:172px}#subs{right:12px;bottom:184px}#stage{height:70svh}h1{font-size:22px}}
+@media(prefers-reduced-motion:reduce){#cam{display:block}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Same Nickel Theater<small>mock v5 tape · seed 5150 · 8 rouses · 192 h</small></h1>
+  <div class="badge" id="badge" role="button" tabindex="0" title="What the page checked"><span class="dot"></span><b>Checking…</b><span id="badgeTxt"></span></div>
+  <span class="sp"></span>
+  <div class="seg" id="fog" aria-label="Fog">
+    <button data-f="S" aria-pressed="true">Truth</button><button data-f="P" aria-pressed="false">Probe saw</button><button data-f="A" aria-pressed="false">Hive felt</button>
+  </div>
+  <div class="seg" id="frame" aria-label="Frame"><button data-r="rot" aria-pressed="true">RING frame</button><button data-r="in" aria-pressed="false">Inertial</button></div>
+</header>
+<div id="vdlg" hidden></div>
+<div id="stage">
+  <canvas id="world"></canvas>
+  <div id="clock"></div>
+  <div id="cam"><canvas id="camc"></canvas></div>
+  <div id="subs"></div>
+  <div id="tip" hidden></div>
+</div>
+<aside>
+  <div class="tabs"><button data-s="P" aria-pressed="true">Probe mind</button><button data-s="A" aria-pressed="false">Hive</button></div>
+  <div id="seat"></div>
+</aside>
+<div class="deck">
+  <div id="tl"><canvas id="tlc"></canvas></div>
+  <div class="row">
+    <button class="plain" id="prev" title="Previous rouse ([)">◀ rouse</button>
+    <button class="plain" id="play" title="Play / pause (space)">▶ Play</button>
+    <button class="plain" id="next" title="Next rouse (])">rouse ▶</button>
+    <div class="seg" id="speed"><button data-v="1" aria-pressed="false">1 h/s</button><button data-v="4" aria-pressed="true">4 h/s</button><button data-v="12" aria-pressed="false">12 h/s</button></div>
+    <span class="sp"></span>
+    <button class="plain" id="tamper" title="Change one recorded number and re-check">Tamper with tape</button>
+    <label class="plain" style="display:inline-flex;align-items:center;cursor:pointer" for="file">Load tape…</label><input type="file" id="file" accept=".jsonl,.json,.txt" hidden>
+  </div>
+  <div class="ledger" id="ledger"></div>
+  <div class="lk" id="lk"></div>
+  <div class="note">Sample tape from a small Python mock sim, not the v5 engine. Bodies ride circular orbits; transfers are brachistochrone burns with turnover; furnaces stop in the planet's shadow. Drag to pan, wheel or pinch to zoom, click anything to inspect.</div>
+</div>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const T = 1000;
+const LEDGER = [["rock","in rock","#4a5566"],["pile","cut pile","#7b8798"],["cargo","in cargo","#b9c4d2"],["furnace","in furnaces","#ffb15c"],["ingots","ingots","#ffd9a0"],["building","on the slip","#a3e0ff"],["bank_P","probe bank","#8fd8ff"],["bodies_P","probe bodies","#4f9fd0"],["nest_store","nest store","#b35a32"],["bank_A","hive bank","#ee7a45"],["bodies_A","hive bodies","#a8452a"],["wreck","wreck","#e8e8e8"]];
+let raw = [], tape = null, t = 0, playing = false, speed = 4, fog = "S", frame = "rot", tab = "P", camId = null, tampered = false;
+let view = {k: 1, x: 0, y: 0}, hits = [];
+
+function parse(lines) {
+  const recs = lines.map(l => JSON.parse(l));
+  const hdr = recs[0], foot = recs[recs.length - 1];
+  const B = {}; hdr.bodies.forEach(b => B[b.id] = b);
+  const keys = [], rouses = [], events = [];
+  for (const r of recs) {
+    if (r.k === "key") { r.byId = {}; r.units.forEach(u => r.byId[u.id] = u); r.visS = {P: new Set(r.vis.P), A: new Set(r.vis.A)}; keys[Math.round(r.t)] = r; }
+    else if (r.k === "rouse") rouses.push(r);
+    else if (!["header", "footer"].includes(r.k)) events.push(r);
+  }
+  const trBy = {};
+  foot.transits.forEach(tr => (trBy[tr.u] = trBy[tr.u] || []).push(tr));
+  const fz = {};
+  events.filter(e => e.k === "furnace" || e.k === "cast").forEach(e => (fz[e.u] = fz[e.u] || []).push(e));
+  return {hdr, foot, B, keys, rouses, events, trBy, transits: foot.transits, fz, H: hdr.hours};
+}
+
+const wR = () => tape.B.RING.w;
+function rot(p, s) { if (frame === "in") return p; const a = -wR() * s, c = Math.cos(a), si = Math.sin(a); return [p[0] * c - p[1] * si, p[0] * si + p[1] * c]; }
+function bodyIn(id, s) { const b = tape.B[id], a = b.th0 + b.w * s; return [b.r * Math.cos(a), b.r * Math.sin(a)]; }
+function tpos(tr, s) {
+  const T_ = tr.t1 - tr.t0, tau = Math.min(Math.max(s - tr.t0, 0), T_);
+  const dx = tr.p1[0] - tr.p0[0], dy = tr.p1[1] - tr.p0[1], d = Math.hypot(dx, dy);
+  const a = T_ > 0 ? 4 * d / (T_ * T_) : 0;
+  const sd = tau < T_ / 2 ? 0.5 * a * tau * tau : d - 0.5 * a * (T_ - tau) ** 2;
+  const f = d ? sd / d : 1; return [tr.p0[0] + dx * f, tr.p0[1] + dy * f];
+}
+function key(s) { const h = Math.max(0, Math.min(tape.H, Math.floor(s))); return tape.keys[h]; }
+function liveTr(id, s) { const L = tape.trBy[id]; if (!L) return null; for (const tr of L) if (tr.t0 <= s && s < tr.t1) return tr; return null; }
+function unitIn(id, s) {
+  const tr = liveTr(id, s); if (tr) return {p: tpos(tr, s), tr};
+  const u = key(s).byId[id]; if (!u) return null;
+  if (u.at) return {p: bodyIn(u.at, s), at: u.at};
+  const t2 = tape.transits[u.tr]; return {p: s >= t2.t1 ? bodyIn(t2.to, s) : tpos(t2, s), at: s >= t2.t1 ? t2.to : null, tr: s < t2.t1 ? t2 : null};
+}
+
+// ---------- verification: hash chain + nickel ledger
+async function sha(s) { const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)); return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 16); }
+async function verify(lines) {
+  let h = "0".repeat(16), chainAt = -1, n = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const L = lines[i], cut = L.lastIndexOf(',"h":"');
+    const body = L.slice(0, cut) + "}", rec = L.slice(cut + 6, cut + 22);
+    h = await sha(h + body);
+    if (h !== rec) { chainAt = i; break; }
+    n++;
+  }
+  const total = tape.hdr.nickel_total_kg; let bad = null, hours = 0;
+  for (const k of tape.keys) {
+    if (!k) continue; hours++;
+    const L = k.ledger, sum = Object.entries(L).filter(([a]) => a !== "total").reduce((a, [, v]) => a + v, 0);
+    if (sum !== total || L.total !== total) { bad = {t: k.t, diff: sum - total}; break; }
+  }
+  return {chainAt, n, lines: lines.length, bad, hours, lineT: chainAt >= 0 ? JSON.parse(lines[chainAt]).t : null};
+}
+function showVerify(v) {
+  const el = $("#badge"), ok = v.chainAt < 0 && !v.bad;
+  el.className = "badge " + (ok ? "ok" : "bad");
+  el.querySelector("b").textContent = ok ? "Verified" : "Unverified";
+  $("#badgeTxt").textContent = ok ? `chain ${v.n}/${v.lines} · nickel conserved ${v.hours}/${v.hours} h` :
+    (v.chainAt >= 0 ? `chain breaks at line ${v.chainAt + 1} (h${String(Math.floor(v.lineT)).padStart(3, "0")})` : "") + (v.bad ? ` · ${(v.bad.diff / T).toFixed(1)} t of nickel ${v.bad.diff > 0 ? "from nowhere" : "vanished"} at h${Math.floor(v.bad.t)}` : "");
+  const d = $("#vdlg");
+  d.innerHTML = `<b>What “verified” means here.</b><ul>
+  <li>Hash chain: every line of the tape carries the first 16 hex of SHA-256(previous hash + line). The page recomputed all of them.</li>
+  <li>Same nickel: every hourly ledger (rock, piles, cargo, furnaces, banks, bodies, wreck) must sum to the ${(tape.hdr.nickel_total_kg / T).toFixed(1)} t the field started with, to the kilogram.</li>
+  <li>Not checked here: that seed + replies replays to this tape. That needs the engine; the v5 server should sign its own replay and the page would show the signature.</li></ul>${tampered ? "<b>This copy has been tampered with:</b> one hourly bank figure was raised by 2 t. Press the button again to restore it." : ""}`;
+}
+
+// ---------- drawing
+const cv = $("#world"), cx = cv.getContext("2d"), cam = $("#camc"), cc = cam.getContext("2d"), tl = $("#tlc"), tc = tl.getContext("2d", {willReadFrequently: true});
+let W = 0, H = 0, DPR = 1, stars = [];
+function size() {
+  DPR = Math.min(2, devicePixelRatio || 1);
+  for (const c of [cv, cam, tl]) { const r = c.getBoundingClientRect(); c.width = r.width * DPR; c.height = r.height * DPR; c._w = r.width; c._h = r.height; }
+  W = cv._w; H = cv._h;
+  let s = 7; const rnd = () => (s = s * 16807 % 2147483647) / 2147483647;
+  stars = Array.from({length: 220}, () => [rnd() * W, rnd() * H, rnd()]);
+  drawTL();
+}
+function scale() { return Math.min(W, H) / 2 / 142000 * view.k; }
+function scr(p) { const k = scale(); return [W / 2 + view.x + p[0] * k, H / 2 + view.y - p[1] * k]; }
+
+function draw() {
+  if (!tape) return;
+  const k = scale(), c = cx; hits = [];
+  c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, W, H);
+  for (const [x, y, b] of stars) { c.fillStyle = `rgba(200,215,235,${0.15 + b * 0.5})`; c.fillRect(x, y, b > .9 ? 1.6 : 1, b > .9 ? 1.6 : 1); }
+  const O = scr([0, 0]), R = tape.hdr.planet.R * k, sunA = frame === "rot" ? -wR() * t : 0;
+  const sx = Math.cos(sunA), sy = Math.sin(sunA);
+  // shadow cone (cylinder at this scale)
+  c.save(); c.translate(O[0], O[1]); c.rotate(-sunA);
+  const sh = c.createLinearGradient(0, 0, -150000 * k, 0); sh.addColorStop(0, "rgba(0,0,0,.72)"); sh.addColorStop(1, "rgba(0,0,0,.25)");
+  // ring band
+  c.restore();
+  const [r0, r1] = tape.hdr.planet.ring;
+  for (let i = 0; i < 26; i++) {
+    const rr = r0 + (r1 - r0) * i / 25, a = 0.05 + 0.06 * Math.abs(Math.sin(i * 2.7)) + (i === 9 ? -0.05 : 0);
+    c.strokeStyle = `rgba(190,180,160,${a})`; c.lineWidth = (r1 - r0) / 25 * k + .5; c.beginPath(); c.arc(O[0], O[1], rr * k, 0, Math.PI * 2); c.stroke();
+  }
+  c.save(); c.translate(O[0], O[1]); c.rotate(-sunA); c.fillStyle = sh; c.fillRect(-160000 * k, -R, 160000 * k, 2 * R); c.restore();
+  // planet: lit hemisphere toward the sun
+  const g = c.createRadialGradient(O[0] + sx * R * .45, O[1] - sy * R * .45, R * .1, O[0], O[1], R);
+  g.addColorStop(0, "#e9d6a8"); g.addColorStop(.55, "#b89a64"); g.addColorStop(1, "#4a3c27");
+  c.fillStyle = g; c.beginPath(); c.arc(O[0], O[1], R, 0, Math.PI * 2); c.fill();
+  c.save(); c.beginPath(); c.arc(O[0], O[1], R, 0, Math.PI * 2); c.clip();
+  for (let i = -5; i <= 5; i++) { c.fillStyle = `rgba(120,90,50,${.12 + .08 * (i % 2)})`; c.fillRect(O[0] - R, O[1] + i * R / 6, 2 * R, R / 14); }
+  c.translate(O[0], O[1]); c.rotate(-sunA); c.fillStyle = "rgba(4,6,10,.88)"; c.fillRect(-R, -R, R, 2 * R); c.restore();
+  // sun marker
+  c.fillStyle = "#fff6d8"; c.font = "13px IBM Plex Sans Condensed"; const se = [O[0] + sx * Math.min(W, H) * .47, O[1] - sy * Math.min(W, H) * .47];
+  c.beginPath(); c.arc(se[0], se[1], 4, 0, 7); c.fill(); c.fillText("sun", se[0] + 7, se[1] + 4);
+
+  const kf = key(t), vis = fog === "S" ? null : kf.visS[fog];
+  const sense = tape.hdr.sense;
+  // sensor bubbles
+  if (fog !== "S") {
+    const rad = fog === "P" ? sense.P.coast : sense.A.touch, home = fog === "P" ? "RING" : "NEST";
+    const obs = [home, ...kf.units.filter(u => u.s === fog).map(u => u.id)];
+    c.fillStyle = fog === "P" ? "rgba(143,216,255,.07)" : "rgba(238,122,69,.09)";
+    for (const id of obs) { const q = id === home ? bodyIn(id, t) : unitIn(id, t)?.p; if (!q) continue; const p = scr(rot(q, t)); c.beginPath(); c.arc(p[0], p[1], Math.max(3, rad * k), 0, 7); c.fill(); }
+  }
+  // bodies
+  for (const b of tape.hdr.bodies) {
+    const p = scr(rot(bodyIn(b.id, t), t));
+    if (b.kind === "home") {
+      const hide = fog !== "S" && !vis.has(b.id);
+      if (hide) continue;
+      c.strokeStyle = b.id === "RING" ? "#8fd8ff" : "#ee7a45"; c.lineWidth = 2;
+      c.beginPath(); if (b.id === "RING") { for (let i = 0; i < 7; i++) { const a = i * Math.PI / 3; c.lineTo(p[0] + 8 * Math.cos(a), p[1] + 8 * Math.sin(a)); } } else c.arc(p[0], p[1], 7, 0, 7);
+      c.stroke(); c.fillStyle = c.strokeStyle; c.font = "600 13px IBM Plex Sans Condensed"; c.fillText(b.id, p[0] + 11, p[1] - 8);
+      hits.push({x: p[0], y: p[1], id: b.id, kind: "home"}); continue;
+    }
+    const rk = kf.rocks[b.id], frac = Math.sqrt(Math.max(rk.ore, 1) / 900);
+    const rad = 3 + 6 * frac;
+    c.fillStyle = rk.ore > 0 ? "#8a8f96" : "#3c4048";
+    c.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * Math.PI * 2 + b.th0, rr = rad * (0.75 + 0.3 * Math.abs(Math.sin(i * 3.1 + b.r))); c.lineTo(p[0] + rr * Math.cos(a), p[1] + rr * Math.sin(a)); } c.closePath(); c.fill();
+    if (rk.pile > 0 && (fog === "S" || anyOwnAt(kf, b.id, fog))) { c.fillStyle = "#b9c4d2"; c.fillRect(p[0] + rad, p[1] + 2, Math.min(14, 2 + rk.pile / 6), 3); }
+    if (rk.wreck > 0) { c.fillStyle = "#fff"; for (let i = 0; i < 4; i++) c.fillRect(p[0] - rad - 3 + i * 2, p[1] + rad - (i % 2) * 2, 1.5, 1.5); }
+    if (rk.bore >= 1 && (fog !== "P" || vis.has("bore:" + b.id) || anyOwnAt(kf, b.id, "P"))) { c.strokeStyle = "#ee7a45"; c.lineWidth = 1; c.beginPath(); c.arc(p[0], p[1], rad + 3, 0, 7); c.setLineDash([2, 3]); c.stroke(); c.setLineDash([]); }
+    c.fillStyle = "#9aa6b6"; c.font = "12px IBM Plex Sans Condensed"; c.fillText(b.id, p[0] + rad + 3, p[1] - 4);
+    hits.push({x: p[0], y: p[1], id: b.id, kind: "rock"});
+  }
+  // trails and units
+  const slot = {};
+  for (const u of kf.units) {
+    if (u.k === "pod" && fog === "P" && !vis.has(u.id)) continue;
+    const seen = fog === "S" || u.s === fog || vis.has(u.id);
+    const st = unitIn(u.id, t); if (!st) continue;
+    if (!seen) { continue; }
+    const col = u.s === "P" ? "#8fd8ff" : "#ee7a45";
+    if (st.tr) {
+      const tr = st.tr, n = 24; c.strokeStyle = col; c.globalAlpha = tr.sig === "torch" ? .5 : .22; c.lineWidth = 1;
+      c.beginPath(); for (let i = 0; i <= n; i++) { const s = tr.t0 + (t - tr.t0) * i / n, q = scr(rot(tpos(tr, s), s)); c.lineTo(q[0], q[1]); } c.stroke();
+      c.setLineDash([2, 4]); c.beginPath(); for (let i = 0; i <= n; i++) { const s = t + (tr.t1 - t) * i / n, q = scr(rot(tpos(tr, s), s)); c.lineTo(q[0], q[1]); } c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
+      const p = scr(rot(st.p, t));
+      if (tr.sig === "torch") {
+        const mid = (tr.t0 + tr.t1) / 2, dir = [tr.p1[0] - tr.p0[0], tr.p1[1] - tr.p0[1]], L = Math.hypot(...dir) || 1;
+        let v = rot([dir[0] / L, dir[1] / L], 0); if (frame === "rot") { const a = -wR() * t, cc_ = Math.cos(a), ss = Math.sin(a); v = [dir[0] / L * cc_ - dir[1] / L * ss, dir[0] / L * ss + dir[1] / L * cc_]; }
+        const sgn = t < mid ? -1 : 1, flick = 0.8 + 0.2 * Math.sin(t * 90 + u.id.length);
+        const len = (tr.g >= .5 ? 22 : 15) * flick, ex = p[0] + sgn * v[0] * len, ey = p[1] - sgn * v[1] * len;
+        const pg = c.createLinearGradient(p[0], p[1], ex, ey); pg.addColorStop(0, "rgba(255,240,220,.95)"); pg.addColorStop(1, "rgba(120,180,255,0)");
+        c.strokeStyle = pg; c.lineWidth = 3; c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(ex, ey); c.stroke();
+        if (Math.abs(t - mid) < 0.12) { c.strokeStyle = "#fff"; c.lineWidth = 1; c.beginPath(); c.arc(p[0], p[1], 9, 0, 7); c.stroke(); c.font = "11px IBM Plex Sans Condensed"; c.fillStyle = "#fff"; c.fillText("turnover", p[0] + 10, p[1] + 14); }
+      }
+      glyph(c, u, p, col);
+      hits.push({x: p[0], y: p[1], id: u.id, kind: "unit"});
+    } else {
+      const at = st.at || "?", i = slot[at] = (slot[at] || 0) + 1, bp = scr(rot(st.p, t));
+      const a = i * 2.4 + (u.s === "A" ? Math.PI : 0), rr = 12 + i * 2.2, p = [bp[0] + rr * Math.cos(a), bp[1] + rr * Math.sin(a)];
+      glyph(c, u, p, col); hits.push({x: p[0], y: p[1], id: u.id, kind: "unit"});
+    }
+  }
+  // ghosts: last seen, fogged
+  if (fog !== "S") {
+    const h0 = Math.floor(t);
+    for (let h = h0 - 1; h >= Math.max(0, h0 - 36); h--) {
+      const kk = tape.keys[h]; if (!kk) continue;
+      for (const u of kk.units) {
+        if (u.s === fog || u.k === "pod" || !kk.visS[fog].has(u.id) || vis.has(u.id) || drawnGhost.has(u.id)) continue;
+        drawnGhost.add(u.id); const q = unitIn(u.id, h); if (!q) continue;
+        const p = scr(rot(q.p, h)); c.strokeStyle = "rgba(255,255,255,.45)"; c.setLineDash([2, 2]); c.beginPath(); c.arc(p[0], p[1], 6, 0, 7); c.stroke(); c.setLineDash([]);
+        c.fillStyle = "rgba(255,255,255,.6)"; c.font = "11px IBM Plex Mono"; c.fillText(`−${h0 - h}h`, p[0] + 8, p[1] + 3);
+      }
+    }
+    drawnGhost.clear();
+  }
+  // fights this hour
+  for (const e of tape.events) {
+    if (e.k !== "fire" || e.t > t || e.t < t - 1) continue;
+    if (fog !== "S" && !e.vis.includes(fog)) continue;
+    const p = scr(rot(bodyIn(e.at, t), t)), f = 1 - (t - e.t);
+    c.strokeStyle = `rgba(255,93,93,${f})`; c.lineWidth = 2; c.beginPath(); c.arc(p[0], p[1], 18 + 10 * (1 - f), 0, 7); c.stroke();
+    for (let i = 0; i < 6; i++) { const a = i + t * 13; c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(p[0] + Math.cos(a) * 16, p[1] + Math.sin(a) * 16); c.stroke(); }
+  }
+  drawCam(kf); drawSubs(); drawClock(kf); ledger(kf); drawTLcursor();
+}
+const drawnGhost = new Set();
+function anyOwnAt(kf, at, S) { return kf.units.some(u => u.s === S && u.at === at); }
+function glyph(c, u, p, col) {
+  c.fillStyle = col; c.strokeStyle = col; c.lineWidth = 1.5;
+  const [x, y] = p;
+  if (u.k === "rig") { c.beginPath(); c.moveTo(x, y - 5); c.lineTo(x + 5, y + 4); c.lineTo(x - 5, y + 4); c.closePath(); c.fill(); }
+  else if (u.k === "drone") { c.beginPath(); c.arc(x, y, 2.4, 0, 7); c.fill(); }
+  else if (u.k === "lancer") { c.beginPath(); c.moveTo(x, y - 6); c.lineTo(x + 4, y); c.lineTo(x, y + 6); c.lineTo(x - 4, y); c.closePath(); c.fill(); }
+  else if (u.k === "furnace") { const sp = (u.fz && ["spin", "melt", "separate", "skim"].includes(u.fz.stage)) ? t * 40 : 0; c.strokeStyle = u.fz && u.fz.stage === "melt" && !u.fz.dark ? "#ffb15c" : col; c.beginPath(); c.arc(x, y, 5, sp, sp + 5.5); c.stroke(); c.beginPath(); c.arc(x, y, 1.5, 0, 7); c.fill(); }
+  else if (u.k === "pod") { c.globalAlpha = .5; c.fillRect(x - 1, y - 1, 2, 2); c.globalAlpha = 1; }
+  else { const n = Math.min(u.n || 1, 18); let s = u.id.length * 97 + (u.n || 1); for (let i = 0; i < n; i++) { s = s * 16807 % 2147483647; const a = s / 2147483647 * 7; s = s * 16807 % 2147483647; const r = Math.sqrt(s / 2147483647) * (3 + Math.sqrt(n) * 1.3); if (u.k === "soldiers") c.fillRect(x + r * Math.cos(a) - 1.3, y + r * Math.sin(a) - 1.3, 2.6, 2.6); else c.fillRect(x + r * Math.cos(a) - .8, y + r * Math.sin(a) - .8, 1.6, 1.6); } c.font = "11px IBM Plex Mono"; c.fillText(u.n, x + 8, y + 10); }
+}
+
+// ---------- the site camera: a spin furnace
+function drawCam(kf) {
+  const fs = kf.units.filter(u => u.k === "furnace" && (fog === "S" || fog === "P"));
+  let f = fs.find(u => u.id === camId) || fs.find(u => u.at && u.at !== "RING") || fs[0];
+  const c = cc, w = cam._w, h = cam._h; c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, w, h);
+  c.font = "600 13px IBM Plex Sans Condensed"; c.fillStyle = "#dfe6ee";
+  if (!f) { c.fillText(fog === "A" ? "no sun-eye touched" : "no furnace", 10, 20); return; }
+  const fz = f.fz, ev = (tape.fz[f.id] || []).filter(e => e.t <= t), last = ev[ev.length - 1];
+  let stage = fz.stage; const dark = fz.dark;
+  const since = last ? t - last.t : 0;
+  c.fillText(`${f.id} spin furnace @${f.at || "in transit"}`, 10, 18);
+  c.font = "12px IBM Plex Sans Condensed"; c.fillStyle = dark ? "#8794a6" : "#ffd9a0";
+  const words = {cold: "cold, waiting for ore", idle: "idle, hopper filling", charge: "charging: rock chunk clamped", spin: "spinning up on its axis", melt: dark ? "in the giant's shadow, melt stalled" : "melting under the mirror", separate: "spinning out: metal to the rim", skim: "skimming slag from the hub", carbonyl: "carbonyl refining: Ni(CO)₄", cast: "casting ingots"};
+  c.fillText(words[stage] || stage, 10, 34);
+  const X = w / 2, Y = h / 2 + 18, Rr = Math.min(w, h) * .3;
+  const spin = ["spin", "melt", "separate", "skim"].includes(stage) ? t * 26 : 0;
+  // mirror beam
+  if (stage === "melt" && !dark) { const bg = c.createLinearGradient(X - Rr * 2, Y - Rr * 2, X, Y); bg.addColorStop(0, "rgba(255,246,216,0)"); bg.addColorStop(1, "rgba(255,246,216,.55)"); c.fillStyle = bg; c.beginPath(); c.moveTo(X - w, Y - Rr * 2.2); c.lineTo(X - w, Y - Rr * 1.2); c.lineTo(X, Y); c.closePath(); c.fill(); }
+  c.save(); c.translate(X, Y); c.rotate(spin);
+  const molten = stage === "melt" ? Math.min(1, since / 3) * (dark ? .3 : 1) : ["separate", "skim"].includes(stage) ? 1 : 0;
+  if (["charge", "spin"].includes(stage) || (stage === "melt" && molten < .6)) {
+    c.fillStyle = "#6f6a63"; c.beginPath(); for (let i = 0; i < 9; i++) { const a = i / 9 * 7, r = Rr * (0.65 + 0.3 * Math.abs(Math.sin(i * 2.3))); c.lineTo(r * Math.cos(a), r * Math.sin(a)); } c.closePath(); c.fill();
+    if (molten > 0) { c.fillStyle = `rgba(255,150,60,${molten})`; c.fill(); }
+  } else if (["separate", "skim"].includes(stage) || (stage === "melt")) {
+    const rg = c.createRadialGradient(0, 0, Rr * .2, 0, 0, Rr);
+    const skim = stage === "skim" ? Math.min(1, since / .5) : 0;
+    rg.addColorStop(0, stage === "melt" ? "#ffcf8a" : `rgba(110,106,100,${1 - skim})`); rg.addColorStop(.55, stage === "melt" ? "#ff9a3c" : `rgba(150,130,110,${1 - skim})`); rg.addColorStop(.62, "#ffe2b8"); rg.addColorStop(1, "#ffb15c");
+    c.fillStyle = rg; c.beginPath(); c.arc(0, 0, Rr, 0, 7); c.fill();
+    for (let i = 0; i < 10; i++) { c.strokeStyle = "rgba(255,255,255,.25)"; c.beginPath(); c.arc(0, 0, Rr * (.3 + i * .06), i, i + .7); c.stroke(); }
+  } else if (stage === "carbonyl") {
+    c.strokeStyle = "#c9d2dc"; c.lineWidth = 6; c.beginPath(); c.arc(0, 0, Rr * .82, 0, 7); c.stroke();
+  } else { c.strokeStyle = "#39404a"; c.lineWidth = 3; c.beginPath(); c.arc(0, 0, Rr * .82, 0, 7); c.stroke(); }
+  c.restore();
+  // frame + skim arm + slag heap + carbonyl column + ingots
+  c.strokeStyle = "#5a6574"; c.lineWidth = 1; c.beginPath(); c.arc(X, Y, Rr + 6, 0, 7); c.stroke();
+  if (stage === "skim") { c.strokeStyle = "#c9d2dc"; c.lineWidth = 3; c.beginPath(); c.moveTo(X + Rr + 30, Y - Rr - 10); c.lineTo(X + 6, Y); c.stroke(); }
+  c.fillStyle = "#6e6a64"; const slagH = Math.min(26, 4 + (ev.filter(e => e.slag).length) * 2); c.beginPath(); c.moveTo(w - 58, h - 14); c.quadraticCurveTo(w - 36, h - 14 - slagH, w - 14, h - 14); c.fill();
+  c.fillStyle = "#8794a6"; c.font = "11px IBM Plex Sans Condensed"; c.fillText("slag", w - 46, h - 3);
+  if (stage === "carbonyl") { const p = (since % 1); for (let i = 0; i < 6; i++) { c.fillStyle = `rgba(200,240,210,${.25 + .1 * Math.sin(i + t * 9)})`; c.beginPath(); c.arc(X + Rr + 18, Y + Rr - ((i * 9 + p * 9) % 50), 4, 0, 7); c.fill(); } }
+  const ing = Math.min(10, Math.round((fz.ingots || 0) / 4) + (stage === "cast" ? 3 : 0));
+  for (let i = 0; i < ing; i++) { c.fillStyle = "#ffd9a0"; c.fillRect(12 + (i % 5) * 11, h - 18 - Math.floor(i / 5) * 6, 9, 4); }
+  c.fillStyle = "#8794a6"; c.fillText(`hopper ${fz.hopper} t · batch ${fz.batch} t`, 10, h - 26);
+  if (dark) { c.fillStyle = "rgba(4,6,10,.45)"; c.fillRect(0, 40, w, h - 40); }
+}
+
+// ---------- subtitles, clock, ledger, panel
+function hh(x) { return "h" + String(Math.floor(x)).padStart(3, "0"); }
+function drawSubs() {
+  const out = [];
+  for (const r of tape.rouses) {
+    if (fog !== "S" && r.seat !== fog) continue;
+    if (t >= r.t && t < r.t + 7) { const ls = (r.reply.log || "").split("\n"); const k = Math.min(ls.length, 1 + Math.floor((t - r.t) * 1.4)); ls.slice(0, k).forEach(l => out.push([r.seat, l])); }
+  }
+  const evs = tape.events.filter(e => e.t <= t && e.t > t - 3 && ["fire", "theft", "bored", "built", "cast", "scoop"].includes(e.k) && (fog === "S" || e.vis.includes(fog))).slice(-3);
+  for (const e of evs) out.push(["", `${hh(e.t)} ${evText(e)}`]);
+  $("#subs").replaceChildren(...out.slice(-7).map(([s, l]) => { const d = document.createElement("div"); d.className = s; d.textContent = (s ? (s === "P" ? "probe  " : "hive   ") : "") + l; return d; }));
+}
+function evText(e) {
+  if (e.k === "fire") return `fire @${e.at} · probe lost ${e.p_lost.join(",") || "0"} · hive lost ${Object.entries(e.a_lost).map(([k, n]) => n + " " + k).join(", ") || "0"}`;
+  if (e.k === "theft") return `ants eating the open pile @${e.at}`;
+  if (e.k === "bored") return `bore through @${e.at}`;
+  if (e.k === "built") return `${e.u} ${e.kind} rolled off the slip`;
+  if (e.k === "cast") return `${e.u} cast ${(e.ni / T).toFixed(1)} t of nickel @${e.at}`;
+  if (e.k === "scoop") return `${e.u} scooped ${(e.ni / T).toFixed(0)} t of wreck @${e.at}`;
+  return e.k;
+}
+function drawClock(kf) {
+  const n = Math.min(Math.floor(t / tape.hdr.rouse) + 1, tape.rouses.length / 2);
+  const ring = tape.keys[Math.floor(t)].units.find(u => u.id === "F1");
+  $("#clock").innerHTML = `${hh(t)}<span>rouse ${n} · day ${Math.floor(t / 24) + 1} · bank P ${kf.bank.P} t · A ${kf.bank.A} t</span>`;
+}
+function ledger(kf) {
+  const L = kf.ledger, tot = tape.hdr.nickel_total_kg;
+  $("#ledger").innerHTML = LEDGER.map(([k, , col]) => L[k] ? `<i style="width:${L[k] / tot * 100}%;background:${col}" title="${k}"></i>` : "").join("");
+  $("#lk").innerHTML = `<span><b>Same nickel ${(tot / T).toFixed(0)} t</b></span>` + LEDGER.filter(([k]) => L[k]).map(([k, n, col]) => `<span><i style="background:${col}"></i>${n} <b>${(L[k] / T).toFixed(0)}</b></span>`).join("") + `<span>slag ${(kf.slag / T).toFixed(0)} t</span>`;
+}
+let lastPanel = "";
+function panel() {
+  const n = Math.min(Math.floor(t / tape.hdr.rouse), tape.rouses.length / 2 - 1);
+  const r = tape.rouses.find(x => x.seat === tab && x.n === n + 1); if (!r) return;
+  const sig = tab + n; if (sig === lastPanel) return; lastPanel = sig;
+  const nx = tape.rouses.find(x => x.seat === tab && x.n === n + 2), g = nx ? nx.graded[0] : (tape.foot.graded[tab] || [])[0];
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, m => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[m]));
+  const R = r.reply;
+  $("#seat").innerHTML = `<h3>Rouse ${r.n} · ${hh(r.t)} · ${tab === "P" ? "probe mind" : "the hive"}</h3>
+  <div class="state">${esc(R.state)}</div>
+  <h3>Orders, as written</h3><pre>${esc(R.text)}</pre>
+  <h3>Log</h3><pre>${esc(R.log)}</pre>
+  <h3>Note to its next waking self</h3><pre>${esc(R.note)}</pre>
+  <h3>Bet</h3><div class="bet"><span>${esc(R.bettext)}</span>${g ? `<span class="${g.hit ? "hit" : "miss"}">${g.hit ? "HIT" : "MISS"} · tape says ${esc(g.actual)} · Brier ${esc(g.brier)}</span>` : "<span>graded after the tape ends</span>"}</div>
+  ${R.feedback ? `<h3>Playtester feedback</h3><div class="fb">${esc(R.feedback)}</div>` : ""}
+  <details><summary>What it was shown at this rouse (the fogged report)</summary><pre style="margin-top:6px">${esc(r.report)}</pre></details>`;
+}
+
+// ---------- timeline
+function drawTL() {
+  if (!tape) return; const c = tc, w = tl._w, h = tl._h; c.setTransform(DPR, 0, 0, DPR, 0, 0); c.clearRect(0, 0, w, h);
+  const X = s => 6 + (w - 12) * s / tape.H;
+  c.fillStyle = "#0d1118"; c.fillRect(0, 10, w, h - 20);
+  for (let d = 0; d < tape.H; d += 24) { c.fillStyle = (d / 24) % 2 ? "#111722" : "#0f141d"; c.fillRect(X(d), 10, X(d + 24) - X(d), h - 20); c.fillStyle = "#8794a6"; c.font = "11px IBM Plex Sans Condensed"; c.fillText("R" + (d / 24 + 1), X(d) + 3, h - 1); }
+  for (const e of tape.events) {
+    if (fog !== "S" && !e.vis.includes(fog)) continue;
+    if (e.k === "fire") { c.fillStyle = "#ff5d5d"; c.fillRect(X(e.t), 12, 2, h - 24); }
+    else if (e.k === "cast") { c.fillStyle = "#ffb15c"; c.fillRect(X(e.t), h / 2 + 4, 2, 6); }
+    else if (e.k === "depart" && e.sig === "torch") { c.fillStyle = "rgba(143,216,255,.35)"; c.fillRect(X(e.t), h / 2 - 8, 1, 5); }
+    else if (e.k === "depart") { c.fillStyle = "rgba(238,122,69,.5)"; c.fillRect(X(e.t), h / 2 - 2, 1, 4); }
+  }
+  tlBase = c.getImageData(0, 0, tl.width, tl.height);
+}
+let tlBase = null;
+function drawTLcursor() { if (!tlBase) return; const c = tc; c.setTransform(1, 0, 0, 1, 0, 0); c.putImageData(tlBase, 0, 0); c.setTransform(DPR, 0, 0, DPR, 0, 0); const x = 6 + (tl._w - 12) * t / tape.H; c.fillStyle = "#fff"; c.fillRect(x - 1, 2, 2, tl._h - 4); c.beginPath(); c.moveTo(x - 5, 2); c.lineTo(x + 5, 2); c.lineTo(x, 8); c.fill(); }
+function tlSeek(ev) { const r = tl.getBoundingClientRect(); t = Math.max(0, Math.min(tape.H, (ev.clientX - r.left - 6) / (r.width - 12) * tape.H)); frameNow(); }
+let dragTL = false;
+tl.addEventListener("pointerdown", e => { dragTL = true; tl.setPointerCapture(e.pointerId); tlSeek(e); });
+tl.addEventListener("pointermove", e => dragTL && tlSeek(e));
+tl.addEventListener("pointerup", () => dragTL = false);
+
+// ---------- interaction
+function frameNow() { draw(); panel(); }
+let last = performance.now();
+function loop(now) { const dt = (now - last) / 1000; last = now; if (playing && tape) { t += dt * speed; if (t >= tape.H) { t = tape.H; setPlay(false); } frameNow(); } else if (tape) draw(); requestAnimationFrame(loop); }
+function setPlay(v) { playing = v; $("#play").textContent = v ? "❚❚ Pause" : "▶ Play"; }
+$("#play").onclick = () => { if (t >= tape.H) t = 0; setPlay(!playing); };
+const jump = d => { const n = Math.floor(t / 24 + (d > 0 ? 1 : (t % 24 < .5 ? -1 : 0))); t = Math.max(0, Math.min(tape.H, n * 24)); frameNow(); };
+$("#prev").onclick = () => jump(-1); $("#next").onclick = () => jump(1);
+function seg(id, attr, fn) { $(id).addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; $(id).querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); fn(b.dataset[attr]); }); }
+seg("#fog", "f", v => { fog = v; if (v !== "S") { tab = v; syncTabs(); } lastPanel = ""; drawTL(); frameNow(); });
+seg("#frame", "r", v => { frame = v; frameNow(); });
+seg("#speed", "v", v => speed = +v);
+function syncTabs() { document.querySelectorAll("aside .tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.s === tab)); }
+document.querySelector("aside .tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.s; syncTabs(); lastPanel = ""; panel(); });
+$("#badge").onclick = () => $("#vdlg").hidden = !$("#vdlg").hidden;
+$("#badge").onkeydown = e => { if (e.key === "Enter") $("#badge").click(); };
+addEventListener("keydown", e => { if (e.target.closest("input")) return; if (e.key === " ") { e.preventDefault(); $("#play").click(); } if (e.key === "[") jump(-1); if (e.key === "]") jump(1); if (e.key === "ArrowRight") { t = Math.min(tape.H, t + 1); frameNow(); } if (e.key === "ArrowLeft") { t = Math.max(0, t - 1); frameNow(); } });
+// pan / zoom
+const ptrs = new Map(); let pinch0 = 0, k0 = 1, moved = false;
+cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); moved = false; if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch0 = Math.hypot(a[0] - b[0], a[1] - b[1]); k0 = view.k; } });
+cv.addEventListener("pointermove", e => {
+  const p = ptrs.get(e.pointerId);
+  if (!p) { hover(e); return; }
+  if (ptrs.size === 2) { ptrs.set(e.pointerId, [e.clientX, e.clientY]); const [a, b] = [...ptrs.values()]; view.k = Math.max(.6, Math.min(40, k0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch0)); moved = true; return; }
+  const dx = e.clientX - p[0], dy = e.clientY - p[1]; if (Math.abs(dx) + Math.abs(dy) > 2) moved = true;
+  view.x += dx; view.y += dy; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+});
+cv.addEventListener("pointerup", e => { ptrs.delete(e.pointerId); if (!moved) pick(e); });
+cv.addEventListener("wheel", e => { e.preventDefault(); const r = cv.getBoundingClientRect(), mx = e.clientX - r.left - W / 2, my = e.clientY - r.top - H / 2; const f = Math.exp(-e.deltaY * .0015), nk = Math.max(.6, Math.min(40, view.k * f)), ff = nk / view.k; view.x = mx - (mx - view.x) * ff; view.y = my - (my - view.y) * ff; view.k = nk; }, {passive: false});
+cv.addEventListener("dblclick", () => view = {k: 1, x: 0, y: 0});
+function nearest(e) { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; let best = null, bd = 14; for (const h of hits) { const d = Math.hypot(h.x - x, h.y - y); if (d < bd) { bd = d; best = h; } } return best ? {...best, mx: x, my: y} : null; }
+function describe(h) {
+  const kf = key(t);
+  if (h.kind === "rock") { const r = kf.rocks[h.id], b = tape.B[h.id]; return `${h.id} · orbit ${(b.r / 1000).toFixed(0)}k km, period ${(2 * Math.PI / b.w).toFixed(1)} h\nrock ${r.ore} t (${r.ni} t Ni)\npile ${r.pile} t · wreck ${r.wreck} t${r.bore ? "\nbored " + Math.round(r.bore * 100) + "%" : ""}`; }
+  if (h.kind === "home") { const b = tape.B[h.id]; return `${h.id} · orbit ${(b.r / 1000).toFixed(0)}k km\nperiod ${(2 * Math.PI / b.w).toFixed(1)} h`; }
+  const u = kf.byId[h.id]; if (!u) return h.id; const st = unitIn(u.id, t);
+  let s = `${u.id} · ${u.k}${u.n ? " ×" + u.n : ""} · ${u.st}`;
+  if (st && st.tr) { const tr = st.tr, mid = (tr.t0 + tr.t1) / 2; s += `\n${tr.from}→${tr.to} at ${tr.g} g ${tr.sig === "torch" ? "(torch: seen far)" : "(quiet: dark)"}\n${t < mid ? "accelerating, turnover " + hh(mid) : "decelerating"}, eta ${hh(tr.t1)}`; }
+  if (u.hull != null) s += `\nhull ${u.hull}`; if (u.cargo) s += `\ncargo ${u.cargo[0]} t (${u.cargo[1]} t Ni)`;
+  if (u.fz) s += `\n${u.fz.stage}${u.fz.dark ? " · in shadow" : ""} · hopper ${u.fz.hopper} t`;
+  return s;
+}
+function hover(e) { const h = nearest(e), tip = $("#tip"); if (!h) { tip.hidden = true; return; } tip.hidden = false; tip.textContent = ""; describe(h).split("\n").forEach((l, i) => { if (i) tip.append(document.createElement("br")); tip.append(l); }); tip.style.left = Math.min(h.mx + 14, W - 270) + "px"; tip.style.top = (h.my + 14) + "px"; }
+function pick(e) { const h = nearest(e); if (h && h.kind === "unit" && key(t).byId[h.id]?.k === "furnace") camId = h.id; hover(e); }
+
+// ---------- tamper + load
+let original = null;
+$("#tamper").onclick = async () => {
+  if (!tampered) { original = raw.slice(); const i = raw.findIndex(l => l.includes('"k":"key"') && l.includes('"t":137')); raw[i] = raw[i].replace(/"bank_P":(\d+)/, (m, v) => `"bank_P":${+v + 2000}`); tampered = true; $("#tamper").textContent = "Restore tape"; }
+  else { raw = original; tampered = false; $("#tamper").textContent = "Tamper with tape"; }
+  tape = parse(raw); showVerify(await verify(raw)); $("#vdlg").hidden = false; lastPanel = ""; frameNow();
+};
+$("#file").onchange = async e => { const f = e.target.files[0]; if (!f) return; try { await load((await f.text()).trim().split("\n")); } catch (err) { $("#badgeTxt").textContent = "could not read that tape: " + err.message; } };
+async function load(lines) { raw = lines; tampered = false; tape = parse(raw); t = 0; lastPanel = ""; size(); frameNow(); showVerify(await verify(raw)); }
+
+new ResizeObserver(() => { size(); draw(); }).observe($("#stage"));
+fetch("tape.jsonl").then(r => r.text()).then(s => load(s.trim().split("\n"))).then(() => { t = 69; frameNow(); requestAnimationFrame(loop); })
+  .catch(err => { $("#badgeTxt").textContent = "tape failed to load: " + err.message; });
+}
+</script>
