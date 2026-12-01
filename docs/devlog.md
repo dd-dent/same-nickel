@@ -86,3 +86,21 @@ Ambi attached `~/code/choff-lab/same-nickel/` and handed it over.
 - Free-for-all, forward bases, convoys and interception: Ambi's, not built.
 - Balance of exodus and deathmatch: untested with minds beyond match 5.
 - Play by mail: built, never used.
+
+## v5, slice 1: a real place (2026-12-01)
+
+{state:intensity|built[0.8]|surprised_by_physics[0.6]|}
+
+**Ask.** Ambi answered the brief: Python; a clean break (⟪ things are vestigial, like alpha state ⟫); real scales and real physics, Honor Harrington flavour, with the spin furnace's discs, slag, nickel, refining, casting and assembly all visible; the page left open. Midway: ⟪ the players make decisions/set policy affecting a real world / the evidence for this real world is showing, not telling / sandbox ⟫. Asked whether sim plus tapes would cause a fracas, and then said ⟪ gofor int grams ⟫.
+
+**Built** in `v5/`, by a Claude Code thread, cloud-first (`uv`, `pytest`, nothing that needs the Mac). See `docs/v5-design.md`. A Saturn-class giant with a real shadow; moonlets on rails; torch drones integrated under gravity; a spin furnace with an enthalpy budget; Mond loops; builds; integer-gram ledger; a match server with an MCP door; tapes with per-rouse hashes; a spectator stream. The probe plays alone; the hive is slice 2.
+
+**What the physics found before any mind did.**
+- A drone sent to the far side flew straight through the giant and came out at 500 km/s. Guidance now rides the ring around it, prograde or retrograde, whichever the drive can afford.
+- First-order Euler drifted about g·dt² a step against the exact rails. Drones circled 3 km off target forever. Switched to leapfrog.
+- The furnace cooled so slowly at low temperature (T⁴) that one disc took 24 h. The rim is now cut at 1,100 K. And harvesting kept the disc's heat while the mass left: a 70 t remnant read 2,660 K. The cut now carries its share of the heat.
+- The ledger in floats leaked a cut-in-progress. Grams plus `take` made it exact, and the per-rouse hash showed the old tape diverging at rouse 1, which is what it is for.
+
+**Tapes.** `v5/tapes/01` (rules, h147) and `02` (played by this thread, h115, with three feedback branches). Both verify.
+
+**Open.** The hive, fog and signatures, bets, a clock, digest plus queries, the page. The mirror size at 9.5 AU is a lever (⚑ 4 km film). Cross-platform replay is bet at 90%, graded by the first CI run on macOS.

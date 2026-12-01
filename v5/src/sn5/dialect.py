@@ -1,0 +1,345 @@
+"""What a seat is shown and how its reply is read.
+
+Changes here are free (no rules bump): tapes store the parsed orders, so
+a replay never re-reads a reply. Show the shape you want; minds copy it.
+"""
+
+import re
+
+from . import cfg
+from .flight import blocked, brachistochrone_h
+from .furnace import IDLE
+from .mass import G_PER_T
+from .system import sunlit
+
+G = 9.80665
+FLIGHT = {"burn", "coast", "turnover", "depart", "arrive", "cutting"}
+
+
+def _t(grams):
+    return f"{grams / G_PER_T:,.1f} t"
+
+
+def _km(m):
+    return f"{m / 1000.0:,.0f} km"
+
+
+def _h(s):
+    return f"{s / cfg.HOUR:.1f} h"
+
+
+def next_shadow(world):
+    """Seconds until the station's next dusk and the length of that shadow."""
+    t, rail = world.t, world.station
+    lit = sunlit(*rail.pos(t))
+    step = 60.0
+    k = 0.0
+    while sunlit(*rail.pos(t + k)) == lit and k < rail.period:
+        k += step
+    if not lit:  # in shadow now: k is time to dawn
+        return 0.0, k
+    j = k
+    while not sunlit(*rail.pos(t + j)) and j < rail.period * 2:
+        j += step
+    return k, j - k
+
+
+def trip_estimate(world, rid):
+    """Rough flip-and-burn hours out empty and back loaded, and if the giant is in the way."""
+    a = world.station.pos(world.t)
+    b = world.rocks[rid].rail.pos(world.t)
+    d = world.dist(a, b)
+    out = brachistochrone_h(d, cfg.DRONE["a_cap"] * 0.5)
+    m = (cfg.DRONE["dry_fe"] + cfg.DRONE["dry_ni"] + cfg.DEFAULT_CHUNK + cfg.DRONE["tank"] // 2) / 1000.0
+    back = brachistochrone_h(d, cfg.DRONE["thrust"] / m * 0.5)
+    far = blocked(a[0], a[1], b[0], b[1])
+    if far:
+        out, back = out * 1.6, back * 1.6
+    return d, out, back, far
+
+
+def ship_line(world, s):
+    task = s.task
+    if task["do"] == "haul":
+        bits = [f"haul {task['rock']}"]
+        if "chunk" in task:
+            bits.append(f"chunk[{task['chunk'] / G_PER_T:g}]")
+        if task.get("cruise"):
+            bits.append(f"cruise[{task['cruise'] / 1000:.0f}]")
+        order = " ".join(bits)
+    else:
+        order = task["do"]
+    cargo = f"|cargo {_t(s.cargo_mass)}" if s.cargo else ""
+    if s.at is not None:
+        doing = f"at {s.at}"
+        if task["do"] == "haul" and world.rocks[task["rock"]].mass <= 0:
+            doing += f"|idle: {task['rock']} is spent"
+        if s.cutting:
+            doing += f"|cutting {_t(sum(s.cutting[k] for k in ('slag', 'fe', 'ni')))}"
+    else:
+        rail = world.body(s.dest)
+        tx, ty, tvx, tvy = rail.state(world.t)
+        dx, dy = s.x - tx, s.y - ty
+        dvx, dvy = s.vx - tvx, s.vy - tvy
+        d = (dx * dx + dy * dy) ** 0.5
+        v = (dvx * dvx + dvy * dvy) ** 0.5
+        doing = f"{s.phase or 'burn'} → {s.dest}|d {_km(d)}|v {v / 1000:.1f} km/s"
+        if s.route:
+            doing += "|round the giant " + ("prograde" if s.route > 0 else "retrograde")
+    return (f"&status:{s.id}|{doing}|prop {_t(s.prop)}/{_t(s.tank)}{cargo}|"
+            f"standing: {order}|")
+
+
+def report(world, seat, note=None, refusals=None):
+    st = world.stock
+    lines = []
+    h = world.t / cfg.HOUR
+    lines.append(f"{{state:report|probe|h{h:.0f}|}}")
+    to_dusk, shade = next_shadow(world)
+    if world.lit:
+        sun = f"sunlit|dusk in {_h(to_dusk)}, shadow lasts {_h(shade)}"
+    else:
+        sun = f"in the giant's shadow|dawn in {_h(shade)}"
+    rail = world.station
+    lines.append(f"[context:RING|orbit r {_km(rail.radius)}|period {_h(rail.period)}|{sun}]")
+    if world.mode == "race":
+        lines.append(f"&status:goal|bank {_t(cfg.TARGET_NI)} refined Ni|banked {_t(st['ni'])}|")
+    lines.append(f"&status:stock|Ni {_t(st['ni'])}|Fe {_t(st['fe'])}|alloy {_t(st['alloy_fe'] + st['alloy_ni'])}"
+                 f"|slag heap {_t(st['slag'])}|ice {_t(st['ice'])}|")
+    for f in world.furnaces:
+        if f.stage == IDLE:
+            lines.append(f"&status:{f.id}|idle|start[{f.start}]|{_last_cycle(f)}")
+        else:
+            temp, fs, fm = f.state()
+            lines.append(f"&status:{f.id}|{f.stage}|{f.chunk_id}|T {temp:,.0f} K|"
+                         f"slag {_t(f.slag)}|metal {_t(f.fe + f.ni)}|start[{f.start}]|{_last_cycle(f)}")
+    if world.yard:
+        lines.append(f"&status:yard|{len(world.yard)} chunks waiting|"
+                     f"{_t(sum(c['slag'] + c['fe'] + c['ni'] for c in world.yard))}|")
+    for i, r in enumerate(world.refineries):
+        if r:
+            lines.append(f"&status:R{i + 1}|mond loop|{_t(r['fe'] + r['ni'])} alloy|{_h(r['left'])} left|")
+        else:
+            lines.append(f"&status:R{i + 1}|mond loop|idle|")
+    for b in world.builds:
+        if b["stage"] == "wait":
+            spec = cfg.BUILDS[b["kind"]]
+            lines.append(f"&status:build|{b['kind']}|waiting for Ni {_t(spec['ni'])} Fe {_t(spec['fe'])}|")
+        else:
+            lines.append(f"&status:build|{b['kind']}|{b['stage']}|{_h(b['left'])} left|")
+    for sid in sorted(world.ships, key=lambda k: int(k[1:])):
+        lines.append(ship_line(world, world.ships[sid]))
+
+    lines.append("{branch:rocks|distance now, rough trip out empty / back with 400 t}")
+    rows = []
+    for rid, rock in world.rocks.items():
+        d, out, back, far = trip_estimate(world, rid)
+        rows.append((d, rid, rock, out, back, far))
+    for d, rid, rock, out, back, far in sorted(rows):
+        if rock.mass <= 0:
+            lines.append(f"{rid}|spent|")
+            continue
+        flag = "|far side" if far else ""
+        per = cfg.DEFAULT_CHUNK * rock.metal * rock.ni
+        lines.append(f"{rid}|{_km(d)}{flag}|≈{out:.1f} h out, {back:.1f} h back|left {_t(rock.mass)}|"
+                     f"metal {rock.metal:.2f}|Ni {rock.ni:.3f} of metal|≈{_t(per)} Ni per 400 t chunk|")
+    lines.append("{branch_end:rocks}")
+
+    since = [e for e in world.events if e["t"] >= world.t - cfg.ROUSE_H * cfg.HOUR]
+    trips = {}
+    shown = []
+    for e in since:
+        if e["kind"] in FLIGHT:
+            if e["kind"] == "arrive":
+                trips[e["ship"]] = trips.get(e["ship"], 0) + 1
+            continue
+        if e["kind"] in ("dawn", "dusk", "refined", "refining"):
+            continue
+        shown.append(e)
+    refined = [e for e in since if e["kind"] == "refined"]
+    lines.append("{branch:since|last rouse}")
+    if trips:
+        lines.append("&status:legs_flown|" + "|".join(f"{k} {v}" for k, v in sorted(trips.items())) + "|")
+    if refined:
+        lines.append(f"&status:refined|{len(refined)} batches|Ni {sum(e['ni_t'] for e in refined):.1f} t|"
+                     f"Fe {sum(e['fe_t'] for e in refined):.1f} t|")
+    for e in shown[-30:]:
+        rest = "|".join(f"{k} {_fmt(v)}" for k, v in e.items() if k not in ("t", "kind", "moves"))
+        lines.append(f"h{e['t'] / cfg.HOUR:.1f} {e['kind']}|{rest}|")
+    lines.append("{branch_end:since}")
+    if refusals:
+        lines.append("{branch:refused|last reply}")
+        lines.extend(refusals)
+        lines.append("{branch_end:refused}")
+    if note:
+        lines.append("{branch:note|from your last waking self}")
+        lines.append(note)
+        lines.append("{branch_end:note}")
+    lines.append("{branch:reply|shape; the standing lines echo what holds now}")
+    lines.extend(reply_shape(world))
+    lines.append("{branch_end:reply}")
+    return "\n".join(lines)
+
+
+def _last_cycle(f):
+    return f"last cycle {f.last_cycle / cfg.HOUR:.1f} h|" if f.last_cycle else ""
+
+
+def _fmt(v):
+    if isinstance(v, float):
+        return f"{v:,.1f}"
+    return str(v)
+
+
+def reply_shape(world):
+    out = ["{state:intensity|<your register>|}"]
+    for sid in sorted(world.ships, key=lambda k: int(k[1:])):
+        s = world.ships[sid]
+        t = s.task
+        if t["do"] == "haul":
+            bits = [f"haul {t['rock']}"]
+            if "chunk" in t:
+                bits.append(f"chunk[{t['chunk'] / G_PER_T:g}]")
+            if t.get("cruise"):
+                bits.append(f"cruise[{t['cruise'] / 1000:.0f}]")
+            out.append(f"{sid} → {' '.join(bits)}")
+        else:
+            out.append(f"{sid} → {t['do']}")
+    out.append(f"furnace → start[{world.furnaces[0].start}]")
+    out.append("build → <drone|furnace|refinery>, ...   (omit to queue nothing; one build at a time)")
+    out.append("log → <CHOFF for the spectator>")
+    out.append("note → <CHOFF for your next waking self>")
+    out.append("{branch:F} <optional playtester feedback, plain words ok> {branch_end:F}")
+    out.append("legend: haul ROCK [chunk[t]] [cruise[km/s]] | home | hold. "
+               "chunk default 400 t; no cruise = flip-and-burn at full drive.")
+    out.append("legend: rocks ride their own orbits, so distances change by the hour. "
+               "Drones refuel ice at RING; a dry tank in flight is a drift.")
+    out.append("legend: a furnace melts, holds the melt 0.5 h so metal settles to the rim, then "
+               "scoops slag and cuts the rim. A melt caught by dusk can freeze and must be "
+               "cooked again; start[dawn] waits for sunrise before heating.")
+    return out
+
+
+# -- reading a reply
+
+_ORDER = re.compile(r"^([A-Za-z][\w,\s]*?)\s*(?:→|->)\s*(.*)$")
+_HAUL = re.compile(r"^haul\s+(M-\d+)((?:\s+\w+\[[^\]]*\])*)\s*$", re.I)
+_OPT = re.compile(r"(\w+)\[([^\]]*)\]")
+
+
+def parse(world, text):
+    """Return (orders, refusals). Orders is a JSON-able dict; refusals are CHOFF lines."""
+    orders = {"tasks": {}, "builds": [], "furnace": None, "log": [], "note": None,
+              "register": None, "feedback": None}
+    refusals = []
+    lines = text.replace("\r", "").split("\n")
+    in_fb, fb = False, []
+    for raw in lines:
+        line = raw.strip()
+        if in_fb:
+            if "{branch_end:F}" in line:
+                fb.append(line.split("{branch_end:F}")[0])
+                in_fb = False
+            else:
+                fb.append(line)
+            continue
+        if not line or line.startswith("#"):
+            continue
+        if line.startswith("{branch:F}"):
+            rest = line[len("{branch:F}"):]
+            if "{branch_end:F}" in rest:
+                fb.append(rest.split("{branch_end:F}")[0])
+            else:
+                fb.append(rest)
+                in_fb = True
+            continue
+        if line.startswith("{state:"):
+            orders["register"] = line
+            continue
+        if line.startswith("legend:"):
+            continue
+        m = _ORDER.match(line)
+        if not m:
+            refusals.append(f"&refused|{line}|fix: write WHO → WHAT, e.g. D1 → haul M-03|")
+            continue
+        who, what = m.group(1).strip(), m.group(2).strip()
+        key = who.lower()
+        if key == "log":
+            orders["log"].append(what)
+        elif key == "note":
+            orders["note"] = (orders["note"] + "\n" if orders["note"] else "") + what
+        elif key == "build":
+            for item in [x.strip().lower() for x in what.split(",") if x.strip()]:
+                if item in cfg.BUILDS:
+                    orders["builds"].append(item)
+                elif not item.startswith("<"):
+                    refusals.append(f"&refused|build {item}|fix: one of {', '.join(cfg.BUILDS)}|")
+        elif key == "furnace":
+            fm = _OPT.fullmatch(what.replace(" ", ""))
+            if fm and fm.group(1) == "start" and fm.group(2) in ("now", "dawn"):
+                orders["furnace"] = {"start": fm.group(2)}
+            else:
+                refusals.append(f"&refused|furnace → {what}|fix: furnace → start[now] or start[dawn]|")
+        else:
+            ids = [x.strip().upper() for x in who.split(",") if x.strip()]
+            bad = [x for x in ids if x not in world.ships]
+            if bad:
+                refusals.append(f"&refused|{line}|fix: no unit {','.join(bad)}; units are "
+                                f"{','.join(sorted(world.ships, key=lambda k: int(k[1:])))}|")
+                continue
+            task = _task(world, what, line, refusals)
+            if task:
+                for sid in ids:
+                    orders["tasks"][sid] = task
+    if fb:
+        orders["feedback"] = "\n".join(fb).strip()
+    return orders, refusals
+
+
+def _task(world, what, line, refusals):
+    w = what.strip()
+    low = w.lower()
+    if low in ("home", "hold"):
+        return {"do": low}
+    hm = _HAUL.match(w)
+    if not hm:
+        refusals.append(f"&refused|{line}|fix: haul ROCK [chunk[t]] [cruise[km/s]], or home, or hold|")
+        return None
+    rid = hm.group(1).upper()
+    if rid not in world.rocks:
+        refusals.append(f"&refused|{line}|fix: no rock {rid}|")
+        return None
+    task = {"do": "haul", "rock": rid}
+    for k, v in _OPT.findall(hm.group(2) or ""):
+        k = k.lower()
+        try:
+            x = float(v)
+        except ValueError:
+            refusals.append(f"&refused|{line}|fix: {k}[number]|")
+            return None
+        if k == "chunk":
+            if not 10.0 <= x <= 2000.0:
+                refusals.append(f"&refused|{line}|fix: chunk between 10 and 2000 t|")
+                return None
+            task["chunk"] = int(round(x * G_PER_T))
+        elif k == "cruise":
+            if x < 0.0:
+                refusals.append(f"&refused|{line}|fix: cruise ≥ 0 km/s (0 = no cap)|")
+                return None
+            if x > 0.0:
+                task["cruise"] = x * 1000.0
+        else:
+            refusals.append(f"&refused|{line}|fix: options are chunk[t] and cruise[km/s]|")
+            return None
+    return task
+
+
+def apply(world, orders):
+    for sid, task in sorted(orders["tasks"].items()):
+        if sid in world.ships:
+            world.set_task(sid, dict(task))
+    for item in orders["builds"]:
+        world.queue_build(item)
+    if orders["furnace"]:
+        for f in world.furnaces:
+            f.start = orders["furnace"]["start"]

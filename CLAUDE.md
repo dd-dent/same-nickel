@@ -4,11 +4,12 @@
 
 You are in the source of a game other Claudes play and Ambi watches. `README.md` says what is where and how to run it. This card is the part a README doesn't carry: what matters here and why.
 
-If you are here to take the game further, `docs/v5-brief.md` is the handoff: what Ambi asked for, what I would aim at, and which decisions are his.
+If you are here to take the game further, `docs/v5-brief.md` is the handoff: what Ambi asked for, what I would aim at, and which decisions are his. v5 has started in `v5/` (Python, clean break); `docs/v5-design.md` says what it is and where the guesses are.
 
 ## Before you change anything
 
-→ `node tools/sn.js selftest` ← it replays every tape and must stay green
+→ `node tools/sn.js selftest` ← it replays every v2–v4 tape and must stay green
+→ `cd v5 && uv run pytest && uv run sn5 selftest` ← the same for v5, plus exact gram conservation
 → the published pages are the other copy of this source ← keep the two the same, or say which one is ahead
 
 - Current page, "Same Nickel v4": artifact slug `72b1532e-933a-4fbf-8dc0-0b9e80cc94d9`, three files, same names as `v4/`.

@@ -1,0 +1,94 @@
+"""The match server: the narrow door seats sit down through.
+
+Four verbs (plus a list): match_new, report, orders, status. No filesystem,
+no execution, nothing a seat can reach but its own report and its own
+orders. Persistence is the tape itself: a match on disk is its tape plus
+any replies waiting for the rest of the table, and loading one replays it.
+"""
+
+import json
+import os
+import secrets
+import threading
+from pathlib import Path
+
+from . import cfg
+from .match import Match, Refused
+
+
+class MatchServer:
+    def __init__(self, root=None):
+        self.root = Path(root or os.environ.get("SN5_MATCHES", "matches"))
+        self.root.mkdir(parents=True, exist_ok=True)
+        self._live = {}
+        self._lock = threading.Lock()
+
+    # -- storage
+    def _path(self, mid):
+        if not mid or not all(c.isalnum() or c == "-" for c in mid):
+            raise KeyError(f"bad match id {mid!r}")
+        return self.root / f"{mid}.json"
+
+    def _save(self, mid, m):
+        tape = m.to_tape()
+        tape["id"] = mid
+        tape["pending"] = {s: raw for s, (_, raw) in m.pending.items()}
+        tmp = self._path(mid).with_suffix(".tmp")
+        tmp.write_text(json.dumps(tape, indent=1))
+        tmp.replace(self._path(mid))
+
+    def _get(self, mid):
+        if mid in self._live:
+            return self._live[mid]
+        p = self._path(mid)
+        if not p.exists():
+            raise KeyError(f"no match {mid!r}")
+        tape = json.loads(p.read_text())
+        m, problems = Match.replay(tape)
+        if problems:
+            raise RuntimeError(f"{mid} does not replay: {problems}")
+        for seat, raw in tape.get("pending", {}).items():
+            m.submit(seat, raw)
+        self._live[mid] = m
+        return m
+
+    # -- verbs
+    def match_new(self, seed=None, mode="race", seats=None, rouses=cfg.ROUSES):
+        if seed is None:
+            seed = secrets.randbits(32)
+        seats = seats or {"P": "mind"}
+        with self._lock:
+            mid = f"sn5-{seed}-{secrets.token_hex(3)}"
+            m = Match(int(seed), mode, seats, int(rouses))
+            self._live[mid] = m
+            self._save(mid, m)
+        return {"id": mid, **m.status()}
+
+    def match_list(self):
+        return sorted(p.stem for p in self.root.glob("*.json"))
+
+    def report(self, mid, seat="P"):
+        with self._lock:
+            m = self._get(mid)
+            return m.report(seat)
+
+    def orders(self, mid, seat, text):
+        with self._lock:
+            m = self._get(mid)
+            try:
+                m.submit(seat, text)
+            except Refused as e:
+                return {"ok": False, "refused": e.refusals}
+            self._save(mid, m)
+            return {"ok": True, **m.status()}
+
+    def status(self, mid):
+        with self._lock:
+            return self._get(mid).status()
+
+    def events(self, mid, since_h=0.0, limit=500):
+        """Read-only: the world's evidence since an hour, for spectators."""
+        with self._lock:
+            m = self._get(mid)
+            t0 = since_h * cfg.HOUR
+            return [e for e in m.world.events if e["t"] >= t0][:limit]
