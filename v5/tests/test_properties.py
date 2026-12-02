@@ -26,6 +26,11 @@ EMPTY = "{state:intensity|waiting[0.5]|}"
 def books_balance(w):
     assert w.mass_total() == w.mass0, f"mass drifted at t={w.t}"
     assert w.nickel_total() == w.ni0, f"nickel drifted at t={w.t}"
+    if w.since("5.4"):  # and every gram of deuterium: what came, what was made = where it is + what burned
+        ships = list(w.ships.values()) + w.lost
+        assert (w.k("START")["d"] + w.ledger["d_sieved"]
+                == w.stock["d"] + sum(s.fuel for s in ships) + sum(s.d_burned for s in ships)), \
+            f"deuterium drifted at t={w.t}"
     for f in w.furnaces:  # 5.3: and every joule of a furnace's heat
         if f.heat is not None:
             b = f.heat

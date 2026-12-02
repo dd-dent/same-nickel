@@ -63,6 +63,9 @@ class Ship:
         self.route = 0.0  # +1 prograde, -1 retrograde when riding round the giant
         self.phase_since = 0.0
         self.thrust_a = (0.0, 0.0)  # last commanded acceleration; a view, not in to_json
+        self.fuel = None  # 5.4: grams of D aboard; None before the torch paid for its energy
+        self.d_burned = 0  # 5.4: grams of D ever burned (its mass defect is d_burned * 0.38%)
+        self.dry_fuel = False
 
     @property
     def dry(self):
@@ -77,7 +80,14 @@ class Ship:
         return {k: getattr(self, k) for k in (
             "id", "kind", "dry_fe", "dry_ni", "prop", "exhaust", "cargo", "x", "y",
             "vx", "vy", "at", "dest", "phase", "cruise", "task", "cutting",
-            "dry_tanks", "leg_start", "phase_seen", "phase_since", "route")}
+            "dry_tanks", "leg_start", "phase_seen", "phase_since", "route")} | (
+            {"fuel": self.fuel, "d_burned": self.d_burned, "dry_fuel": self.dry_fuel}
+            if self.fuel is not None else {})
+
+    @property
+    def defect(self):
+        """5.4: grams of D that became energy, exactly, by telescoping."""
+        return self.d_burned * cfg.D_DEFECT_PER_10K // 10_000
 
 
 class World:
@@ -136,6 +146,14 @@ class World:
         self.coupled = []  # {"id","furnace","batch": None or {"fe","ni","left","dur"},"cold"}
         self.chunks_cut = 0
         self.ledger = {"ice_skimmed": 0}
+        self.columns = []  # 5.4: deuterium columns in the ring, {"id","steps","made"}
+        if self.since("5.4"):
+            # what is left of the crossing's deuterium; the starting drones fill from it
+            self.stock["d"] = self.k("START")["d"]
+            self.ledger["d_sieved"] = 0
+            for s in self.ships.values():
+                s.fuel = min(cfg.D_TANK, self.stock["d"])
+                self.stock["d"] -= s.fuel
         if self.hive:
             self.ledger["ice_grazed"] = 0
         self.lit = sunlit(*self.station.pos(0.0))
@@ -164,6 +182,8 @@ class World:
             yield "yard", c
         for s in list(self.ships.values()) + self.lost:
             yield s.id, {"fe": s.dry_fe, "ni": s.dry_ni, "ice": s.prop, "exhaust": s.exhaust}
+            if s.fuel is not None:
+                yield s.id, {"d": s.fuel}
             if s.cargo:
                 yield s.id, s.cargo
             if s.cutting:
@@ -186,7 +206,7 @@ class World:
     def nickel_total(self):
         return sum(p.get("ni", 0) + p.get("alloy_ni", 0) for _, p in self._holdings())
 
-    MASS_KEYS = ("slag", "fe", "ni", "ice", "exhaust", "alloy_fe", "alloy_ni")
+    MASS_KEYS = ("slag", "fe", "ni", "ice", "exhaust", "alloy_fe", "alloy_ni", "d")
 
     def mass_total(self):
         """All matter, less the ice the skimmer has lifted from the ring.
@@ -199,7 +219,10 @@ class World:
                     n += v
                 elif k not in ("left", "id", "rock"):
                     raise KeyError(f"unclassified key {k!r} in {where}")
-        return n - self.ledger["ice_skimmed"] - self.ledger.get("ice_grazed", 0)
+        n -= self.ledger["ice_skimmed"] + self.ledger.get("ice_grazed", 0)
+        if "d_sieved" in self.ledger:  # 5.4: D up from the columns in; D turned to energy out
+            n += sum(s.defect for s in list(self.ships.values()) + self.lost) - self.ledger["d_sieved"]
+        return n
 
     # -- orders
     def set_task(self, sid, task):
@@ -304,6 +327,8 @@ class World:
         if self.coupled:
             self._couple(dt)
         self._build(dt)
+        if self.columns:
+            self._sieve()
         ice = cfg.ICE_STEP
         room = cfg.ICE_CAP - self.stock["ice"]
         if ice > room:
@@ -343,6 +368,9 @@ class World:
             if ship.prop <= 0 and not ship.dry_tanks:
                 ship.dry_tanks = True
                 self.emit("tanks_dry", ship=ship.id, d_km=d / 1000.0, v_kms=v / 1000.0)
+            if ship.fuel is not None and ship.fuel <= 0 and not ship.dry_fuel:
+                ship.dry_fuel = True
+                self.emit("fuel_dry", ship=ship.id, d_km=d / 1000.0, v_kms=v / 1000.0)
             x, y = ship.x, ship.y
             if x * x + y * y < cfg.R_GIANT * cfg.R_GIANT:
                 self.emit("lost", ship=ship.id, cause="fell into the giant",
@@ -375,11 +403,18 @@ class World:
                 ship.dry_tanks = False
                 if ship.prop < ship.tank and self.stock["ice"] > 0:
                     return
+            if ship.fuel is not None and ship.fuel < cfg.D_TANK and self.stock["d"] > 0:
+                g = min(cfg.D_REFUEL_STEP, cfg.D_TANK - ship.fuel, self.stock["d"])
+                ship.fuel += g
+                self.stock["d"] -= g
+                ship.dry_fuel = False
+                if ship.fuel < cfg.D_TANK and self.stock["d"] > 0:
+                    return
             if task["do"] == "haul":
                 rock = self.rocks[task["rock"]]
                 if rock.mass <= 0:
                     return
-                if ship.prop >= cfg.RESERVE_PROP:
+                if ship.prop >= cfg.RESERVE_PROP and (ship.fuel is None or ship.fuel >= cfg.D_RESERVE):
                     self._depart(ship, rock.id, t)
             return
 
@@ -490,6 +525,17 @@ class World:
                           moves=[[c["id"], "ni", batch["ni"]], [c["id"], "fe", batch["fe"]]])
                 c["batch"] = None
 
+    def _sieve(self):
+        """5.4: each column sieves ring ice it never lifts and sends up its D,
+        in whole grams, telescoped from its running time so no fraction is lost."""
+        for c in self.columns:
+            c["steps"] += 1
+            made = c["steps"] * cfg.COLUMN_G_PER_H * int(cfg.DT) // 3600
+            g = made - c["made"]
+            c["made"] = made
+            self.stock["d"] += g
+            self.ledger["d_sieved"] += g
+
     def _build(self, dt):
         """Builds run in queue order, as many at once as the works has slots
         (one before 5.3). A build waiting for metal holds back those behind it."""
@@ -539,6 +585,12 @@ class World:
             self.emit("assembled", item="furnace", furnace=f.id, moves=moves,
                       mirror_km=2.0 * cfg.MIRROR_R / 1000.0)
             return
+        if b["kind"] == "column":
+            moves = self._stand(b)
+            cid = f"DC{len(self.columns) + 1}"
+            self.columns.append({"id": cid, "steps": 0, "made": 0})
+            self.emit("assembled", item="column", column=cid, moves=moves)
+            return
         if b["kind"] == "slot":
             moves = self._stand(b)
             self.slots = min(self.slots + 1, cfg.SLOTS_MAX)
@@ -569,6 +621,8 @@ class World:
             self.stock_built["ni"] += berth_ni
             self.stock_built["fe"] += berth_fe
             moves.append(["foundry", "built", berth_ni + berth_fe])
+        if self.since("5.4"):
+            s.fuel = 0  # rolls out dry; RING fills it from the D stock
         if "task" in b:  # 5.3: born with a standing order
             self.set_task(s.id, dict(b["task"]))
         self.emit("assembled", item=b["kind"], ship=s.id, moves=moves)
@@ -617,7 +671,8 @@ class World:
             "refineries": self.refineries, "builds": self.builds, "ledger": self.ledger,
             "lit": self.lit, "n_events": len(self.events),
         } | ({"probe": self.probe, "hive": self.hive.to_json()} if self.hive else {}) | (
-            {"slots": self.slots, "coupled": self.coupled} if self.since("5.3") else {})
+            {"slots": self.slots, "coupled": self.coupled} if self.since("5.3") else {}) | (
+            {"columns": self.columns} if self.since("5.4") else {})
 
     def summary(self):
         import hashlib

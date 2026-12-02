@@ -115,6 +115,8 @@ def frame(world, since=None):
                       "at": s.at, "to": s.dest, "phase": s.phase, "route": s.route,
                       "cruise": s.cruise, "task": s.task,
                       "cargo_g": s.cargo_mass, "prop_g": s.prop})
+        if s.fuel is not None:  # 5.4: deuterium aboard
+            ships[-1]["fuel_g"] = s.fuel
     furn = []
     for f in world.furnaces:
         temp, fs, fm = f.state()
@@ -133,6 +135,8 @@ def frame(world, since=None):
              "yard": len(world.yard), "mass_g": world.mass_total(), "ni_g": world.nickel_total()}
     if world.hive:
         frame["hive"] = hive_frame(world)
+    if world.since("5.4"):
+        frame["columns"] = [{"id": c["id"], "made_g": c["made"]} for c in world.columns]
     if world.since("5.3"):
         frame["slots"] = world.slots
         frame["coupled"] = [{"id": c["id"], "furnace": c["furnace"], "cold": c["cold"],

@@ -194,3 +194,23 @@ BY_RULES["5.3"]["HIVE"] = HIVE | {
     "nest_eat_max": 3 * G_PER_T,  # g/h of ore NEST's faces still give
     "forage_keeps_fe": False,  # rock sites pellet their iron instead of carrying it home
 }
+
+# -- 5.4: the probe mines its fuel (docs/v5-campaign-projects.md, D_COLUMN;
+#    Ambi's call 1). The torch's deuterium goes on the books like its ice.
+D_SPECIFIC = 3.45e14  # J per kg of D, catalysed D-D
+D_PER_ICE_G = 0.5 * DRONE["ve"] * DRONE["ve"] / D_SPECIFIC  # g of D per g of ice thrown (~0.0058)
+D_DEFECT_PER_10K = 38  # catalysed D-D turns 0.38% of its fuel's mass into energy
+D_TANK = 400_000  # g of D a drone carries: ~9 full-thrust hours ⚑
+D_RESERVE = 250_000  # g of D a drone wants aboard to leave RING: about one round trip at full thrust ⚑
+D_REFUEL_STEP = 5_000  # g of D pumped aboard per step at RING
+COLUMN_G_PER_H = 8_250  # g of D an hour from 300 t/h of ice at 80% recovery, net of its fusion loop ⚑
+BY_RULES["5.4"] = {
+    "BUILDS": BY_RULES["5.3"]["BUILDS"] | {
+        # iron towers and nickel heat exchangers, parked in the ring; it sieves ice it never lifts
+        "column": {"ni": 20 * G_PER_T, "fe": 100 * G_PER_T, "cast_h": 12.0, "assemble_h": 24.0},
+    },
+    # fuel has a price now, so the race is shorter: the rule seat makes ~1,400-1,500 t ⚑
+    "TARGET_NI": 1_250 * G_PER_T,
+    # what is left after the crossing: ~2 t of D, ~45 full-thrust hours ⚑
+    "START": {"drones": 1, "ice": 200 * G_PER_T, "ni": 0, "fe": 0, "d": 2_000_000},
+}

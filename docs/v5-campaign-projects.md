@@ -349,6 +349,7 @@ Answered 2026-12-01, verbatim:
   - **Builds** ⚑: a column is about 20 t Ni and 100 t Fe (iron towers, nickel heat exchangers), plus its fusion loop. It's an iron sink at kilotonne scale once a works needs ten of them.
 → **Fails:** a column starved of feed (dusk ice, grazing ants) makes less D. A fleet burning faster than its columns make fuel runs the stock down to `fuel_dry`, the fusion twin of `tanks_dry`: a drone in flight goes ballistic. If the station fusion loop goes cold with no D, a works that burned its last kilogram has to restart from a column on reserve heat ⚑. That one hurts, and it's meant to.
 → **Shows:** a long tower in the ring trailing a wake of ice that has been through it, and a thin line of heavy water rising to RING.
+&status:built|5.4, 2026-12-02|the probe's half: per-burn D, defect, reserve, columns (8.25 kg/h ⚑, not 2.8), fuel_dry. Feed starvation and the loop going cold wait.|
 {branch_end:D_COLUMN}
 
 {branch:LIBRARY|call 2: the daughter is a new seat, and the library is the roguelite}

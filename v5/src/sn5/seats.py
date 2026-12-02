@@ -31,7 +31,8 @@ def rules_reply(world, seat="P"):
         if best:
             pick = best[i % min(3, len(best))]
             spare = [r for r in best[:4] if r != pick][:1] if world.since("5.3") else []
-            lines.append(f"{sid} → haul {pick}" + "".join(f" then {r}" for r in spare))
+            cruise = " cruise[40]" if world.since("5.4") else ""  # coasting saves deuterium
+            lines.append(f"{sid} → haul {pick}" + "".join(f" then {r}" for r in spare) + cruise)
     st = world.stock
     queued = [b["kind"] for b in world.builds]
     if world.since("5.3"):
@@ -56,6 +57,11 @@ def _builds_53(world, best):
     alloy = st["alloy_fe"] + st["alloy_ni"]
     f1 = world.furnaces[0]
     kinds = [b["kind"] for b in world.builds]
+    if world.since("5.4"):  # fuel first: a column for every drone
+        cols = len(world.columns) + kinds.count("column")
+        drones = len(world.ships) + kinds.count("drone")
+        if cols < drones + 1 and "column" not in kinds:
+            return ["build → column"]
     coupled = sum(1 for c in world.coupled if c["furnace"] == f1.id) + kinds.count("coupled")
     if alloy > 400 * G_PER_T and "coupled" not in kinds and coupled < cfg.COUPLED_MAX:
         return ["build → coupled F1"]
