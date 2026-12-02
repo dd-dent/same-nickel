@@ -147,7 +147,8 @@ def _why_waits(hv, caste, tgt, short, spare, coming):
         if coming:
             return ""  # the rest is rounding behind a cohort already on its way
         if short < floor:
-            return f", waits: {_t(short)} short is under a cohort ({_t(floor)}) and no site moves out whole"
+            return (f", waits: it is {_t(short)} short, and a cohort is at least {_t(floor)} unless a site "
+                    f"moves out whole")
         most = max([spare[sid] for sid in donors] + [0])
         return f", waits: a cohort leaves only with {_t(floor)} spare (most spare anywhere {_t(most)})"
     if all([sid, tgt] in hv.stuck for sid in movers):
@@ -162,7 +163,7 @@ def report(world, note=None, refusals=None, snap=None):
     nest = hv.nest
     lines = [f"{{state:report|hive|h{h:.0f}|}}",
              f"[context:NEST|orbit r {nest.rail.radius / 1e3:,.0f} km|period {nest.rail.period / cfg.HOUR:.1f} h"
-             f"|{nest.mass / G_PER_T:,.0f} t of rock left, grade metal {nest.metal:.2f} Ni {nest.ni:.3f}]"]
+             f"|{nest.mass / G_PER_T:,.0f} t of rock left, grade metal {nest.metal:.2f} of ore, Ni {nest.ni:.3f} of metal]"]
     if world.mode == "race":
         lines.append(f"&status:goal|bank {_t(cfg.HIVE['target_bank'])} Ni at NEST|banked {_t(hv.bank)}|")
     else:
@@ -201,7 +202,7 @@ def report(world, note=None, refusals=None, snap=None):
         lines.append(f"&status:{k.id}|{k.frm} to {k.dest} ({k.why})|workers {_body_t(k.castes['worker'])}"
                      f"|soldiers {_body_t(k.castes['soldier'])}|{cargo}"
                      f"|pellets {_t(k.prop)}|{'spitting' if k.crawl_burn else 'drifting'}"
-                     f"|out {(world.t - k.leg_start) / cfg.HOUR:.0f} h|")
+                     f"|{(world.t - k.leg_start) / cfg.HOUR:.0f} h since launch|")
     lines.append("{branch_end:works}")
     lines.append("{branch:rocks|from NEST now (positions drift as both orbit): delta-v a crawl needs, "
                  "against what a full pellet load buys}")
@@ -214,7 +215,9 @@ def report(world, note=None, refusals=None, snap=None):
         side = "ahead" if gap >= 0 else "behind"
         lines.append(f"&rock|{rid}|r {r.rail.radius / 1e3:,.0f} km|{abs(gap):.2f} rad {side}"
                      f"|needs {need:.1f} of {full:.1f} km/s{'' if need <= full else ' (out of reach)'}"
-                     f"|metal {r.metal:.2f} Ni {r.ni:.3f}|{r.mass / G_PER_T:,.0f} t|")
+                     f"|metal {r.metal:.2f} of ore, Ni {r.ni:.3f} of metal|{r.mass / G_PER_T:,.0f} t|"
+                     + ("workers here|" if rid in hv.sites and total(hv.sites[rid].castes["worker"], BODY) > 0
+                        else ""))
     lines.append("{branch_end:rocks}")
     lines.append("{branch:since|what happened}")
     start = rouse_start(world)
@@ -268,11 +271,15 @@ def reply_shape(world):
         "its verb (forage NEST[0.6]|forage M-05[0.4]); bank takes no target.",
         f"legend: brood and bank share NEST's {cfg.HIVE['brood_g_h'] / G_PER_T:g} t an hour and both wait on "
         f"larder Ni: a new body costs {cfg.HIVE['body_ni'] / 1000:g} t of Ni per t, bank moves Ni into the bank "
-        "one for one. The bank is the score. Iron goes only into bodies, and the hive has more than it can use.",
+        "one for one, with brood served first each hour and bank from what Ni is left. The bank is the score. "
+        "Iron goes only into bodies, and the hive has more than it can use.",
         f"legend: a site holding {cfg.HIVE['cohort_g'] / G_PER_T:g} t more than its share sends a cohort "
         "where it is wanted. Cohorts crawl at 0.01 g on pellets (up to 1.5 times their mass) and phase like "
         "moons: a rock far round the giant takes days. A crawl the pellets cannot make waits, and says so. "
-        "A site whose share drops to 0 moves out whole, whatever its size.",
+        "A site whose share drops to 0 moves its whole caste out, whatever its size; otherwise an outbound cohort is at least "
+        f"{cfg.HIVE['cohort_g'] / G_PER_T:g} t. Short targets are served in id order. A crawler is spitting "
+        "while its drivers fire (only at an apsis) and drifting between; no arrival time is known in advance, "
+        "and trips have run about 26 to 126 h in play.",
         f"legend: workers bore a new rock first ({H['bore_g_h'] / G_PER_T:g} worker-t-h), then eat "
         f"{H['eat_permille'] / 1000:g} t of ore an hour per t (at most {H['site_eat_max'] / G_PER_T:g} t/h a site"
         + (f", {H['nest_eat_max'] / G_PER_T:g} t/h at NEST, whose rich faces are worked out" if "nest_eat_max" in H
@@ -280,8 +287,8 @@ def reply_shape(world):
         + ("and all its iron" if H.get("forage_keeps_fe", True)
            else "(and its iron only at NEST; a rock site throws its iron as pellets)")
         + ", throw the rest as pellets, and graze ring ice. When a rock site's larder reaches "
-        f"{H['cohort_g'] / G_PER_T:g} t, workers carry it home (each t of workers carries a t), "
-        "and the allocation sends them back out. Bodies are 50% Fe, 10% Ni, 40% ice; NEST broods "
+        f"{H['cohort_g'] / G_PER_T:g} t (grazed ice counts), the miners themselves carry it home (each t of "
+        "workers carries a t), so a small site empties of miners until the allocation sends them back out. Bodies are 50% Fe, 10% Ni, 40% ice; NEST broods "
         f"{H['brood_g_h'] / G_PER_T:g} t an hour.",
     ]
 

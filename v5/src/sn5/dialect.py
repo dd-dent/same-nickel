@@ -173,9 +173,15 @@ def _rank(world):
     return rows
 
 
-def _attention(world, end_t, to_dusk, shade):
+def _attention(world, end_t, to_dusk, shade, since=()):
     out = []
     low = {}  # rock -> (chunks left at the smallest chunk ordered on it, drones on it)
+    # round 4: two drones cut 6 chunks a day from M-13, so "2 chunks left" came after it was gone;
+    # warn when a rock has no more chunks than half again what was cut from it over the rouse just run
+    pace = {}
+    for e in since:
+        if e["kind"] == "chunk_cut":
+            pace[e["rock"]] = pace.get(e["rock"], 0) + 1
     for sid in sorted(world.ships, key=lambda k: int(k[1:])):
         s = world.ships[sid]
         t = s.task
@@ -186,7 +192,7 @@ def _attention(world, end_t, to_dusk, shade):
                 pass  # moves on to its backup next step
             elif rock.mass <= 0:
                 out.append(f"&status:attention|{sid} idles: {t['rock']} is spent|re-task it|")
-            elif rock.mass <= 2 * chunk:
+            elif rock.mass <= max(2, -(-3 * pace.get(t["rock"], 0) // 2)) * chunk:
                 n, who = low.get(t["rock"], (None, []))
                 k = -(-rock.mass // chunk)
                 low[t["rock"]] = (k if n is None else max(n, k), who + [sid])
@@ -196,7 +202,8 @@ def _attention(world, end_t, to_dusk, shade):
         # 5.3: a drone with a backup rock moves on; only the rest go idle
         idle = [sid for sid in who if not _backup(world, world.ships[sid].task)]
         if idle:
-            out.append(f"&status:attention|{rid} has ≈{n} chunk{'' if n == 1 else 's'} left|"
+            cut = (f", {pace[rid]} were cut last rouse" if pace.get(rid, 0) > 2 else "")
+            out.append(f"&status:attention|{rid} has ≈{n} chunk{'' if n == 1 else 's'} left{cut}|"
                        f"{','.join(idle)} idle{'s' if len(idle) == 1 else ''} when it is spent|")
     if world.since("5.4") and world.ships:
         aboard = sum(s.fuel for s in world.ships.values())
@@ -249,7 +256,9 @@ def _flow(world, since):
             n, g = cuts.get(e["rock"], (0, 0.0))
             cuts[e["rock"]] = (n + 1, g + e["t_"])
     if cuts:
-        lines.append("&status:cut|" + "|".join(f"{r} {n} chunk{'' if n == 1 else 's'} ({g:,.0f} t)"
+        # round 4: "M-02 3 chunks (1,143 t)" read as what was left; say cut, and say spent
+        lines.append("&status:cut|" + "|".join(f"{r} {n} chunk{'' if n == 1 else 's'} cut ({g:,.0f} t)"
+                                               + (", now spent" if world.rocks[r].mass <= 0 else "")
                                                for r, (n, g) in sorted(cuts.items())) + "|")
     loops = len(world.refineries)
     rate = world.k("REFINE_T_PER_H") * loops
@@ -258,9 +267,18 @@ def _flow(world, since):
     cyc = f"last cycles {min(cycles) / cfg.HOUR:.1f}–{max(cycles) / cfg.HOUR:.1f} h" if cycles else "no cycle yet"
     ni_share = (f"|that alloy came out {100 * sum(e['ni_t'] for e in ref) / ref_t:.1f}% Ni"
                 if ref_t else "")
-    lines.append(f"&status:capacity|{loops} loop{'' if loops == 1 else 's'} refine {rate * 24:,.0f} t alloy a day"
+    coupled = len(getattr(world, "coupled", ()))
+    loop_words = f"{loops} loop{'' if loops == 1 else 's'}"
+    if coupled:  # round 4: the capacity line left coupled loops out while refined counted them
+        loop_words += (f" refine {rate * 24:,.0f} t alloy a day, plus {coupled} coupled "
+                       f"({world.k('REFINE_T_PER_H') * coupled * 24:,.0f} t a day while their furnaces are hot)")
+    else:
+        loop_words += f" refine {rate * 24:,.0f} t alloy a day"
+    lines.append(f"&status:capacity|{loop_words}"
                  f"{ni_share}|{len(world.furnaces)} furnace{'' if len(world.furnaces) == 1 else 's'}, {cyc}|")
-    back = [f"alloy {alloy:,.0f} t" + (f" ≈ {alloy / rate:.1f} h of refining" if rate and alloy else "")]
+    full = rate + world.k("REFINE_T_PER_H") * coupled  # review: count coupled loops here too
+    back = [f"alloy {alloy:,.0f} t" + (f" ≈ {alloy / full:.1f} h of refining"
+                                        + (" with coupled loops hot" if coupled else "") if full and alloy else "")]
     back.append(f"yard {len(world.yard)} chunk{'' if len(world.yard) == 1 else 's'}")
     lines.append("&status:backlog|" + "|".join(back) + "|")
     return lines
@@ -294,7 +312,7 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None):
 
     since = [e for e in world.events if e["t"] >= rouse_start(world)]
     lines.append("{branch:attention|act on these first}")
-    att = _attention(world, end_t, to_dusk, shade)
+    att = _attention(world, end_t, to_dusk, shade, since)
     lines.extend(att or ["&status:attention|nothing needs you|"])
     lines.append("{branch_end:attention}")
     lines.append("{branch:flow|the rouse just run, and what waits}")
@@ -338,7 +356,9 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None):
                          f"Fe {_t(spec['fe'])}|")
         else:
             doing = {"cast": "casting", "assemble": "assembling"}.get(b["stage"], b["stage"])
-            lines.append(f"&status:build|{name}|{doing}|{_h(b['left'])} left|")
+            # round 4: "4.0 h left" while casting read as the whole build; give time to done
+            done = b["left"] + (spec["assemble_h"] * cfg.HOUR if b["stage"] == "cast" else 0)
+            lines.append(f"&status:build|{name}|{doing}|done in {_h(done)}|")
     unpaid = [world.k("BUILDS")[b["kind"]] for b in world.builds if b["stage"] == "wait"]
     if len(unpaid) > 1:
         lines.append(f"&status:queue|{len(world.builds)} builds, {world.slots} at a time|{len(unpaid)} not started "
@@ -502,7 +522,7 @@ def reply_shape(world):
                "still Ni-Fe alloy; "
                f"each Mond loop refines {world.k('REFINE_T_PER_H'):g} t/h of it into banked Ni and Fe.")
     if world.since("5.3"):
-        out.append(f"legend: scoop F# adds an arm to that furnace's hub (up to {cfg.SCOOPS_MAX}); each skims "
+        out.append(f"legend: every furnace starts with one scoop; scoop F# adds an arm to its hub (up to {cfg.SCOOPS_MAX}); each skims "
                    "60 t/h of slag, so scoops pay on slag-rich chunks. "
                    f"coupled F# is a Mond loop built onto that furnace (up to {cfg.COUPLED_MAX}): it refines "
                    f"{world.k('REFINE_T_PER_H'):g} t/h like any loop but splits the carbonyl on the melt's heat "
