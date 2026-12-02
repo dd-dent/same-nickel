@@ -156,11 +156,13 @@ def _burn(ship, ax, ay, a_max, ffx, ffy, ux, uy, spare, gsx, gsy, dt, m, d, vrel
     if fuel is not None and grams > 0:
         # 5.4: the jet's energy is paid in deuterium, in whole grams; the mass
         # defect leaves the books as energy, telescoped so the total is exact
-        d = int(round(grams * cfg.D_PER_ICE_G))
+        # owed on all the ice this torch has thrown, so small burns pay too
+        d = int((ship.ice_torched + grams) * cfg.D_PER_ICE_G) - ship.d_burned
         if d > fuel:
             k = fuel / d
             ax, ay, a, d = ax * k, ay * k, a * k, fuel
             grams = int(round(grams * k))
+        ship.ice_torched += grams
         before = ship.d_burned * cfg.D_DEFECT_PER_10K // 10_000
         ship.d_burned += d
         defect = ship.d_burned * cfg.D_DEFECT_PER_10K // 10_000 - before

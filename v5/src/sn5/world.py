@@ -65,6 +65,7 @@ class Ship:
         self.thrust_a = (0.0, 0.0)  # last commanded acceleration; a view, not in to_json
         self.fuel = None  # 5.4: grams of D aboard; None before the torch paid for its energy
         self.d_burned = 0  # 5.4: grams of D ever burned (its mass defect is d_burned * 0.38%)
+        self.ice_torched = 0  # 5.4: grams of ice thrown while the torch ran on D
         self.dry_fuel = False
 
     @property
@@ -81,7 +82,8 @@ class Ship:
             "id", "kind", "dry_fe", "dry_ni", "prop", "exhaust", "cargo", "x", "y",
             "vx", "vy", "at", "dest", "phase", "cruise", "task", "cutting",
             "dry_tanks", "leg_start", "phase_seen", "phase_since", "route")} | (
-            {"fuel": self.fuel, "d_burned": self.d_burned, "dry_fuel": self.dry_fuel}
+            {"fuel": self.fuel, "d_burned": self.d_burned, "ice_torched": self.ice_torched,
+             "dry_fuel": self.dry_fuel}
             if self.fuel is not None else {})
 
     @property
@@ -374,7 +376,7 @@ class World:
             x, y = ship.x, ship.y
             if x * x + y * y < cfg.R_GIANT * cfg.R_GIANT:
                 self.emit("lost", ship=ship.id, cause="fell into the giant",
-                          moves=[[ship.id, "giant", ship.dry + ship.cargo_mass + ship.prop]])
+                          moves=[[ship.id, "giant", ship.dry + ship.cargo_mass + ship.prop + (ship.fuel or 0)]])
                 self.lost.append(self.ships.pop(ship.id))
                 return
             # a phase is evidence only once it has held for PHASE_HOLD

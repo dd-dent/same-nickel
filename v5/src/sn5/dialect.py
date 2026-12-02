@@ -198,6 +198,13 @@ def _attention(world, end_t, to_dusk, shade):
         if idle:
             out.append(f"&status:attention|{rid} has ≈{n} chunk{'' if n == 1 else 's'} left|"
                        f"{','.join(idle)} idle{'s' if len(idle) == 1 else ''} when it is spent|")
+    if world.since("5.4") and world.ships:
+        aboard = sum(s.fuel for s in world.ships.values())
+        coming = world.columns or any(b["kind"] == "column" for b in world.builds)
+        if not coming and world.stock["d"] + aboard < 2 * cfg.D_RESERVE * len(world.ships):
+            out.append(f"&status:attention|deuterium {(world.stock['d'] + aboard) / 1000:,.0f} kg in all, "
+                       f"no column|a drone needs {cfg.D_RESERVE / 1000:,.0f} kg to leave RING; "
+                       f"without a column the fleet strands; build → column|")
     if world.lit:
         for f in world.furnaces:
             if f.stage == SPIN and f.start == "now" and to_dusk < DUSK_WARN_H * cfg.HOUR:

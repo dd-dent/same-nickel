@@ -127,3 +127,21 @@ def test_a_54_rules_tape_replays_bit_for_bit(seed):
     m = Match(seed, "sandbox", {"P": "rules"}, rouses=3, rules="5.4")
     again, problems = Match.replay(json.loads(json.dumps(m.to_tape())))
     assert problems == []
+
+
+def test_small_burns_pay_their_d_in_the_end():
+    s, dst = _flyer(cfg.D_TANK)
+    s.ice_torched, total = 0, 0
+    from sn5.flight import _burn
+    for _ in range(50):  # 50 burns of ~60 g of ice: each owes ~0.35 g of D
+        m = (s.dry + s.prop) / 1000.0
+        a = 60 / 1000.0 / cfg.DT * s.ve / m
+        _burn(s, a, 0.0, 1e9, 0.0, 0.0, 1.0, 0.0, 1.0, 0.0, 0.0, cfg.DT, m, 1e9, 0.0)
+    assert s.d_burned == int(s.ice_torched * cfg.D_PER_ICE_G) > 0
+
+
+def test_a_fleet_short_of_d_with_no_column_is_warned():
+    w = World(7, "sandbox", "5.4")
+    w.ships["D1"].fuel, w.stock["d"] = 0, 100_000  # the books don't matter here
+    from sn5.dialect import report
+    assert "no column|" in report(w, "P")
