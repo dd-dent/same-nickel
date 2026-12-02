@@ -1,0 +1,706 @@
+{
+ "game": "same-nickel",
+ "rules": "5.3",
+ "seed": 7,
+ "mode": "race",
+ "rouses": 20,
+ "seats": {
+  "P": "mind"
+ },
+ "replies": [
+  {
+   "rouse": 0,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03",
+      "then": [
+       "M-02",
+       "M-04"
+      ]
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:probe|waking|} first haul to M-03, best Ni per trip-hour, close in; furnace queued for when metal banks"
+    ],
+    "note": "&pattern:check|which bottleneck: drone trips, furnace cycle, or loops? check flow line|",
+    "register": "{state:intensity|eager[0.7]|counting[0.6]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|eager[0.7]|counting[0.6]|}\nD1 \u2192 haul M-03 then M-02 then M-04\nfurnace \u2192 start[now]\nbuild \u2192 furnace\nlog \u2192 {state:probe|waking|} first haul to M-03, best Ni per trip-hour, close in; furnace queued for when metal banks\nnote \u2192 &pattern:check|which bottleneck: drone trips, furnace cycle, or loops? check flow line|\n"
+  },
+  {
+   "rouse": 1,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-24",
+      "then": [
+       "M-18",
+       "M-17"
+      ]
+     }
+    },
+    "builds": [
+     {
+      "kind": "scoop",
+      "target": "F1"
+     },
+     "furnace",
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:probe|furnace-bound|} one furnace eats 2 chunks a day while D1 brings 6; yard stacks up. switch D1 to metal-rich M-24 (42.9 t Ni per chunk, less slag), scoop F1 first since slag scooping took 2.7 h of an 11.3 h cycle"
+    ],
+    "note": "&pattern:bottleneck|furnace, then loops (360 t/day)|yard has 4 chunks of M-03|grow furnaces + loops; drones later|",
+    "register": "{state:intensity|focused[0.7]|}",
+    "feedback": null,
+    "cancel": [
+     "furnace"
+    ]
+   },
+   "raw": "{state:intensity|focused[0.7]|}\nD1 \u2192 haul M-24 then M-18 then M-17\nfurnace \u2192 start[now]\ncancel \u2192 furnace\nbuild \u2192 scoop F1, furnace, refinery\nlog \u2192 {state:probe|furnace-bound|} one furnace eats 2 chunks a day while D1 brings 6; yard stacks up. switch D1 to metal-rich M-24 (42.9 t Ni per chunk, less slag), scoop F1 first since slag scooping took 2.7 h of an 11.3 h cycle\nnote \u2192 &pattern:bottleneck|furnace, then loops (360 t/day)|yard has 4 chunks of M-03|grow furnaces + loops; drones later|\n"
+  },
+  {
+   "rouse": 2,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-24",
+      "then": [
+       "M-18",
+       "M-17"
+      ]
+     }
+    },
+    "builds": [
+     {
+      "kind": "coupled",
+      "target": "F1"
+     },
+     "slot",
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:probe|loop-bound now|} scoops cut the cycle 11.3 \u2192 8.4 h; now one Mond loop can't keep up (479 t alloy waiting). refinery already queued, adding coupled loop on F1 and a second build slot"
+    ],
+    "note": "&pattern:bottleneck|loops (alloy backlog 479 t)|yard 5 chunks, drone fine|next: scoops on F2 when it lands|",
+    "register": "{state:intensity|focused[0.7]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|focused[0.7]|}\nD1 \u2192 haul M-24 then M-18 then M-17\nfurnace \u2192 start[now]\nbuild \u2192 coupled F1, slot, refinery\nlog \u2192 {state:probe|loop-bound now|} scoops cut the cycle 11.3 \u2192 8.4 h; now one Mond loop can't keep up (479 t alloy waiting). refinery already queued, adding coupled loop on F1 and a second build slot\nnote \u2192 &pattern:bottleneck|loops (alloy backlog 479 t)|yard 5 chunks, drone fine|next: scoops on F2 when it lands|\n"
+  },
+  {
+   "rouse": 3,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-18",
+      "then": [
+       "M-20",
+       "M-17"
+      ]
+     }
+    },
+    "builds": [
+     {
+      "kind": "coupled",
+      "target": "F2"
+     }
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:probe|loop-starved|} 931 t alloy waiting on one Mond loop (62 h). second refinery casts in 4 h; coupled loops on F1 and F2 queued. D1 pulled off far-side M-24 to M-18"
+    ],
+    "note": "&pattern:bottleneck|loops, badly|yard 5 chunks: drone not needed now|scoops for F2 after loops|",
+    "register": "{state:intensity|focused[0.7]|patient[0.5]|}",
+    "feedback": "Flow says \"harvested 2 rims (499 t alloy)\", refined 360, last backlog 479, so I expected about 618 t alloy, but stock shows 931.3 t. Looks like F1's C7 rim (314 t, harvest in progress, \"metal 0.9 t\") is already counted as alloy stock but not as a harvested rim. Not wrong, but the two lines don't add up at a glance.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|focused[0.7]|patient[0.5]|}\nD1 \u2192 haul M-18 then M-20 then M-17\nfurnace \u2192 start[now]\nbuild \u2192 coupled F2\nlog \u2192 {state:probe|loop-starved|} 931 t alloy waiting on one Mond loop (62 h). second refinery casts in 4 h; coupled loops on F1 and F2 queued. D1 pulled off far-side M-24 to M-18\nnote \u2192 &pattern:bottleneck|loops, badly|yard 5 chunks: drone not needed now|scoops for F2 after loops|\n{branch:F} Flow says \"harvested 2 rims (499 t alloy)\", refined 360, last backlog 479, so I expected about 618 t alloy, but stock shows 931.3 t. Looks like F1's C7 rim (314 t, harvest in progress, \"metal 0.9 t\") is already counted as alloy stock but not as a harvested rim. Not wrong, but the two lines don't add up at a glance. {branch_end:F}\n"
+  },
+  {
+   "rouse": 4,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-18",
+      "then": [
+       "M-20",
+       "M-17"
+      ]
+     }
+    },
+    "builds": [
+     {
+      "kind": "coupled",
+      "target": "F1"
+     },
+     {
+      "kind": "coupled",
+      "target": "F2"
+     },
+     "refinery",
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:probe|alloy mountain|} 2,199 t alloy waiting (\u2248285 t Ni locked in it). two furnaces outrun two loops 2:1. every Ni from here goes into loops: coupled on both furnaces, more refineries, one extra slot so builds overlap"
+    ],
+    "note": "&pattern:bottleneck|loops|need ~6-8 loops total|no new drones/furnaces until backlog < 1 day|check: casting \"h left\" seems to be casting phase only, not whole build|",
+    "register": "{state:intensity|focused[0.8]|}",
+    "feedback": "Last rouse said \"&status:build|refinery|casting|4.0 h left|\" but R2 landed at h92, 20 h later (paid h68, 24 h build). I read \"4.0 h left\" as the build finishing in 4 h. It looks like the casting phase is only part of the build, then assembling follows. The furnace line said \"assembling|20.0 h left\" which was correct for the whole build. Suggest showing total time to done in both phases.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|focused[0.8]|}\nD1 \u2192 haul M-18 then M-20 then M-17\nfurnace \u2192 start[now]\nbuild \u2192 coupled F1, coupled F2, refinery, refinery\nlog \u2192 {state:probe|alloy mountain|} 2,199 t alloy waiting (\u2248285 t Ni locked in it). two furnaces outrun two loops 2:1. every Ni from here goes into loops: coupled on both furnaces, more refineries, one extra slot so builds overlap\nnote \u2192 &pattern:bottleneck|loops|need ~6-8 loops total|no new drones/furnaces until backlog < 1 day|check: casting \"h left\" seems to be casting phase only, not whole build|\n{branch:F} Last rouse said \"&status:build|refinery|casting|4.0 h left|\" but R2 landed at h92, 20 h later (paid h68, 24 h build). I read \"4.0 h left\" as the build finishing in 4 h. It looks like the casting phase is only part of the build, then assembling follows. The furnace line said \"assembling|20.0 h left\" which was correct for the whole build. Suggest showing total time to done in both phases. {branch_end:F}\n"
+  },
+  {
+   "rouse": 5,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-24",
+      "then": [
+       "M-20",
+       "M-17"
+      ]
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:probe|building loops|} 3,367 t alloy banked up, ~4.6 days of refining at 2 loops. slot casting so builds overlap soon; queue is all loops. D1 back to M-24 which swung close (1.0 h out)"
+    ],
+    "note": "&pattern:bottleneck|loops|coupled loop goes cold each time a fresh chunk loads at 90 K, so its duty is partial|loops pay back ~2 days after landing: keep building to ~rouse 16|",
+    "register": "{state:intensity|steady[0.7]|}",
+    "feedback": "\"&status:capacity|2 loops refine 720 t alloy a day|\" leaves out the coupled loop F1a that landed at h116, though \"&status:refined\" counts it (760 t refined > 720). Maybe show \"2 loops + 1 coupled\".",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady[0.7]|}\nD1 \u2192 haul M-24 then M-20 then M-17\nfurnace \u2192 start[now]\nlog \u2192 {state:probe|building loops|} 3,367 t alloy banked up, ~4.6 days of refining at 2 loops. slot casting so builds overlap soon; queue is all loops. D1 back to M-24 which swung close (1.0 h out)\nnote \u2192 &pattern:bottleneck|loops|coupled loop goes cold each time a fresh chunk loads at 90 K, so its duty is partial|loops pay back ~2 days after landing: keep building to ~rouse 16|\n{branch:F} \"&status:capacity|2 loops refine 720 t alloy a day|\" leaves out the coupled loop F1a that landed at h116, though \"&status:refined\" counts it (760 t refined > 720). Maybe show \"2 loops + 1 coupled\". {branch_end:F}\n"
+  },
+  {
+   "rouse": 6,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-24",
+      "then": [
+       "M-20",
+       "M-17"
+      ]
+     }
+    },
+    "builds": [
+     "slot",
+     "refinery",
+     "refinery",
+     {
+      "kind": "coupled",
+      "target": "F2"
+     },
+     "refinery",
+     {
+      "kind": "coupled",
+      "target": "F1"
+     },
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:probe|build-bound|} Ni piles up (231 t) behind a single build slot. requeue: third slot first, then loops. 3,813 t alloy waiting"
+    ],
+    "note": "&pattern:bottleneck|build slots, then loops|after loops ~7, add furnace F3 + drone D2|",
+    "register": "{state:intensity|impatient[0.6]|focused[0.7]|}",
+    "feedback": null,
+    "cancel": [
+     "all"
+    ]
+   },
+   "raw": "{state:intensity|impatient[0.6]|focused[0.7]|}\nD1 \u2192 haul M-24 then M-20 then M-17\nfurnace \u2192 start[now]\ncancel \u2192 all\nbuild \u2192 slot, refinery, refinery, coupled F2, refinery, coupled F1, refinery\nlog \u2192 {state:probe|build-bound|} Ni piles up (231 t) behind a single build slot. requeue: third slot first, then loops. 3,813 t alloy waiting\nnote \u2192 &pattern:bottleneck|build slots, then loops|after loops ~7, add furnace F3 + drone D2|\n"
+  },
+  {
+   "rouse": 7,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-05",
+      "then": [
+       "M-22",
+       "M-21"
+      ]
+     }
+    },
+    "builds": [
+     "refinery",
+     {
+      "kind": "drone",
+      "task": {
+       "do": "haul",
+       "rock": "M-05",
+       "then": [
+        "M-22"
+       ]
+      }
+     },
+     {
+      "kind": "coupled",
+      "target": "F2"
+     },
+     "refinery",
+     "refinery",
+     {
+      "kind": "coupled",
+      "target": "F1"
+     },
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:probe|rich rocks gone far side|} M-24/18/20/17 all swung behind the giant, so D1 works close M-05 for volume. F1 sat idle with an empty yard; a second drone joins the queue. 4,686 t alloy still waiting on loops"
+    ],
+    "note": "&pattern:bottleneck|loops still, but yard went empty|coupled loops need furnaces fed|watch rich rocks swing back near|",
+    "register": "{state:intensity|steady[0.7]|}",
+    "feedback": null,
+    "cancel": [
+     "all"
+    ]
+   },
+   "raw": "{state:intensity|steady[0.7]|}\nD1 \u2192 haul M-05 then M-22 then M-21\nfurnace \u2192 start[now]\ncancel \u2192 all\nbuild \u2192 refinery, drone haul M-05 then M-22, coupled F2, refinery, refinery, coupled F1, refinery\nlog \u2192 {state:probe|rich rocks gone far side|} M-24/18/20/17 all swung behind the giant, so D1 works close M-05 for volume. F1 sat idle with an empty yard; a second drone joins the queue. 4,686 t alloy still waiting on loops\nnote \u2192 &pattern:bottleneck|loops still, but yard went empty|coupled loops need furnaces fed|watch rich rocks swing back near|\n"
+  },
+  {
+   "rouse": 8,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-05",
+      "then": [
+       "M-22",
+       "M-21"
+      ]
+     }
+    },
+    "builds": [
+     {
+      "kind": "scoop",
+      "target": "F2"
+     },
+     "refinery",
+     "furnace",
+     "refinery",
+     {
+      "kind": "coupled",
+      "target": "F1"
+     },
+     "furnace",
+     {
+      "kind": "drone",
+      "task": {
+       "do": "haul",
+       "rock": "M-15",
+       "then": [
+        "M-05"
+       ]
+      }
+     },
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:probe|three slots open|} 345 t banked, refining ~160 t Ni a day. loops will catch the alloy pile in ~3 days, then furnaces bind again, so furnaces F3/F4, a third drone and scoops on F2 join the queue behind the loops"
+    ],
+    "note": "&pattern:plan|by ~h260 loops \u2265 furnace output; then grow furnaces|stop new builds around rouse 16-17|",
+    "register": "{state:intensity|steady[0.7]|counting[0.7]|}",
+    "feedback": null,
+    "cancel": [
+     "all"
+    ]
+   },
+   "raw": "{state:intensity|steady[0.7]|counting[0.7]|}\nD1 \u2192 haul M-05 then M-22 then M-21\nfurnace \u2192 start[now]\ncancel \u2192 all\nbuild \u2192 scoop F2, refinery, furnace, refinery, coupled F1, furnace, drone haul M-15 then M-05, refinery\nlog \u2192 {state:probe|three slots open|} 345 t banked, refining ~160 t Ni a day. loops will catch the alloy pile in ~3 days, then furnaces bind again, so furnaces F3/F4, a third drone and scoops on F2 join the queue behind the loops\nnote \u2192 &pattern:plan|by ~h260 loops \u2265 furnace output; then grow furnaces|stop new builds around rouse 16-17|\n"
+  },
+  {
+   "rouse": 9,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-18",
+      "then": [
+       "M-20",
+       "M-17"
+      ]
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-20",
+      "then": [
+       "M-17",
+       "M-18"
+      ]
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:probe|turning toward furnaces|} loops now eat 1,600+ t a day and the alloy pile is down to 3,985 t, so soon each chunk's rim size decides output. rich M-18/M-20 swung back near; both drones go there (340 t rims vs 221 t from M-05). one more furnace queued"
+    ],
+    "note": "&pattern:bottleneck|shifting from loops to furnaces ~rouse 11|rim size matters now: haul metal 0.8+ rocks|",
+    "register": "{state:intensity|steady[0.7]|}",
+    "feedback": "Attention line \"F1 heat with dusk in 0.1 h\" is useful but arrives when I can't act: the furnace order is one standing start[now]/start[dawn] for all furnaces and all cycles, so I can't say \"this one cycle, wait\". Would like per-furnace start policy, or a rule like start[if melt finishes before dusk].",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady[0.7]|}\nD1 \u2192 haul M-18 then M-20 then M-17\nD2 \u2192 haul M-20 then M-17 then M-18\nfurnace \u2192 start[now]\nbuild \u2192 furnace\nlog \u2192 {state:probe|turning toward furnaces|} loops now eat 1,600+ t a day and the alloy pile is down to 3,985 t, so soon each chunk's rim size decides output. rich M-18/M-20 swung back near; both drones go there (340 t rims vs 221 t from M-05). one more furnace queued\nnote \u2192 &pattern:bottleneck|shifting from loops to furnaces ~rouse 11|rim size matters now: haul metal 0.8+ rocks|\n{branch:F} Attention line \"F1 heat with dusk in 0.1 h\" is useful but arrives when I can't act: the furnace order is one standing start[now]/start[dawn] for all furnaces and all cycles, so I can't say \"this one cycle, wait\". Would like per-furnace start policy, or a rule like start[if melt finishes before dusk]. {branch_end:F}\n"
+  },
+  {
+   "rouse": 10,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-24",
+      "then": [
+       "M-21",
+       "M-17"
+      ]
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-21",
+      "then": [
+       "M-17",
+       "M-20"
+      ]
+     }
+    },
+    "builds": [
+     {
+      "kind": "drone",
+      "task": {
+       "do": "haul",
+       "rock": "M-21",
+       "then": [
+        "M-17"
+       ]
+      }
+     },
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:probe|halfway, 688 t banked|} refining ~300 t Ni/day and the alloy pile is ~1.3 days deep. F3 lands in 4 h; F4, F5, more drones and loops queued. M-18/M-20 swung far side again, so drones go to M-24's last chunks and M-21"
+    ],
+    "note": "&pattern:target|1,312 t to go|aim to finish by ~rouse 16|add scoop + coupled on F3/F4 once they stand (refused before they exist)|",
+    "register": "{state:intensity|pressing[0.7]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|pressing[0.7]|}\nD1 \u2192 haul M-24 then M-21 then M-17\nD2 \u2192 haul M-21 then M-17 then M-20\nfurnace \u2192 start[now]\nbuild \u2192 drone haul M-21 then M-17, refinery\nlog \u2192 {state:probe|halfway, 688 t banked|} refining ~300 t Ni/day and the alloy pile is ~1.3 days deep. F3 lands in 4 h; F4, F5, more drones and loops queued. M-18/M-20 swung far side again, so drones go to M-24's last chunks and M-21\nnote \u2192 &pattern:target|1,312 t to go|aim to finish by ~rouse 16|add scoop + coupled on F3/F4 once they stand (refused before they exist)|\n"
+  },
+  {
+   "rouse": 11,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-21",
+      "then": [
+       "M-17"
+      ]
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-21",
+      "then": [
+       "M-17",
+       "M-20"
+      ]
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-15",
+      "then": [
+       "M-05"
+      ]
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:probe|999.8 t banked, half the goal|} ~390 t Ni refined in the last day. F3 running, F4/F5 casting, D3 out. no new builds: with ~3 days of work left, anything later than this wouldn't pay back in time"
+    ],
+    "note": "&pattern:endgame|stop queueing builds|only re-task drones toward rich close rocks|consider cancel of last queued refinery if still waiting next rouse|",
+    "register": "{state:intensity|pressing[0.7]|pleased[0.5]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|pressing[0.7]|pleased[0.5]|}\nD1 \u2192 haul M-21 then M-17\nD2 \u2192 haul M-21 then M-17 then M-20\nD3 \u2192 haul M-15 then M-05\nfurnace \u2192 start[now]\nlog \u2192 {state:probe|999.8 t banked, half the goal|} ~390 t Ni refined in the last day. F3 running, F4/F5 casting, D3 out. no new builds: with ~3 days of work left, anything later than this wouldn't pay back in time\nnote \u2192 &pattern:endgame|stop queueing builds|only re-task drones toward rich close rocks|consider cancel of last queued refinery if still waiting next rouse|\n"
+  },
+  {
+   "rouse": 12,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-17",
+      "then": [
+       "M-20",
+       "M-18"
+      ]
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-17",
+      "then": [
+       "M-20",
+       "M-18"
+      ]
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-17",
+      "then": [
+       "M-20",
+       "M-18"
+      ]
+     }
+    },
+    "builds": [
+     {
+      "kind": "scoop",
+      "target": "F3"
+     },
+     {
+      "kind": "scoop",
+      "target": "F4"
+     }
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:probe|1,331 t banked, 669 to go|} alloy pile nearly gone (10 h), so furnaces bind now and chunk richness is the lever: all drones to M-17 (38 t Ni per chunk, 0.9 h out) instead of M-21/M-15 (25-30 t). cheap scoops on F3/F4, whose cycles run 11.2 h unscooped"
+    ],
+    "note": "&pattern:endgame|furnace-bound|expect finish ~rouse 14|",
+    "register": "{state:intensity|pressing[0.8]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|pressing[0.8]|}\nD1 \u2192 haul M-17 then M-20 then M-18\nD2 \u2192 haul M-17 then M-20 then M-18\nD3 \u2192 haul M-17 then M-20 then M-18\nfurnace \u2192 start[now]\nbuild \u2192 scoop F3, scoop F4\nlog \u2192 {state:probe|1,331 t banked, 669 to go|} alloy pile nearly gone (10 h), so furnaces bind now and chunk richness is the lever: all drones to M-17 (38 t Ni per chunk, 0.9 h out) instead of M-21/M-15 (25-30 t). cheap scoops on F3/F4, whose cycles run 11.2 h unscooped\nnote \u2192 &pattern:endgame|furnace-bound|expect finish ~rouse 14|\n"
+  },
+  {
+   "rouse": 13,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-17",
+      "then": [
+       "M-20",
+       "M-18"
+      ]
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-17",
+      "then": [
+       "M-20",
+       "M-18"
+      ]
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-17",
+      "then": [
+       "M-20",
+       "M-18"
+      ]
+     },
+     "D4": {
+      "do": "haul",
+      "rock": "M-17",
+      "then": [
+       "M-20",
+       "M-18"
+      ]
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:probe|1,700 t banked, 300 to go|} 3,580 t alloy refined yesterday. five furnaces, eight loops, four drones; F5 waits on an empty yard. one more day should close it"
+    ],
+    "note": "&pattern:endgame|nothing to build|just keep the yard fed|",
+    "register": "{state:intensity|closing[0.8]|}",
+    "feedback": "D3 shows \"accel \u2192 M-17|d 159,047 km|v 58.2 km/s\" heading out empty. 58 km/s is far faster than any leg I've seen (usually 17-36). Fine if empty drones are that light, just surprising.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|closing[0.8]|}\nD1 \u2192 haul M-17 then M-20 then M-18\nD2 \u2192 haul M-17 then M-20 then M-18\nD3 \u2192 haul M-17 then M-20 then M-18\nD4 \u2192 haul M-17 then M-20 then M-18\nfurnace \u2192 start[now]\nlog \u2192 {state:probe|1,700 t banked, 300 to go|} 3,580 t alloy refined yesterday. five furnaces, eight loops, four drones; F5 waits on an empty yard. one more day should close it\nnote \u2192 &pattern:endgame|nothing to build|just keep the yard fed|\n{branch:F} D3 shows \"accel \u2192 M-17|d 159,047 km|v 58.2 km/s\" heading out empty. 58 km/s is far faster than any leg I've seen (usually 17-36). Fine if empty drones are that light, just surprising. {branch_end:F}\n"
+  }
+ ],
+ "summaries": [
+  {
+   "h": 24.0,
+   "ni_t": 18.251504,
+   "drones": 1,
+   "over": null,
+   "hash": "e7c5d52385ebecd7"
+  },
+  {
+   "h": 48.0,
+   "ni_t": 33.184236,
+   "drones": 1,
+   "over": null,
+   "hash": "556826e428e251d7"
+  },
+  {
+   "h": 72.0,
+   "ni_t": 40.117089,
+   "drones": 1,
+   "over": null,
+   "hash": "a36913762e30a45c"
+  },
+  {
+   "h": 96.0,
+   "ni_t": 61.550253,
+   "drones": 1,
+   "over": null,
+   "hash": "a043863688322a14"
+  },
+  {
+   "h": 120.0,
+   "ni_t": 99.645343,
+   "drones": 1,
+   "over": null,
+   "hash": "7f7314be13e02563"
+  },
+  {
+   "h": 144.0,
+   "ni_t": 231.476178,
+   "drones": 1,
+   "over": null,
+   "hash": "134d1f006b9d42b5"
+  },
+  {
+   "h": 168.0,
+   "ni_t": 265.415309,
+   "drones": 1,
+   "over": null,
+   "hash": "152253fad27de3b1"
+  },
+  {
+   "h": 192.0,
+   "ni_t": 344.796488,
+   "drones": 1,
+   "over": null,
+   "hash": "14011de2a9ea80ac"
+  },
+  {
+   "h": 216.0,
+   "ni_t": 446.746062,
+   "drones": 2,
+   "over": null,
+   "hash": "bce63d69daaf1334"
+  },
+  {
+   "h": 240.0,
+   "ni_t": 687.989109,
+   "drones": 2,
+   "over": null,
+   "hash": "640b89fe40c33a2b"
+  },
+  {
+   "h": 264.0,
+   "ni_t": 999.752062,
+   "drones": 3,
+   "over": null,
+   "hash": "f7e98b1d1a6940d9"
+  },
+  {
+   "h": 288.0,
+   "ni_t": 1331.165912,
+   "drones": 3,
+   "over": null,
+   "hash": "78b86592894a81ad"
+  },
+  {
+   "h": 312.0,
+   "ni_t": 1699.708739,
+   "drones": 4,
+   "over": null,
+   "hash": "5f62a8aa95509a16"
+  },
+  {
+   "h": 329.48333333333335,
+   "ni_t": 2001.510347,
+   "drones": 4,
+   "over": {
+    "winner": "P",
+    "by": "target",
+    "t": 1186140.0
+   },
+   "hash": "44dd11ca4097f961"
+  }
+ ],
+ "hash": "44dd11ca4097f96134dd253e33e27cce85bc845b7554c73ebd0893b4c2a037ed",
+ "events": 4187,
+ "id": "29-r53-seed7-race-opus",
+ "pending": {}
+}

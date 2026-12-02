@@ -70,7 +70,7 @@ def test_a_share_too_small_to_launch_says_why_it_waits():
     m.submit("H", EMPTY + "\n{state:weighted|forage NEST[0.85]|forage M-04[0.15]|}")
     r = m.report("H")
     line = next(x for x in r.split("\n") if x.startswith("&status:forage|"))
-    assert "M-04 wants" in line and "waits: 13.3 t short is under a cohort (50.0 t)" in line
+    assert "M-04 wants" in line and "waits: it is 13.3 t short, and a cohort is at least 50.0 t" in line
 
 
 def test_nest_says_when_more_workers_add_nothing():

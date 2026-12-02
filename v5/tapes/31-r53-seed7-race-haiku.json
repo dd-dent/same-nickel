@@ -1,0 +1,679 @@
+{
+ "game": "same-nickel",
+ "rules": "5.3",
+ "seed": 7,
+ "mode": "race",
+ "rouses": 20,
+ "seats": {
+  "P": "mind"
+ },
+ "replies": [
+  {
+   "rouse": 0,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03",
+      "then": [
+       "M-02"
+      ],
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     {
+      "kind": "drone",
+      "task": {
+       "do": "haul",
+       "rock": "M-03",
+       "then": [
+        "M-02"
+       ]
+      }
+     }
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "r00: D1 sent to M-03 (best Ni per trip-hour), furnace started, one drone queued behind it. Bank is empty so the queue waits for metal."
+    ],
+    "note": "Bank target 2,000 t refined Ni. Rim from M-03 is about 32 t Ni per chunk. Watch the first loop cycle and whether the queued drone gets paid from banked Ni.",
+    "register": "{state:intensity|steady|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-03 then M-02 chunk[400]\nfurnace \u2192 start[now]\nbuild \u2192 drone haul M-03 then M-02\nlog \u2192 r00: D1 sent to M-03 (best Ni per trip-hour), furnace started, one drone queued behind it. Bank is empty so the queue waits for metal.\nnote \u2192 Bank target 2,000 t refined Ni. Rim from M-03 is about 32 t Ni per chunk. Watch the first loop cycle and whether the queued drone gets paid from banked Ni.\n"
+  },
+  {
+   "rouse": 1,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03",
+      "then": [
+       "M-02"
+      ],
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "r01: refining is the choke, not hauling. 177 t alloy waits on one 15 t/h loop (about 12 h). Queued a refinery behind the casting drone; it pays Ni 40 once banked Ni allows."
+    ],
+    "note": "Refining caps at 360 t alloy/day, about 47 t Ni/day. Hauling makes about 195 t Ni/day of rim. Refinery count is the real lever. Check that the refinery starts once Ni reaches 40 and whether coupled loops are worth it.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "The rocks list reorders hour to hour. M-24 was 133,016 km at h0 and 14,380 km at h24, so it jumped from ranked 4th to 1st. It's a true number, but the ranking reads as stable and it is not. Also, the drone build line says \"paid ... from banked Ni\", while the bank is 6.3 t. The queue order and the payment timing are not clear from the report.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-03 then M-02 chunk[400]\nfurnace \u2192 start[now]\nbuild \u2192 refinery\nlog \u2192 r01: refining is the choke, not hauling. 177 t alloy waits on one 15 t/h loop (about 12 h). Queued a refinery behind the casting drone; it pays Ni 40 once banked Ni allows.\nnote \u2192 Refining caps at 360 t alloy/day, about 47 t Ni/day. Hauling makes about 195 t Ni/day of rim. Refinery count is the real lever. Check that the refinery starts once Ni reaches 40 and whether coupled loops are worth it.\n{branch:F} The rocks list reorders hour to hour. M-24 was 133,016 km at h0 and 14,380 km at h24, so it jumped from ranked 4th to 1st. It's a true number, but the ranking reads as stable and it is not. Also, the drone build line says \"paid ... from banked Ni\", while the bank is 6.3 t. The queue order and the payment timing are not clear from the report. {branch_end:F}\n"
+  },
+  {
+   "rouse": 2,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03",
+      "then": [
+       "M-02"
+      ],
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-03",
+      "then": [
+       "M-02"
+      ]
+     }
+    },
+    "builds": [
+     "refinery",
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "r02: second refinery casting now. Alloy backlog 479 t is about 32 h of refining, and the furnace now makes about 600 t alloy a day against 360 t refined. Queued two more refineries behind it."
+    ],
+    "note": "Refinery cost is Ni 40 each, banked 13 t, so the queue waits on Ni. Watch whether the second build starts before the third. Keep hauling M-03 until it is spent, then M-24 or M-15.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "\"refinery|casting|0.2 h left\" reads as done after the next rouse, but the since section shows the refinery paid at h40.2 and the loop count is still \"1 loop\" in capacity. The capacity line did not update during this rouse, so it was not clear when the second loop came online.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-03 then M-02 chunk[400]\nD2 \u2192 haul M-03 then M-02\nfurnace \u2192 start[now]\nbuild \u2192 refinery, refinery\nlog \u2192 r02: second refinery casting now. Alloy backlog 479 t is about 32 h of refining, and the furnace now makes about 600 t alloy a day against 360 t refined. Queued two more refineries behind it.\nnote \u2192 Refinery cost is Ni 40 each, banked 13 t, so the queue waits on Ni. Watch whether the second build starts before the third. Keep hauling M-03 until it is spent, then M-24 or M-15.\n{branch:F} \"refinery|casting|0.2 h left\" reads as done after the next rouse, but the since section shows the refinery paid at h40.2 and the loop count is still \"1 loop\" in capacity. The capacity line did not update during this rouse, so it was not clear when the second loop came online. {branch_end:F}\n"
+  },
+  {
+   "rouse": 3,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-18",
+      "then": [
+       "M-17"
+      ],
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-02"
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "r03: second loop is on (R2). The yard holds 15 chunks, so the furnace, not the hauling, is now the choke: one furnace takes 9.6 h a chunk. Redirected D1 off M-02 (22 t Ni a chunk) to M-18 (46 t Ni). D2 keeps its cut at M-02. Queued a second furnace."
+    ],
+    "note": "Chunks are waiting in the yard, so stop hauling extra rock until a second furnace casts. Refineries: one more queued behind the furnace. Fe 645 is plenty for furnace and refinery costs; Ni 33 is the limit.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "The report says \"refinery|queued, 1 ahead|\" but does not say what the one ahead is or how long the queue takes. A line for queue position would help.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-18 then M-17 chunk[400]\nD2 \u2192 haul M-02\nfurnace \u2192 start[now]\nbuild \u2192 furnace\nlog \u2192 r03: second loop is on (R2). The yard holds 15 chunks, so the furnace, not the hauling, is now the choke: one furnace takes 9.6 h a chunk. Redirected D1 off M-02 (22 t Ni a chunk) to M-18 (46 t Ni). D2 keeps its cut at M-02. Queued a second furnace.\nnote \u2192 Chunks are waiting in the yard, so stop hauling extra rock until a second furnace casts. Refineries: one more queued behind the furnace. Fe 645 is plenty for furnace and refinery costs; Ni 33 is the limit.\n{branch:F} The report says \"refinery|queued, 1 ahead|\" but does not say what the one ahead is or how long the queue takes. A line for queue position would help. {branch_end:F}\n"
+  },
+  {
+   "rouse": 4,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-18",
+      "then": [
+       "M-17"
+      ],
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-02"
+     }
+    },
+    "builds": [
+     "furnace",
+     {
+      "kind": "scoop",
+      "target": "F1"
+     }
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "r04: three loops run and the yard holds 21 chunks. One furnace is the limit: about 250 t alloy every 9.6 h. Banked Ni is 100 t. Furnace 2 is queued and paid now. Scoop F1 costs only Ni 2 and skims slag faster, which may shorten the cycle."
+    ],
+    "note": "Refining will run dry in about 9 h, then the furnace sets the pace. Expect about 80 Ni a day per furnace. Two furnaces are needed to reach 2,000 t by day 20. Check whether scoop F1 shortens the 9.6 h cycle.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "\"slag heap 1,442 t\" grows every rouse and nothing in the report says it is used or sold. It reads as a sink that never fills, so I am not sure it matters. Also \"1 furnace, last cycles 9.6\u20139.6 h\" is the only cycle line, so I cannot tell whether a scoop changes the cycle.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-18 then M-17 chunk[400]\nD2 \u2192 haul M-02\nfurnace \u2192 start[now]\nbuild \u2192 furnace, scoop F1\nlog \u2192 r04: three loops run and the yard holds 21 chunks. One furnace is the limit: about 250 t alloy every 9.6 h. Banked Ni is 100 t. Furnace 2 is queued and paid now. Scoop F1 costs only Ni 2 and skims slag faster, which may shorten the cycle.\nnote \u2192 Refining will run dry in about 9 h, then the furnace sets the pace. Expect about 80 Ni a day per furnace. Two furnaces are needed to reach 2,000 t by day 20. Check whether scoop F1 shortens the 9.6 h cycle.\n{branch:F} \"slag heap 1,442 t\" grows every rouse and nothing in the report says it is used or sold. It reads as a sink that never fills, so I am not sure it matters. Also \"1 furnace, last cycles 9.6\u20139.6 h\" is the only cycle line, so I cannot tell whether a scoop changes the cycle. {branch_end:F}\n"
+  },
+  {
+   "rouse": 5,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-18",
+      "then": [
+       "M-17"
+      ],
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-02"
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "r05: four refineries now, and alloy is down to 10 t, so refining outruns the furnace. The furnace is the real choke: yard holds 26 chunks. Furnace 2 is casting (4.2 h left), with a furnace and a scoop queued behind it. Banked Ni is 195 t. Queued furnace 3 as a buffer."
+    ],
+    "note": "Refineries are ahead of the furnaces, so a fourth refinery was extra. Do not add refineries until furnaces catch up. Ni income should now track furnace count, about 80 a day each. Check the cycle time when furnace 2 starts.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "The queue line reads \"3 builds, 1 at a time|2 not started\" and it helped. The 'loops idle R1,R2,R3,R4' line makes idle loops look like a fault, but the alloy backlog is 10 t, so they have nothing to refine. A line that says idle because no alloy would be clearer.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-18 then M-17 chunk[400]\nD2 \u2192 haul M-02\nfurnace \u2192 start[now]\nbuild \u2192 furnace\nlog \u2192 r05: four refineries now, and alloy is down to 10 t, so refining outruns the furnace. The furnace is the real choke: yard holds 26 chunks. Furnace 2 is casting (4.2 h left), with a furnace and a scoop queued behind it. Banked Ni is 195 t. Queued furnace 3 as a buffer.\nnote \u2192 Refineries are ahead of the furnaces, so a fourth refinery was extra. Do not add refineries until furnaces catch up. Ni income should now track furnace count, about 80 a day each. Check the cycle time when furnace 2 starts.\n{branch:F} The queue line reads \"3 builds, 1 at a time|2 not started\" and it helped. The 'loops idle R1,R2,R3,R4' line makes idle loops look like a fault, but the alloy backlog is 10 t, so they have nothing to refine. A line that says idle because no alloy would be clearer. {branch_end:F}\n"
+  },
+  {
+   "rouse": 6,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-18",
+      "then": [
+       "M-17"
+      ],
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-02"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "r06: furnace 2 is assembling, with the scoop and furnace 3 queued behind it. Banked Ni is 292 t and iron is 2,636 t, which is plenty. Builds run one at a time, so furnaces come online slowly. Nothing new to queue until the first furnace is up."
+    ],
+    "note": "Ni target 2,000 by day 20 needs about 120 Ni a day. Each furnace makes about 80. Need furnace 2 and 3 online. One slot would let builds run side by side, but it costs Ni 60 and only pays once it finishes, so I held off.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "\"furnace|assembling|4.2 h left\" reads the same as the h120 line, \"casting|4.2 h left\". Either the timer reset on the stage change or it did not advance over 24 h. The report does not say which, and I cannot tell progress from this line.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-18 then M-17 chunk[400]\nD2 \u2192 haul M-02\nfurnace \u2192 start[now]\nlog \u2192 r06: furnace 2 is assembling, with the scoop and furnace 3 queued behind it. Banked Ni is 292 t and iron is 2,636 t, which is plenty. Builds run one at a time, so furnaces come online slowly. Nothing new to queue until the first furnace is up.\nnote \u2192 Ni target 2,000 by day 20 needs about 120 Ni a day. Each furnace makes about 80. Need furnace 2 and 3 online. One slot would let builds run side by side, but it costs Ni 60 and only pays once it finishes, so I held off.\n{branch:F} \"furnace|assembling|4.2 h left\" reads the same as the h120 line, \"casting|4.2 h left\". Either the timer reset on the stage change or it did not advance over 24 h. The report does not say which, and I cannot tell progress from this line. {branch_end:F}\n"
+  },
+  {
+   "rouse": 7,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-05",
+      "chunk": 400000000
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "r07: two furnaces run, and banked Ni is 358 t. Furnace 3 is assembling (16.3 h left), with scoop F1 and a fourth furnace queued. D2 was idle at RING, so I sent it to M-05, the best Ni per trip-hour now (8.0 t)."
+    ],
+    "note": "Income is about 160 Ni a day with two furnaces, so 2,000 by day 20 is still reachable if furnace 3 lands. Yard holds 31 chunks, so hauling is not short. Keep the queue; no new refineries.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "The attention line \"D2 idles: M-02 is spent\" appeared, but M-02 still lists 3 chunks cut and 1,143 t left in flow, and the rocks list shows no M-02 row at all. The spent-rock line and the rocks list disagree on M-02.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-17 chunk[400]\nD2 \u2192 haul M-05 chunk[400]\nfurnace \u2192 start[now]\nlog \u2192 r07: two furnaces run, and banked Ni is 358 t. Furnace 3 is assembling (16.3 h left), with scoop F1 and a fourth furnace queued. D2 was idle at RING, so I sent it to M-05, the best Ni per trip-hour now (8.0 t).\nnote \u2192 Income is about 160 Ni a day with two furnaces, so 2,000 by day 20 is still reachable if furnace 3 lands. Yard holds 31 chunks, so hauling is not short. Keep the queue; no new refineries.\n{branch:F} The attention line \"D2 idles: M-02 is spent\" appeared, but M-02 still lists 3 chunks cut and 1,143 t left in flow, and the rocks list shows no M-02 row at all. The spent-rock line and the rocks list disagree on M-02. {branch_end:F}\n"
+  },
+  {
+   "rouse": 8,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-05",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "r08: three furnaces run, banked Ni is 457 t, and the yard holds 34 chunks. Income is about 230 Ni a day now. Refining (1,440 t a day) is ahead of furnace output (about 600 t a day). Queued a fifth furnace; each one pays back its Ni 30 well before the end."
+    ],
+    "note": "Need about 130 Ni a day to reach 2,000 by day 20. Three furnaces make about 230. Hauling is not the constraint, so drones can keep standing orders. Check that furnace 4 casts before furnace 5.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "\"3 furnaces, last cycles 10.2\u201310.7 h\" is up from 9.6 h a rouse ago with the same chunk size. Is that the furnace count, the shadow, or the yard? The report does not say which, and the cycle is the number I plan around.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-17 chunk[400]\nD2 \u2192 haul M-05 chunk[400]\nfurnace \u2192 start[now]\nbuild \u2192 furnace\nlog \u2192 r08: three furnaces run, banked Ni is 457 t, and the yard holds 34 chunks. Income is about 230 Ni a day now. Refining (1,440 t a day) is ahead of furnace output (about 600 t a day). Queued a fifth furnace; each one pays back its Ni 30 well before the end.\nnote \u2192 Need about 130 Ni a day to reach 2,000 by day 20. Three furnaces make about 230. Hauling is not the constraint, so drones can keep standing orders. Check that furnace 4 casts before furnace 5.\n{branch:F} \"3 furnaces, last cycles 10.2\u201310.7 h\" is up from 9.6 h a rouse ago with the same chunk size. Is that the furnace count, the shadow, or the yard? The report does not say which, and the cycle is the number I plan around. {branch_end:F}\n"
+  },
+  {
+   "rouse": 9,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-05",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "refinery",
+     {
+      "kind": "scoop",
+      "target": "F2"
+     },
+     {
+      "kind": "scoop",
+      "target": "F3"
+     }
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "r09: banked Ni is 612 t. Scoops on F1 cut its cycle to 8.6 h. Alloy backlog is 486 t, so refining is now the choke against three furnaces. Queued a refinery, and scoops on F2 and F3, which are cheap and cut cycle time."
+    ],
+    "note": "Need about 1,390 more Ni in 11 days, about 126 a day. Income is about 230 a day, so the target looks reachable. Watch the refinery and the scoops in the queue, and check the 8.6 h cycle holds on F2 and F3.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "\"F1 scoops|2|skims 120 t/h\" showed up as its own line this rouse, and it was useful. The scoop-to-cycle link is still not stated, but the cycle fell from 10.7 to 8.6 h. A short line saying what each scoop does to the cycle would help.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-17 chunk[400]\nD2 \u2192 haul M-05 chunk[400]\nfurnace \u2192 start[now]\nbuild \u2192 refinery, scoop F2, scoop F3\nlog \u2192 r09: banked Ni is 612 t. Scoops on F1 cut its cycle to 8.6 h. Alloy backlog is 486 t, so refining is now the choke against three furnaces. Queued a refinery, and scoops on F2 and F3, which are cheap and cut cycle time.\nnote \u2192 Need about 1,390 more Ni in 11 days, about 126 a day. Income is about 230 a day, so the target looks reachable. Watch the refinery and the scoops in the queue, and check the 8.6 h cycle holds on F2 and F3.\n{branch:F} \"F1 scoops|2|skims 120 t/h\" showed up as its own line this rouse, and it was useful. The scoop-to-cycle link is still not stated, but the cycle fell from 10.7 to 8.6 h. A short line saying what each scoop does to the cycle would help. {branch_end:F}\n"
+  },
+  {
+   "rouse": 10,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-05",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "refinery",
+     "refinery",
+     {
+      "kind": "scoop",
+      "target": "F2"
+     },
+     {
+      "kind": "scoop",
+      "target": "F3"
+     }
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "r10: Ni banked 778 t. Four furnaces run, but the alloy backlog is 1,115 t, about 19 h of refining. Refining, not furnaces, now caps Ni income (about 196 Ni a day from four loops). Dropped the queued builds and put two refineries first, then the two scoops."
+    ],
+    "note": "Each refinery adds about 49 Ni a day. Need about 1,220 more Ni in 10 days. Check the refinery start order after the cancel, and that the casting furnace was not dropped.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "The cancel line \"cancel \u2192 all\" is a bit blunt: it drops every waiting build, including one I may still want. A per-build cancel would help. Also the report says \"a build that has started casting stands\", which I trust, but I could not check it this rouse.",
+    "cancel": [
+     "all"
+    ]
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-17 chunk[400]\nD2 \u2192 haul M-05 chunk[400]\nfurnace \u2192 start[now]\ncancel \u2192 all\nbuild \u2192 refinery, refinery, scoop F2, scoop F3\nlog \u2192 r10: Ni banked 778 t. Four furnaces run, but the alloy backlog is 1,115 t, about 19 h of refining. Refining, not furnaces, now caps Ni income (about 196 Ni a day from four loops). Dropped the queued builds and put two refineries first, then the two scoops.\nnote \u2192 Each refinery adds about 49 Ni a day. Need about 1,220 more Ni in 10 days. Check the refinery start order after the cancel, and that the casting furnace was not dropped.\n{branch:F} The cancel line \"cancel \u2192 all\" is a bit blunt: it drops every waiting build, including one I may still want. A per-build cancel would help. Also the report says \"a build that has started casting stands\", which I trust, but I could not check it this rouse. {branch_end:F}\n"
+  },
+  {
+   "rouse": 11,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-05",
+      "chunk": 400000000
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "r11: the cancel worked. The furnace casting stayed, and the queue is now two refineries and two scoops. Banked Ni is 974 t, and alloy is 2,116 t, about 35 h of refining. Refining is still the cap at 1,440 t a day."
+    ],
+    "note": "Two refineries land around h289 and h313. Projected Ni reaches 2,000 near h360, day 15, if loops hold. Do not add more builds until the refineries are running, since the queue is one at a time.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "\"refinery|queued, 1 ahead\" and \"refinery|queued, 2 ahead\" are clear, and \"queue|5 builds, 1 at a time\" is useful. I still cannot see when the second refinery starts, only its position. An estimated start hour would help.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-17 chunk[400]\nD2 \u2192 haul M-05 chunk[400]\nfurnace \u2192 start[now]\nlog \u2192 r11: the cancel worked. The furnace casting stayed, and the queue is now two refineries and two scoops. Banked Ni is 974 t, and alloy is 2,116 t, about 35 h of refining. Refining is still the cap at 1,440 t a day.\nnote \u2192 Two refineries land around h289 and h313. Projected Ni reaches 2,000 near h360, day 15, if loops hold. Do not add more builds until the refineries are running, since the queue is one at a time.\n{branch:F} \"refinery|queued, 1 ahead\" and \"refinery|queued, 2 ahead\" are clear, and \"queue|5 builds, 1 at a time\" is useful. I still cannot see when the second refinery starts, only its position. An estimated start hour would help. {branch_end:F}\n"
+  },
+  {
+   "rouse": 12,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-05",
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "r12: five furnaces, and the alloy backlog is 3,889 t, about 65 h of refining. Furnaces are no longer the cap, so the scoops on F2 and F3 add nothing to Ni. Dropped both scoops and kept one more refinery in the queue. Banked Ni is 1,123 t."
+    ],
+    "note": "Refinery 2 is assembling (0.3 h), refinery 3 is queued. Projected 2,000 Ni near h360. If Ni reaches 2,000 sooner, stop. Nothing else needs building.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "I cancelled the scoops, which cut the cycle, and the report still shows cycles of 8.7 to 10.6 h. Scoops used to reduce cycle time, but the report does not say whether a long cycle still costs anything now that alloy is backed up. That is the number I wanted to read.",
+    "cancel": [
+     "scoop",
+     "scoop"
+    ]
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-17 chunk[400]\nD2 \u2192 haul M-05 chunk[400]\nfurnace \u2192 start[now]\ncancel \u2192 scoop\ncancel \u2192 scoop\nbuild \u2192 refinery\nlog \u2192 r12: five furnaces, and the alloy backlog is 3,889 t, about 65 h of refining. Furnaces are no longer the cap, so the scoops on F2 and F3 add nothing to Ni. Dropped both scoops and kept one more refinery in the queue. Banked Ni is 1,123 t.\nnote \u2192 Refinery 2 is assembling (0.3 h), refinery 3 is queued. Projected 2,000 Ni near h360. If Ni reaches 2,000 sooner, stop. Nothing else needs building.\n{branch:F} I cancelled the scoops, which cut the cycle, and the report still shows cycles of 8.7 to 10.6 h. Scoops used to reduce cycle time, but the report does not say whether a long cycle still costs anything now that alloy is backed up. That is the number I wanted to read. {branch_end:F}\n"
+  },
+  {
+   "rouse": 13,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-05",
+      "chunk": 400000000
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "r13: Ni banked 1,307 t, so 693 to go. Five loops refine 1,800 t of alloy a day, and the backlog is 5,115 t. Refinery 2 finishes in 0.3 h, and refinery 3 is queued behind it. Income should be about 270 Ni a day from six loops."
+    ],
+    "note": "Projected finish near h360 with refinery 3 running. Ni is ample for builds now, so the queue only waits on refinery time. Keep the standing orders; yard is 18 chunks and the furnaces are fed.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "The alloy yield dropped from 13.6% Ni to 12.6% in one rouse. \"that alloy came out 12.6% Ni\" is a useful line, but the report does not say whether this is the rock mix or a furnace cut.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-17 chunk[400]\nD2 \u2192 haul M-05 chunk[400]\nfurnace \u2192 start[now]\nlog \u2192 r13: Ni banked 1,307 t, so 693 to go. Five loops refine 1,800 t of alloy a day, and the backlog is 5,115 t. Refinery 2 finishes in 0.3 h, and refinery 3 is queued behind it. Income should be about 270 Ni a day from six loops.\nnote \u2192 Projected finish near h360 with refinery 3 running. Ni is ample for builds now, so the queue only waits on refinery time. Keep the standing orders; yard is 18 chunks and the furnaces are fed.\n{branch:F} The alloy yield dropped from 13.6% Ni to 12.6% in one rouse. \"that alloy came out 12.6% Ni\" is a useful line, but the report does not say whether this is the rock mix or a furnace cut. {branch_end:F}\n"
+  },
+  {
+   "rouse": 14,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-05",
+      "chunk": 400000000
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "r14: Ni banked 1,533 t, 467 to go. Six loops refine 2,160 t alloy a day, and the seventh refinery is 0.3 h from done. The alloy backlog is 7,005 t, about 78 h of refining, which covers the rest of the run without new chunks."
+    ],
+    "note": "At seven loops, Ni is about 310 a day, so 2,000 lands near h360. Yard is down to 11 chunks, but the backlog outlasts the match. Keep orders as they are and do not queue more builds.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "The yard fell from 37 chunks to 11 over about 6 days, and it reads as a stockpile that now drains. The report does not say when it runs out. With the backlog this large it does not matter for the win, but a yard-days line would make that clear.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-17 chunk[400]\nD2 \u2192 haul M-05 chunk[400]\nfurnace \u2192 start[now]\nlog \u2192 r14: Ni banked 1,533 t, 467 to go. Six loops refine 2,160 t alloy a day, and the seventh refinery is 0.3 h from done. The alloy backlog is 7,005 t, about 78 h of refining, which covers the rest of the run without new chunks.\nnote \u2192 At seven loops, Ni is about 310 a day, so 2,000 lands near h360. Yard is down to 11 chunks, but the backlog outlasts the match. Keep orders as they are and do not queue more builds.\n{branch:F} The yard fell from 37 chunks to 11 over about 6 days, and it reads as a stockpile that now drains. The report does not say when it runs out. With the backlog this large it does not matter for the win, but a yard-days line would make that clear. {branch_end:F}\n"
+  },
+  {
+   "rouse": 15,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-17",
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-05",
+      "chunk": 400000000
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "r15: Ni banked 1,840 t, 160 to go. Seven loops refine 2,520 t alloy a day, about 300 Ni a day, and the backlog holds 7,320 t. The bank should pass 2,000 within the next rouse or so."
+    ],
+    "note": "Nothing to build. Keep orders. Check status for done after the next rouse.",
+    "register": "{state:intensity|steady|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-17 chunk[400]\nD2 \u2192 haul M-05 chunk[400]\nfurnace \u2192 start[now]\nlog \u2192 r15: Ni banked 1,840 t, 160 to go. Seven loops refine 2,520 t alloy a day, about 300 Ni a day, and the backlog holds 7,320 t. The bank should pass 2,000 within the next rouse or so.\nnote \u2192 Nothing to build. Keep orders. Check status for done after the next rouse.\n"
+  }
+ ],
+ "summaries": [
+  {
+   "h": 24.0,
+   "ni_t": 6.251504,
+   "drones": 1,
+   "over": null,
+   "hash": "8c493e76b0762076"
+  },
+  {
+   "h": 48.0,
+   "ni_t": 13.184233,
+   "drones": 2,
+   "over": null,
+   "hash": "07c93695d26404d7"
+  },
+  {
+   "h": 72.0,
+   "ni_t": 33.153998,
+   "drones": 2,
+   "over": null,
+   "hash": "07782682d19df029"
+  },
+  {
+   "h": 96.0,
+   "ni_t": 100.056709,
+   "drones": 2,
+   "over": null,
+   "hash": "92099c4d64081a0e"
+  },
+  {
+   "h": 120.0,
+   "ni_t": 195.211142,
+   "drones": 2,
+   "over": null,
+   "hash": "5efbeea561f7837b"
+  },
+  {
+   "h": 144.0,
+   "ni_t": 291.684349,
+   "drones": 2,
+   "over": null,
+   "hash": "4da0f0e982883cba"
+  },
+  {
+   "h": 168.0,
+   "ni_t": 358.157554,
+   "drones": 2,
+   "over": null,
+   "hash": "fd346feb4166a903"
+  },
+  {
+   "h": 192.0,
+   "ni_t": 456.702031,
+   "drones": 2,
+   "over": null,
+   "hash": "2228a0e98ccd6721"
+  },
+  {
+   "h": 216.0,
+   "ni_t": 612.07452,
+   "drones": 2,
+   "over": null,
+   "hash": "afa436800c2a2779"
+  },
+  {
+   "h": 240.0,
+   "ni_t": 778.208594,
+   "drones": 2,
+   "over": null,
+   "hash": "7806453d2f72c726"
+  },
+  {
+   "h": 264.0,
+   "ni_t": 974.321108,
+   "drones": 2,
+   "over": null,
+   "hash": "d2ac7dd1c2557dc3"
+  },
+  {
+   "h": 288.0,
+   "ni_t": 1122.62115,
+   "drones": 2,
+   "over": null,
+   "hash": "9a5dc216347be892"
+  },
+  {
+   "h": 312.0,
+   "ni_t": 1307.162937,
+   "drones": 2,
+   "over": null,
+   "hash": "8a463dd50f740d56"
+  },
+  {
+   "h": 336.0,
+   "ni_t": 1532.593622,
+   "drones": 2,
+   "over": null,
+   "hash": "497f1f571bb13676"
+  },
+  {
+   "h": 360.0,
+   "ni_t": 1840.27653,
+   "drones": 2,
+   "over": null,
+   "hash": "558d2d351ad1603e"
+  },
+  {
+   "h": 372.44166666666666,
+   "ni_t": 2001.458283,
+   "drones": 2,
+   "over": {
+    "winner": "P",
+    "by": "target",
+    "t": 1340790.0
+   },
+   "hash": "b502c4ef5f069226"
+  }
+ ],
+ "hash": "b502c4ef5f069226c559524832ef13c43eb74303e53c49bf1c11bdbcc73f26cf",
+ "events": 4211,
+ "id": "31-r53-seed7-race-haiku",
+ "pending": {}
+}
