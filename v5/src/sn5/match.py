@@ -40,6 +40,7 @@ class Match:
         self.notes = {}
         self.last_refusals = {}
         self.done = False
+        self.snap = None  # report-side: what the hive held as the last rouse began
         self._auto()
 
     # -- the narrow surface
@@ -47,7 +48,7 @@ class Match:
         if seat not in self.seats:  # an answer, not an exception: the door never throws on a look
             return f"&refused|no seat {seat}|this table seats {', '.join(sorted(self.seats))}|"
         return report(self.world, seat, self.notes.get(seat), self.last_refusals.get(seat),
-                      end_t=self.rouses * cfg.ROUSE_H * cfg.HOUR)
+                      end_t=self.rouses * cfg.ROUSE_H * cfg.HOUR, snap=self.snap)
 
     def submit(self, seat, text):
         """Record a reply. Raises Refused with the fixes if it does not parse."""
@@ -72,8 +73,9 @@ class Match:
         return {"rules": self.world.rules, "seed": self.seed, "mode": self.mode, "rouse": self.rouse,
                 "of": self.rouses, "hour": w.t / cfg.HOUR, "done": self.done,
                 "waiting_on": [s for s in self.seats if s not in self.pending and not self.done],
-                "ni_banked_t": tonnes(w.stock["ni"]), "drones": len(w.ships),
-                "furnaces": len(w.furnaces), "over": w.over} | (
+                "over": w.over} | (
+                    {"ni_banked_t": tonnes(w.stock["ni"]), "drones": len(w.ships),
+                     "furnaces": len(w.furnaces)} if w.probe else {}) | (
                     {"hive_bank_t": tonnes(w.hive.bank), "cohorts": len(w.hive.cohorts)} if w.hive else {})
 
     # -- the clock
@@ -101,6 +103,7 @@ class Match:
                 self.notes[seat] = orders["note"]
             apply(self.world, orders)
         self.pending = {}
+        self._snap()
         self.world.run_hours(cfg.ROUSE_H)
         self.rouse += 1
         self.summaries.append(self.world.summary())
@@ -109,6 +112,11 @@ class Match:
             return
         if auto:
             self._auto()
+
+    def _snap(self):
+        if self.world.hive:
+            from .hive_dialect import snapshot
+            self.snap = snapshot(self.world)
 
     # -- tapes
     def to_tape(self):
@@ -133,6 +141,7 @@ class Match:
         m.world.observer = observer
         m.rouse, m.replies, m.summaries = 0, [], []
         m.pending, m.notes, m.last_refusals, m.done = {}, {}, {}, False
+        m.snap = None
         by_rouse = {}
         for r in tape["replies"]:
             by_rouse.setdefault(r["rouse"], []).append(r)
@@ -165,6 +174,7 @@ class Match:
                 self.notes[seat] = orders["note"]
             apply(self.world, orders)
         self.pending = {}
+        self._snap()
         self.world.run_hours(cfg.ROUSE_H)
         self.rouse += 1
         self.summaries.append(self.world.summary())

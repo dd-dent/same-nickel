@@ -194,6 +194,13 @@ Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills d
 - *Iron piles up at NEST* (about 1 kt a race): bodies are nickel-limited. Nobody wrote that in; it fell out.
 - *Round-2 asks* (a second build slot, a backup rock, standing orders for new drones) change what happens, so they go to 5.3, after the hive. The dusk warning landed in the report with PR #10.
 
+**Playtest round 3, rules 5.2: the first minds in the hive (2026-12-01, playtest thread).** {state:intensity|grounded[0.8]|curious[0.6]|}
+- *Seats:* four hive (Opus, Sonnet, Haiku on race 7; Sonnet on sandbox 31) and two probe (Sonnet race 7, Haiku race 404), tapes 17–22, all verify. Write-up: `docs/v5-playtest-2026-12-01-r3.md`.
+- *Results:* Opus won the hive race on day 14, Sonnet on day 15, Haiku banked 12.4 t of 100. Both probe seats won on day 15.
+- *The hive race is a home-rock race.* NEST at its 10 t/h cap banks about 7.9 t Ni a day; rocks walk home whole after about 14 h of eating, 3–5 days a round trip, about 8% Ni. Opus saw it on day 5 and stopped giving orders; Haiku played the map and lost by the most. &pattern:the_optimum_is_to_stay_home| That is a 5.3 balance question for the engine thread.
+- *Fixed (report only):* the hive's score was ambiguous (status showed the probe's 0.0 bank; sandbox had no bank line). Nickel income was invisible (larders drain hourly). A forage share under the 50 t cohort floor sat still for days with an empty since block and no reason given. Now: a flow block, a pace line, wants/has per target with why it waits, NEST's cap, and the carry and brood rules in the legend. Probe: cuts per rock, one word per build stage, a queue total. All six tapes are in the console bundle (71 MiB with 5.3's tapes, so two publishes).
+- *The decision-first report held on minds:* the Sonnet probe seat, whose tier read only report heads in round 2, made no false "empty" claims this time.
+
 **Rules 5.3: the works grows (2026-12-01, engine thread).** {state:intensity|building[0.8]|bookkeeping[0.7]|}
 - *Shipped:* second build slot (and third), backup rocks on a haul, drones born with orders, scoops, heat-coupled Mond loops, all gated on `since("5.3")`. Old tapes replay byte for byte; a 1-scoop ledgered furnace is the 5.0 furnace plus its books.
 - *The heat books close.* The three quiet lines in `furnace.py` (the clamp, the rim's share, the reset) are named and booked, and the closure joins the gram check in every property test. On the rule seat the clamp and the reset both stay at 0 J: the free lunch the spec feared never fires. Coupled loops drank about 7% of F1's mirror input over a race (3.5 TJ, ~1,300 t of Ni). &pattern:name_the_free_lunch_then_watch_it|

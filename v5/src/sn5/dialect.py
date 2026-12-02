@@ -15,6 +15,8 @@ from .system import sunlit
 G = 9.80665
 FLIGHT = {"burn", "coast", "turnover", "depart", "arrive", "cutting"}
 # never trimmed from the since branch, however busy the day was
+# one word per build stage in the since log (seats read "cast" and "casting" as the same thing)
+STAGE_WORD = {"casting": "build_paid_casting", "cast": "build_cast_assembling", "assembled": "build_done"}
 NOTABLE = {"lost", "tanks_dry", "rock_spent", "target_reached", "assembled", "froze"}
 
 
@@ -217,6 +219,14 @@ def _flow(world, since):
     lines = [f"&status:flow|hauled {len(got)} chunk{'' if len(got) == 1 else 's'} ({rock_t:,.0f} t)|"
              f"harvested {len(harv)} rim{'' if len(harv) == 1 else 's'} ({rim_t:,.0f} t alloy)|"
              f"refined {ref_t:,.0f} t alloy|"]
+    cuts = {}
+    for e in since:
+        if e["kind"] == "chunk_cut":
+            n, g = cuts.get(e["rock"], (0, 0.0))
+            cuts[e["rock"]] = (n + 1, g + e["t_"])
+    if cuts:
+        lines.append("&status:cut|" + "|".join(f"{r} {n} chunk{'' if n == 1 else 's'} ({g:,.0f} t)"
+                                               for r, (n, g) in sorted(cuts.items())) + "|")
     loops = len(world.refineries)
     rate = world.k("REFINE_T_PER_H") * loops
     alloy = (st["alloy_fe"] + st["alloy_ni"]) / G_PER_T
@@ -232,10 +242,10 @@ def _flow(world, since):
     return lines
 
 
-def report(world, seat, note=None, refusals=None, end_t=None):
+def report(world, seat, note=None, refusals=None, end_t=None, snap=None):
     if seat == "H":
         from . import hive_dialect
-        return hive_dialect.report(world, note, refusals)
+        return hive_dialect.report(world, note, refusals, snap=snap)
     st = world.stock
     lines = []
     h = world.t / cfg.HOUR
@@ -301,7 +311,13 @@ def report(world, seat, note=None, refusals=None, end_t=None):
             lines.append(f"&status:build|{name}|waiting for metal|needs Ni {_t(spec['ni'])} "
                          f"Fe {_t(spec['fe'])}|")
         else:
-            lines.append(f"&status:build|{name}|{b['stage']}|{_h(b['left'])} left|")
+            doing = {"cast": "casting", "assemble": "assembling"}.get(b["stage"], b["stage"])
+            lines.append(f"&status:build|{name}|{doing}|{_h(b['left'])} left|")
+    unpaid = [world.k("BUILDS")[b["kind"]] for b in world.builds if b["stage"] == "wait"]
+    if len(unpaid) > 1:
+        lines.append(f"&status:queue|{len(world.builds)} builds, {world.slots} at a time|{len(unpaid)} not started "
+                     f"will cost Ni {_t(sum(w['ni'] for w in unpaid))} Fe {_t(sum(w['fe'] for w in unpaid))}"
+                     f" in all|")
     lines.append("{branch_end:works}")
 
     ranked = _rank(world)
@@ -353,7 +369,7 @@ def report(world, seat, note=None, refusals=None, end_t=None):
                      f"losses, dry tanks, spent rocks and finished builds always are|")
     for e in (shown_ev[i] for i in sorted(keep)):
         rest = "|".join(f"{k} {_fmt(v)}" for k, v in e.items() if k not in ("t", "kind", "moves"))
-        lines.append(f"h{e['t'] / cfg.HOUR:.1f} {e['kind']}|{rest}|")
+        lines.append(f"h{e['t'] / cfg.HOUR:.1f} {STAGE_WORD.get(e['kind'], e['kind'])}|{rest}|")
     lines.append("{branch_end:since}")
     if note:
         lines.append("{branch:note|from your last waking self}")
