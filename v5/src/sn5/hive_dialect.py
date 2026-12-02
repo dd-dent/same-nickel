@@ -215,8 +215,9 @@ def report(world, note=None, refusals=None, snap=None):
         side = "ahead" if gap >= 0 else "behind"
         lines.append(f"&rock|{rid}|r {r.rail.radius / 1e3:,.0f} km|{abs(gap):.2f} rad {side}"
                      f"|needs {need:.1f} of {full:.1f} km/s{'' if need <= full else ' (out of reach)'}"
-                     f"|metal {r.metal:.2f} Ni {r.ni:.3f} of metal|{r.mass / G_PER_T:,.0f} t|"
-                     + ("hive site|" if rid in hv.sites else ""))
+                     f"|metal {r.metal:.2f} of ore, Ni {r.ni:.3f} of metal|{r.mass / G_PER_T:,.0f} t|"
+                     + ("workers here|" if rid in hv.sites and total(hv.sites[rid].castes["worker"], BODY) > 0
+                        else ""))
     lines.append("{branch_end:rocks}")
     lines.append("{branch:since|what happened}")
     start = rouse_start(world)
@@ -275,10 +276,10 @@ def reply_shape(world):
         f"legend: a site holding {cfg.HIVE['cohort_g'] / G_PER_T:g} t more than its share sends a cohort "
         "where it is wanted. Cohorts crawl at 0.01 g on pellets (up to 1.5 times their mass) and phase like "
         "moons: a rock far round the giant takes days. A crawl the pellets cannot make waits, and says so. "
-        "A site whose share drops to 0 moves out whole, whatever its size; otherwise a cohort is at least "
+        "A site whose share drops to 0 moves its whole caste out, whatever its size; otherwise an outbound cohort is at least "
         f"{cfg.HIVE['cohort_g'] / G_PER_T:g} t. Short targets are served in id order. A crawler is spitting "
         "while its drivers fire (only at an apsis) and drifting between; no arrival time is known in advance, "
-        "and trips have run 27 to 126 h in play.",
+        "and trips have run about 26 to 126 h in play.",
         f"legend: workers bore a new rock first ({H['bore_g_h'] / G_PER_T:g} worker-t-h), then eat "
         f"{H['eat_permille'] / 1000:g} t of ore an hour per t (at most {H['site_eat_max'] / G_PER_T:g} t/h a site"
         + (f", {H['nest_eat_max'] / G_PER_T:g} t/h at NEST, whose rich faces are worked out" if "nest_eat_max" in H

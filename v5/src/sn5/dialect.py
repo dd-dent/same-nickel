@@ -252,7 +252,9 @@ def _flow(world, since):
         loop_words += f" refine {rate * 24:,.0f} t alloy a day"
     lines.append(f"&status:capacity|{loop_words}"
                  f"{ni_share}|{len(world.furnaces)} furnace{'' if len(world.furnaces) == 1 else 's'}, {cyc}|")
-    back = [f"alloy {alloy:,.0f} t" + (f" ≈ {alloy / rate:.1f} h of refining" if rate and alloy else "")]
+    full = rate + world.k("REFINE_T_PER_H") * coupled  # review: count coupled loops here too
+    back = [f"alloy {alloy:,.0f} t" + (f" ≈ {alloy / full:.1f} h of refining"
+                                        + (" with coupled loops hot" if coupled else "") if full and alloy else "")]
     back.append(f"yard {len(world.yard)} chunk{'' if len(world.yard) == 1 else 's'}")
     lines.append("&status:backlog|" + "|".join(back) + "|")
     return lines

@@ -10,6 +10,8 @@ import pathlib
 import re
 
 from sn5 import cfg
+from sn5.hive import BODY
+from sn5.mass import total
 from sn5.match import Match
 
 TAPES = pathlib.Path(__file__).resolve().parent.parent / "tapes"
@@ -40,7 +42,7 @@ def test_capacity_counts_coupled_loops_and_builds_give_time_to_done():
     _replay("29-r53-seed7-race-opus.json", "P", check)
 
 
-def test_hive_lines_say_since_launch_of_metal_and_which_rocks_are_sites():
+def test_hive_lines_say_since_launch_of_metal_and_which_rocks_hold_workers():
     def check(world, report):
         lines = report.split("\n")
         for k in world.hive.cohorts:
@@ -48,8 +50,9 @@ def test_hive_lines_say_since_launch_of_metal_and_which_rocks_are_sites():
             assert re.search(r"\|\d+ h since launch\|", line), line
         for rid in world.rocks:
             line = next(x for x in lines if x.startswith(f"&rock|{rid}|"))
-            assert "of metal|" in line
-            assert ("|hive site|" in line) == (rid in world.hive.sites), line
+            assert "of ore, Ni" in line and "of metal|" in line
+            here = rid in world.hive.sites and total(world.hive.sites[rid].castes["worker"], BODY) > 0
+            assert ("|workers here|" in line) == here, line
 
     _replay("25-r53-seed7-race-hive-opus.json", "H", check)
 
