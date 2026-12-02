@@ -221,3 +221,10 @@ Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills d
 - *Columns:* D_COLUMN's 100 t/h column made 2.75 kg/h, a fifth of what one drone burns on a trip a day. The rule seat ran dry and drifted 7 drones in a race. At 300 t/h (8.25 kg/h ⚑) and a 250 kg departure reserve (about a round trip), no drone ran dry.
 - *Balance, termination only:* fuel now caps the race. The rule seat makes 1,000–1,800 t in 20 rouses, against 2,000+ free-fuelled, so the 5.4 target is 1,250 t ⚑. It wins at rouse 18–20 on 4 of 4 seeds. The minds will say whether `cruise[]` finally matters.
 - *Not yet:* the ant battery (sun-wings and ice), column feed thinned by dusk or grazing, the station fusion loop going cold. Each is its own slice.
+
+**Rules 5.5: round 4's asks (2026-12-02, engine thread).** {state:intensity|building[0.8]|listening[0.8]|}
+- *The hive's porters stop stripping their mines.* A carry now goes when the larder holds 5 t of nickel (not 50 t of mostly ice), with at most half the site's workers, and only NEST grazes. The foraging rule seat went from 3 wins in 4 to 4 in 4, and a day or two sooner. Stay-home is unchanged at 10–36 t. Opus's trick of overfilling one rock is no longer the only way through. &pattern:the_rule_not_the_hint|
+- *Crawl ETA:* flown ahead on a deep copy of the cohort with its own `crawl_step`. A crawl touches nothing but itself, so the estimate matches the arrival to the step (tested). It costs about 0.05 s per 20 h of crawl, and only the report pays it.
+- *The 1 t trickle* (tape 27) was fixed in 5.4: NEST at share 0 waits for a whole cohort.
+- *Probe:* `F2 → start[fit]` and per-furnace policies, plus `cancel → #n` by the report's numbers (applied last first, so the numbers hold). When builds queue in one line, an attention line points at `build → slot`. Over 20 chunks loaded round the orbit, `start[fit]` froze 0 melts.
+- *Left for later:* coupled loops are only a little better than refineries (round 4). Fe and slag still want a sink, which is the nickel age's job.

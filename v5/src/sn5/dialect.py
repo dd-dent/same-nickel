@@ -205,6 +205,11 @@ def _attention(world, end_t, to_dusk, shade, since=()):
             cut = (f", {pace[rid]} were cut last rouse" if pace.get(rid, 0) > 2 else "")
             out.append(f"&status:attention|{rid} has ≈{n} chunk{'' if n == 1 else 's'} left{cut}|"
                        f"{','.join(idle)} idle{'s' if len(idle) == 1 else ''} when it is spent|")
+    if world.since("5.3") and world.slots == 1 and len(world.builds) >= 2:
+        spec = world.k("BUILDS")["slot"]
+        out.append(f"&status:attention|{len(world.builds)} builds wait in one line|"
+                   f"build → slot runs two at once (Ni {_t(spec['ni'])} Fe {_t(spec['fe'])}); "
+                   f"seats who bought it early ran a day ahead|")
     if world.since("5.4") and world.ships:
         aboard = sum(s.fuel for s in world.ships.values())
         coming = world.columns or any(b["kind"] == "column" for b in world.builds)
@@ -347,6 +352,8 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None):
     for i, b in enumerate(world.builds):
         spec = world.k("BUILDS")[b["kind"]]
         name = build_words(b)
+        if world.since("5.5"):
+            name = f"#{i + 1} {name}"  # cancel → #n drops this one
         if b["stage"] == "wait" and (waiting or i >= world.slots):
             lines.append(f"&status:build|{name}|queued, {i} ahead|will cost Ni {_t(spec['ni'])} "
                          f"Fe {_t(spec['fe'])}|")
@@ -468,13 +475,18 @@ def reply_shape(world):
     out = ["{state:intensity|<your register>|}"]
     for sid in sorted(world.ships, key=lambda k: int(k[1:])):
         out.append(f"{sid} → {order_words(world.ships[sid].task)}")
-    out.append(f"furnace → start[{world.furnaces[0].start}]")
+    starts = {f.start for f in world.furnaces}
+    if world.since("5.5") and len(starts) > 1:
+        out.extend(f"{f.id} → start[{f.start}]" for f in world.furnaces)
+    else:
+        out.append(f"furnace → start[{world.furnaces[0].start}]")
     if world.since("5.3"):
         queue = ", ".join(build_words(b) for b in world.builds) or "empty"
         col = "|column" if world.since("5.4") else ""
         out.append(f"build → <drone [haul ROCK ...]|furnace|refinery|slot|scoop F#|coupled F#{col}>, ...   "
                    f"(adds to the queue, now {queue}; omit to add nothing)")
-        out.append(f"cancel → <drone|furnace|refinery|slot|scoop|coupled{col}|all>   (omit to cancel nothing)")
+        num = "|#n" if world.since("5.5") else ""
+        out.append(f"cancel → <drone|furnace|refinery|slot|scoop|coupled{col}{num}|all>   (omit to cancel nothing)")
     else:
         queue = ", ".join(b["kind"] for b in world.builds) or "empty"
         out.append(f"build → <drone|furnace|refinery>, ...   (adds to the queue, now {queue}; omit to add nothing)")
@@ -502,7 +514,8 @@ def reply_shape(world):
         f"{c:g} t chunk ≈ {_laden_g(c):.2f} g" for c in (200, 300, 400, 600, 800, 1200) if c <= top)
         + f"; the giant pulls {_pull_g(cfg.STATION_R):.2f} g at RING and {_pull_g(cfg.SAFE_R):.2f} g "
         f"at {cfg.SAFE_R / 1e6:,.0f},000 km, where routes round it pass.")
-    cancel = ("cancel → a kind drops the newest build of that kind still waiting for metal, cancel → all "
+    cancel = (("cancel → #3 drops build #3 as the report numbers them, " if world.since("5.5") else "")
+              + "cancel → a kind drops the newest build of that kind still waiting for metal, cancel → all "
               "drops every waiting build, and several cancel lines are fine; a build that has started "
               "casting stands" if world.since("5.1")
               else "a queued build cannot be cancelled")
@@ -518,7 +531,10 @@ def reply_shape(world):
                f"A skimmer adds ice at RING, up to {cfg.ICE_CAP / G_PER_T:g} t.")
     out.append("legend: a furnace melts, holds the melt 0.5 h so metal settles to the rim, then "
                "scoops slag and cuts the rim. A melt caught by dusk can freeze and must be "
-               "cooked again; start[dawn] waits for sunrise before heating. The rim (nickel_harvested) is "
+               "cooked again; start[dawn] waits for sunrise before heating"
+               + ("; start[fit] waits until the melt can finish before dusk, and F2 → start[...] sets "
+                  "one furnace (furnace → sets them all)" if world.since("5.5") else "")
+               + ". The rim (nickel_harvested) is "
                "still Ni-Fe alloy; "
                f"each Mond loop refines {world.k('REFINE_T_PER_H'):g} t/h of it into banked Ni and Fe.")
     if world.since("5.3"):
@@ -617,16 +633,27 @@ def parse(world, text, seat="P"):
             for item in [x.strip().lower() for x in what.split(",") if x.strip()]:
                 if item in world.k("BUILDS") or item == "all":
                     orders["cancel"].append(item)
+                elif world.since("5.5") and re.fullmatch(r"#\d+", item):
+                    orders["cancel"].append(item)  # 5.5: one build, by its number in the report
                 elif not item.startswith("<"):
                     kinds = ", ".join(world.k("BUILDS"))
                     refusals.append(f"&refused|cancel {item}|fix: cancel → a kind ({kinds}) or all, "
                                     f"no furnace or order after it (only builds still waiting for metal)|")
-        elif key == "furnace":
+        elif key == "furnace" or (world.since("5.5") and re.fullmatch(r"f\d+", key)):
+            policies = ("now", "dawn", "fit") if world.since("5.5") else ("now", "dawn")
             fm = _OPT.fullmatch(what.replace(" ", ""))
-            if fm and fm.group(1) == "start" and fm.group(2) in ("now", "dawn"):
-                orders["furnace"] = {"start": fm.group(2)}
+            if key != "furnace" and world.furnace(key.upper()) is None:
+                refusals.append(f"&refused|{line}|fix: no furnace {key.upper()}; furnaces are "
+                                f"{','.join(f.id for f in world.furnaces)}|")
+            elif fm and fm.group(1) == "start" and fm.group(2) in policies:
+                if key == "furnace":
+                    orders["furnace"] = {"start": fm.group(2)}
+                else:  # 5.5: one furnace's own policy
+                    orders.setdefault("furnaces", {})[key.upper()] = fm.group(2)
             else:
-                refusals.append(f"&refused|furnace → {what}|fix: furnace → start[now] or start[dawn]|")
+                who_ = "furnace" if key == "furnace" else key.upper()
+                refusals.append(f"&refused|{who_} → {what}|fix: {who_} → "
+                                + ", ".join(f"start[{p}]" for p in policies) + "|")
         else:
             ids = [x.strip().upper() for x in who.split(",") if x.strip()]
             bad = [x for x in ids if x not in world.ships]
@@ -752,8 +779,12 @@ def apply(world, orders):
     for sid, task in sorted(orders["tasks"].items()):
         if sid in world.ships:
             world.set_task(sid, dict(task))
+    numbered = sorted((int(i[1:]) for i in orders.get("cancel", ()) if i.startswith("#")), reverse=True)
+    for n in numbered:  # last first, so the numbers the seat read still hold
+        world.cancel_at(n)
     for item in orders.get("cancel", ()):
-        world.cancel_build(item)
+        if not item.startswith("#"):
+            world.cancel_build(item)
     for item in orders["builds"]:
         if isinstance(item, dict):
             world.queue_build(item["kind"], target=item.get("target"), task=item.get("task"))
@@ -762,3 +793,5 @@ def apply(world, orders):
     if orders["furnace"]:
         for f in world.furnaces:
             f.start = orders["furnace"]["start"]
+    for fid, start in sorted(orders.get("furnaces", {}).items()):  # 5.5
+        world.furnace(fid).start = start

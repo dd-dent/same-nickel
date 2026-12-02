@@ -324,6 +324,8 @@ class World:
                 f.load(chunk)
                 self.emit("chunk_loaded", furnace=f.id, chunk=chunk["id"],
                           moves=[["yard", f.id, chunk_mass(chunk)]])
+            if f.start == "fit" and f.stage == "spin":
+                f.go = lit and self._to_dusk(t) >= f.melt_s()
             f.step(dt, lit, self.emit, self.stock)
         self._refine(dt)
         if self.coupled:
@@ -526,6 +528,30 @@ class World:
                 self.emit("refined", loop=c["id"], ni_t=tonnes(batch["ni"]), fe_t=tonnes(batch["fe"]),
                           moves=[[c["id"], "ni", batch["ni"]], [c["id"], "fe", batch["fe"]]])
                 c["batch"] = None
+
+    def _to_dusk(self, t):
+        """5.5: seconds from t to the station's next dusk (0 in shadow). The orbit
+        is a fixed rail, so the answer is cached per orbit; a view of t, not state."""
+        c = getattr(self, "_dusk_cache", None)
+        if c is None or not (c[0] <= t < c[1]):
+            rail = self.station
+            if not sunlit(*rail.pos(t)):
+                return 0.0
+            k = 0.0
+            while sunlit(*rail.pos(t + k)) and k < rail.period:
+                k += 60.0
+            c = self._dusk_cache = (t, t + k)
+        return c[1] - t
+
+    def cancel_at(self, n):
+        """5.5: drop build number n (1-based, as the report lists them), if it still waits for metal."""
+        if 1 <= n <= len(self.builds) and self.builds[n - 1]["stage"] == "wait":
+            b = self.builds.pop(n - 1)
+            self.emit("build_cancelled", item=b["kind"], n=n)
+            return 1
+        self.emit("cancel_missed", item=f"#{n}", why="no build of that number is waiting for metal; "
+                  "a build that has started casting stands")
+        return 0
 
     def _sieve(self):
         """5.4: each column sieves ring ice it never lifts and sends up its D,

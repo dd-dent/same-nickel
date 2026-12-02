@@ -192,7 +192,11 @@ def report(world, note=None, refusals=None, snap=None):
                         + (f", workers past {_t(full)} add nothing here" if s.grams("worker") > full else ""))
         if sid != NEST:
             bits.append(f"rock left {_t(world.rocks[sid].mass)}")
-            if s.grams("worker") > 0:
+            H = world.k("HIVE")
+            if s.grams("worker") > 0 and "carry_ni" in H:  # 5.5
+                bits.append(f"larder Ni {_t(s.larder['ni'])} of {_t(H['carry_ni'])}: then up to "
+                            f"{H['carry_keep_pct']}% of its workers carry it home and the rest keep mining")
+            elif s.grams("worker") > 0:
                 bits.append(f"at {_t(cfg.HIVE['cohort_g'])} of larder its workers carry it home, "
                             f"up to their own mass, and whatever is left waits for the next carry")
         lines.append(f"&status:{sid}|" + "|".join(bits) + "|")
@@ -202,7 +206,8 @@ def report(world, note=None, refusals=None, snap=None):
         lines.append(f"&status:{k.id}|{k.frm} to {k.dest} ({k.why})|workers {_body_t(k.castes['worker'])}"
                      f"|soldiers {_body_t(k.castes['soldier'])}|{cargo}"
                      f"|pellets {_t(k.prop)}|{'spitting' if k.crawl_burn else 'drifting'}"
-                     f"|{(world.t - k.leg_start) / cfg.HOUR:.0f} h since launch|")
+                     f"|{(world.t - k.leg_start) / cfg.HOUR:.0f} h since launch"
+                     + (f"|{_eta(world, k)}" if world.since("5.5") else "") + "|")
     lines.append("{branch_end:works}")
     lines.append("{branch:rocks|from NEST now (positions drift as both orbit): delta-v a crawl needs, "
                  "against what a full pellet load buys}")
@@ -278,19 +283,45 @@ def reply_shape(world):
         "moons: a rock far round the giant takes days. A crawl the pellets cannot make waits, and says so. "
         "A site whose share drops to 0 moves its whole caste out, whatever its size; otherwise an outbound cohort is at least "
         f"{cfg.HIVE['cohort_g'] / G_PER_T:g} t. Short targets are served in id order. A crawler is spitting "
-        "while its drivers fire (only at an apsis) and drifting between; no arrival time is known in advance, "
-        "and trips have run about 26 to 126 h in play.",
+        "while its drivers fire (only at an apsis) and drifting between; "
+        + ("a crawler in flight shows its arrival time, flown ahead on its own guidance, and "
+           if world.since("5.5") else "no arrival time is known in advance, and ")
+        + "trips have run about 26 to 126 h in play.",
         f"legend: workers bore a new rock first ({H['bore_g_h'] / G_PER_T:g} worker-t-h), then eat "
         f"{H['eat_permille'] / 1000:g} t of ore an hour per t (at most {H['site_eat_max'] / G_PER_T:g} t/h a site"
         + (f", {H['nest_eat_max'] / G_PER_T:g} t/h at NEST, whose rich faces are worked out" if "nest_eat_max" in H
            else "") + f"), keep {H['ni_keep_pct']}% of its nickel "
         + ("and all its iron" if H.get("forage_keeps_fe", True)
            else "(and its iron only at NEST; a rock site throws its iron as pellets)")
-        + ", throw the rest as pellets, and graze ring ice. When a rock site's larder reaches "
-        f"{H['cohort_g'] / G_PER_T:g} t (grazed ice counts), the miners themselves carry it home (each t of "
-        "workers carries a t), so a small site empties of miners until the allocation sends them back out. Bodies are 50% Fe, 10% Ni, 40% ice; NEST broods "
+        + (", throw the rest as pellets, and graze ring ice. When a rock site's larder reaches "
+           f"{H['cohort_g'] / G_PER_T:g} t (grazed ice counts), the miners themselves carry it home (each t of "
+           "workers carries a t), so a small site empties of miners until the allocation sends them back out."
+           if "carry_ni" not in H else
+           ", and throw the rest as pellets; only NEST grazes ring ice. When a rock site's larder holds "
+           f"{H['carry_ni'] / G_PER_T:g} t of Ni, up to {H['carry_keep_pct']}% of its workers carry it home "
+           "(each t of workers carries a t) and the rest keep mining.")
+        + " Bodies are 50% Fe, 10% Ni, 40% ice; NEST broods "
         f"{H['brood_g_h'] / G_PER_T:g} t an hour.",
     ]
+
+
+def _eta(world, k, horizon_h=240):
+    """5.5: fly a copy of the cohort ahead on its own guidance. A crawl touches
+    nothing but itself, so the estimate is the arrival, to the step."""
+    import copy
+
+    from . import flight
+    c = copy.deepcopy(k)
+    rail = world.body(c.dest)
+    t = world.t
+    for _ in range(int(horizon_h * cfg.HOUR / cfg.DT)):
+        arrived, *_ = flight.crawl_step(c, rail, t, cfg.DT)
+        t += cfg.DT
+        if arrived:
+            return f"arrives in {(t - world.t) / cfg.HOUR:.1f} h"
+        if c.x * c.x + c.y * c.y < cfg.R_GIANT * cfg.R_GIANT:
+            return "on course for the giant"
+    return f"not there within {horizon_h} h"
 
 
 def parse(world, text):

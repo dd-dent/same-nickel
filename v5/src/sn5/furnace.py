@@ -61,7 +61,8 @@ def mirror_power():
 
 
 class Furnace:
-    """One spin furnace at the station. `start` policy: 'now' or 'dawn'."""
+    """One spin furnace at the station. `start` policy: 'now', 'dawn', or (5.5)
+    'fit': heat only when the melt can finish before dusk (`go`, set by the world)."""
 
     def __init__(self, fid="F1", scoops=1, ledger=False):
         self.id = fid
@@ -70,6 +71,7 @@ class Furnace:
         self.heat = ({k: 0.0 for k in HEAT_BOOKS} if ledger else None)
         self.stage = IDLE
         self.start = "now"
+        self.go = True  # 5.5, for start[fit]: the world says whether the melt fits before dusk; not state
         self.slag = self.fe = self.ni = 0  # grams
         self.h = 0.0
         self.timer = 0.0
@@ -113,6 +115,12 @@ class Furnace:
         energy = 0.5 * (0.5 * m * r * r) * omega2
         self.timer = energy / cfg.SPIN_POWER
 
+    def melt_s(self):
+        """5.5: a rough time from cold to a settled melt in full sun (heat, then
+        stratify), padded for what the disc radiates on the way. For start[fit]."""
+        slag, metal = self.kg()
+        return enthalpy(cfg.T_METAL, slag, metal) / mirror_power() * cfg.FIT_PAD + cfg.STRATIFY_S
+
     def step(self, dt, lit, emit, out):
         """Advance dt. `emit(kind, **fields)` records events; `out` gets products."""
         if self.stage == IDLE:
@@ -127,7 +135,7 @@ class Furnace:
             want = 0.0 if temp > cfg.T_MAX else 1.0
         elif self.stage == SKIM:
             want = 1.0 if temp < cfg.SKIM_T else 0.0
-        elif self.stage == SPIN and self.start == "dawn":
+        elif self.stage == SPIN and self.start in ("dawn", "fit"):
             want = 0.0
         self.focus = want
         power_in = mirror_power() * want if lit else 0.0
@@ -147,7 +155,7 @@ class Furnace:
 
         if self.stage == SPIN:
             self.timer -= dt
-            if self.timer <= 0.0 and (self.start == "now" or lit):
+            if self.timer <= 0.0 and (self.start == "now" or lit) and (self.start != "fit" or self.go):
                 emit("spun_up", furnace=self.id, chunk=self.chunk_id, disc_r=self.disc_radius(),
                      rpm=60.0 * sqrt(cfg.RIM_G / self.disc_radius()) / (2.0 * PI))
                 self.stage = HEAT
