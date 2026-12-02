@@ -47,7 +47,7 @@ Older streams without these lines still play: velocities are differenced, the wo
 - Each 4 km dish sits `focal_m` (3 km) down-sun of its cradle, turned to face the sun. The header carries the number, but the engine models the mirror only as area times efficiency, so it is a shared guess.
 - Slag heap drawn as a ball at 3 t/m³; rocks and chunks at the engine's 4.5 t/m³.
 - Furnace spin is slowed for the eye.
-- Coupled loops are drawn as a short column beside their furnace, clear of dish and beam; the stream gives them no position. The dashed line from the furnace is heat flowing while a loop refines.
+- Coupled loops are drawn as a short column beside their furnace, on the sunward side where neither dish nor beam reaches; the stream gives them no position. The dashed line from the furnace is heat flowing while a loop refines.
 - A cohort is drawn as a knot of bodies and its plume points against its thrust; the pellet specks and the plume's length are for the eye, not to scale.
 
 ## Still missing from the stream
