@@ -24,10 +24,11 @@ import re
 import secrets
 
 from . import RULES
-from .match import Match, Refused, state_hash
+from .match import SEATS, Match, Refused, state_hash
+from .server import MAX_ROUSES
 
 MARK = "⟦sn5 ref|"  # every referee reply opens with MARK + key + "⟧"
-TAG = re.compile(r"^\s*\[rouse:\s*(\d+)\s*\]\s*$")
+TAG = re.compile(r"^\s*\[rouse:\s*(\d{1,6})\s*\]\s*$", re.ASCII)
 SEAL = "SEAL"
 TABLE = "TABLE"
 VIA = "sn5-arbor/1"
@@ -37,7 +38,18 @@ VIA = "sn5-arbor/1"
 
 def make_seal(seed, mode="race", rouses=20, seats=None, rules=RULES, salt=None):
     """What the referee keeps sealed: everything needed to rebuild the world."""
-    seats = seats or {"P": {"kind": "mind"}}
+    seats = dict(seats or {})
+    if not seats or set(seats) - set(SEATS):
+        raise ValueError(f"seats must be some of {', '.join(SEATS)}")
+    if not any(v.get("kind") == "mind" for v in seats.values()):
+        raise ValueError("an arbor table needs at least one mind seat")
+    for s, v in seats.items():
+        if v.get("kind") == "mind" and not (v.get("office") and v.get("sign")):
+            raise ValueError(f"mind seat {s} needs an office and a sign")
+        if v.get("kind") not in ("mind", "rules"):
+            raise ValueError(f"seat {s} kind must be mind or rules")
+    if not 1 <= int(rouses) <= MAX_ROUSES:
+        raise ValueError(f"rouses must be 1..{MAX_ROUSES}")
     return {"via": VIA, "rules": rules, "seed": seed, "mode": mode, "rouses": rouses,
             "seats": seats, "salt": salt or secrets.token_hex(16)}
 
@@ -89,6 +101,8 @@ def plant(seal, referee, title=None):
     """
     m = _match(seal)
     minds = {s: v for s, v in seal["seats"].items() if v["kind"] == "mind"}
+    if any(v["sign"] == referee["sign"] for v in minds.values()):
+        raise ValueError("a seat cannot share the referee's sign: the referee ignores its own replies")
     offices = sorted({referee["office"], *(v["office"] for v in minds.values())})
     shared = len({v["office"] for v in minds.values()}) < len(minds)
     seats_line = "; ".join(
@@ -120,15 +134,23 @@ def normalize(events):
     """Accept [eid, {"e": json}] (an XRANGE of net:arbor:<id>:events) or [eid, dict]."""
     out = []
     for eid, ev in events:
+        if isinstance(ev, list):  # redis-cli --json gives the fields flat: ["e", "<json>"]
+            ev = dict(zip(ev[::2], ev[1::2]))
         if isinstance(ev, dict) and set(ev) == {"e"} and isinstance(ev["e"], str):
-            ev = json.loads(ev["e"])
-        out.append((eid, ev))
+            try:
+                ev = json.loads(ev["e"])
+            except ValueError:
+                ev = {}
+        out.append((str(eid), ev if isinstance(ev, dict) else {}))
     return out
 
 
 def _eid_key(eid):
     a, _, b = str(eid).partition("-")
-    return (int(a), int(b or 0))
+    try:
+        return (int(a), int(b or 0))
+    except ValueError:
+        return (float("inf"), 0)  # not a stream id: sort it last, never crash
 
 
 def find_seal(events):
@@ -164,7 +186,8 @@ class Table:
             self.kibitz += 1
             return
         m = self.m
-        lines = ev.get("content", "").split("\n")
+        content = ev.get("content")
+        lines = (content if isinstance(content, str) else "").split("\n")
         tagged = [i for i, ln in enumerate(lines) if TAG.match(ln)]
         if m.done:
             return self._refuse(eid, seat, ["&refused|match over|"])
@@ -236,7 +259,8 @@ def posted_keys(events, referee_sign):
     keys = set()
     for _, ev in normalize(events):
         if ev.get("kind") == "reply" and ev.get("from") == referee_sign:
-            k = _key_of(ev.get("content", ""))
+            c = ev.get("content")
+            k = _key_of(c) if isinstance(c, str) else None
             if k:
                 keys.add(k)
     return keys

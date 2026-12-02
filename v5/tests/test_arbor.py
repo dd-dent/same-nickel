@@ -172,3 +172,51 @@ def test_the_end_reveals_a_seal_that_matches():
     t.referee()
     assert arbor.verify_end(t.branch("TABLE")[-1]) == seal
     assert t.branch("P")[-1].startswith(arbor.MARK + "over|P")
+
+
+def test_odd_events_never_brick_the_referee():
+    seal = _seal(7, {"P": P}, rouses=2)
+    t = Tree(arbor.plant(seal, REF))
+    t.add({"kind": "reply", "from": P["sign"], "office": P["office"], "branch": "P", "content": None})
+    t.reply(P["sign"], P["office"], "P", "[rouse:" + "9" * 5000 + "]\nD1 → home")
+    t.reply(P["sign"], P["office"], "P", "[rouse:０]\nD1 → home")  # fullwidth digit: not a tag
+    t.events.append(["not-an-id", {"e": "{not json"}])
+    t.events.append(["1796999999999-0", ["e", json.dumps({"kind": "reply", "from": "X", "branch": "P"})]])
+    acts = t.referee()
+    assert [a["content"].split("\n", 1)[0] for a in acts] == [
+        f"{arbor.MARK}refused|{e[0]}⟧" for e in t.events[1:4]]
+    assert t.referee() == []
+    assert arbor.fold(t.events, REF["sign"]).m.rouse == 0
+
+
+def test_bad_tables_are_refused_at_the_seal():
+    import pytest
+    for seats in ({}, {"Q": P}, {"P": {"kind": "rules"}}, {"P": {"kind": "mind"}}, {"P": P | {"kind": "ghost"}}):
+        with pytest.raises(ValueError):
+            arbor.make_seal(7, seats=seats)
+    for n in (0, 10**6):
+        with pytest.raises(ValueError):
+            arbor.make_seal(7, rouses=n, seats={"P": P})
+    with pytest.raises(ValueError):
+        arbor.plant(_seal(7, {"P": P | {"sign": REF["sign"]}}), REF)
+
+
+def test_cli_plant_and_tick(tmp_path, capsys):
+    from sn5.cli import main
+    assert main(["arbor", "plant", "--seed", "7", "--rouses", "1", "--seat", f"P={P['office']}:{P['sign']}",
+                 "--referee", f"{REF['office']}:{REF['sign']}"]) == 0
+    plant = json.loads(capsys.readouterr().out)
+    t = Tree(plant)
+    tb = arbor.fold(t.events, REF["sign"])
+    t.reply(P["sign"], P["office"], "P", "[rouse:0]\n" + rules_reply(tb.m.world, "P"))
+    log = tmp_path / "log.json"
+    log.write_text(json.dumps(t.events))
+    assert main(["arbor", "tick", str(log), "--tree", "T", "--referee", f"{REF['office']}:{REF['sign']}",
+                 "--tape", str(tmp_path / "tape.json")]) == 0
+    acts = json.loads(capsys.readouterr().out)
+    assert {a["branch"] for a in acts} == {"P", "TABLE"}
+    m, problems = Match.replay(json.loads((tmp_path / "tape.json").read_text()))
+    assert problems == [] and m.done
+    import pytest
+    with pytest.raises(SystemExit):
+        main(["arbor", "plant", "--referee", "o:S"])

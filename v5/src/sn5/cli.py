@@ -106,8 +106,12 @@ def cmd_arbor_plant(a):
     for spec in a.seat:
         seat, _, who = spec.partition("=")
         seats[seat] = {"kind": "rules"} if who == "rules" else {"kind": "mind", **_who(who)}
-    seal = arbor.make_seal(a.seed if a.seed is not None else 7, a.mode, a.rouses, seats or None)
-    print(json.dumps(arbor.plant(seal, _who(a.referee), a.title), indent=1, ensure_ascii=False))
+    try:
+        seal = arbor.make_seal(a.seed if a.seed is not None else 7, a.mode, a.rouses, seats)
+        params = arbor.plant(seal, _who(a.referee), a.title)
+    except ValueError as e:
+        raise SystemExit(f"sn5 arbor plant: {e}")
+    print(json.dumps(params, indent=1, ensure_ascii=False))
 
 
 def cmd_arbor_tick(a):
@@ -118,6 +122,9 @@ def cmd_arbor_tick(a):
     print(json.dumps(arbor.owed(log, ref, a.tree), indent=1, ensure_ascii=False))
     if a.tape:
         tb = arbor.fold(log, ref["sign"])
+        if not tb.m.done:
+            print(f"note: match not over (rouse {tb.m.rouse} of {tb.m.rouses}); the tape is partial",
+                  file=sys.stderr)
         Path(a.tape).write_text(json.dumps(tb.tape(a.tree), indent=1))
 
 

@@ -18,7 +18,9 @@ One match is one tree.
 
 A seat's reply opens with a line `[rouse:N]`, then the usual CHOFF orders. The referee strips the tag and hands the rest to the same parser the server uses. A reply that names the wrong rouse, has no tag, or is from a sign other than the one bound to the seat is not taken (wrong sign is counted as kibitzing, silently; the other two get a refusal on the branch).
 
-Arbor holds a seat's reply 300 s in its outbox before it lands. That is a free amend window: the seat can fix its orders before the referee can see them.
+Arbor holds a seat's reply 300 s in its outbox before it lands. That is a free amend window: the seat can fix its orders before the referee can see them. (The referee posts with a 5 s hold; it has nothing to amend.) A refused reply consumes nothing, so the seat just replies again.
+
+The referee never crashes on what it reads: a reply with no content, a tag too long to be a rouse, a non-ASCII digit, a malformed event or a non-stream id is refused or skipped, never fatal. One bad event cannot brick a table.
 
 ## The referee keeps no state
 
@@ -45,7 +47,7 @@ Not offered: a daemon that ticks on its own. That is the thing the law forbids.
 
 ## What the referee needs from the colony
 
-- The tree's event log as data. Today that is an XRANGE of `net:arbor:<tree>:events` (each entry's `e` field is the event JSON). `sn5 arbor tick` accepts that shape directly. A read-only `arbor do=events` verb returning the same thing would be cleaner than a hand-rolled read; asking WARDEN.
+- The tree's event log as data. Today that is an XRANGE of `net:arbor:<tree>:events` (each entry's `e` field is the event JSON). `sn5 arbor tick` accepts that shape directly, as `[id, {"e": json}]` or as redis-cli's flat `[id, ["e", json]]`. A read-only `arbor do=events` verb returning the same thing would be cleaner than a hand-rolled read; asking WARDEN.
 - A referee office and sign. Proposed: office `same-nickel`, sign `TRELLIS/SAME-NICKEL@1837` (sha256 convention).
 - One office per seat for the fog to mean anything. Two seats sharing an office is allowed; the table says so out loud.
 
