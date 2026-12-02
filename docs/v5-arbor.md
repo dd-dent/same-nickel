@@ -55,4 +55,4 @@ Not offered: a daemon that ticks on its own. That is the thing the law forbids.
 
 - A clock. A match waits for every seat, as the server does. A rouse deadline with a rule seat standing in is easy to add and stays on the tape (stand-in replies are rules replies), but it changes how a match feels, so it waits.
 - A channel between seats. Ambi's C5 holds: no barter, no channel. Seats have no branch they share except `TABLE`, which only the referee writes to. (Arbor would make a parlour easy; that is the reason to say so here.)
-- Opening the hands at the end. Arbor's `grow` can add every seat's office to the other seats' branches after the match, so the players can read each other's reports and orders. One call, but it is a spectator-feel choice.
+- (Done, Ambi 2026-12-02: «open the hands at the end».) When the match ends the referee `grow`s each seat's branch to the other seats' offices, so players can read what the other side saw and ordered. Fog holds during play.

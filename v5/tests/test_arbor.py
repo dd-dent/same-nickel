@@ -45,7 +45,10 @@ class Tree:
     def referee(self):
         acts = arbor.owed(self.events, REF, "T")
         for a in acts:
-            self.reply(a["from"], a["office"], a["branch"], a["content"])
+            if a["do"] == "grow":
+                self.add({"kind": "grow", "from": a["from"], "branch": a["branch"], "office": a["office"]})
+            else:
+                self.reply(a["from"], a["office"], a["branch"], a["content"])
         return acts
 
     def branch(self, b):
@@ -53,7 +56,7 @@ class Tree:
         for _, ev in arbor.normalize(self.events):
             if ev["kind"] == "plant":
                 out += [x["content"] for x in ev["branches"] if x["id"] == b]
-            elif ev.get("branch") == b:
+            elif ev.get("branch") == b and "content" in ev:
                 out.append(ev["content"])
         return out
 
@@ -220,3 +223,16 @@ def test_cli_plant_and_tick(tmp_path, capsys):
     import pytest
     with pytest.raises(SystemExit):
         main(["arbor", "plant", "--referee", "o:S"])
+
+
+def test_the_hands_open_when_the_match_ends():
+    seal = _seal(7, {"P": P, "H": H}, rouses=1, rules="5.3")
+    t = Tree(arbor.plant(seal, REF))
+    tb = arbor.fold(t.events, REF["sign"])
+    t.reply(P["sign"], P["office"], "P", "[rouse:0]\n" + rules_reply(tb.m.world, "P"))
+    assert not [a for a in t.referee() if a["do"] == "grow"]  # fog holds during play
+    t.reply(H["sign"], H["office"], "H", "[rouse:0]\n" + rules_reply(tb.m.world, "H"))
+    grows = [(a["branch"], a["office"]) for a in t.referee() if a["do"] == "grow"]
+    assert grows == [("H", P["office"]), ("P", H["office"])]
+    assert "hands are open" in t.branch("TABLE")[-1]
+    assert t.referee() == []

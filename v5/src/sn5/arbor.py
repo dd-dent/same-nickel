@@ -230,7 +230,9 @@ class Table:
         m = self.m
         return (f"&status:over|rouse {m.rouse} of {m.rouses}|{json.dumps(m.world.over)}|\n"
                 f"seal: {seal_text(self.seal)}\n"
-                f"state sha256: {state_hash(m.world)}")
+                f"state sha256: {state_hash(m.world)}"
+                + ("\nThe hands are open: every seat may now read the other seats' branches."
+                   if hands(self.seal) else ""))
 
     def tape(self, tree=None):
         t = self.m.to_tape()
@@ -266,13 +268,32 @@ def posted_keys(events, referee_sign):
     return keys
 
 
+def hands(seal):
+    """Ambi's call (2026-12-02): when a match ends, open the hands. Each mind seat's
+    branch grows to every other mind seat's office, so players can read what the
+    other side was shown and what it ordered. Fog holds until then."""
+    minds = {s: v for s, v in seal["seats"].items() if v["kind"] == "mind"}
+    return [(s, o) for s, v in sorted(minds.items())
+            for o in sorted({w["office"] for w in minds.values()} - {v["office"]})]
+
+
+def grown(events, referee_sign):
+    return {(ev.get("branch"), ev.get("office")) for _, ev in normalize(events)
+            if ev.get("kind") == "grow" and ev.get("from") == referee_sign}
+
+
 def owed(events, referee, tree):
-    """The arbor `reply` params the referee still owes, in order."""
+    """The arbor acts the referee still owes, in order: replies, then at the end, the hands."""
     tb = fold(events, referee["sign"])
     done = posted_keys(events, referee["sign"])
-    return [{"do": "reply", "from": referee["sign"], "office": referee["office"], "id": tree,
+    acts = [{"do": "reply", "from": referee["sign"], "office": referee["office"], "id": tree,
              "branch": branch, "content": content, "hold_s": 5}
             for key, branch, content in tb.expected if key not in done]
+    if tb.m.done:
+        have = grown(events, referee["sign"])
+        acts += [{"do": "grow", "from": referee["sign"], "id": tree, "branch": s, "office": o}
+                 for s, o in hands(tb.seal) if (s, o) not in have]
+    return acts
 
 
 def verify_end(content):
