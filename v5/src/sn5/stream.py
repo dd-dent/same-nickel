@@ -226,7 +226,12 @@ def stream(tape, every_s=600.0, ledger_s=3600.0):
         if w.t >= st["ledger"]:
             out.append({"type": "ledger", "t": w.t, "holders": w.holders(),
                         "ice_skimmed_g": w.ledger["ice_skimmed"], "mass_g": w.mass_total()}
-                       | ({"ice_grazed_g": w.ledger["ice_grazed"]} if "ice_grazed" in w.ledger else {}))
+                       | ({"ice_grazed_g": w.ledger["ice_grazed"]} if "ice_grazed" in w.ledger else {})
+                       # 5.4: D sieved up from the columns comes in from outside the books, and the
+                       # mass defect of D burned leaves them as energy; mass_total counts both
+                       | ({"d_sieved_g": w.ledger["d_sieved"],
+                           "defect_g": sum(s.defect for s in list(w.ships.values()) + w.lost)}
+                          if "d_sieved" in w.ledger else {}))
             st["ledger"] = w.t + ledger_s
 
     def on_rouse(m, replies):
