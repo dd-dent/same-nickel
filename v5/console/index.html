@@ -268,7 +268,7 @@ async function loadBundled(id){
  $('#sub').textContent='loading the stream…';
  const ix=(IDX||[]).find(x=>x.id===id),[s,t,c]=await Promise.all([fetch(`data/${id}.jsonl`).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}),fetch(`data/${id}.json`).then(r=>r.ok?r.json():null).catch(()=>null),
   ix&&ix.chatter?fetch(`data/${id}.chatter.json`).then(r=>r.ok?r.json():null).catch(()=>null):null]);
- const d=ingest(s,t,id);d.CH=c&&Array.isArray(c.lines)?{lines:c.lines.filter(l=>Number.isFinite(+l.t)).map(l=>({...l,t:+l.t})).sort((a,b)=>a.t-b.t),cast:c.cast||[],truncated:c.truncated||null}:null;
+ const d=ingest(s,t,id);d.CH=c&&Array.isArray(c.lines)?{lines:c.lines.filter(l=>typeof l.t==='number'&&Number.isFinite(l.t)&&l.text).map(l=>({...l,t:+l.t})).sort((a,b)=>a.t-b.t),cast:c.cast||[],truncated:c.truncated||null}:null;
  start(d);
 }
 function start(d){D=d;T=0;sel=null;fsel=d.fids[0]||'F1';dsel=null;lastTTY=-2;lastLed='';lastD='';lastF='';lastInsp='';prevVals={};const noProbe=d.sys.probe===false;$('#pFoundry').hidden=noProbe;$('.jump [data-j=pFoundry]').hidden=noProbe;$('.jump [data-j=pHive]').hidden=!d.HV;$('#goal').hidden=noProbe;renderHive.k='';resize();$('#scrub').max=d.tmax;buildViews();buildStrip();renderHeader();setPreset('system');paint(true)}
@@ -725,7 +725,7 @@ let last=performance.now(),tick=0;
 const TALK_W=8*3600;
 function talkAt(t,w){const L=D&&D.CH?D.CH.lines:[];let lo=0,hi=L.length-1,i=-1;while(lo<=hi){const m=(lo+hi)>>1;if(L[m].t<=t){i=m;lo=m+1}else hi=m-1}const out=[];for(let k=i;k>=0&&t-L[k].t<=w;k--)out.unshift(L[k]);return out}
 function renderGossip(){const el=$('#gossip');if(!D||!D.CH){el.hidden=true;el.dataset.k='';return}
- const show=talkAt(T,TALK_W).slice(-3),key=show.map(l=>l.t+l.who).join()+'|'+Math.floor(T/1200);if(key===el.dataset.k)return;el.dataset.k=key;
+ const show=talkAt(T,TALK_W).slice(-3),key=D.label+'|'+show.map(l=>l.t+l.who+l.text.length).join()+'|'+Math.floor(T/1200);if(key===el.dataset.k)return;el.dataset.k=key;
  if(!show.length){el.hidden=true;return}const v=$('#views');el.style.top=(v.offsetTop+v.offsetHeight+8)+'px';el.hidden=false;
  el.innerHTML='<div class="gh">crew talk</div>'+show.map(l=>{const dark=l.channel==='dark',age=(T-l.t)/TALK_W;return`<p class="${dark?'dark':'bus'}" style="opacity:${(1-.5*age).toFixed(2)}"><b>${esc(l.who)}</b>${l.ship&&l.ship!==l.who?` · ${esc(l.ship)}`:''} <span class="ch">${dark?'· dark, behind the giant · the probe can\'t hear':'· on the bus'} · T+${esc(fmtT(l.t))}</span><br>${esc(l.text)}</p>`}).join('')}
 function paint(force){draw();drawScope();if(force||tick%6===0){renderLedger();renderHive();renderGossip();renderTTY();renderDispatch();buildFtabs();renderClock();subtitle();renderInspect();if(tick%60===0)buildViews()}}
