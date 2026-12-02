@@ -94,7 +94,8 @@ class _Watch:
 
     def __init__(self):
         self.next = 0.0
-        self.samples = []  # (t, {ship: (dark, docked_at, prop_g, fuel_g)}, [dark pairs])
+        # (t, {ship: (dark, docked_at, ice thrown ever g, D burned ever g or None)}, [dark pairs])
+        self.samples = []
 
     def __call__(self, w):
         if w.t < self.next:
@@ -105,7 +106,8 @@ class _Watch:
         for s in w.ships.values():
             p = w.ship_pos(s)
             pos[s.id] = p
-            ships[s.id] = (s.at != "RING" and occluded(p, ring), s.at, s.prop, s.fuel)
+            ships[s.id] = (s.at != "RING" and occluded(p, ring), s.at, s.exhaust,
+                           s.d_burned if s.fuel is not None else None)
         dark = sorted(i for i, v in ships.items() if v[0])
         pairs = [(a, b) for i, a in enumerate(dark) for b in dark[i + 1:]
                  if not occluded(pos[a], pos[b])]
@@ -120,12 +122,20 @@ def replay_watched(tape):
     return m, problems, watch
 
 
-HIVE_KINDS = {"spit", "cohort_launch", "cohort_arrive", "bored", "hive_target", "out_of_reach",
-              "cohort_lost"}
+# What a probe-side sheet may read: a whitelist, so a new hive event can't leak
+# by default. rock_spent and lost are shared kinds; the hive's carry `by` or `cohort`.
+PROBE_KINDS = {
+    "depart", "burn", "turnover", "coast", "arrive", "cutting", "chunk_cut", "chunk_delivered",
+    "chunk_loaded", "spun_up", "melted", "disc_formed", "slag_scooped", "refining", "refined",
+    "nickel_harvested", "loop_warm", "loop_cold", "dusk", "dawn", "casting", "cast", "assembled",
+    "build_cancelled", "froze", "rock_spent", "haul_next", "target_reached", "lost", "tanks_dry",
+    "cancel_missed",
+}
 
 
-def _is_hive(e):
-    return e["kind"] in HIVE_KINDS or "cohort" in e or "site" in e
+def probe_event(e):
+    return (e["kind"] in PROBE_KINDS and e.get("by") != "hive"
+            and "cohort" not in e and "site" not in e)
 
 
 def sheets(tape, shift_rouses=SHIFT_ROUSES, library=None, name=None):
@@ -136,7 +146,7 @@ def sheets(tape, shift_rouses=SHIFT_ROUSES, library=None, name=None):
     m, problems, watch = replay_watched(tape)
     w = m.world
     day = cfg.ROUSE_H * cfg.HOUR
-    n_days = max(1, len(m.summaries))
+    n_days = len(m.summaries)
     tid = name or tape.get("id") or f"seed{tape['seed']}"
     probe_side = w.probe
 
@@ -149,12 +159,13 @@ def sheets(tape, shift_rouses=SHIFT_ROUSES, library=None, name=None):
     for i, d0 in enumerate(range(0, n_days, shift_rouses)):
         d1 = min(n_days, d0 + shift_rouses)
         t0, t1 = d0 * day, d1 * day
-        ev = [e for e in w.events if t0 <= e["t"] < t1 or (d1 == n_days and e["t"] >= t1)]
+        end = t1 if d1 < n_days else float("inf")  # the last shift keeps the closing tail
+        ev = [e for e in w.events if t0 <= e["t"] < end and probe_event(e)]
         sh = {"shift": i, "days": [d0 + 1, d1], "t0": t0, "t1": t1}
         if probe_side:
             sh["probe"] = _probe(tape, d0, d1)
-            sh["crew"] = _crew(ships_ever, [e for e in ev if not _is_hive(e)], watch, t0, t1)
-            sh["yard"] = _yard([e for e in ev if not _is_hive(e)], m.summaries, d0, d1)
+            sh["crew"] = _crew(ships_ever, ev, watch, t0, end)
+            sh["yard"] = _yard(ev, m.summaries, d0, d1)
             if rumors:
                 sh["rumor"] = pick(rumors, tid, "rumor", i)
         shifts.append(sh)
@@ -164,7 +175,11 @@ def sheets(tape, shift_rouses=SHIFT_ROUSES, library=None, name=None):
 
 
 def digest_sha(sh):
-    blob = json.dumps({k: sh[k] for k in ("tape", "cast", "shifts")}, sort_keys=True,
+    """Binds a sidecar to its sheets. Rumours are left out: they depend on which
+    other tapes sit in the library, and adding a tape must not orphan every
+    sidecar. The voiced rumour is in the lines themselves."""
+    shifts = [{k: v for k, v in s.items() if k != "rumor"} for s in sh["shifts"]]
+    blob = json.dumps({"tape": sh["tape"], "cast": sh["cast"], "shifts": shifts}, sort_keys=True,
                       separators=(",", ":"))
     return hashlib.sha256(blob.encode()).hexdigest()
 
@@ -217,21 +232,32 @@ def _crew(ships, ev, watch, t0, t1):
              "coasted": sum(e["kind"] == "coast" for e in mine),
              "cut_t": round(sum(e.get("t_", 0.0) for e in mine if e["kind"] == "chunk_cut"), 1),
              "delivered": sum(e["kind"] == "chunk_delivered" for e in mine)}
-        ice, fuel, dark, last = 0, 0, 0, None
+        # lifetime counters, differenced across the window from the last sample
+        # before it (0 for a drone born inside it): exact to the sample, no gaps
+        base, top, windows = (0, None), None, []
         for t, ships_now, _ in watch.samples:
-            if not t0 <= t < t1 or sid not in ships_now:
+            if sid not in ships_now:
                 continue
-            d, at, prop, fu = ships_now[sid]
-            dark += d
-            if last is not None:
-                ice += max(0, last[0] - prop)
-                if fu is not None and last[1] is not None:
-                    fuel += max(0, last[1] - fu)
-            last = (prop, fu)
-        c["ice_thrown_t"] = _t(ice)
-        if fuel:
-            c["deuterium_burned_kg"] = round(fuel / 1000.0, 1)
-        c["dark_h"] = round(dark * SAMPLE_S / cfg.HOUR, 1)
+            d, at, ex, db = ships_now[sid]
+            if t < t0:
+                base = (ex, db)
+                continue
+            if t >= t1:
+                break
+            top = (ex, db)
+            if d:
+                if windows and t - windows[-1][1] <= SAMPLE_S:
+                    windows[-1][1] = t
+                else:
+                    windows.append([t, t])
+        top = top or base
+        c["ice_thrown_t"] = _t(top[0] - base[0])
+        if top[1] is not None:
+            c["deuterium_burned_kg"] = round((top[1] - (base[1] or 0)) / 1000.0, 1)
+        # each sample stands for SAMPLE_S of dark; a window is [first, last + one sample]
+        c["dark_hours"] = [[round(a / cfg.HOUR, 1), round((b + SAMPLE_S) / cfg.HOUR, 1)]
+                           for a, b in windows]
+        c["dark_h"] = round(sum(b + SAMPLE_S - a for a, b in windows) / cfg.HOUR, 1)
         mates = sorted({b if a == sid else a for t, _, pairs in watch.samples if t0 <= t < t1
                         for a, b in pairs if sid in (a, b)}, key=_ship_key)
         if mates:
@@ -292,6 +318,8 @@ def _rumors(me, library):
         try:
             t = json.loads(f.read_text())
         except (OSError, ValueError):
+            continue
+        if not isinstance(t, dict) or not isinstance(t.get("seats"), dict):
             continue
         if f.stem == me or "H" in t.get("seats", {}) or not t.get("summaries"):
             continue

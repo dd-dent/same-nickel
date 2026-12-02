@@ -18,20 +18,20 @@ uv run sn5 chatter … --backend dry                              # no model: to
 
 ## Two halves
 
-1. **Sheets** (`sn5/chatter.py`, deterministic). The tape is replayed with an observer that samples every 600 s. Each game day becomes one sheet: per drone its legs, how often it coasted, chunks cut and delivered, ice thrown, deuterium burned (5.4), hours out of earshot and who it was dark with; the probe's register, log, orders and builds that day; the yard (nickel banked, melts, frozen discs, cold loops, cancelled builds); and one rumour. The sheets have a sha256 digest.
+1. **Sheets** (`sn5/chatter.py`, deterministic). The tape is replayed with an observer that samples every 600 s. Each game day becomes one sheet: per drone its legs, how often it coasted, chunks cut and delivered, ice thrown and deuterium burned (5.4; both differenced from the ship's lifetime counters, so exact to the sample), its dark windows in match hours and who it was dark with; the probe's register, log, orders and builds that day; the yard (nickel banked, melts, frozen discs, cold loops, cancelled builds); and one rumour. The sheets have a sha256 digest. The rumour is left out of it, because it depends on which other tapes are in the library, and adding a tape must not orphan every sidecar.
 2. **Voice** (`sn5/chatter_voice.py`). One Haiku call per day, given the sheet and the last six lines of yesterday (so running bits carry). Output is `h<hour> <SPEAKER> <bus|dark>: text`. A parser keeps what fits and counts what it dropped.
 
 ## The fiction's rules, enforced in code
 
-- **Earshot is geometry.** The probe sits at RING. A drone whose line of sight to RING passes through the giant is *dark*: the probe can't hear it. Rabble-rousing happens only there. On the Opus race tape that is about a fifth of every drone's flying time. A line on the `dark` channel from a drone that was never dark that day is dropped, and `check()` refuses a sidecar that has one.
+- **Earshot is geometry.** The probe sits at RING. A drone whose line of sight to RING passes through the giant is *dark*: the probe can't hear it. Rabble-rousing happens only there. On the Opus race tape that is about a fifth of every drone's flying time. Each drone's sheet lists its dark windows; a `dark` line must fall inside one (±30 min, the sampling is 10 min). One rule function serves both the parser and `check()`, and a Hypothesis property holds that whatever the parser keeps, `check()` accepts.
 - **Middle management** (Ambi: "rabble rousing can't happen with the probe watching"). The FOREMAN is the yard's dispatch at RING. Always on the bus. It passes orders down in plain words, reports up in cheerful euphemism, and decides what the probe hears.
-- **Nothing else under power.** The probe's brief says the survey found nothing else in the rings. Sheets carry no hive event, cohort or site, even on a tape where both seats play; a test checks it on a mixed match. Rumours come only from other *probe* tapes in the library.
+- **Nothing else under power.** The probe's brief says the survey found nothing else in the rings. Sheets read a whitelist of probe event kinds, minus anything carrying a cohort, a site or `by: hive` (the hive's `rock_spent` shares a kind with the probe's). A test plays an 8-day mixed match and checks every hive event is filtered. Rumours come only from other *probe* tapes in the library.
 - **Characters are stable.** Each drone's trait is picked by hash of (tape id, drone id): the same drone on the same tape is the same person every time the chatter is remade.
 - **Rumours are other tapes.** "The probe at the seed-404 ring (sonnet mind) banked 1,262 t…" comes from that tape's recorded summaries, including drones that didn't come back (tape 08).
 
 ## Budget
 
-About 3k tokens a day with the `cli` backend (≈1.5k of that is `claude -p`'s own floor, even with no tools, settings or MCP). A 14–20 day match is 40–60k tokens. `voice()` stops before a call that would cross 100k and marks the sidecar `truncated`.
+About 4–5k tokens a day with the `cli` backend: ≈1.5k is `claude -p`'s own floor even with no tools, settings, MCP or CLAUDE.md, ≈2k the sheet, and the rest Haiku's lines. `--effort low` matters: at the default, Haiku spent 2–3k hidden thinking tokens a day on ten lines, two thirds of the budget. A 14–20 day match is 65–100k. `voice()` estimates each call as the largest so far and doesn't make one that would cross 100k; a call that fails twice also stops it, and either way the sidecar keeps what it has with `truncated: {at_shift, why}`.
 
 ## Why Haiku, and why offline
 

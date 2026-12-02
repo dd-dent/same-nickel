@@ -39,7 +39,7 @@ far from the Sun. Hard sci-fi: real burns, real orbits, ice for reaction mass{fu
 film mirrors. The probe mind sets standing orders once a day and goes back under.
 
 The crew:
-- HAULER-n: torch drones. Workers. Each has one trait; play it.
+- HAULER-n: torch drones. Workers. Each has one trait (the sheet's cast); play it.
 - FOREMAN: middle management, the yard's dispatch at RING. Always on the bus.
 
 EARSHOT. The probe hears the bus. A drone behind the giant, out of line of sight from RING, \
@@ -56,7 +56,8 @@ hear it second hand). Exact numbers are good. Misremembering one is in character
 or embellished is fine.
 - Nothing else is out here. Nobody has seen anything under power but the probe's own. \
 No aliens, no signals, no strange lights.
-- Only crew in the sheet speak. A drone not listed with dark_h > 0 never uses dark.
+- Only crew in the sheet speak. A drone speaks dark only at an hour inside its own \
+dark_hours; at any other hour it is on the bus, where the probe can hear.
 - Short lines. Workplace grumbling, gossip, jokes, small loyalties, petty feuds. No \
 speeches, no poetry blocks, no narrator, no stage directions.
 - 6 to 14 lines, more when more drones are flying.
@@ -80,15 +81,16 @@ def system_prompt(sh):
 
 
 LINE = re.compile(r"^\s*h(\d+(?:\.\d+)?)\s+([A-Z][A-Z0-9-]*)\s+(bus|dark)\s*:\s*(.+?)\s*$")
+SLACK_H = 0.5  # a dark line may sit this close outside a dark window (sampling is 10 min)
+DROPS = ("shape", "speaker", "earshot", "hour", "repeat")
 
 
 def prompt(sh, cast, shift, carry):
     h0, h1 = shift["t0"] / cfg.HOUR, shift["t1"] / cfg.HOUR
-    crew = cast
+    crew = shift.get("crew", {})
     body = {"h_from": int(h0), "h_to": int(h1), "days": shift["days"],
             "match": "a race to a nickel target" if sh["tape"]["mode"] == "race" else "an open-ended run",
-            "crew": {c["who"]: c["trait"] for c in crew
-                     if c["who"] == "FOREMAN" or c["who"] in shift.get("crew", {})}}
+            "cast": {c["who"]: c["trait"] for c in cast if c["who"] == "FOREMAN" or c["who"] in crew}}
     for k in ("probe", "crew", "yard", "rumor"):
         if k in shift:
             body[k] = shift[k]
@@ -99,12 +101,30 @@ def prompt(sh, cast, shift, carry):
     return text
 
 
-def parse(text, shift, cast):
-    """Model text -> accepted lines and a tally of what was dropped. Never raises."""
-    who = {c["who"]: c for c in cast}
+def line_problem(who, channel, h, shift, cast_by_who):
+    """The one rule book for a line, shared by parse() and check(). Returns the
+    drop reason, or None when the line may stand."""
     crew = shift.get("crew", {})
+    if who not in cast_by_who or (who != "FOREMAN" and who not in crew):
+        return "speaker"
+    if channel not in ("bus", "dark"):
+        return "shape"
+    if not shift["t0"] / cfg.HOUR <= h <= shift["t1"] / cfg.HOUR:
+        return "hour"
+    if channel == "dark":
+        if who == "FOREMAN":
+            return "earshot"  # middle management is always on the bus
+        if not any(a - SLACK_H <= h <= b + SLACK_H for a, b in crew[who].get("dark_hours", [])):
+            return "earshot"
+    return None
+
+
+def parse(text, shift, cast):
+    """Model text -> accepted lines and a tally of what was dropped. Never raises.
+    An hour outside the shift is clamped into it (and counted) before the rules."""
+    who = {c["who"]: c for c in cast}
     h0, h1 = shift["t0"] / cfg.HOUR, shift["t1"] / cfg.HOUR
-    lines, dropped = [], {"shape": 0, "speaker": 0, "earshot": 0, "hour": 0}
+    lines, dropped, seen = [], dict.fromkeys(DROPS, 0), set()
     for raw in str(text).splitlines():
         if not raw.strip():
             continue
@@ -112,63 +132,74 @@ def parse(text, shift, cast):
         if not m:
             dropped["shape"] += 1
             continue
-        h, spk, ch, say = float(m[1]), m[2], m[3], m[4]
-        if spk not in who or (spk != "FOREMAN" and spk not in crew):
-            dropped["speaker"] += 1
-            continue
-        if ch == "dark" and (spk == "FOREMAN" or crew[spk].get("dark_h", 0) <= 0):
-            dropped["earshot"] += 1
-            continue
+        h, spk, ch, say = float(m[1]), m[2], m[3], m[4][:400]
         if not h0 <= h <= h1:
             dropped["hour"] += 1
             h = min(max(h, h0), h1)
-        lines.append({"t": h * cfg.HOUR, "who": spk, "ship": who[spk]["id"], "channel": ch,
-                      "shift": shift["shift"], "text": say[:400]})
-    seen, kept = set(), []
-    for ln in lines:
-        if (ln["who"], ln["text"]) in seen:
-            dropped["shape"] += 1
+        why = line_problem(spk, ch, h, shift, who)
+        if why:
+            dropped[why] += 1
             continue
-        seen.add((ln["who"], ln["text"]))
-        kept.append(ln)
-    kept.sort(key=lambda x: x["t"])
-    return kept, dropped
+        if (spk, say) in seen:
+            dropped["repeat"] += 1
+            continue
+        seen.add((spk, say))
+        lines.append({"t": h * cfg.HOUR, "who": spk, "ship": who[spk]["id"], "channel": ch,
+                      "shift": shift["shift"], "text": say})
+    lines.sort(key=lambda x: x["t"])
+    return lines, dropped
 
 
-# -- backends: each returns (text, tokens_in, tokens_out)
+# -- backends: each returns (text, tokens_in, tokens_out) or raises VoiceError
+
+class VoiceError(RuntimeError):
+    pass
+
 
 def _cli(system, user, model):
     env = {k: v for k, v in os.environ.items()
            if not k.startswith(("CLAUDE_MEMORY", "CLAUDE_COWORK_MEMORY", "CLAUDE_ADDITIONAL",
-                                "CLAUDE_CODE_ADDITIONAL"))}
-    env["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
-    with tempfile.TemporaryDirectory() as d:
-        r = subprocess.run(
-            ["claude", "-p", "--model", model, "--output-format", "json", "--system-prompt", system,
-             "--tools", "", "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence",
-             "--exclude-dynamic-system-prompt-sections",
-             # low effort: Haiku otherwise spends 2-3k hidden thinking tokens a day
-             # on ten lines of grumbling, which is most of the budget
-             "--effort", "low", user],
-            cwd=d, env=env, capture_output=True, text=True, timeout=300)
-    if r.returncode:
-        raise RuntimeError(f"claude -p failed: {r.stderr.strip()[:300] or r.stdout[:300]}")
-    out = json.loads(r.stdout)
+                                "CLAUDE_CODE_ADDITIONAL"))
+           # an inherited key would bill the API instead of the plan quota
+           and k not in ("ANTHROPIC_API_KEY",)}
+    env |= {"CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1", "CLAUDE_CODE_DISABLE_CLAUDE_MDS": "1"}
+    try:
+        with tempfile.TemporaryDirectory() as d:
+            r = subprocess.run(
+                ["claude", "-p", "--model", model, "--output-format", "json", "--system-prompt", system,
+                 "--tools", "", "--strict-mcp-config", "--setting-sources", "", "--no-session-persistence",
+                 "--exclude-dynamic-system-prompt-sections",
+                 # low effort: Haiku otherwise spends 2-3k hidden thinking tokens a day
+                 # on ten lines of grumbling, which is most of the budget
+                 "--effort", "low"],
+                input=user, cwd=d, env=env, capture_output=True, text=True, timeout=300)
+        out = json.loads(r.stdout) if r.stdout.strip() else {}
+    except (OSError, subprocess.SubprocessError, ValueError) as e:
+        raise VoiceError(f"claude -p: {e}") from e
+    if r.returncode or out.get("is_error") or "result" not in out:
+        raise VoiceError(f"claude -p failed: {(r.stderr.strip() or r.stdout)[:300]}")
     u = out.get("usage", {})
     tin = (u.get("input_tokens", 0) + u.get("cache_creation_input_tokens", 0)
            + u.get("cache_read_input_tokens", 0))
-    return out.get("result", ""), tin, u.get("output_tokens", 0)
+    return out["result"], tin, u.get("output_tokens", 0)
 
 
 def _api(system, user, model):
+    key = os.environ.get("ANTHROPIC_API_KEY")
+    if not key:
+        raise VoiceError("the api backend needs ANTHROPIC_API_KEY")
     req = urllib.request.Request(
         "https://api.anthropic.com/v1/messages",
         data=json.dumps({"model": model, "max_tokens": 1500, "system": system,
                          "messages": [{"role": "user", "content": user}]}).encode(),
-        headers={"x-api-key": os.environ["ANTHROPIC_API_KEY"], "anthropic-version": "2023-06-01",
+        headers={"x-api-key": key, "anthropic-version": "2023-06-01",
                  "content-type": "application/json"})
-    with urllib.request.urlopen(req, timeout=300) as r:
-        out = json.loads(r.read())
+    try:
+        with urllib.request.urlopen(req, timeout=300) as r:
+            out = json.loads(r.read())
+    except (OSError, ValueError) as e:  # URLError and HTTPError are OSErrors
+        raise VoiceError(f"messages api: {e}") from e
+    # a reply cut at max_tokens still has whole lines up to the cut; parse keeps those
     text = "".join(b.get("text", "") for b in out.get("content", []))
     u = out.get("usage", {})
     return text, u.get("input_tokens", 0), u.get("output_tokens", 0)
@@ -179,27 +210,42 @@ def _dry(system, user, model):
 
 
 BACKENDS = {"cli": _cli, "api": _api, "dry": _dry}
+FLOOR = 1500  # tokens `claude -p` adds to every call, and a day's output, for the first estimate
 
 
 def voice(sh, backend="cli", model=MODEL, budget=BUDGET, log=None):
-    """Sheets -> sidecar. Stops before a call that would cross the budget
-    (estimated from the calls so far) and marks the sidecar truncated."""
+    """Sheets -> sidecar. Before each call, the next is estimated as the
+    largest call so far (or, first, from the prompt's length); a call that
+    would cross the budget is not made. A call that fails is tried once more;
+    if it fails again the sidecar keeps what it has. Either way `truncated`
+    says where it stopped."""
     call = BACKENDS[backend]
     system = system_prompt(sh)
-    lines, carry, used_in, used_out, calls = [], [], 0, 0, 0
-    dropped = {"shape": 0, "speaker": 0, "earshot": 0, "hour": 0}
-    truncated = False
+    lines, carry, used_in, used_out, calls, biggest = [], [], 0, 0, 0, 0
+    dropped = dict.fromkeys(DROPS, 0)
+    truncated = None
     for shift in sh["shifts"]:
         if "crew" not in shift:
             continue  # a hive-only tape: the crew is the probe's, and there is none
         user = prompt(sh, sh["cast"], shift, carry)
-        per_call = (used_in + used_out) / calls if calls else 0
-        if calls and used_in + used_out + per_call > budget:
-            truncated = True
+        est = biggest or (len(system) + len(user)) // 3 + 2 * FLOOR
+        if used_in + used_out + est > budget:
+            truncated = {"at_shift": shift["shift"], "why": "budget"}
             break
-        text, tin, tout = call(system, user, model)
+        for attempt in (1, 2):
+            try:
+                text, tin, tout = call(system, user, model)
+                break
+            except VoiceError as e:
+                if log:
+                    log(f"shift {shift['shift']}: {e}" + (" (retrying)" if attempt == 1 else ""))
+                if attempt == 2:
+                    truncated = {"at_shift": shift["shift"], "why": str(e)[:200]}
+        if truncated:
+            break
         calls += 1
         used_in, used_out = used_in + tin, used_out + tout
+        biggest = max(biggest, tin + tout)
         got, d = parse(text, shift, sh["cast"])
         for k in dropped:
             dropped[k] += d[k]
@@ -222,25 +268,36 @@ def voice(sh, backend="cli", model=MODEL, budget=BUDGET, log=None):
 
 
 def check(side, sh):
-    """A sidecar against fresh sheets of its tape. Returns a list of problems."""
+    """A sidecar against fresh sheets of its tape. Returns a list of problems;
+    never raises on a malformed sidecar."""
+    if not isinstance(side, dict):
+        return ["not a chatter sidecar"]
     p = []
     if side.get("kind") != "same-nickel/chatter":
         p.append("not a chatter sidecar")
-    if side.get("tape", {}).get("hash") != sh["tape"]["hash"]:
-        p.append("made for a different tape (final hash differs)")
+    tape = side.get("tape") if isinstance(side.get("tape"), dict) else {}
+    if not sh["tape"]["hash"] or tape.get("hash") != sh["tape"]["hash"]:
+        p.append("made for a different tape (final hash differs or missing)")
     if side.get("digest") != digest_sha(sh):
         p.append("sheets have changed since this was voiced (digest differs)")
+    if side.get("cast") != sh["cast"]:
+        p.append("cast differs from the sheets'")
     who = {c["who"]: c for c in sh["cast"]}
     by_shift = {s["shift"]: s for s in sh["shifts"]}
-    for i, ln in enumerate(side.get("lines", [])):
-        s = by_shift.get(ln.get("shift"))
-        if s is None or ln.get("who") not in who:
-            p.append(f"line {i}: unknown shift or speaker")
-            continue
-        if not s["t0"] <= ln["t"] <= s["t1"]:
-            p.append(f"line {i}: outside its shift")
-        if ln["channel"] == "dark" and s.get("crew", {}).get(ln["who"], {}).get("dark_h", 0) <= 0:
-            p.append(f"line {i}: {ln['who']} spoke dark while in the probe's earshot")
-    if side.get("usage", {}).get("total", 0) > side.get("usage", {}).get("budget", BUDGET) * 1.1:
-        p.append("over budget")
+    lines = side.get("lines") if isinstance(side.get("lines"), list) else []
+    for i, ln in enumerate(lines):
+        try:
+            s = by_shift[ln["shift"]]
+            why = line_problem(ln["who"], ln["channel"], float(ln["t"]) / cfg.HOUR, s, who)
+            if why is None and ln.get("ship") != who[ln["who"]]["id"]:
+                why = "ship"
+            if why is None and not isinstance(ln.get("text"), str):
+                why = "shape"
+        except (KeyError, TypeError, ValueError):
+            why = "shape"
+        if why:
+            p.append(f"line {i}: {why}")
+    u = side.get("usage") if isinstance(side.get("usage"), dict) else {}
+    if not isinstance(u.get("total"), int) or u["total"] > u.get("budget", BUDGET):
+        p.append("over budget or no usage")
     return p
