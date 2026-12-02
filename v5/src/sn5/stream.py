@@ -15,6 +15,10 @@ Line types, in time order after the header:
 - `frame`    at a fixed cadence: ships (position, velocity, thrust vector,
              phase, cargo, ice), furnaces (stage, T, timers), stocks, and the
              conservation totals.
+- `burn`     (rules 5.2) each time a hive cohort's spitters start or stop:
+             position, thrust vector, pellets left. The `spit` event marks
+             only the start; this line carries both ends so a viewer can
+             draw the plume for exactly as long as it burned.
 - `ledger`   hourly: every holder's pool in grams, plus ice skimmed, so a
              viewer can fold it to the gram.
 - `rouse`    after each rouse: the recorded summary with its state hash.
@@ -29,6 +33,8 @@ import copy
 
 from . import cfg, flight
 from .dialect import report
+from .hive import BODY, CASTES, ORE
+from .mass import total
 from .match import Match
 from .world import World
 
@@ -57,7 +63,7 @@ FOCAL_M = 3_000.0
 
 
 def system_header(world):
-    out = {
+    return {
         "type": "system", "rules": world.rules, "seed": world.seed, "mode": world.mode,
         "target_ni_g": world.k("TARGET_NI") if world.mode == "race" and world.probe else None,
         "units": {"length": "m", "time": "s", "mass": "g (integers; *_t fields are tonnes for reading)"},
@@ -72,11 +78,25 @@ def system_header(world):
                     "focal_m": FOCAL_M},
         "works": works_layout(),
         "rouse_h": cfg.ROUSE_H, "dt": cfg.DT,
-    }
-    if world.hive:  # the hive's home and goal; cohorts and sites in frames are 2b's
-        out["hive"] = {"nest": {"id": "NEST", "rail": world.hive.nest.rail.to_json()},
-                       "target_bank_g": cfg.HIVE["target_bank"] if world.mode == "race" else None}
-    return out
+        "probe": world.probe,
+    } | ({"hive": {"nest": world.hive.nest.to_json(), "seat": "H",
+                   "target_bank_g": cfg.HIVE["target_bank"]}} if world.hive else {})
+
+
+def hive_frame(world):
+    """The hive at a glance: each site's ants, larder and pellets, the bank, and
+    every cohort in flight (position, velocity, thrust, what it carries)."""
+    from .system import sunlit
+    h = world.hive
+    sites = [{"id": s.id, "workers_g": s.grams("worker"), "soldiers_g": s.grams("soldier"),
+              "larder_g": total(s.larder, BODY), "pellets_g": total(s.pellets, ORE),
+              "bored": s.bored} for s in (h.sites[i] for i in sorted(h.sites))]
+    cohorts = [{"id": k.id, "x": k.x, "y": k.y, "vx": k.vx, "vy": k.vy,
+                "ax": k.thrust_a[0], "ay": k.thrust_a[1], "burn": bool(k.crawl_burn),
+                "lit": sunlit(k.x, k.y), "frm": k.frm, "to": k.dest, "why": k.why, "phase": k.phase,
+                "workers_g": total(k.castes["worker"], BODY), "soldiers_g": total(k.castes["soldier"], BODY),
+                "cargo_g": k.cargo_mass, "pellets_g": k.prop} for k in h.cohorts]
+    return {"bank_g": h.bank, "sites": sites, "cohorts": cohorts}
 
 
 def frame(world, since=None):
@@ -105,7 +125,8 @@ def frame(world, since=None):
     return {"type": "frame", "t": world.t, "lit": world.lit, "ships": ships,
             "furnaces": furn, "refineries": loops, "builds": world.builds,
             "stock_g": dict(world.stock), "built_g": dict(world.stock_built),
-            "yard": len(world.yard), "mass_g": world.mass_total(), "ni_g": world.nickel_total()}
+            "yard": len(world.yard), "mass_g": world.mass_total(), "ni_g": world.nickel_total()} | (
+            {"hive": hive_frame(world)} if world.hive else {})
 
 
 def plan(world, ship, t0):
@@ -139,7 +160,7 @@ def plan(world, ship, t0):
 
 def stream(tape, every_s=600.0, ledger_s=3600.0):
     out = []
-    st = {"next": 0.0, "ledger": 0.0, "ev": 0, "replan": False}
+    st = {"next": 0.0, "ledger": 0.0, "ev": 0, "replan": False, "burning": {}}
     since = {}  # furnace id -> (stage, t it began); observed every step, so exact to dt
 
     def note_stages(w):
@@ -159,9 +180,24 @@ def stream(tape, every_s=600.0, ledger_s=3600.0):
         st["ev"] = len(w.events)
         return planned
 
+    def note_burns(w):
+        if not w.hive:
+            return
+        was, now = st["burning"], {}
+        for k in w.hive.cohorts:
+            now[k.id] = bool(k.crawl_burn)
+            if now[k.id] != was.get(k.id, False):
+                out.append({"type": "burn", "t": w.t, "cohort": k.id, "on": now[k.id], "x": k.x, "y": k.y,
+                            "ax": k.thrust_a[0], "ay": k.thrust_a[1], "pellets_g": k.prop})
+        for cid in was.keys() - now.keys():
+            if was[cid]:  # landed or lost mid-burn
+                out.append({"type": "burn", "t": w.t, "cohort": cid, "on": False})
+        st["burning"] = now
+
     def observe(w):
         note_stages(w)
         planned = flush_events(w)
+        note_burns(w)
         if st["replan"]:
             st["replan"] = False
             for s in w.ships.values():
@@ -172,7 +208,8 @@ def stream(tape, every_s=600.0, ledger_s=3600.0):
             st["next"] = w.t + every_s
         if w.t >= st["ledger"]:
             out.append({"type": "ledger", "t": w.t, "holders": w.holders(),
-                        "ice_skimmed_g": w.ledger["ice_skimmed"], "mass_g": w.mass_total()})
+                        "ice_skimmed_g": w.ledger["ice_skimmed"], "mass_g": w.mass_total()}
+                       | ({"ice_grazed_g": w.ledger["ice_grazed"]} if "ice_grazed" in w.ledger else {}))
             st["ledger"] = w.t + ledger_s
 
     def on_rouse(m, replies):

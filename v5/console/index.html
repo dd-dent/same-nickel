@@ -12,7 +12,7 @@
    COLOUR graphite ground; ink pale ring-ice; heat is blackbody; torch plasma violet-white; nickel green (its salts); slag rust
    TYPE IBM Plex Sans Condensed for instruments and text, IBM Plex Mono for the teleprinter and ledger drums
    LAYOUT laptop: plot left, instrument column right (scope, ledger, dispatch), teleprinter under the plot, time rail across the foot. Phone: title, plot, time rail, then the instruments stacked */
-:root{color-scheme:dark;--bg:#0c0f11;--deck:#12171a;--deck2:#171e22;--edge:#25303a;--ink:#dfe7ea;--dim:#8a99a3;--faint:#7d8c96;--torch:#c3b6ff;--ni:#79d3a3;--slag:#c0703f;--hot:#ffb15c;--sun:#ffe3a0;--giant:#cdb58a;--warn:#ff8a6b}
+:root{color-scheme:dark;--bg:#0c0f11;--deck:#12171a;--deck2:#171e22;--edge:#25303a;--ink:#dfe7ea;--dim:#8a99a3;--faint:#7d8c96;--torch:#c3b6ff;--ni:#79d3a3;--slag:#c0703f;--hot:#ffb15c;--sun:#ffe3a0;--giant:#cdb58a;--warn:#ff8a6b;--hive:#5fd4e8}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
@@ -96,6 +96,11 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 #tty div:last-child{color:#fff}
 #tty i{font-style:normal;color:var(--faint)}
 #tty .k-burn,#tty .k-turnover{color:var(--torch)}
+#tty .k-cohort_launch,#tty .k-cohort_arrive,#tty .k-spit,#tty .k-bored,#tty .k-out_of_reach,#tty .k-hive_target{color:var(--hive)}
+#hgoal i{background:var(--hive)}
+#hsites td:not(:first-child),#hcoh td:not(:first-child){text-align:right;padding-left:10px}
+#hcoh td{white-space:nowrap}
+#hsites tr:first-child td,#hcoh tr:first-child td{color:var(--dim);font-size:13px}
 #tty .k-disc_formed,#tty .k-melted,#tty .k-casting{color:var(--hot)}
 #tty .k-refined,#tty .k-nickel_harvested,#tty .k-target_reached{color:var(--ni)}
 #tty .k-slag_scooped{color:var(--slag)}
@@ -141,11 +146,18 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:now
   <div class="views" id="views"></div>
   <div class="inspect" id="inspect" hidden></div>
   <div class="sub" id="subt" hidden title="The seat's latest dispatch. Click to read all of it."></div>
-  <div class="go" id="go"><button type="button" id="goBtn">▶ Play the tape</button><span>A Claude sat in seat P and ran this station. The console replays what the engine recorded. Space plays or pauses, ← and → step ten minutes, and you can click anything on the plot to inspect it.</span></div>
+  <div class="go" id="go"><button type="button" id="goBtn">▶ Play the tape</button><span>Each day a seat read its report and sent orders, and the console replays what the engine recorded. Space plays or pauses, ← and → step ten minutes, and you can click anything on the plot to inspect it.</span></div>
   <div class="sr" id="live" aria-live="polite"></div>
  </div>
  <aside class="side">
-  <nav class="jump" aria-label="Instruments"><button type="button" data-j="pFoundry">Foundry</button><button type="button" data-j="pLedger">Ledger</button><button type="button" data-j="pDisp">Dispatches</button></nav>
+  <nav class="jump" aria-label="Instruments"><button type="button" data-j="pHive" hidden>Hive</button><button type="button" data-j="pFoundry">Foundry</button><button type="button" data-j="pLedger">Ledger</button><button type="button" data-j="pDisp">Dispatches</button></nav>
+  <section class="panel" id="pHive" hidden>
+   <h2>The hive <span>populations in grams, seat H</span></h2>
+   <div class="goal" id="hgoal"><i></i><span></span></div>
+   <table class="drum" id="hsites"></table>
+   <table class="drum" id="hcoh" style="margin-top:8px"></table>
+   <p class="note">A cohort crawls on its own pellets, thrown at 3 km/s by spitters at 0.01 g; the teal plume is a burn, the specks are pellets leaving.</p>
+  </section>
   <section class="panel" id="pFoundry">
    <h2>Foundry camera <span id="scopeWhere">spin cradle, looking down the axle</span></h2>
    <div class="tabs" id="ftabs"></div>
@@ -173,7 +185,7 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:now
  <div class="time">
   <button id="play" type="button" aria-label="Play" title="Play or pause (Space)">▶</button>
   <select id="warp" aria-label="Speed: match time per real second" title="Speed: match time per real second"><option value="60">1 min/s</option><option value="600">10 min/s</option><option value="1800" selected>30 min/s</option><option value="3600">1 h/s</option><option value="10800">3 h/s</option></select>
-  <div class="track" title="Marks: green, nickel refined · violet, a burn · amber, a disc formed · white, new kit · red, a drone lost · purple tabs on top, dispatches. Shading: RING in sun or shadow."><canvas id="strip"></canvas><input type="range" id="scrub" min="0" max="1" step="10" value="0" aria-label="Match time"></div>
+  <div class="track" title="Marks: green, nickel refined · violet, a burn · teal, the hive (launch, spit, arrival) · amber, a disc formed · white, new kit · red, a drone lost · purple tabs on top, dispatches. Shading: RING in sun or shadow."><canvas id="strip"></canvas><input type="range" id="scrub" min="0" max="1" step="10" value="0" aria-label="Match time"></div>
   <div class="step"><button id="prevD" type="button" title="Previous dispatch">◂ dispatch</button><span class="dayn" id="dayN"></span><button id="nextD" type="button" title="Next dispatch">dispatch ▸</button></div>
  </div>
 </div>
@@ -198,6 +210,15 @@ function ingest(text,tape,label){
  const sys=L.find(l=>l.type==='system');if(!sys)throw new Error('no system line: is this an sn5 stream?');
  const FR=L.filter(l=>l.type==='frame'),EV=L.filter(l=>l.type==='event'),END=L.find(l=>l.type==='end')||null;
  const rail={};for(const r of sys.rocks)rail[r.id]={...r.rail,kind:'rock',info:r};rail[sys.station.id]={...sys.station.rail,kind:'station'};
+ const HV=sys.hive&&sys.hive.nest&&sys.hive.nest.rail?sys.hive:null;if(HV)rail.NEST={...HV.nest.rail,kind:'rock',nest:true,info:HV.nest};
+ const COH={},BURN={},rp=(id,t)=>{const r=rail[id];const a=r.phase0+r.n*t,v=r.radius*r.n;return{x:r.radius*Math.cos(a),y:r.radius*Math.sin(a),vx:-v*Math.sin(a),vy:v*Math.cos(a)}};
+ if(HV){for(const e of EV){if(e.kind==='cohort_launch'&&e.cohort)COH[e.cohort]={id:String(e.cohort),frm:String(e.frm),to:String(e.to),why:String(e.why||''),t0:+e.t,t1:null,S:[]};
+   else if((e.kind==='cohort_arrive'||(e.kind==='lost'&&e.cohort))&&COH[e.cohort]){COH[e.cohort].t1=+e.t;if(e.kind==='lost')COH[e.cohort].lost=String(e.cause||'lost')}}
+  for(const f of FR)for(const k of (f.hive&&f.hive.cohorts)||[])if(COH[k.id])COH[k.id].S.push({...k,t:f.t});
+  for(const C of Object.values(COH)){if(rail[C.frm]&&(!C.S.length||C.S[0].t>C.t0))C.S.unshift({...(C.S[0]||{}),...rp(C.frm,C.t0),t:C.t0});if(C.t1!=null&&!C.lost&&rail[C.to])C.S.push({...C.S[C.S.length-1],...rp(C.to,C.t1),t:C.t1})}
+  const BL=L.filter(l=>l.type==='burn');
+  if(BL.length){for(const b of BL){const q=BURN[b.cohort]=BURN[b.cohort]||[];if(b.on)q.push({t0:+b.t,t1:null,ax:+b.ax||0,ay:+b.ay||0});else if(q.length&&q[q.length-1].t1==null)q[q.length-1].t1=+b.t}}
+  else for(const e of EV)if(e.kind==='spit')(BURN[e.cohort]=BURN[e.cohort]||[]).push({t0:+e.t,t1:+e.t+1200,ax:0,ay:0})}
  const ships=[...new Set(FR.flatMap(f=>f.ships.map(s=>s.id)))];
  const fids=[...new Set(FR.flatMap(f=>f.furnaces.map(x=>x.id)))];
  // stage spans per furnace, so every stage has a progress
@@ -228,14 +249,14 @@ function ingest(text,tape,label){
   if(into&&path.length>1){path[path.length-1]=[t,hit[0],hit[1]];const k=(e.t-a.t)/Math.max(1e-9,t-a.t);for(const q of path)q[0]=a.t+(q[0]-a.t)*k;path[path.length-1][0]=e.t}else path.push([e.t,hit[0],hit[1]]);
   falls[e.ship]={t0:a.t,t1:e.t,path,hit,into,cause:String(e.cause||'lost'),g:(e.moves||[]).reduce((s,m)=>s+(+m[2]||0),0)}}
  if(!FR.length)throw new Error('the stream has no frames');
- return{falls,sys,FR,EV,END,rail,ships,fids,spans,lit,tmax,tape:replies?tape:null,replies:replies||[],label,mismatch,plans,LED,report,hashAt,PR,inStream:!!fromStream};
+ return{HV,COH,BURN,falls,sys,FR,EV,END,rail,ships,fids,spans,lit,tmax,tape:replies?tape:null,replies:replies||[],label,mismatch,plans,LED,report,hashAt,PR,inStream:!!fromStream};
 }
 async function loadBundled(id){
  $('#sub').textContent='loading the stream…';
  const [s,t]=await Promise.all([fetch(`data/${id}.jsonl`).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}),fetch(`data/${id}.json`).then(r=>r.ok?r.json():null).catch(()=>null)]);
  start(ingest(s,t,id));
 }
-function start(d){D=d;T=0;sel=null;fsel=d.fids[0]||'F1';dsel=null;lastTTY=-2;lastLed='';lastD='';lastF='';lastInsp='';prevVals={};resize();$('#scrub').max=d.tmax;buildViews();buildStrip();renderHeader();setPreset('system');paint(true)}
+function start(d){D=d;T=0;sel=null;fsel=d.fids[0]||'F1';dsel=null;lastTTY=-2;lastLed='';lastD='';lastF='';lastInsp='';prevVals={};const noProbe=d.sys.probe===false;$('#pFoundry').hidden=noProbe;$('.jump [data-j=pFoundry]').hidden=noProbe;$('.jump [data-j=pHive]').hidden=!d.HV;$('#goal').hidden=noProbe;renderHive.k='';resize();$('#scrub').max=d.tmax;buildViews();buildStrip();renderHeader();setPreset('system');paint(true)}
 
 // ---------- interpolation ----------
 function fi(t){const F=D.FR;let lo=0,hi=F.length-1;if(t<F[0].t)return 0;while(lo<hi){const m=(lo+hi+1)>>1;if(F[m].t<=t)lo=m;else hi=m-1}return lo}
@@ -273,7 +294,7 @@ function glow(x,y,r,col,a,g=ctx){const q=g.createRadialGradient(x,y,0,x,y,r);q.a
 // ---------- the plot ----------
 const cv=$('#cv'),ctx=cv.getContext('2d'),plotEl=$('#plot');let W=1,H=1,DPR=1;
 const cam={anchor:null,pan:[0,0],scale:1e6,anim:null};
-function anchorPos(t){if(!cam.anchor)return null;if(D.rail[cam.anchor])return rpos(cam.anchor,t);const s=ship(cam.anchor,t);if(s)return s.p;const F=D.falls&&D.falls[cam.anchor];return F&&t>F.t1?F.hit:rpos(D.sys.station.id,t)}
+function anchorPos(t){if(!cam.anchor)return null;if(D.rail[cam.anchor])return rpos(cam.anchor,t);const s=ship(cam.anchor,t)||cohort(cam.anchor,t);if(s)return s.p;const K=D.COH&&D.COH[cam.anchor];if(K){if(K.t1!=null&&t>K.t1&&!K.lost&&D.rail[K.to])return rpos(K.to,t);if(t<K.t0&&D.rail[K.frm])return rpos(K.frm,t)}const F=D.falls&&D.falls[cam.anchor];return F&&t>F.t1?F.hit:rpos(D.sys.station.id,t)}
 function viewRot(t){const A=anchorPos(t);return A?Math.PI/2-Math.atan2(A[1],A[0]):0}
 function toView(P,t){const A=anchorPos(t);if(!A)return P;const x=P[0]-A[0],y=P[1]-A[1],th=Math.PI/2-Math.atan2(A[1],A[0]),c=Math.cos(th),s=Math.sin(th);return[x*c-y*s,x*s+y*c]}
 function W2S(P,t=T){const V=toView(P,t);return[W/2+(V[0]-cam.pan[0])/cam.scale,H/2-(V[1]-cam.pan[1])/cam.scale]}
@@ -288,6 +309,51 @@ function local(RP,v){const r=Math.hypot(RP[0],RP[1]),ur=[RP[0]/r,RP[1]/r],up=[-u
 let MF=3000;  // dish focal length; the header's furnace.focal_m when present
 const MR=()=>D.sys.furnace&&D.sys.furnace.mirror_r||2000; // GUESS focal length of the 4 km film dish
 
+// ---------- the hive (rules 5.2): NEST, the rocks the ants hold, cohorts crawling between them ----------
+const HVC=[95,212,232];
+function herm(a,b,t){const h=Math.max(1e-9,b.t-a.t),k=clamp((t-a.t)/h,0,1),k2=k*k,k3=k2*k,h00=2*k3-3*k2+1,h10=k3-2*k2+k,h01=-2*k3+3*k2,h11=k3-k2;
+ const d00=(6*k2-6*k)/h,d10=3*k2-4*k+1,d01=(-6*k2+6*k)/h,d11=3*k2-2*k;
+ return{p:[h00*a.x+h10*h*a.vx+h01*b.x+h11*h*b.vx,h00*a.y+h10*h*a.vy+h01*b.y+h11*h*b.vy],v:[d00*a.x+d10*a.vx+d01*b.x+d11*b.vx,d00*a.y+d10*a.vy+d01*b.y+d11*b.vy]}}
+function cohort(id,t){const C=D.COH&&D.COH[id];if(!C||t<C.t0||(C.t1!=null&&t>C.t1)||!C.S.length)return null;const S=C.S;
+ let lo=0,hi=S.length-1;if(t<=S[0].t)return{k:S[0],C,...herm(S[0],S[0],t),p:[S[0].x,S[0].y],v:[S[0].vx,S[0].vy]};if(t>=S[hi].t)return{k:S[hi],C,p:[S[hi].x,S[hi].y],v:[S[hi].vx,S[hi].vy]};
+ while(hi-lo>1){const m=(lo+hi)>>1;if(S[m].t<=t)lo=m;else hi=m}const a=S[lo],b=S[hi];return{k:t-a.t<b.t-t?a:b,C,...herm(a,b,t)}}
+function cohortsAt(t){return Object.keys(D.COH||{}).filter(id=>cohort(id,t))}
+function burnAt(id,t){for(const b of (D.BURN&&D.BURN[id])||[])if(t>=b.t0&&(b.t1==null||t<=b.t1))return b;return null}
+function hiveAt(t){const f=D.FR[fi(t)];return f&&f.hive||null}
+function hexPath(x,y,r){ctx.beginPath();for(let i=0;i<6;i++){const a=i/6*TAU+Math.PI/6;ctx.lineTo(x+r*Math.cos(a),y+r*Math.sin(a))}ctx.closePath()}
+function drawHive(t){const hv=hiveAt(t),sites=hv?hv.sites:[],col=a=>rgb(HVC,a);
+ // NEST: the hive's own moonlet, ringed in chitin
+ {const P=rpos('NEST',t),S=W2S(P),r=D.rail.NEST.info,mass=(r.pool.slag+r.pool.fe+r.pool.ni)/1e3,px=Math.max(4,Math.cbrt(3*mass/RHO/(4*Math.PI))/cam.scale);
+  ctx.fillStyle='#9c8f78';ctx.beginPath();ctx.arc(S[0],S[1],px,0,TAU);ctx.fill();ctx.strokeStyle=col(.9);ctx.lineWidth=1.5;hexPath(S[0],S[1],px+6);ctx.stroke();
+  const home=sites.find(s=>s.id==='NEST'),ants=home?home.workers_g+home.soldiers_g:0;
+  text(`NEST${ants?` · ${t1(ants/1e6)} t of ants`:''}`,S[0]-px-10,S[1]+4,col(1),'right',12.5);pickAdd('NEST',S[0],S[1],px+6)}
+ // rocks the ants hold
+ for(const s of sites){if(s.id==='NEST'||!D.rail[s.id])continue;const ants=s.workers_g+s.soldiers_g;if(!ants&&!s.larder_g)continue;const S=W2S(rpos(s.id,t));
+  ctx.strokeStyle=col(.85);ctx.lineWidth=1.2;hexPath(S[0],S[1],8);ctx.stroke();if(!s.bored){ctx.setLineDash([2,3]);hexPath(S[0],S[1],12);ctx.stroke();ctx.setLineDash([])}
+  text(`${s.id} · ${ants?t1(ants/1e6)+' t of ants':'a larder of '+t1(s.larder_g/1e6)+' t, no ants'}${s.bored||!ants?'':' · boring in'}`,S[0]+12,S[1]+16,col(.95),'left',12)}
+ // cohorts: trail, intent, swarm, spitter plume
+ for(const id of cohortsAt(t)){const c=cohort(id,t),C=c.C,S=W2S(c.p);
+  ctx.strokeStyle=col(.35);ctx.lineWidth=1;ctx.beginPath();let first=true;for(let tk=Math.max(C.t0,t-36*3600);tk<t;tk+=1200){const o=cohort(id,tk);if(!o)continue;const q=W2S(o.p,tk);first?ctx.moveTo(q[0],q[1]):ctx.lineTo(q[0],q[1]);first=false}if(!first){ctx.lineTo(S[0],S[1]);ctx.stroke()}
+  if(D.rail[C.to]){const Q=W2S(rpos(C.to,t));ctx.setLineDash([2,6]);ctx.strokeStyle=col(.28);ctx.beginPath();ctx.moveTo(S[0],S[1]);ctx.lineTo(Q[0],Q[1]);ctx.stroke();ctx.setLineDash([])}
+  const b=burnAt(id,t);let labLeft=false;
+  if(b&&(b.ax||b.ay)){const d=dirS([-b.ax,-b.ay]),n=Math.hypot(d[0],d[1])||1,u=[d[0]/n,d[1]/n];labLeft=u[0]>.35;const L=34+6*Math.sin(performance.now()/70);ctx.globalCompositeOperation='lighter';
+   const g=ctx.createLinearGradient(S[0],S[1],S[0]+u[0]*L,S[1]+u[1]*L);g.addColorStop(0,'rgba(230,252,255,.9)');g.addColorStop(.4,col(.55));g.addColorStop(1,col(0));ctx.strokeStyle=g;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(S[0],S[1]);ctx.lineTo(S[0]+u[0]*L,S[1]+u[1]*L);ctx.stroke();
+   // pellets: specks thrown down the plume
+   const ph=performance.now()/600;for(let i=0;i<10;i++){const f=(ph+i/10)%1,dd=6+f*70,w=(((i*37)%7)-3)*1.4*f;ctx.fillStyle=col(.8*(1-f));ctx.fillRect(S[0]+u[0]*dd-u[1]*w-1.25,S[1]+u[1]*dd+u[0]*w-1.25,2.5,2.5)}
+   glow(S[0],S[1],14,HVC,.45);ctx.globalCompositeOperation='source-over'}
+  const sp=lastEv(t,e=>e.kind==='spit'&&e.cohort===id);if(sp&&t-sp.t<1200){const k=(t-sp.t)/1200;ctx.strokeStyle=col(.5*(1-k));ctx.beginPath();ctx.arc(S[0],S[1],10+k*80,0,TAU);ctx.stroke()}
+  // the swarm: a knot of bodies, not a hull
+  let q=0;for(const ch of id)q=q*31+ch.charCodeAt(0);const rq=()=>(q=q*16807%2147483647)/2147483647;ctx.fillStyle=sel===id?'#fff':col(1);
+  for(let i=0;i<11;i++){const a=rq()*TAU,r=Math.sqrt(rq())*6.5,wob=Math.sin(performance.now()/400+i)*.6;ctx.beginPath();ctx.arc(S[0]+Math.cos(a)*(r+wob),S[1]+Math.sin(a)*(r+wob),1.7,0,TAU);ctx.fill()}
+  const k=c.k,load=k.cargo_g?` · ${t1(k.cargo_g/1e6)} t aboard`:'';
+  text(`${id} ▸ ${C.to} · ${C.why}${b?' · spitting':''}${load}`,labLeft?S[0]-10:S[0]+10,S[1]+4,col(1),labLeft?'right':'left',12.5);pickAdd(id,S[0],S[1],9)}}
+function renderHive(){const el=$('#pHive');if(!D.HV){el.hidden=true;return}el.hidden=false;const hv=hiveAt(T);if(!hv)return;
+ const key='H'+fi(T)+'|'+cohortsAt(T).join();if(key===renderHive.k)return;renderHive.k=key;
+ const goal=+D.HV.target_bank_g||100e6,won=lastEv(T,e=>e.kind==='hive_target'),bank=won&&T>=D.FR[D.FR.length-1].t?Math.max(hv.bank_g,Math.round(won.bank_t*1e6)):hv.bank_g;
+ $('#hgoal i').style.width=clamp(bank/goal,0,1)*100+'%';$('#hgoal span').textContent=`${t1(bank/1e6)} of ${t1(goal/1e6)} t of nickel banked at NEST`;
+ $('#hsites').innerHTML=`<tr><td>Ants (t)</td><td>workers</td><td>soldiers</td><td>larder</td><td>pellets</td></tr>`+hv.sites.map(s=>`<tr><td>${esc(s.id)}${s.bored?'':' (boring)'}</td><td>${t1(s.workers_g/1e6)}</td><td>${t1(s.soldiers_g/1e6)}</td><td>${t1(s.larder_g/1e6)}</td><td>${t1(s.pellets_g/1e6)}</td></tr>`).join('');
+ const cs=cohortsAt(T).map(id=>cohort(id,T));
+ $('#hcoh').innerHTML=cs.length?`<tr><td>Crawling (t)</td><td>route</td><td>bodies</td><td>aboard</td><td>pellets</td></tr>`+cs.map(c=>`<tr><td>${esc(c.C.id)}${burnAt(c.C.id,T)?' · spitting':''}</td><td>${esc(c.C.frm)} ▸ ${esc(c.C.to)}</td><td>${t1((c.k.workers_g+c.k.soldiers_g)/1e6)}</td><td>${t1(c.k.cargo_g/1e6)}</td><td>${t1(c.k.pellets_g/1e6)}</td></tr>`).join(''):'<tr><td>No cohort is crawling.</td></tr>'}
 function draw(){
  const t=T,sys=D.sys,sc=cam.scale;PICK=[];
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#07090b';ctx.fillRect(0,0,W,H);
@@ -312,6 +378,7 @@ function draw(){
   pickAdd(r.id,S[0],S[1],px);(clusters[Math.floor(i/4)]=clusters[Math.floor(i/4)]||[]).push([r.id,S])});
  for(const k in clusters){const c2=clusters[k],spread=Math.hypot(c2[0][1][0]-c2[c2.length-1][1][0],c2[0][1][1]-c2[c2.length-1][1][1]);
   if(spread>60)for(const[id,S]of c2)text(id,S[0]+8,S[1]-6,'#b9ab92','left',12);else{const S=c2[0][1];text(`${c2[0][0]}–${c2[c2.length-1][0].slice(2)}`,S[0]+9,S[1]-7,'#b9ab92','left',12)}}
+ if(D.HV)drawHive(t);
  // RING and its works
  const RP=rpos(sys.station.id,t),RS=W2S(RP),f0=D.FR[fi(t)];
  drawWorks(t,RP,f0);
@@ -415,12 +482,13 @@ function hud(t,sun){const sc=cam.scale;
 function setPreset(k){const m=Math.min(W,H)||600;cam.anim=null;
  if(k==='system'){cam.anchor=null;cam.pan=[0,0];cam.scale=2.7e8/m}
  else if(k==='field'){cam.anchor=D.sys.station.id;cam.pan=[0,0];cam.scale=7e7/m}
+ else if(k==='nest'){cam.anchor='NEST';cam.pan=[0,0];cam.scale=7e7/m}
  else if(k==='works'){cam.anchor=D.sys.station.id;cam.pan=[0,0];const RP=rpos(D.sys.station.id,T),c=local(RP,[2000,2500]);goWorld(c,[0,0],19000/m)}
  else{cam.anchor=k;cam.pan=[0,0];cam.scale=1.6e7/m}
  sel=k==='system'||k==='field'?sel:(k==='works'?sel:k);buildViews()}
 function goWorld(A,off,scale){const V=toView([A[0]+off[0],A[1]+off[1]],T);cam.pan=V;cam.scale=scale}
-const VT={system:"The whole system, giant at the centre, fixed to the stars",field:"The rocks around RING, riding with the station",works:"RING's own works: cradles, dishes, yard and slag heap"};
-function buildViews(){const v=[['system','Whole system'],['field','Near RING'],['works','RING works']].concat(D.ships.filter(id=>ship(id,T)).map(id=>[id,'Ride '+id]));
+const VT={nest:"The hive's home moonlet and the rocks around it, riding with NEST",system:"The whole system, giant at the centre, fixed to the stars",field:"The rocks around RING, riding with the station",works:"RING's own works: cradles, dishes, yard and slag heap"};
+function buildViews(){const v=[['system','Whole system'],['field','Near RING'],['works','RING works']].concat(D.HV?[['nest','Near NEST']]:[]).concat(D.ships.filter(id=>ship(id,T)).map(id=>[id,'Ride '+id])).concat(cohortsAt(T).map(id=>[id,'Ride '+id]));
  const cur=cam.anchor===null?'system':cam.anchor;const h=v.map(([k,l])=>`<button type="button" data-v="${esc(k)}" title="${esc(VT[k]||('Ride along with '+k+', the giant kept below'))}" aria-pressed="${k===cur||(k==='field'&&cam.anchor===D.sys.station.id&&cam.scale>2e4)?'true':'false'}">${esc(l)}</button>`).join('');if(h!==$('#views').dataset.h){$('#views').innerHTML=h;$('#views').dataset.h=h}}
 $('#views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPreset(b.dataset.v)});
 function zoomAt(mx,my,f){const s2=clamp(cam.scale*f,.004,4e6),V=[cam.pan[0]+(mx-W/2)*cam.scale,cam.pan[1]-(my-H/2)*cam.scale];cam.pan=[V[0]-(mx-W/2)*s2,V[1]+(my-H/2)*s2];cam.scale=s2}
@@ -446,8 +514,10 @@ function renderInspect(force){const el=$('#inspect');if(!sel){el.hidden=true;ret
   const pl0=st.falling?null:planFor(sel,t),acc=s.ax!=null?Math.hypot(s.ax,s.ay):null,task=s.task&&s.task.do?`${s.task.do}${s.task.rock?' '+s.task.rock:''}`:'';
   h=`<h3>${esc(sel)}</h3><p class="k">torch drone · ${st.falling?esc(D.falls[sel].into?'falling into the giant, no thrust left to save it':D.falls[sel].cause):s.at?'docked at '+esc(s.at):'bound for '+esc(s.to)+(s.phase?' · '+esc(s.phase):' · '+'manoeuvring')}${task?' · standing order: '+esc(task):''}</p><table class="drum">${s.at?'':rel}${acc!=null?row('Thrust',acc>.01?`${(acc/9.80665).toFixed(2)} g`:'off'):''}${pl0?row('Turnover',pl0.t_flip>t?'T+'+fmtT(pl0.t_flip):'done')+row('Arrives (plan)','T+'+fmtT(pl0.t_arrive))+row('Ice the trip burns',G(pl0.ice_g)+' g'):''}${row('Reaction mass (ice)',G(s.prop_g)+' g')}${row('Cargo',G(s.cargo_g)+' g')}${s.lit===false?row('Sunlight',"in the giant's shadow"):''}</table><p class="note">${pl0?'The dashed path is the guidance\'s own dry run from its last plan; the square is turnover. ':''}Double-click to ride along.</p>`}
  else if(/^lost-/.test(sel)&&D.falls[sel.slice(5)]){const F=D.falls[sel.slice(5)];h=`<h3>${esc(sel.slice(5))} lost</h3><p class="k">T+${esc(fmtT(F.t1))} · ${esc(F.cause)}</p><table class="drum">${row('Mass lost with it',G(F.g)+' g')}</table><p class="note">${F.into?'The fall is drawn from its last frame under the giant\'s gravity alone, timed to land at the engine\'s logged loss.':'Drawn at its last frame sample.'}</p>`}
+ else if(D.COH&&D.COH[sel]){const c=cohort(sel,t);if(!c){el.hidden=true;return}const k=c.k,C=c.C,b=burnAt(sel,t),P=D.rail[C.to]?rpos(C.to,t):null,V=D.rail[C.to]?rvel(C.to,t):null;
+  h=`<h3>${esc(sel)}</h3><p class="k">hive cohort · ${esc(C.frm)} ▸ ${esc(C.to)} · ${esc(C.why)}</p><table class="drum">${row('Workers',tt(k.workers_g/1e6))}${k.soldiers_g?row('Soldiers',tt(k.soldiers_g/1e6)):''}${k.cargo_g?row('Carrying',tt(k.cargo_g/1e6)):''}${row('Pellets left',tt(k.pellets_g/1e6))}${row('Spitters',b?'burning':'quiet')}${P?row('Closing speed on '+C.to,t1(Math.hypot(c.v[0]-V[0],c.v[1]-V[1])/1e3)+' km/s')+row('Distance to '+C.to,fmtL(Math.hypot(P[0]-c.p[0],P[1]-c.p[1]))):''}${row('Crawling since','T+'+fmtT(C.t0))}</table><p class="note">Its spitters throw pellets of its own rock at 3 km/s for 0.01 g: a crawl takes days. Double-click to ride along.</p>`}
  else if(D.rail[sel]&&D.rail[sel].kind==='rock'){const r=D.rail[sel].info,m=r.pool.slag+r.pool.fe+r.pool.ni,P=rpos(sel,t),RP=rpos(D.sys.station.id,t);
-  h=`<h3>${esc(sel)}</h3><p class="k">M-type moonlet on a circular rail</p><table class="drum">${row('Mass at the start',G(m)+' g')}${row('Metal fraction',Math.round(r.metal*1000)/10+' %')}${row('Nickel in the metal',Math.round(r.ni*1000)/10+' %')}${row('Nickel at the start',G(r.pool.ni)+' g')}${row('Orbit radius',fmtL(D.rail[sel].radius))}${row('Period',t1(TAU/D.rail[sel].n/3600)+' h')}${row('Range from RING',fmtL(Math.hypot(P[0]-RP[0],P[1]-RP[1])))}</table><p class="note">The stream gives each rock's pool at the start only; what has been cut since is in the teleprinter.</p>`}
+  h=`<h3>${esc(sel)}</h3><p class="k">${D.rail[sel].nest?"the hive's home moonlet, on a circular rail":"M-type moonlet on a circular rail"}</p><table class="drum">${row('Mass at the start',G(m)+' g')}${row('Metal fraction',Math.round(r.metal*1000)/10+' %')}${row('Nickel in the metal',Math.round(r.ni*1000)/10+' %')}${row('Nickel at the start',G(r.pool.ni)+' g')}${row('Orbit radius',fmtL(D.rail[sel].radius))}${row('Period',t1(TAU/D.rail[sel].n/3600)+' h')}${row('Range from RING',fmtL(Math.hypot(P[0]-RP[0],P[1]-RP[1])))}</table><p class="note">The stream gives each rock's pool at the start only; what has been cut since is in the teleprinter.</p>`}
  else if(sel===D.sys.station.id){const f0=D.FR[fi(t)];h=`<h3>RING</h3><p class="k">the probe's station · ${f0.lit?'in sunlight':"in the giant's shadow"}</p><table class="drum">${row('Orbit radius',fmtL(D.rail[sel].radius))}${row('Period',t1(TAU/D.rail[sel].n/3600)+' h')}${row('Spin furnaces',f0.furnaces.length)}${row('Yard chunks',Number(f0.yard))}${(f0.builds||[]).map(b=>row('Foundry: '+b.kind,b.stage+(b.left?' · '+t1(b.left/3600)+' h left':''))).join('')}</table><p class="note">Double-click to go down to the works.</p>`}
  else if(sel==='GIANT'){const g=D.sys.giant;h=`<h3>The giant</h3><p class="k">seen from above its pole</p><table class="drum">${row('Radius',fmtL(g.radius))}${row('GM',g.GM.toExponential(4)+' m³/s²')}</table><p class="note">The dark band behind it is its shadow, the same cylinder the engine uses: anything inside is unlit, mirrors included.</p>`}
  else if(D.fids.includes(sel)||sel.startsWith('dish-')){const id=sel.replace('dish-','');h=`<h3>${esc(id)} and its dish</h3><p class="k">vacuum spin furnace at RING</p><table class="drum">${row('Dish','4 km film, radius '+G(D.sys.furnace.mirror_r)+' m')}${row('Disc thickness',D.sys.furnace.disc_thick+' m')}</table><p class="note">${WK().guess?'Layout here is a guess: this stream does not place the works. ':'Placed where the stream\'s works layout puts it; the dish turns to face the sun. '}The foundry camera follows this furnace.</p>`}
@@ -489,7 +559,14 @@ function ledAt(t){const A=D.LED;if(!A||!A.length||A[0].t>t)return null;let lo=0,
 function foldLedger(lg){const H=lg.holders||{},sum=p=>Object.entries(p).reduce((a,[k,v])=>a+(['slag','fe','ni','ice','exhaust','alloy_fe','alloy_ni'].includes(k)?+v||0:0),0),ni=p=>(+p.ni||0)+(+p.alloy_ni||0);
  const g={},add=(k,all,n)=>{g[k]=g[k]||[0,0];g[k][0]+=all;g[k][1]+=n};
  for(const[id,p]of Object.entries(H)){
-  if(/^M-/.test(id))add('Rock in place',sum(p),ni(p));
+  if(/:(worker|soldier)$/.test(id))add('Ant bodies',sum(p),ni(p));
+  else if(/:larder$/.test(id))add('Hive larders',sum(p),ni(p));
+  else if(/:pellets$/.test(id))add('Pellet piles',sum(p),ni(p));
+  else if(id==='NEST')add('NEST, unbored rock',sum(p),ni(p));
+  else if(id==='bank')add('Hive bank',sum(p),ni(p));
+  else if(id==='thrown')add('Pellets thrown',sum(p),ni(p));
+  else if(/^K\d/.test(id))add('Cohorts crawling',sum(p),ni(p));
+  else if(/^M-/.test(id))add('Rock in place',sum(p),ni(p));
   else if(id==='yard')add('Yard chunks',sum(p),ni(p));
   else if(/^D\d/.test(id)){add('Drone hulls, cargo',(+p.fe||0)+(+p.ni||0)+(+p.slag||0),+p.ni||0);add('Drone ice',+p.ice||0,0);add('Exhaust',+p.exhaust||0,0)}
   else if(/^F\d/.test(id))add('Spin furnaces',sum(p),ni(p));
@@ -498,14 +575,14 @@ function foldLedger(lg){const H=lg.holders||{},sum=p=>Object.entries(p).reduce((
   else if(id==='foundry')add('Foundry',sum(p),ni(p));
   else if(id==='built')add('New plant',sum(p),ni(p));
   else add('Other: '+id,sum(p),ni(p))}
- const all=Object.values(g).reduce((a,v)=>a+v[0],0),nis=Object.values(g).reduce((a,v)=>a+v[1],0);return{g,all,nis,sk:+lg.ice_skimmed_g||0}}
+ const all=Object.values(g).reduce((a,v)=>a+v[0],0),nis=Object.values(g).reduce((a,v)=>a+v[1],0);return{g,all,nis,sk:(+lg.ice_skimmed_g||0)+(+lg.ice_grazed_g||0),grazed:+lg.ice_grazed_g||0}}
 function renderLedger(){const lg=ledAt(T);if(!lg)return renderLedgerFrames();const f=D.FR[fi(T)],st=f.stock_g;
  const key='L'+lg.t+'|'+st.ni+'|'+(T>=D.FR[D.FR.length-1].t);if(key===lastLed)return;lastLed=key;
  const L=foldLedger(lg),okM=L.all-L.sk===lg.mass_g,okN=L.nis===f.ni_g,first=D.FR[0];
- const order=['Rock in place','Yard chunks','Drone hulls, cargo','Drone ice','Exhaust','Spin furnaces','Alloy queued','Mond loops','Refined nickel','Refined iron','Slag heap','Ice at RING','Foundry','New plant'];
+ const order=['Rock in place','NEST, unbored rock','Ant bodies','Hive larders','Pellet piles','Cohorts crawling','Pellets thrown','Hive bank','Yard chunks','Drone hulls, cargo','Drone ice','Exhaust','Spin furnaces','Alloy queued','Mond loops','Refined nickel','Refined iron','Slag heap','Ice at RING','Foundry','New plant'];
  const keys=order.filter(k=>L.g[k]).concat(Object.keys(L.g).filter(k=>!order.includes(k)));
  $('#ledger').innerHTML=`<tr><td>Hourly fold, T+${fmtT(lg.t)}</td><td>all g</td><td>nickel g</td></tr>`+keys.map(k=>{const[v,n]=L.g[k],pv=prevVals[k];return`<tr><td>${esc(k)}</td><td class="${pv&&pv[0]!==v?'chg':''}">${G(v)}</td><td class="ni${pv&&pv[1]!==n?' chg':''}">${n?G(n):'·'}</td></tr>`}).join('')+
-  `<tr><td>Less ice skimmed</td><td>−${G(L.sk)}</td><td></td></tr><tr class="sum"><td>All matter in play</td><td>${G(L.all-L.sk)}</td><td class="ni">${G(L.nis)}</td></tr>`;
+  `<tr><td>${L.grazed?'Less ice lifted from the ring':'Less ice skimmed'}</td><td>−${G(L.sk)}</td><td></td></tr><tr class="sum"><td>All matter in play</td><td>${G(L.all-L.sk)}</td><td class="ni">${G(L.nis)}</td></tr>`;
  prevVals=Object.fromEntries(keys.map(k=>[k,L.g[k]]));
  goalBar(st);
  $('#seal2').innerHTML=(okM&&okN&&lg.mass_g===first.mass_g&&f.ni_g===first.ni_g)?`<span class="ok">Same nickel, to the gram.</span> Every holder's pool folds to the engine's total mass of ${G(lg.mass_g)} g, and the nickel column to its ${G(f.ni_g)} g, the same as at T+0.`:`<span style="color:var(--warn)">The fold does not close.</span> Holders sum to ${G(L.all-L.sk)} g against ${G(lg.mass_g)} g, nickel ${G(L.nis)} g against ${G(f.ni_g)} g.`}
@@ -543,7 +620,13 @@ function subtitle(){const r=curDispatch(T),el=$('#subt');if(!r||T-r.rouse*ROUSE_
 
 // ---------- teleprinter ----------
 const km=x=>G(x)+' km',tt=x=>t1(x)+' t';
-const SAY={depart:e=>`${e.ship} departs ${e.frm} for ${e.to} · ${tt(e.prop_t)} ice aboard${e.cargo_t?' · '+tt(e.cargo_t)+' cargo':''}`,
+const SAY={cohort_launch:e=>`${e.cohort} crawls from ${e.frm} for ${e.to} (${e.why}) · ${tt(e.workers_t)} workers${e.soldiers_t?' · '+tt(e.soldiers_t)+' soldiers':''}${e.cargo_t?' · '+tt(e.cargo_t)+' cargo':''} · ${tt(e.pellets_t)} pellets`,
+ cohort_arrive:e=>`${e.cohort} reaches ${e.at} after ${t1(e.hours)} h · ${tt(e.pellets_left_t)} pellets left`,
+ spit:e=>`${e.cohort} spits toward ${e.to} · ${km(e.d_km)} to go`,
+ bored:e=>`the ants have bored into ${e.site}`,
+ out_of_reach:e=>`${e.to} is out of reach from ${e.frm} for a ${e.why} crawl: it needs ${t1(e.need_kms)} km/s, the pellets buy ${t1(e.have_kms)}`,
+ hive_target:e=>`${tt(e.bank_t)} of nickel banked at NEST. The hive's race is won.`,
+depart:e=>`${e.ship} departs ${e.frm} for ${e.to} · ${tt(e.prop_t)} ice aboard${e.cargo_t?' · '+tt(e.cargo_t)+' cargo':''}`,
  burn:e=>`${e.ship} torch lit for ${e.to} · ${km(e.d_km)} to go`,turnover:e=>`${e.ship} turns over at ${e.v_kms.toFixed(2)} km/s · ${km(e.d_km)} to go`,
  coast:e=>`${e.ship} torch out, closing ${e.to} at ${e.v_kms.toFixed(2)} km/s`,arrive:e=>`${e.ship} docks at ${e.at} after ${e.hours.toFixed(2)} h · ${tt(e.prop_t)} ice left`,
  cutting:e=>`${e.ship} starts cutting a ${tt(e.chunk_t)} chunk from ${e.rock}`,chunk_cut:e=>`${e.ship} cuts ${e.chunk} free of ${e.rock}: ${tt(e.t_)}, ${tt(e.ni_t)} of it nickel`,
@@ -556,7 +639,7 @@ const SAY={depart:e=>`${e.ship} departs ${e.frm} for ${e.to} · ${tt(e.prop_t)} 
  casting:e=>`foundry pours a ${e.item}: ${tt(e.ni_t)} nickel, ${tt(e.fe_t)} iron`,cast:e=>`${e.item} casting cool`,
  assembled:e=>e.ship?`${e.ship} rolls out of the yard, a new drone`:e.loop?`${e.loop}, a new Mond loop, comes online`:e.furnace?`${e.furnace} and its ${e.mirror_km} km dish come online`:`${e.item} assembled`,
  target_reached:e=>`${tt(e.ni_t)} of refined nickel banked. The race is won.`,
- lost:e=>`${e.ship} lost: ${e.cause||'no reason given'}${e.moves?' · '+G(e.moves.reduce((a,m)=>a+(+m[2]||0),0))+' g with it':''}`,
+ lost:e=>`${e.ship||e.cohort} lost: ${e.cause||'no reason given'}${e.moves?' · '+G(e.moves.reduce((a,m)=>a+(+m[2]||0),0))+' g with it':''}`,
  plan:e=>`${e.ship} plots ${e.to}: turnover T+${fmtT(e.t_flip)}, arrive T+${fmtT(e.t_arrive)} · ${G(e.ice_g)} g ice to burn`,
  reply:e=>`dispatch from seat ${e.seat} received${e.register?' · '+e.register:''}`,
  rouse:e=>`day ${e.rouse} closes · ${tt(e.ni_t)} banked · ${e.drones} drones · state ${e.hash}`};
@@ -567,13 +650,13 @@ function renderTTY(){const i=pi(T);if(i===lastTTY)return;lastTTY=i;const from=Ma
 $('#raw').addEventListener('click',()=>{rawTTY=!rawTTY;$('#raw').setAttribute('aria-pressed',rawTTY);lastTTY=-2});
 
 // ---------- header, seal, strip ----------
-function renderHeader(){const s=D.sys,e=D.END;$('#sub').textContent=`seed ${s.seed} · ${s.mode==='race'?`race to ${t1((s.target_ni_g||300e6)/1e6)} t of refined nickel`:'sandbox, no target'} · rules ${s.rules}${e&&e.over?` · ${e.over.by==='target'?'target reached':'ended ('+e.over.by+')'} at T+${fmtT(e.over.t)}`:''}`;
+function renderHeader(){const s=D.sys,e=D.END;$('#sub').textContent=`seed ${s.seed} · ${s.mode==='race'?(s.probe===false&&s.hive?`race: the hive to bank ${t1((+s.hive.target_bank_g||100e6)/1e6)} t of nickel at NEST`:`race to ${t1((s.target_ni_g||300e6)/1e6)} t of refined nickel`+(s.hive?`, against the hive`:'')):'sandbox, no target'} · rules ${s.rules}${e&&e.over?` · ${e.over.by==='target'?'target reached':'ended ('+e.over.by+')'} at T+${fmtT(e.over.t)}`:''}`;
  const seal=$('#seal'),v=e&&e.verified,chain=Object.keys(D.hashAt).sort((a,b)=>a-b).map(k=>D.hashAt[k].slice(0,4)).join('›');
  seal.className='seal'+(v?'':' bad');seal.innerHTML=`<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.5" fill="none" stroke="${v?'#79d3a3':'#ff8a6b'}" stroke-width="1.5"/>${v?'<path d="M6.5 11.5l3 3 6-7" fill="none" stroke="#79d3a3" stroke-width="2"/>':'<path d="M7 7l8 8M15 7l-8 8" stroke="#ff8a6b" stroke-width="2"/>'}</svg><span title="${esc('Checked by the sn5 replay that cut this stream.'+(chain?' Day hashes: '+chain:''))}"><b>${v?'Tape verified':'Not verified'}</b>${D.tape&&D.tape.hash?` · seal ${esc(D.tape.hash.slice(0,8))}`:chain?` · ${Object.keys(D.hashAt).length} day hashes`:''}</span>`}
 const strip=$('#strip'),stx=strip.getContext('2d');
 function buildStrip(){const r=strip.getBoundingClientRect(),w=r.width||600,h=22;strip.width=w*DPR;strip.height=h*DPR;stx.setTransform(DPR,0,0,DPR,0,0);stx.clearRect(0,0,w,h);const X=t=>t/D.tmax*w;
  for(const l of D.lit){stx.fillStyle=l.lit?'rgba(255,227,160,.10)':'rgba(0,0,0,.55)';stx.fillRect(X(l.t0),0,X(l.t1)-X(l.t0),h)}
- for(const e of D.EV){const x=X(e.t);if(e.kind==='lost'){stx.fillStyle='#ff8a6b';stx.fillRect(x-1,0,3,22)}else if(e.kind==='burn'){stx.fillStyle='rgba(195,182,255,.7)';stx.fillRect(x,14,1,6)}else if(e.kind==='disc_formed'){stx.fillStyle='#ffb15c';stx.fillRect(x-1,8,2,6)}else if(e.kind==='refined'){stx.fillStyle='rgba(121,211,163,.6)';stx.fillRect(x,2,1,5)}else if(e.kind==='assembled'){stx.fillStyle='#fff';stx.fillRect(x-1,0,2,22)}else if(e.kind==='target_reached'){stx.fillStyle='#79d3a3';stx.fillRect(x-2,0,4,22)}}
+ for(const e of D.EV){const x=X(e.t);if(e.kind==='spit'){stx.fillStyle='rgba(95,212,232,.75)';stx.fillRect(x,14,1,6);continue}if(e.kind==='cohort_launch'||e.kind==='cohort_arrive'){stx.fillStyle='#5fd4e8';stx.fillRect(x-1,0,2,22);continue}if(e.kind==='hive_target'){stx.fillStyle='#5fd4e8';stx.fillRect(x-2,0,4,22);continue}if(e.kind==='lost'){stx.fillStyle='#ff8a6b';stx.fillRect(x-1,0,3,22)}else if(e.kind==='burn'){stx.fillStyle='rgba(195,182,255,.7)';stx.fillRect(x,14,1,6)}else if(e.kind==='disc_formed'){stx.fillStyle='#ffb15c';stx.fillRect(x-1,8,2,6)}else if(e.kind==='refined'){stx.fillStyle='rgba(121,211,163,.6)';stx.fillRect(x,2,1,5)}else if(e.kind==='assembled'){stx.fillStyle='#fff';stx.fillRect(x-1,0,2,22)}else if(e.kind==='target_reached'){stx.fillStyle='#79d3a3';stx.fillRect(x-2,0,4,22)}}
  for(const r2 of D.replies){const x=X(r2.rouse*ROUSE_S);stx.fillStyle='#c3b6ff';stx.beginPath();stx.moveTo(x,0);stx.lineTo(x+5,0);stx.lineTo(x,6);stx.fill()}}
 function renderClock(){const f0=D.FR[fi(T)];$('#clock').innerHTML=`T+${fmtT(T)}<small>day ${Math.floor(T/ROUSE_S)+1} · RING ${f0.lit?'in sunlight':'in shadow'}</small>`;$('#scrub').value=T;$('#play').textContent=playing?'❚❚':'▶';$('#play').setAttribute('aria-label',playing?'Pause':'Play');if(playing||T>0)started=true;$('#go').hidden=started;const r=curDispatch(T),n=D.replies.length;$('#dayN').textContent=n?`${r?D.replies.indexOf(r)+1:0} / ${n}`:''}
 let started=false;
@@ -600,12 +683,12 @@ function resize(){const r=plotEl.getBoundingClientRect();DPR=Math.min(2,window.d
 const ro=new ResizeObserver(()=>{resize();lastF=''});ro.observe(plotEl);ro.observe(sc);ro.observe(strip);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let last=performance.now(),tick=0;
-function paint(force){draw();drawScope();if(force||tick%6===0){renderLedger();renderTTY();renderDispatch();buildFtabs();renderClock();subtitle();renderInspect();if(tick%60===0)buildViews()}}
+function paint(force){draw();drawScope();if(force||tick%6===0){renderLedger();renderHive();renderTTY();renderDispatch();buildFtabs();renderClock();subtitle();renderInspect();if(tick%60===0)buildViews()}}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1e3);last=now;tick++;try{
  if(D){if(playing){T=Math.min(D.tmax,T+dt*warp);if(T>=D.tmax)playing=false}
   const f=D.FR[fi(T)],spinning=f.furnaces.some(x=>x.id===fsel&&x.stage!=='idle');if(spinning&&!reduce)spinA+=dt*.9;
   paint(false)}}catch(err){if(!loop.err){loop.err=1;$('#sub').textContent='The console hit a problem drawing this stream: '+err.message}}}
-(async()=>{try{const idx=await fetch('data/index.json').then(r=>r.json());$('#pick').innerHTML=idx.slice().reverse().map(x=>`<option value="${esc(x.id)}">Seed ${esc(x.seed)} · ${esc(x.mode)} · seat P is ${x.seat_label?esc(x.seat_label):Object.values(x.seats)[0]==='mind'?'a mind':'the rule seat'}</option>`).join('');await loadBundled($('#pick').value);T=0}catch(err){$('#sub').textContent='Could not load the bundled streams ('+err.message+'). Load one with the button.'}requestAnimationFrame(loop)})();
+(async()=>{try{const idx=await fetch('data/index.json').then(r=>r.json());$('#pick').innerHTML=idx.slice().reverse().map(x=>`<option value="${esc(x.id)}">Seed ${esc(x.seed)} · ${esc(x.mode)} · seat ${esc(Object.keys(x.seats||{P:1})[0])}${Object.keys(x.seats||{})[0]==='H'?' (the hive)':''} is ${x.seat_label?esc(x.seat_label):Object.values(x.seats)[0]==='mind'?'a mind':'the rule seat'}</option>`).join('');await loadBundled($('#pick').value);T=0}catch(err){$('#sub').textContent='Could not load the bundled streams ('+err.message+'). Load one with the button.'}requestAnimationFrame(loop)})();
 // The Claude desktop app can install this page as an app of its own. In that window: an icon, a sensible size,
 // and on macOS the header doubles as the title bar. Elsewhere: an install button where the app offers one.
 (async()=>{const c=window.claude;if(!c||typeof c.use!=='function')return;let dk=null;try{dk=await c.use('desktop')}catch(e){}if(!dk)return;

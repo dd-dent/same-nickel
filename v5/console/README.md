@@ -34,6 +34,9 @@ The stream is self-contained since PR #1's 7a958a5; the tape is only a fallback 
 | `rouse` | each day's state hash, for the seal and the dispatch header |
 | `event` | the teleprinter (with plans, dispatches and day closings), the time-rail ticks, the disc's hub and rim split, spin rate |
 | `end` | the verified seal and how the match ended |
+| `system.hive`, `frame.hive` | (rules 5.2) NEST's rail and pool; each site's ants, larder and pellets; the bank; every cohort in flight (position, velocity, thrust, what it carries) |
+| `burn` | (rules 5.2) a cohort's spitters starting and stopping, so the plume is drawn for exactly as long as it burned |
+| `ledger.ice_grazed_g` | ring ice the ants grazed, taken out of the fold as the engine's `mass_total` does |
 
 Older streams without these lines still play: velocities are differenced, the works fall back to the same layout marked as a guess, the ledger shows stocks with the rest "by difference", and dispatches come from the tape.
 
@@ -42,6 +45,7 @@ Older streams without these lines still play: velocities are differenced, the wo
 - Each 4 km dish sits `focal_m` (3 km) down-sun of its cradle, turned to face the sun. The header carries the number, but the engine models the mirror only as area times efficiency, so it is a shared guess.
 - Slag heap drawn as a ball at 3 t/m³; rocks and chunks at the engine's 4.5 t/m³.
 - Furnace spin is slowed for the eye.
+- A cohort is drawn as a knot of bodies and its plume points against its thrust; the pellet specks and the plume's length are for the eye, not to scale.
 
 ## Still missing from the stream
 

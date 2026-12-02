@@ -30,12 +30,6 @@ def main():
     index = []
     for path in sorted(TAPES.glob("*.json")):
         tape = json.loads(path.read_text())
-        if "H" in tape["seats"]:
-            # the page draws the probe only, so a hive tape stays out of the bundle (and off
-            # the picker) until the console has a hive view; frames carry no cohorts yet (2b)
-            for stale in (OUT / f"{path.stem}.jsonl", OUT / path.name):
-                stale.unlink(missing_ok=True)
-            continue
         # long matches get coarser frames, or the bundle outgrows a page (plans and events are kept whole)
         n = len(tape.get("summaries", ()))
         lines = stream(tape, 3600.0 if n > LONGER_ROUSES else 1800.0 if n > LONG_ROUSES else 600.0)
