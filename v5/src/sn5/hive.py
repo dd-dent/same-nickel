@@ -340,8 +340,10 @@ class Hive:
                 g = min(surplus[sid], deficit[tgt])
                 site = self.sites[sid]
                 whole = site.grams(caste)
-                if g < h["cohort_g"] and g < whole:
-                    continue  # no 10 kg cohorts; a site moves out whole, though
+                if g < h["cohort_g"] and (g < whole or (sid == NEST and world.since("5.4"))):
+                    # no 10 kg cohorts; a site moves out whole, though. 5.4: not NEST, whose
+                    # brood trickle at share 0 launched a 1 t cohort an hour (playtest r4, tape 27)
+                    continue
                 castes = {c: empty(BODY) for c in CASTES}
                 castes[caste] = take(site.castes[caste], g, BODY)
                 if self._launch(world, site, tgt, castes, empty(BODY), kind):

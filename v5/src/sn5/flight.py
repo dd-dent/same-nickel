@@ -16,6 +16,9 @@ ACCEL, COAST, DECEL, CRAWL = "accel", "coast", "decel", "crawl"
 
 def ship_mass(ship):
     """kg, as a float for the dynamics; the books stay in integer grams."""
+    fuel = getattr(ship, "fuel", None)  # 5.4: the torch's deuterium has mass too
+    if fuel:
+        return (ship.dry + ship.prop + ship.cargo_mass + fuel) / 1000.0
     return (ship.dry + ship.prop + ship.cargo_mass) / 1000.0
 
 
@@ -41,6 +44,8 @@ def step(ship, rail, t, dt, heavy_aware=False):
         a_max = ship.a_cap
     if ship.prop <= 0:
         a_max = 0.0
+    if getattr(ship, "fuel", None) is not None and ship.fuel <= 0:
+        a_max = 0.0  # 5.4: no deuterium, no torch
 
     if a_max <= 0.0:
         # Dry tank: no guidance, no thrust, just a ballistic coast.
@@ -147,6 +152,22 @@ def _burn(ship, ax, ay, a_max, ffx, ffy, ux, uy, spare, gsx, gsy, dt, m, d, vrel
     if grams > ship.prop:
         k = ship.prop / grams
         ax, ay, a, grams = ax * k, ay * k, a * k, ship.prop
+    fuel = getattr(ship, "fuel", None)
+    if fuel is not None and grams > 0:
+        # 5.4: the jet's energy is paid in deuterium, in whole grams; the mass
+        # defect leaves the books as energy, telescoped so the total is exact
+        # owed on all the ice this torch has thrown, so small burns pay too
+        d = int((ship.ice_torched + grams) * cfg.D_PER_ICE_G) - ship.d_burned
+        if d > fuel:
+            k = fuel / d
+            ax, ay, a, d = ax * k, ay * k, a * k, fuel
+            grams = int(round(grams * k))
+        ship.ice_torched += grams
+        before = ship.d_burned * cfg.D_DEFECT_PER_10K // 10_000
+        ship.d_burned += d
+        defect = ship.d_burned * cfg.D_DEFECT_PER_10K // 10_000 - before
+        ship.fuel -= d
+        ship.exhaust += d - defect
     ship.prop -= grams
     ship.exhaust += grams
     ship.thrust_a = (ax, ay)  # a view for spectators; not state, not hashed
