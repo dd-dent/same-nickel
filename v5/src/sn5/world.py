@@ -537,10 +537,12 @@ class World:
             rail = self.station
             if not sunlit(*rail.pos(t)):
                 return 0.0
-            k = 0.0
-            while sunlit(*rail.pos(t + k)) and k < rail.period:
-                k += 60.0
-            c = self._dusk_cache = (t, t + k)
+            # dusk on a 60 s grid anchored to t = 0, so the answer never depends
+            # on when it was first asked (a replay from mid-run gets the same)
+            g = (t // 60.0 + 1.0) * 60.0
+            while sunlit(*rail.pos(g)) and g < t + rail.period:
+                g += 60.0
+            c = self._dusk_cache = (t, g)
         return c[1] - t
 
     def cancel_at(self, n):

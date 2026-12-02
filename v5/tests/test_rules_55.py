@@ -154,3 +154,19 @@ def test_a_55_hive_tape_replays_bit_for_bit(seed):
     m = Match(seed, "sandbox", {"H": "rules"}, rouses=4, rules="5.5")
     again, problems = Match.replay(json.loads(json.dumps(m.to_tape())))
     assert problems == []
+
+
+def test_a_repeated_number_cancels_one_build():
+    w = World(7, "sandbox", "5.5")
+    for kind in ("drone", "refinery", "drone", "furnace"):
+        w.queue_build(kind)
+    orders, _ = parse(w, "cancel → #2, #2\ncancel → #2")
+    apply(w, orders)
+    assert [b["kind"] for b in w.builds] == ["drone", "drone", "furnace"]
+
+
+def test_the_dusk_answer_does_not_depend_on_who_asked_first():
+    a, b = World(7, "sandbox", "5.5"), World(7, "sandbox", "5.5")
+    a._to_dusk(0.0)
+    b._to_dusk(30.0)
+    assert a._to_dusk(100.0) == b._to_dusk(100.0) == World(7, "sandbox", "5.5")._to_dusk(100.0)

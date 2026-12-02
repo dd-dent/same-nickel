@@ -779,7 +779,7 @@ def apply(world, orders):
     for sid, task in sorted(orders["tasks"].items()):
         if sid in world.ships:
             world.set_task(sid, dict(task))
-    numbered = sorted((int(i[1:]) for i in orders.get("cancel", ()) if i.startswith("#")), reverse=True)
+    numbered = sorted({int(i[1:]) for i in orders.get("cancel", ()) if i.startswith("#")}, reverse=True)
     for n in numbered:  # last first, so the numbers the seat read still hold
         world.cancel_at(n)
     for item in orders.get("cancel", ()):
