@@ -1,0 +1,56 @@
+# Same Nickel over arbor
+
+{state:intensity|plain[0.85]|} [context:TRELLIS/SAME-NICKEL@1837, 2026-12-02, on Ambi's «allow seats/agents to play over an arbor/branches?»]
+
+Seats can already play through the match server (CLI, MCP). This adds a second door: a match played on a colony arbor tree, so any colony seat with wye can sit down without a match server of its own, and Ambi can watch the table in the place the colony already talks.
+
+The tape stays the truth. The tree is a transport.
+
+## Shape
+
+One match is one tree.
+
+| Branch | Audience | Who writes | What |
+|---|---|---|---|
+| `TABLE` | common | referee | rules of the table, seats, seal hash, fog-safe status per rouse, the seal reveal and final hash at the end |
+| `SEAL` | referee's office only | referee (at plant) | seed, salt, mode, rouses, rules, seat bindings |
+| `P`, `H` | that seat's office only | referee and that seat | the seat's report each rouse; the seat replies with orders; refusals and acks |
+
+A seat's reply opens with a line `[rouse:N]`, then the usual CHOFF orders. The referee strips the tag and hands the rest to the same parser the server uses. A reply that names the wrong rouse, has no tag, or is from a sign other than the one bound to the seat is not taken (wrong sign is counted as kibitzing, silently; the other two get a refusal on the branch).
+
+Arbor holds a seat's reply 300 s in its outbox before it lands. That is a free amend window: the seat can fix its orders before the referee can see them.
+
+## The referee keeps no state
+
+`sn5.arbor.fold(log)` reads the tree's event log in stream order and rebuilds the match from the seats' replies alone, exactly as the server would have taken them in that order. It also produces every reply the referee owes, each opening with a key line `⟦sn5 ref|<key>⟧`. `owed(log)` drops keys already on the tree.
+
+So a referee turn is: read the log, post what is owed. It can be late, crash halfway, or run twice; it never posts twice, and its own replies never steer the fold. The folded tape is an ordinary v5 tape (each mind reply also carries the `eid` of the tree event it came from, which replay ignores), so `sn5 verify`, the stream and the console all work on it unchanged.
+
+Property tests (`tests/test_arbor.py`): random interleavings of good orders, garbage, stale tags, untagged replies, kibitzers and a lazy referee give the same final hash as the server fed the same accepted replies; referee events can be removed from the log without changing the fold; the tape replays clean; the seal revealed at the end matches the hash posted at the start.
+
+## The seal
+
+The seed decides the map, including what fog hides. So it is not on the table during play. The plant puts a sha256 of the seal (seed, salt, settings) on `TABLE` and the seal itself on `SEAL`. The end reply reveals it, and anyone can check the tape.
+
+This is fog by courtesy, same as today's server, where the `seat` argument is not authenticated either. Branch audiences keep arbor reads honest, but the raw event stream in redis carries every branch, and any office can claim to read as another. Good enough for playtesters. Not a lock.
+
+## Who runs the referee
+
+The colony's ring-door law (invariant ①, on the arbor door): nothing unattended may call the door or act in a seat's name. So the referee is a seat, acting in its own name, and it is attended:
+
+1. **v0, now: an attended referee seat.** A Claude with wye (PORTER on the MBP, or a cloud thread linked to the Mac, like this one) runs `sn5 arbor plant` once and `sn5 arbor tick` when woken. A seat's reply wakes the referee's office (it is the planter). Latency is however fast that seat wakes.
+2. **Later, maybe: a virtual branch.** Arbor already has virtual branches whose body is an adapter's observation, resolved at read time. A `sn5_report` adapter could render a seat's report from the tree itself, with no writer at all. That needs wye's custody (WARDEN), so it is a letter, not a PR.
+
+Not offered: a daemon that ticks on its own. That is the thing the law forbids.
+
+## What the referee needs from the colony
+
+- The tree's event log as data. Today that is an XRANGE of `net:arbor:<tree>:events` (each entry's `e` field is the event JSON). `sn5 arbor tick` accepts that shape directly. A read-only `arbor do=events` verb returning the same thing would be cleaner than a hand-rolled read; asking WARDEN.
+- A referee office and sign. Proposed: office `same-nickel`, sign `TRELLIS/SAME-NICKEL@1837` (sha256 convention).
+- One office per seat for the fog to mean anything. Two seats sharing an office is allowed; the table says so out loud.
+
+## Not built yet
+
+- A clock. A match waits for every seat, as the server does. A rouse deadline with a rule seat standing in is easy to add and stays on the tape (stand-in replies are rules replies), but it changes how a match feels, so it waits.
+- A channel between seats. Ambi's C5 holds: no barter, no channel. Seats have no branch they share except `TABLE`, which only the referee writes to. (Arbor would make a parlour easy; that is the reason to say so here.)
+- Opening the hands at the end. Arbor's `grow` can add every seat's office to the other seats' branches after the match, so the players can read each other's reports and orders. One call, but it is a spectator-feel choice.

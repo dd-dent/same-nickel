@@ -8,6 +8,8 @@
     sn5 verify tapes/*.json            # replay and compare
     sn5 stream tape.json [--every 600] # spectator JSON lines on stdout
     sn5 selftest                       # determinism, parser, every tape
+    sn5 arbor plant --seed N --seat P=OFFICE:SIGN --referee OFFICE:SIGN   # plant params
+    sn5 arbor tick log.json --tree ID --referee OFFICE:SIGN [--tape out.json]  # owed replies
 """
 
 import argparse
@@ -91,6 +93,34 @@ def cmd_selftest(a):
     return selftest.run(Path(__file__).resolve().parents[2] / "tapes")
 
 
+def _who(text):
+    office, _, sign = text.partition(":")
+    if not office or not sign:
+        raise SystemExit(f"expected OFFICE:SIGN, not {text!r}")
+    return {"office": office, "sign": sign}
+
+
+def cmd_arbor_plant(a):
+    from . import arbor
+    seats = {}
+    for spec in a.seat:
+        seat, _, who = spec.partition("=")
+        seats[seat] = {"kind": "rules"} if who == "rules" else {"kind": "mind", **_who(who)}
+    seal = arbor.make_seal(a.seed if a.seed is not None else 7, a.mode, a.rouses, seats or None)
+    print(json.dumps(arbor.plant(seal, _who(a.referee), a.title), indent=1, ensure_ascii=False))
+
+
+def cmd_arbor_tick(a):
+    """Read an XRANGE of net:arbor:<tree>:events (as JSON) and print what the referee owes."""
+    from . import arbor
+    log = json.loads(Path(a.log).read_text())
+    ref = _who(a.referee)
+    print(json.dumps(arbor.owed(log, ref, a.tree), indent=1, ensure_ascii=False))
+    if a.tape:
+        tb = arbor.fold(log, ref["sign"])
+        Path(a.tape).write_text(json.dumps(tb.tape(a.tree), indent=1))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="sn5", description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -120,6 +150,22 @@ def main(argv=None):
     p.add_argument("tape")
     p.add_argument("--every", type=float, default=600.0)
     p.set_defaults(fn=cmd_stream)
+    p = sub.add_parser("arbor", help="play over a colony arbor tree")
+    asub = p.add_subparsers(dest="arbor_cmd", required=True)
+    q = asub.add_parser("plant")
+    q.add_argument("--seed", type=int)
+    q.add_argument("--mode", default="race", choices=["race", "sandbox"])
+    q.add_argument("--rouses", type=int, default=20)
+    q.add_argument("--seat", action="append", default=[], help="P=OFFICE:SIGN or H=rules")
+    q.add_argument("--referee", required=True, help="OFFICE:SIGN")
+    q.add_argument("--title")
+    q.set_defaults(fn=cmd_arbor_plant)
+    q = asub.add_parser("tick")
+    q.add_argument("log", help="JSON list of [event id, fields] from the tree's event stream")
+    q.add_argument("--tree", required=True)
+    q.add_argument("--referee", required=True, help="OFFICE:SIGN")
+    q.add_argument("--tape", help="also write the tape folded so far")
+    q.set_defaults(fn=cmd_arbor_tick)
     p = sub.add_parser("selftest")
     p.set_defaults(fn=cmd_selftest)
     a = ap.parse_args(argv)

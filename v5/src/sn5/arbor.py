@@ -1,0 +1,257 @@
+"""Play by arbor: a match as a colony tree, the engine as a stateless referee.
+
+A match is one arbor tree. Each seat has a branch only its own office can
+read; the referee posts that seat's report there, and the seat replies with
+its orders on the same branch. A common TABLE branch carries fog-safe status.
+A SEAL branch, addressed only to the referee's office, holds the seed; the
+TABLE carries a hash of it from the start, and the seed is revealed there at
+the end, so anyone can check the finished tape.
+
+The referee keeps no state of its own. `fold(events)` reads the tree's event
+log in order and rebuilds the match from the seats' replies alone, the same
+way the match server would have taken them one by one. It also lists every
+reply the referee owes; `owed(events)` drops the ones already on the tree.
+So a referee is: read the log, post what is owed, repeat. Running it twice
+posts nothing twice, and the tape it yields is an ordinary v5 tape.
+
+This module does no I/O. Whoever runs the referee (an attended seat, by the
+colony's ring-door law) reads the log and makes the arbor calls.
+"""
+
+import hashlib
+import json
+import re
+import secrets
+
+from . import RULES
+from .match import Match, Refused, state_hash
+
+MARK = "⟦sn5 ref|"  # every referee reply opens with MARK + key + "⟧"
+TAG = re.compile(r"^\s*\[rouse:\s*(\d+)\s*\]\s*$")
+SEAL = "SEAL"
+TABLE = "TABLE"
+VIA = "sn5-arbor/1"
+
+
+# -- the seal
+
+def make_seal(seed, mode="race", rouses=20, seats=None, rules=RULES, salt=None):
+    """What the referee keeps sealed: everything needed to rebuild the world."""
+    seats = seats or {"P": {"kind": "mind"}}
+    return {"via": VIA, "rules": rules, "seed": seed, "mode": mode, "rouses": rouses,
+            "seats": seats, "salt": salt or secrets.token_hex(16)}
+
+
+def seal_text(seal):
+    return json.dumps(seal, sort_keys=True, separators=(",", ":"))
+
+
+def seal_hash(seal):
+    return hashlib.sha256(seal_text(seal).encode()).hexdigest()
+
+
+def _match(seal):
+    kinds = {s: v["kind"] for s, v in seal["seats"].items()}
+    return Match(seal["seed"], seal["mode"], kinds, seal["rouses"], rules=seal["rules"])
+
+
+# -- planting
+
+def _mark(key):
+    return f"{MARK}{key}⟧"
+
+
+def _key_of(content):
+    first = content.split("\n", 1)[0]
+    if first.startswith(MARK) and first.endswith("⟧"):
+        return first[len(MARK):-1]
+    return None
+
+
+def _report(m, seat):
+    return (f"{_mark(f'report|{seat}|{m.rouse}')}\n"
+            f"[context:sn5 rouse {m.rouse} of {m.rouses}|reply on this branch|"
+            f"open your reply with the line [rouse:{m.rouse}]]\n\n{m.report(seat)}")
+
+
+def _table(m):
+    s = m.status()
+    wait = ", ".join(s["waiting_on"]) or "nobody"
+    return (f"{_mark(f'table|{m.rouse}')}\n"
+            f"&status:table|rouse {s['rouse']} of {s['of']}|hour {s['hour']:.0f}|waiting on {wait}|")
+
+
+def plant(seal, referee, title=None):
+    """The arbor `plant` params for a new match tree.
+
+    referee: {"sign": ..., "office": ...}. Each mind seat in the seal names
+    its {"office", "sign"}; rule seats play inside the referee and need none.
+    """
+    m = _match(seal)
+    minds = {s: v for s, v in seal["seats"].items() if v["kind"] == "mind"}
+    offices = sorted({referee["office"], *(v["office"] for v in minds.values())})
+    shared = len({v["office"] for v in minds.values()}) < len(minds)
+    seats_line = "; ".join(
+        f"{s} = {v['sign']} ({v['office']})" if v["kind"] == "mind" else f"{s} = rules"
+        for s, v in sorted(seal["seats"].items()))
+    table = (f"{_mark('open')}\n"
+             f"{{state:intensity|plain[0.9]|}}\n"
+             f"Same Nickel {seal['rules']}, {seal['mode']}, {seal['rouses']} rouses.\n"
+             f"Seats: {seats_line}.\n"
+             f"Each seat reads and replies on its own branch only. A reply opens with [rouse:N].\n"
+             f"Seal sha256: {seal_hash(seal)} (the seed is revealed here when the match ends).\n"
+             + ("Two seats share an office, so their branches are not hidden from each other.\n"
+                if shared else "")
+             + f"\n{_table(m).split(chr(10), 1)[1]}")
+    branches = [{"id": TABLE, "label": "the table", "audience": "common", "content": table},
+                {"id": SEAL, "label": "the seal (referee only)", "audience": [referee["office"]],
+                 "content": f"{_mark('seal')}\n{seal_text(seal)}"}]
+    for s, v in sorted(minds.items()):
+        branches.append({"id": s, "label": f"seat {s}", "audience": [v["office"]],
+                         "content": _report(m, s)})
+    return {"do": "plant", "from": referee["sign"],
+            "re": title or f"⛏ Same Nickel match, seal {seal_hash(seal)[:8]}",
+            "to": offices, "reply_rouse": "parties", "branches": branches}
+
+
+# -- reading the log
+
+def normalize(events):
+    """Accept [eid, {"e": json}] (an XRANGE of net:arbor:<id>:events) or [eid, dict]."""
+    out = []
+    for eid, ev in events:
+        if isinstance(ev, dict) and set(ev) == {"e"} and isinstance(ev["e"], str):
+            ev = json.loads(ev["e"])
+        out.append((eid, ev))
+    return out
+
+
+def _eid_key(eid):
+    a, _, b = str(eid).partition("-")
+    return (int(a), int(b or 0))
+
+
+def find_seal(events):
+    for _, ev in events:
+        if ev.get("kind") == "plant":
+            for b in ev.get("branches", []):
+                if b.get("id") == SEAL:
+                    body = b["content"].split("\n", 1)[1]
+                    return json.loads(body)
+    raise ValueError("no plant with a SEAL branch in this log")
+
+
+class Table:
+    """A match rebuilt from a tree, plus every reply the referee owes."""
+
+    def __init__(self, seal, referee_sign):
+        self.seal, self.referee = seal, referee_sign
+        self.m = _match(seal)
+        self.expected = []  # [(key, branch, content)] in the order they fell due
+        self.accepted = {}  # seat -> [eid, ...]
+        self.kibitz = 0
+
+    def _owe(self, key, branch, body):
+        self.expected.append((key, branch, f"{_mark(key)}\n{body}" if body is not None else None))
+
+    def take(self, eid, ev):
+        """One reply event from the log."""
+        seat, who = ev.get("branch"), ev.get("from")
+        spec = self.seal["seats"].get(seat)
+        if who == self.referee or spec is None or spec["kind"] != "mind":
+            return
+        if who != spec["sign"]:
+            self.kibitz += 1
+            return
+        m = self.m
+        lines = ev.get("content", "").split("\n")
+        tagged = [i for i, ln in enumerate(lines) if TAG.match(ln)]
+        if m.done:
+            return self._refuse(eid, seat, ["&refused|match over|"])
+        if not tagged:
+            return self._refuse(eid, seat, [f"&refused|name the rouse|open the reply with [rouse:{m.rouse}]|"])
+        n = int(TAG.match(lines[tagged[0]]).group(1))
+        if n != m.rouse:
+            return self._refuse(eid, seat, [f"&refused|this reply names rouse {n}|the table is at rouse {m.rouse}|"])
+        text = "\n".join(ln for i, ln in enumerate(lines) if i != tagged[0]).strip("\n")
+        before = m.rouse
+        try:
+            m.submit(seat, text)
+        except Refused as e:
+            return self._refuse(eid, seat, e.refusals)
+        self.accepted.setdefault(seat, []).append(eid)
+        if m.rouse == before:
+            self._owe(f"ack|{eid}", seat, f"&status:accepted|rouse {before}|waiting on the table|")
+            self._owe(f"table|{before}|{seat}", TABLE, _table(m).split("\n", 1)[1])
+        else:
+            self._rouse_turned()
+
+    def _refuse(self, eid, seat, refusals):
+        self._owe(f"refused|{eid}", seat, "\n".join(refusals))
+
+    def _rouse_turned(self):
+        m = self.m
+        for s, v in sorted(self.seal["seats"].items()):
+            if v["kind"] == "mind":
+                if m.done:
+                    self._owe(f"over|{s}", s, f"{m.report(s)}\n&status:over|the match has ended|")
+                else:
+                    key = f"report|{s}|{m.rouse}"
+                    self.expected.append((key, s, _report(m, s)))
+        if m.done:
+            self._owe("end", TABLE, self._end())
+        else:
+            self._owe(f"table|{m.rouse}", TABLE, _table(m).split("\n", 1)[1])
+
+    def _end(self):
+        m = self.m
+        return (f"&status:over|rouse {m.rouse} of {m.rouses}|{json.dumps(m.world.over)}|\n"
+                f"seal: {seal_text(self.seal)}\n"
+                f"state sha256: {state_hash(m.world)}")
+
+    def tape(self, tree=None):
+        t = self.m.to_tape()
+        seen = {s: iter(e) for s, e in self.accepted.items()}
+        for r in t["replies"]:
+            it = seen.get(r["seat"])
+            if it is not None and self.seal["seats"][r["seat"]]["kind"] == "mind":
+                r["eid"] = next(it)
+        t["via"] = {"transport": VIA, "tree": tree, "seal_sha256": seal_hash(self.seal),
+                    "salt": self.seal["salt"]}
+        return t
+
+
+def fold(events, referee_sign, seal=None):
+    """Rebuild the match from a tree's event log. Referee events do not steer it."""
+    events = sorted(normalize(events), key=lambda x: _eid_key(x[0]))
+    seal = seal or find_seal(events)
+    tb = Table(seal, referee_sign)
+    for eid, ev in events:
+        if ev.get("kind") == "reply":
+            tb.take(eid, ev)
+    return tb
+
+
+def posted_keys(events, referee_sign):
+    keys = set()
+    for _, ev in normalize(events):
+        if ev.get("kind") == "reply" and ev.get("from") == referee_sign:
+            k = _key_of(ev.get("content", ""))
+            if k:
+                keys.add(k)
+    return keys
+
+
+def owed(events, referee, tree):
+    """The arbor `reply` params the referee still owes, in order."""
+    tb = fold(events, referee["sign"])
+    done = posted_keys(events, referee["sign"])
+    return [{"do": "reply", "from": referee["sign"], "office": referee["office"], "id": tree,
+             "branch": branch, "content": content, "hold_s": 5}
+            for key, branch, content in tb.expected if key not in done]
+
+
+def verify_end(content):
+    """Check a TABLE 'end' reply against the seal hash posted at the start: returns the seal."""
+    line = next(ln for ln in content.split("\n") if ln.startswith("seal: "))
+    return json.loads(line[len("seal: "):])
