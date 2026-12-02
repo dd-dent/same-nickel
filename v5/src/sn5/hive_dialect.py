@@ -53,21 +53,27 @@ def _ni_held(hv):
     return sum(s.larder["ni"] for s in hv.sites.values()) + sum(k.cargo["ni"] for k in hv.cohorts)
 
 
+def _cap(world, sid):
+    """Ore a site can eat an hour (5.3: NEST's rich faces are worked out)."""
+    h = world.k("HIVE")
+    return h.get("nest_eat_max", h["site_eat_max"]) if sid == NEST else h["site_eat_max"]
+
+
 def _eat_h(world, sid):
     """Ore a site eats in the next hour, by the engine's rule."""
-    h = cfg.HIVE
+    h = world.k("HIVE")
     s = world.hive.sites[sid]
     if not s.bored:
         return 0
     ore = s.grams("worker") * h["eat_permille"] // 1000
-    return min(ore, h["site_eat_max"], _rock(world, sid).mass)
+    return min(ore, _cap(world, sid), _rock(world, sid).mass)
 
 
 def _flow(world, snap):
     """The day just run, from the rouse-start snapshot: ore eaten, where the
     kept nickel went, and what set the pace."""
     hv = world.hive
-    h = cfg.HIVE
+    h = world.k("HIVE")
     hours = (world.t - snap["t"]) / cfg.HOUR
     if hours <= 0:
         return []
@@ -170,7 +176,6 @@ def report(world, note=None, refusals=None, snap=None):
         lines.extend(_flow(world, snap))
         lines.append("{branch_end:flow}")
     lines.append("{branch:works|now}")
-    cap = cfg.HIVE["site_eat_max"]
     for sid in sorted(hv.sites, key=lambda k: (k != NEST, k)):
         s = hv.sites[sid]
         bits = [f"workers {_body_t(s.castes['worker'])}", f"soldiers {_body_t(s.castes['soldier'])}",
@@ -180,7 +185,8 @@ def report(world, note=None, refusals=None, snap=None):
             bits.append(f"boring {s.bore / cfg.HIVE['bore_g_h'] * 100:.0f}%")
         elif s.grams("worker") > 0:
             eat = _eat_h(world, sid)
-            full = cap * 1000 // cfg.HIVE["eat_permille"]
+            cap = _cap(world, sid)
+            full = cap * 1000 // world.k("HIVE")["eat_permille"]
             bits.append(f"eats {eat / G_PER_T:.1f} of {cap / G_PER_T:g} t/h"
                         + (f", workers past {_t(full)} add nothing here" if s.grams("worker") > full else ""))
         if sid != NEST:
@@ -243,6 +249,7 @@ def _echo(verb, weights):
 
 
 def reply_shape(world):
+    H = world.k("HIVE")
     hv = world.hive
     w = hv.weights
     brood = "|".join((f"brood {k}" if k != "bank" else "bank") + f"[{_pct(v)}]"
@@ -266,14 +273,16 @@ def reply_shape(world):
         "where it is wanted. Cohorts crawl at 0.01 g on pellets (up to 1.5 times their mass) and phase like "
         "moons: a rock far round the giant takes days. A crawl the pellets cannot make waits, and says so. "
         "A site whose share drops to 0 moves out whole, whatever its size.",
-        f"legend: workers bore a new rock first ({cfg.HIVE['bore_g_h'] / G_PER_T:g} worker-t-h), then eat "
-        f"{cfg.HIVE['eat_permille'] / 1000:g} t of ore an hour per t (at most "
-        f"{cfg.HIVE['site_eat_max'] / G_PER_T:g} t/h a site), keep "
-        f"{cfg.HIVE['ni_keep_pct']}% of its nickel and all its iron, throw the rest as pellets, and graze ring "
-        f"ice. When a rock site's larder reaches "
-        f"{cfg.HIVE['cohort_g'] / G_PER_T:g} t, workers carry it home (each t of workers carries a t), "
+        f"legend: workers bore a new rock first ({H['bore_g_h'] / G_PER_T:g} worker-t-h), then eat "
+        f"{H['eat_permille'] / 1000:g} t of ore an hour per t (at most {H['site_eat_max'] / G_PER_T:g} t/h a site"
+        + (f", {H['nest_eat_max'] / G_PER_T:g} t/h at NEST, whose rich faces are worked out" if "nest_eat_max" in H
+           else "") + f"), keep {H['ni_keep_pct']}% of its nickel "
+        + ("and all its iron" if H.get("forage_keeps_fe", True)
+           else "(and its iron only at NEST; a rock site throws its iron as pellets)")
+        + ", throw the rest as pellets, and graze ring ice. When a rock site's larder reaches "
+        f"{H['cohort_g'] / G_PER_T:g} t, workers carry it home (each t of workers carries a t), "
         "and the allocation sends them back out. Bodies are 50% Fe, 10% Ni, 40% ice; NEST broods "
-        f"{cfg.HIVE['brood_g_h'] / G_PER_T:g} t an hour.",
+        f"{H['brood_g_h'] / G_PER_T:g} t an hour.",
     ]
 
 
@@ -416,7 +425,10 @@ def rules_reply(world):
         if need <= 0.6 * full:
             reach.append((need / max(r.metal * r.ni, 1e-6), rid))
     reach.sort()
-    targets = [NEST] + [rid for _, rid in reach[:min(2, int(workers // 100))]]
+    if world.since("5.3"):
+        return _rules_53(world, workers, reach)
+    else:
+        targets = [NEST] + [rid for _, rid in reach[:min(2, int(workers // 100))]]
     held = [t for t in hv.weights["forage"] if t != NEST and (t in world.rocks and world.rocks[t].mass > 0)]
     for t in held:
         if t not in targets and len(targets) < 4:
@@ -432,6 +444,28 @@ def rules_reply(world):
              f"{{state:weighted|brood worker[{round(0.9 - bank, 2)}]|brood soldier[0.1]|bank[{bank}]|}}",
              f"log → &status:rules|workers {workers:.0f} t|bank {hv.bank / G_PER_T:.0f} t|"]
     return "\n".join(lines)
+
+
+def _rules_53(world, workers, reach):
+    """5.3: NEST's faces fill with ~30 t of workers; every other cohort's worth goes out."""
+    hv = world.hive
+    home = min(workers, 35.0)
+    n = min(3, int((workers - home) // 50), len(reach))
+    held = [t for t in hv.weights["forage"] if t != NEST and t in world.rocks and world.rocks[t].mass > 0]
+    rocks = (held + [rid for _, rid in reach if rid not in held])[:n]
+    if rocks:
+        w_home = round(home / workers, 3)
+        each = round((1.0 - w_home) / len(rocks), 3)
+        w_home = round(1.0 - each * len(rocks), 3)
+        parts = [f"forage {NEST}[{w_home}]"] + [f"forage {r}[{each}]" for r in rocks]
+    else:
+        parts = [f"forage {NEST}[1.0]"]
+    bank = 0.3 if workers < 200 else 0.8
+    return "\n".join(["{state:intensity|rules[1.0]|}",
+                      "{state:weighted|" + "|".join(parts) + "|}",
+                      "{state:weighted|guard NEST[1.0]|}",
+                      f"{{state:weighted|brood worker[{round(1.0 - bank, 2)}]|brood soldier[0.0]|bank[{bank}]|}}",
+                      f"log → &status:rules|workers {workers:.0f} t|bank {hv.bank / G_PER_T:.0f} t|"])
 
 
 __all__ = ["report", "parse", "apply", "rules_reply", "reply_shape", "VERBS", "CASTES"]

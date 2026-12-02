@@ -96,7 +96,10 @@ def hive_frame(world):
                 "lit": sunlit(k.x, k.y), "frm": k.frm, "to": k.dest, "why": k.why, "phase": k.phase,
                 "workers_g": total(k.castes["worker"], BODY), "soldiers_g": total(k.castes["soldier"], BODY),
                 "cargo_g": k.cargo_mass, "pellets_g": k.prop} for k in h.cohorts]
-    return {"bank_g": h.bank, "sites": sites, "cohorts": cohorts}
+    # a cohort the giant took stays where it crossed the cloud tops: its last position
+    lost = [{"id": k.id, "x": k.x, "y": k.y, "vx": k.vx, "vy": k.vy, "frm": k.frm, "to": k.dest,
+             "why": k.why} for k in h.lost]
+    return {"bank_g": h.bank, "sites": sites, "cohorts": cohorts, "lost": lost}
 
 
 def frame(world, since=None):
@@ -120,13 +123,23 @@ def frame(world, since=None):
                      "disc_r": f.disc_radius() if f.stage != "idle" else 0.0,
                      "timer_s": f.timer, "elapsed_s": f.elapsed, "start": f.start,
                      "stage_since_s": since.get(f.id, (None, None))[1]})
+        if f.heat is not None:  # 5.3: scoops on the hub, and heat the coupled loops drank
+            furn[-1].update(scoops=f.scoops, drawn_j=f.heat["drawn"])
     loops = [{"id": f"R{i + 1}", "busy": bool(r), "left_s": r["left"] if r else 0.0,
               "alloy_g": (r["fe"] + r["ni"]) if r else 0} for i, r in enumerate(world.refineries)]
-    return {"type": "frame", "t": world.t, "lit": world.lit, "ships": ships,
-            "furnaces": furn, "refineries": loops, "builds": world.builds,
-            "stock_g": dict(world.stock), "built_g": dict(world.stock_built),
-            "yard": len(world.yard), "mass_g": world.mass_total(), "ni_g": world.nickel_total()} | (
-            {"hive": hive_frame(world)} if world.hive else {})
+    frame = {"type": "frame", "t": world.t, "lit": world.lit, "ships": ships,
+             "furnaces": furn, "refineries": loops, "builds": world.builds,
+             "stock_g": dict(world.stock), "built_g": dict(world.stock_built),
+             "yard": len(world.yard), "mass_g": world.mass_total(), "ni_g": world.nickel_total()}
+    if world.hive:
+        frame["hive"] = hive_frame(world)
+    if world.since("5.3"):
+        frame["slots"] = world.slots
+        frame["coupled"] = [{"id": c["id"], "furnace": c["furnace"], "cold": c["cold"],
+                             "busy": bool(c["batch"]), "left_s": c["batch"]["left"] if c["batch"] else 0.0,
+                             "alloy_g": (c["batch"]["fe"] + c["batch"]["ni"]) if c["batch"] else 0}
+                            for c in world.coupled]
+    return frame
 
 
 def plan(world, ship, t0):

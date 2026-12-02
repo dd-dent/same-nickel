@@ -37,6 +37,8 @@ The stream is self-contained since PR #1's 7a958a5; the tape is only a fallback 
 | `system.hive`, `frame.hive` | (rules 5.2) NEST's rail and pool; each site's ants, larder and pellets; the bank; every cohort in flight (position, velocity, thrust, what it carries) |
 | `burn` | (rules 5.2) a cohort's spitters starting and stopping, so the plume is drawn for exactly as long as it burned |
 | `ledger.ice_grazed_g` | ring ice the ants grazed, taken out of the fold as the engine's `mass_total` does |
+| `frame.coupled`, `frame.slots`, furnace `scoops` and `drawn_j` | (rules 5.3) Mond loops built onto a furnace, each cold, warm or refining on that furnace's heat; foundry build slots; scoops on a hub; heat the loops have drawn. Coupled loops (`F1a`…) fold into the ledger's Mond loops |
+| `frame.hive.lost` | (rules 5.3) a cohort's last position when the giant took it, for the scar |
 
 Older streams without these lines still play: velocities are differenced, the works fall back to the same layout marked as a guess, the ledger shows stocks with the rest "by difference", and dispatches come from the tape.
 
@@ -45,6 +47,7 @@ Older streams without these lines still play: velocities are differenced, the wo
 - Each 4 km dish sits `focal_m` (3 km) down-sun of its cradle, turned to face the sun. The header carries the number, but the engine models the mirror only as area times efficiency, so it is a shared guess.
 - Slag heap drawn as a ball at 3 t/m³; rocks and chunks at the engine's 4.5 t/m³.
 - Furnace spin is slowed for the eye.
+- Coupled loops are drawn as a short column beside their furnace, on the sunward side where neither dish nor beam reaches; the stream gives them no position. The dashed line from the furnace is heat flowing while a loop refines.
 - A cohort is drawn as a knot of bodies and its plume points against its thrust; the pellet specks and the plume's length are for the eye, not to scale.
 
 ## Still missing from the stream
