@@ -25,6 +25,7 @@ import secrets
 
 from . import RULES
 from .match import SEATS, Match, Refused, state_hash
+from .seats import rules_reply
 from .server import MAX_ROUSES
 
 MARK = "⟦sn5 ref|"  # every referee reply opens with MARK + key + "⟧"
@@ -36,9 +37,15 @@ VIA = "sn5-arbor/1"
 
 # -- the seal
 
-def make_seal(seed, mode="race", rouses=20, seats=None, rules=RULES, salt=None):
-    """What the referee keeps sealed: everything needed to rebuild the world."""
+def make_seal(seed, mode="race", rouses=20, seats=None, rules=RULES, salt=None, deadline_min=None):
+    """What the referee keeps sealed: everything needed to rebuild the world.
+
+    deadline_min: wall-clock minutes a rouse stays open. When it passes, each mind
+    seat that has not replied gets the rule seat's reply for that rouse (a stand-in,
+    marked on the tape). None means the table waits for ever, as the server does."""
     seats = dict(seats or {})
+    if deadline_min is not None and not (isinstance(deadline_min, int) and 1 <= deadline_min <= 10080):
+        raise ValueError("deadline_min must be whole minutes, 1..10080")
     if not seats or set(seats) - set(SEATS):
         raise ValueError(f"seats must be some of {', '.join(SEATS)}")
     if not any(v.get("kind") == "mind" for v in seats.values()):
@@ -51,7 +58,8 @@ def make_seal(seed, mode="race", rouses=20, seats=None, rules=RULES, salt=None):
     if not 1 <= int(rouses) <= MAX_ROUSES:
         raise ValueError(f"rouses must be 1..{MAX_ROUSES}")
     return {"via": VIA, "rules": rules, "seed": seed, "mode": mode, "rouses": rouses,
-            "seats": seats, "salt": salt or secrets.token_hex(16)}
+            "seats": seats, "salt": salt or secrets.token_hex(16)} | (
+                {"deadline_min": deadline_min} if deadline_min is not None else {})
 
 
 def seal_text(seal):
@@ -80,8 +88,13 @@ def _key_of(content):
     return None
 
 
-def _report(m, seat):
-    return (f"{_mark(f'report|{seat}|{m.rouse}')}\n"
+def _report(m, seat, taken=None):
+    took = ""
+    if taken:
+        took = (f"&status:taken|your rouse {m.rouse - 1} orders were played"
+                + ("|the deadline passed, so the rule seat played them for you|" if taken.startswith("lapse:")
+                   else f"|from event {taken}|") + "\n")
+    return (f"{_mark(f'report|{seat}|{m.rouse}')}\n{took}"
             f"[context:sn5 rouse {m.rouse} of {m.rouses}|reply on this branch|"
             f"open your reply with the line [rouse:{m.rouse}]]\n\n{m.report(seat)}")
 
@@ -172,6 +185,34 @@ class Table:
         self.expected = []  # [(key, branch, content)] in the order they fell due
         self.accepted = {}  # seat -> [eid, ...]
         self.kibitz = 0
+        self.opened = None  # ms: when the current rouse opened (the plant, then each turn)
+        d = seal.get("deadline_min")
+        self.deadline_ms = d * 60_000 if d else None
+
+    def due(self):
+        """When the current rouse lapses, in ms, or None."""
+        if self.deadline_ms is None or self.opened is None or self.m.done:
+            return None
+        return self.opened + self.deadline_ms
+
+    def clock(self, ms):
+        """Time passes: an event stamped `ms` has landed. Lapse every rouse it outran."""
+        if self.opened is None:
+            self.opened = ms
+            return
+        while (due := self.due()) is not None and ms > due:
+            m, r = self.m, self.m.rouse
+            quiet = [s for s, v in sorted(self.seal["seats"].items())
+                     if v["kind"] == "mind" and s not in m.pending]
+            for s in quiet:
+                m.submit(s, rules_reply(m.world, s))
+                self.accepted.setdefault(s, []).append(f"lapse:{due}")
+                self._owe(f"lapse|{s}|{r}", s,
+                          f"&status:lapsed|rouse {r}|the deadline passed with no orders from you|"
+                          f"the rule seat played this rouse for you|")
+            self.opened = due
+            if m.rouse != r:
+                self._rouse_turned()
 
     def _owe(self, key, branch, body):
         self.expected.append((key, branch, f"{_mark(key)}\n{body}" if body is not None else None))
@@ -203,6 +244,8 @@ class Table:
         except Refused as e:
             return self._refuse(eid, seat, e.refusals)
         self.accepted.setdefault(seat, []).append(eid)
+        if m.rouse != before and self.deadline_ms is not None:
+            self.opened = _eid_key(eid)[0]
         if m.rouse == before:
             self._owe(f"ack|{eid}", seat, f"&status:accepted|rouse {before}|waiting on the table|")
             self._owe(f"table|{before}|{seat}", TABLE, _table(m).split("\n", 1)[1])
@@ -220,7 +263,7 @@ class Table:
                     self._owe(f"over|{s}", s, f"{m.report(s)}\n&status:over|the match has ended|")
                 else:
                     key = f"report|{s}|{m.rouse}"
-                    self.expected.append((key, s, _report(m, s)))
+                    self.expected.append((key, s, _report(m, s, (self.accepted.get(s) or [None])[-1])))
         if m.done:
             self._owe("end", TABLE, self._end())
         else:
@@ -241,6 +284,8 @@ class Table:
             it = seen.get(r["seat"])
             if it is not None and self.seal["seats"][r["seat"]]["kind"] == "mind":
                 r["eid"] = next(it)
+                if r["eid"].startswith("lapse:"):
+                    r["stand_in"] = "rules"
         t["via"] = {"transport": VIA, "tree": tree, "seal_sha256": seal_hash(self.seal),
                     "salt": self.seal["salt"]}
         return t
@@ -252,6 +297,9 @@ def fold(events, referee_sign, seal=None):
     seal = seal or find_seal(events)
     tb = Table(seal, referee_sign)
     for eid, ev in events:
+        ms = _eid_key(eid)[0]
+        if ms != float("inf"):
+            tb.clock(ms)
         if ev.get("kind") == "reply":
             tb.take(eid, ev)
     return tb
@@ -282,10 +330,18 @@ def grown(events, referee_sign):
             if ev.get("kind") == "grow" and ev.get("from") == referee_sign}
 
 
-def owed(events, referee, tree):
-    """The arbor acts the referee still owes, in order: replies, then at the end, the hands."""
+def owed(events, referee, tree, now_ms=None):
+    """The arbor acts the referee still owes, in order: replies, then at the end, the hands.
+
+    With a deadline on the table and `now_ms` past it, the referee also owes a clock
+    mark on TABLE: the fold only sees time through events, so the mark's own stamp is
+    what lapses the rouse on the next tick."""
     tb = fold(events, referee["sign"])
     done = posted_keys(events, referee["sign"])
+    due = tb.due()
+    if due is not None and now_ms is not None and now_ms > due and f"clock|{tb.m.rouse}" not in done:
+        tb.expected.append((f"clock|{tb.m.rouse}", TABLE,
+                            f"{_mark(f'clock|{tb.m.rouse}')}\n&status:clock|rouse {tb.m.rouse}|deadline passed|"))
     acts = [{"do": "reply", "from": referee["sign"], "office": referee["office"], "id": tree,
              "branch": branch, "content": content, "hold_s": 5}
             for key, branch, content in tb.expected if key not in done]

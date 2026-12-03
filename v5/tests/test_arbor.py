@@ -32,8 +32,8 @@ class Tree:
         ev = {k: v for k, v in plant.items() if k != "do"} | {"kind": "plant"}
         self.add(ev)
 
-    def add(self, ev):
-        self.n += 1
+    def add(self, ev, at=None):
+        self.n = max(self.n + 1, at or 0)
         eid = f"{self.n}-0"
         self.events.append([eid, {"e": json.dumps(ev)}])
         return eid
@@ -42,11 +42,14 @@ class Tree:
         return self.add({"kind": "reply", "from": sign, "office": office, "branch": branch,
                          "content": content})
 
-    def referee(self):
-        acts = arbor.owed(self.events, REF, "T")
+    def referee(self, now=None):
+        acts = arbor.owed(self.events, REF, "T", now)
         for a in acts:
             if a["do"] == "grow":
                 self.add({"kind": "grow", "from": a["from"], "branch": a["branch"], "office": a["office"]})
+            elif now is not None:
+                self.add({"kind": "reply", "from": a["from"], "office": a["office"], "branch": a["branch"],
+                          "content": a["content"]}, at=now)
             else:
                 self.reply(a["from"], a["office"], a["branch"], a["content"])
         return acts
@@ -236,3 +239,34 @@ def test_the_hands_open_when_the_match_ends():
     assert grows == [("H", P["office"]), ("P", H["office"])]
     assert "hands are open" in t.branch("TABLE")[-1]
     assert t.referee() == []
+
+
+def test_a_silent_seat_lapses_to_the_rules_and_the_tape_says_so():
+    seal = arbor.make_seal(7, "race", 3, {"P": P, "H": H}, "5.3", salt="00" * 16, deadline_min=1)
+    t = Tree(arbor.plant(seal, REF))
+    t0, minute = t.n, 60_000
+    tb = arbor.fold(t.events, REF["sign"])
+    t.reply(P["sign"], P["office"], "P", "[rouse:0]\n" + rules_reply(tb.m.world, "P"))
+    t.referee(now=t0 + 30_000)
+    assert arbor.fold(t.events, REF["sign"]).m.rouse == 0  # not due yet: nothing lapses
+    assert not any(a["branch"] == "TABLE" and "clock" in a["content"] for a in t.referee(now=t0 + 40_000))
+    acts = t.referee(now=t0 + minute + 1)  # H went quiet: the clock mark lands past the deadline
+    assert any("clock|0" in a["content"] for a in acts)
+    t.referee(now=t0 + minute + 2)
+    tb = arbor.fold(t.events, REF["sign"])
+    assert tb.m.rouse == 1
+    assert t.branch("H")[-2].startswith(arbor.MARK + "lapse|H|0")
+    # the late reply names a rouse that has gone
+    t.reply(H["sign"], H["office"], "H", "[rouse:0]\n" + rules_reply(tb.m.world, "H"))
+    assert t.referee(now=t.n)[0]["content"].startswith(arbor.MARK + "refused|")
+    # nobody speaks for two whole deadlines: one mark lapses both rouses
+    t.referee(now=t.n + 3 * minute)
+    t.referee(now=t.n + 1)
+    tb = arbor.fold(t.events, REF["sign"])
+    assert tb.m.done
+    tape = json.loads(json.dumps(tb.tape("T")))
+    stand = [(r["rouse"], r["seat"]) for r in tape["replies"] if r.get("stand_in")]
+    assert stand == [(0, "H"), (1, "H"), (1, "P"), (2, "H"), (2, "P")]
+    m, problems = Match.replay(tape)
+    assert problems == []
+    assert t.referee(now=t.n + 10 * minute) == []

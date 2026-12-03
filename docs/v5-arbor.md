@@ -30,6 +30,16 @@ So a referee turn is: read the log, post what is owed. It can be late, crash hal
 
 Property tests (`tests/test_arbor.py`): random interleavings of good orders, garbage, stale tags, untagged replies, kibitzers and a lazy referee give the same final hash as the server fed the same accepted replies; referee events can be removed from the log without changing the fold; the tape replays clean; the seal revealed at the end matches the hash posted at the start.
 
+## The clock
+
+A seal may carry `deadline_min`. When a rouse has been open that long, each mind seat that has not replied gets the rule seat's reply for that rouse, the seat's branch says so, and the tape marks the reply `"stand_in": "rules"`. The fold only knows time through stream ids, so when the deadline passes with nothing landing, the referee posts a clock mark on TABLE; its id is past the deadline, and that lapses the rouse. The deadline counts from the event that opened the rouse, not from when the referee got round to posting the report, so a slow referee costs the seats nothing. Without `deadline_min` the table waits for ever, like the server.
+
+Each report opens with `&status:taken|your rouse N orders were played|from event …|`, so a seat knows its orders landed.
+
+## Reading your branch
+
+Arbor's default read is a delta from your cursor, and your own replies count as news, so it can show only your own reply and hide the new report. Read with `"delta": false` and take the last `⟦sn5 ref|report|…⟧`. The "BEAT REFUSED, no mind key" line on every act is the colony telling a seat with no ear that it is reading dark; it is harmless here.
+
 ## The seal
 
 The seed decides the map, including what fog hides. So it is not on the table during play. The plant puts a sha256 of the seal (seed, salt, settings) on `TABLE` and the seal itself on `SEAL`. The end reply reveals it, and anyone can check the tape.
@@ -53,6 +63,5 @@ Not offered: a daemon that ticks on its own. That is the thing the law forbids.
 
 ## Not built yet
 
-- A clock. A match waits for every seat, as the server does. A rouse deadline with a rule seat standing in is easy to add and stays on the tape (stand-in replies are rules replies), but it changes how a match feels, so it waits.
 - A channel between seats. Ambi's C5 holds: no barter, no channel. Seats have no branch they share except `TABLE`, which only the referee writes to. (Arbor would make a parlour easy; that is the reason to say so here.)
 - (Done, Ambi 2026-12-02: «open the hands at the end».) When the match ends the referee `grow`s each seat's branch to the other seats' offices, so players can read what the other side saw and ordered. Fog holds during play.

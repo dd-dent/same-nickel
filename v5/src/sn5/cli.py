@@ -139,7 +139,8 @@ def cmd_arbor_plant(a):
         seat, _, who = spec.partition("=")
         seats[seat] = {"kind": "rules"} if who == "rules" else {"kind": "mind", **_who(who)}
     try:
-        seal = arbor.make_seal(a.seed if a.seed is not None else 7, a.mode, a.rouses, seats)
+        seal = arbor.make_seal(a.seed if a.seed is not None else 7, a.mode, a.rouses, seats,
+                               deadline_min=a.deadline_min)
         params = arbor.plant(seal, _who(a.referee), a.title)
     except ValueError as e:
         raise SystemExit(f"sn5 arbor plant: {e}")
@@ -151,7 +152,9 @@ def cmd_arbor_tick(a):
     from . import arbor
     log = json.loads(Path(a.log).read_text())
     ref = _who(a.referee)
-    print(json.dumps(arbor.owed(log, ref, a.tree), indent=1, ensure_ascii=False))
+    import time
+    now = a.now_ms if a.now_ms is not None else int(time.time() * 1000)
+    print(json.dumps(arbor.owed(log, ref, a.tree, now), indent=1, ensure_ascii=False))
     if a.tape:
         tb = arbor.fold(log, ref["sign"])
         if not tb.m.done:
@@ -198,12 +201,14 @@ def main(argv=None):
     q.add_argument("--seat", action="append", default=[], help="P=OFFICE:SIGN or H=rules")
     q.add_argument("--referee", required=True, help="OFFICE:SIGN")
     q.add_argument("--title")
+    q.add_argument("--deadline-min", type=int, help="minutes a rouse stays open before the rules stand in")
     q.set_defaults(fn=cmd_arbor_plant)
     q = asub.add_parser("tick")
     q.add_argument("log", help="JSON list of [event id, fields] from the tree's event stream")
     q.add_argument("--tree", required=True)
     q.add_argument("--referee", required=True, help="OFFICE:SIGN")
     q.add_argument("--tape", help="also write the tape folded so far")
+    q.add_argument("--now-ms", type=int, help="the clock, in ms (default: now)")
     q.set_defaults(fn=cmd_arbor_tick)
     p = sub.add_parser("chatter")
     p.add_argument("tape")
