@@ -38,6 +38,8 @@ The stream is self-contained since PR #1's 7a958a5; the tape is only a fallback 
 | `burn` | (rules 5.2) a cohort's spitters starting and stopping, so the plume is drawn for exactly as long as it burned |
 | `ledger.ice_grazed_g` | ring ice the ants grazed, taken out of the fold as the engine's `mass_total` does |
 | `frame.coupled`, `frame.slots`, furnace `scoops` and `drawn_j` | (rules 5.3) Mond loops built onto a furnace, each cold, warm or refining on that furnace's heat; foundry build slots; scoops on a hub; heat the loops have drawn. Coupled loops (`F1a`…) fold into the ledger's Mond loops |
+| `ledger.d_sieved_g`, `ledger.defect_g` | (rules 5.4) deuterium the columns sieved in, and the mass the torches turned to energy, so the hourly fold still closes to `mass_total` |
+| `data/<tape>.chatter.json` | crew talk, a sidecar per tape copied from `v5/chatter/` (see `docs/v5-chatter.md`); the index marks tapes that have one. Shown in the crew band at the top left of the plot: the last three lines within 8 h of the playhead, bus lines amber, dark lines (said behind the giant, out of the probe's earshot) violet and dashed. A drone that spoke in the last hour wears a small mark on the plot |
 | `frame.hive.lost` | (rules 5.3) a cohort's last position when the giant took it, for the scar |
 
 Older streams without these lines still play: velocities are differenced, the works fall back to the same layout marked as a guess, the ledger shows stocks with the rest "by difference", and dispatches come from the tape.

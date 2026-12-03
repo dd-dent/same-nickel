@@ -132,8 +132,25 @@ def ship_line(world, s):
         doing = f"{s.phase or 'burn'} → {s.dest}|d {_km(d)}|v {v / 1000:.1f} km/s"
         if s.route:
             doing += "|round the giant " + ("prograde" if s.route > 0 else "retrograde")
-    return (f"&status:{s.id}|{doing}|prop {_t(s.prop)}/{_t(s.tank)}{cargo}|"
+    fuel = ""
+    if s.fuel is not None:  # 5.4
+        fuel = f"|D {s.fuel / 1000:,.0f}/{cfg.D_TANK / 1000:,.0f} kg"
+        if s.dry_fuel and s.at is None:
+            fuel += ", dry: ballistic"
+        elif s.at == "RING" and s.fuel < cfg.D_RESERVE and task["do"] == "haul":
+            fuel += f", waits for {cfg.D_RESERVE / 1000:,.0f} kg to leave"
+    return (f"&status:{s.id}|{doing}|prop {_t(s.prop)}/{_t(s.tank)}{fuel}{cargo}|"
             f"standing: {order}|")
+
+
+def _d_line(world):
+    """5.4: the torch's fuel: stock at RING, what the columns send up, what a full-thrust hour costs."""
+    made = len(world.columns) * cfg.COLUMN_G_PER_H / 1000
+    burn = cfg.DRONE["thrust"] / cfg.DRONE["ve"] * 3600 * cfg.D_PER_ICE_G
+    cols = (f"{len(world.columns)} column{'' if len(world.columns) == 1 else 's'} send up {made:,.2f} kg/h"
+            if world.columns else "no column yet: what you burn is gone")
+    return (f"&status:deuterium|stock {world.stock['d'] / 1000:,.0f} kg|{cols}|"
+            f"a full-thrust hour burns {burn:,.1f} kg; coasting burns none|")
 
 
 ROCKS_SHOWN = 8  # best rocks by Ni per round-trip hour, plus any a drone is tasked to
@@ -188,6 +205,13 @@ def _attention(world, end_t, to_dusk, shade, since=()):
             cut = (f", {pace[rid]} were cut last rouse" if pace.get(rid, 0) > 2 else "")
             out.append(f"&status:attention|{rid} has ≈{n} chunk{'' if n == 1 else 's'} left{cut}|"
                        f"{','.join(idle)} idle{'s' if len(idle) == 1 else ''} when it is spent|")
+    if world.since("5.4") and world.ships:
+        aboard = sum(s.fuel for s in world.ships.values())
+        coming = world.columns or any(b["kind"] == "column" for b in world.builds)
+        if not coming and world.stock["d"] + aboard < 2 * cfg.D_RESERVE * len(world.ships):
+            out.append(f"&status:attention|deuterium {(world.stock['d'] + aboard) / 1000:,.0f} kg in all, "
+                       f"no column|a drone needs {cfg.D_RESERVE / 1000:,.0f} kg to leave RING; "
+                       f"without a column the fleet strands; build → column|")
     if world.lit:
         for f in world.furnaces:
             if f.stage == SPIN and f.start == "now" and to_dusk < DUSK_WARN_H * cfg.HOUR:
@@ -279,6 +303,8 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None):
         lines.append(f"&status:goal|bank {_t(world.k('TARGET_NI'))} refined Ni|banked {_t(st['ni'])}|builds spend from it|")
     lines.append(f"&status:stock|Ni {_t(st['ni'])}|Fe {_t(st['fe'])}|alloy {_t(st['alloy_fe'] + st['alloy_ni'])}"
                  f"|slag heap {_t(st['slag'])}|ice {_t(st['ice'])}|")
+    if world.since("5.4"):
+        lines.append(_d_line(world))
     if refusals:
         lines.append("{branch:refused|last reply}")
         lines.extend(refusals)
@@ -445,9 +471,10 @@ def reply_shape(world):
     out.append(f"furnace → start[{world.furnaces[0].start}]")
     if world.since("5.3"):
         queue = ", ".join(build_words(b) for b in world.builds) or "empty"
-        out.append("build → <drone [haul ROCK ...]|furnace|refinery|slot|scoop F#|coupled F#>, ...   "
+        col = "|column" if world.since("5.4") else ""
+        out.append(f"build → <drone [haul ROCK ...]|furnace|refinery|slot|scoop F#|coupled F#{col}>, ...   "
                    f"(adds to the queue, now {queue}; omit to add nothing)")
-        out.append("cancel → <drone|furnace|refinery|slot|scoop|coupled|all>   (omit to cancel nothing)")
+        out.append(f"cancel → <drone|furnace|refinery|slot|scoop|coupled{col}|all>   (omit to cancel nothing)")
     else:
         queue = ", ".join(b["kind"] for b in world.builds) or "empty"
         out.append(f"build → <drone|furnace|refinery>, ...   (adds to the queue, now {queue}; omit to add nothing)")
@@ -501,6 +528,15 @@ def reply_shape(world):
                    f"{world.k('REFINE_T_PER_H'):g} t/h like any loop but splits the carbonyl on the melt's heat "
                    f"(2.73 GJ per t of Ni), so it runs only while that furnace holds a chunk at "
                    f"{cfg.COUPLED_T:.0f} K or hotter, works through shadow on stored heat, and cools the melt faster.")
+    if world.since("5.4"):
+        burn = cfg.DRONE["thrust"] / cfg.DRONE["ve"] * 3600 * cfg.D_PER_ICE_G
+        out.append(f"legend: the torch burns deuterium as well as ice: {burn:,.1f} kg of D a full-thrust hour, "
+                   f"none while coasting, so cruise[km/s] now saves fuel. A drone carries "
+                   f"{cfg.D_TANK / 1000:,.0f} kg, fills at RING from the D stock, and waits there until it has "
+                   f"{cfg.D_RESERVE / 1000:,.0f} kg; a new drone rolls out dry. A drone that runs out in flight "
+                   f"goes ballistic (fuel_dry). The match starts with what the crossing left; after that, "
+                   f"build → column puts a column in the ring that sieves ice it never lifts and sends up "
+                   f"{cfg.COLUMN_G_PER_H / 1000:g} kg of D an hour.")
     return out
 
 

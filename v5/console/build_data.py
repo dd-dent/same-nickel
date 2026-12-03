@@ -4,7 +4,9 @@
 
 Writes console/data/<tape id>.jsonl (exactly what `sn5 stream` prints) and
 console/data/<tape id>.json (the tape, for the seat's replies), and
-console/data/index.json listing them. The console reads only these files.
+console/data/index.json listing them. A tape with crew chatter (chatter/<tape id>.json,
+see docs/v5-chatter.md) also gets console/data/<tape id>.chatter.json. The console
+reads only these files.
 """
 
 import json
@@ -14,6 +16,7 @@ from sn5.stream import stream
 
 HERE = pathlib.Path(__file__).resolve().parent
 TAPES = HERE.parent / "tapes"
+CHATTER = HERE.parent / "chatter"
 OUT = HERE / "data"
 # a match longer than LONG_ROUSES is cut with 30 min frames instead of 10, and one
 # longer than LONGER_ROUSES (a full 20-day sandbox) with hour frames, so the bundle
@@ -22,7 +25,8 @@ LONG_ROUSES = 10
 LONGER_ROUSES = 16
 # the last word of a tape's name says who sat in the seat (P, or H for a hive tape)
 SEAT_LABEL = {"rules": "the rule seat", "claude": "a mind", "opus": "an Opus mind",
-              "sonnet": "a Sonnet mind", "haiku": "a Haiku mind", "5.1": "the rule seat", "5.2": "the rule seat"}
+              "sonnet": "a Sonnet mind", "haiku": "a Haiku mind", "5.1": "the rule seat", "5.2": "the rule seat",
+              "5.3": "the rule seat", "5.4": "the rule seat"}
 
 
 def main():
@@ -36,10 +40,14 @@ def main():
         (OUT / f"{path.stem}.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lines))
         (OUT / path.name).write_text(path.read_text())
         end = lines[-1]
+        talk = CHATTER / path.name
+        if talk.exists():
+            (OUT / f"{path.stem}.chatter.json").write_text(talk.read_text())
         print(path.stem, len(lines), "lines, verified" if end["verified"] else end["problems"])
         index.append({"id": path.stem, "seed": tape["seed"], "mode": tape["mode"],
                       "seats": tape["seats"], "verified": end["verified"],
-                      "seat_label": SEAT_LABEL.get(path.stem.rsplit("-", 1)[-1])})
+                      "seat_label": SEAT_LABEL.get(path.stem.rsplit("-", 1)[-1]),
+                      **({"chatter": True} if talk.exists() else {})})
     (OUT / "index.json").write_text(json.dumps(index, indent=1) + "\n")
 
 

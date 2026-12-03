@@ -297,3 +297,19 @@ def test_a_lost_cohort_keeps_its_last_position_in_the_stream():
     w.hive.lost.append(k)
     (lost,) = hive_frame(w)["lost"]
     assert (lost["id"], lost["x"], lost["y"]) == ("K1", 50e6, -3e6)
+
+
+def test_under_5_4_a_nest_at_share_0_waits_for_a_whole_cohort():
+    # playtest r4 (tape 27): NEST at share 0 with brood running launched a 1 t cohort an hour
+    for rules, most in (("5.3", None), ("5.4", 1)):
+        w = World(7, "sandbox", rules, seats=("H",))
+        w.hive.set_weights("forage", {"M-01": 1000})
+        w.hive.set_weights("brood", {"worker": 1000})
+        w.run_hours(14)
+        small = [e for e in w.events if e["kind"] == "cohort_launch" and e["frm"] == NEST
+                 and e["workers_t"] < cfg.HIVE["cohort_g"] / G_PER_T]
+        if most is None:
+            assert len(small) > 1, "5.3 keeps its trickle, so its tapes replay"
+        else:
+            assert len(small) <= most
+        books_balance(w)

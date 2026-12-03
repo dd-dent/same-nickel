@@ -50,6 +50,15 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 .sub:not(.open){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;line-clamp:3;padding-bottom:0;border-bottom:6px solid rgba(7,9,11,.82);background-clip:padding-box}
 .sub.open{max-height:60%;overflow:auto}
 .sub.long:not(.open)::after{content:"…  click for all";position:absolute;right:8px;bottom:4px;background:rgba(7,9,11,.95);color:var(--torch);padding-left:6px}
+.gossip{position:absolute;left:12px;top:56px;width:min(400px,calc(100% - 150px));display:grid;gap:4px;pointer-events:none;font:13px/1.4 "IBM Plex Sans Condensed",sans-serif}
+.gossip .gh{color:var(--faint);font-size:11.5px;letter-spacing:.04em;text-transform:uppercase}
+.gossip p{margin:0;padding:4px 8px 5px;background:rgba(7,9,11,.8);border-left:2px solid var(--hot);color:#eadfcb}
+.gossip p b{color:var(--hot);font-weight:600}
+.gossip .ch{color:var(--faint);font-size:11.5px}
+.gossip p.dark{background:rgba(24,12,32,.88);border-left:2px dashed #b98cff;color:#ddd0f3;font-style:italic}
+.gossip p.dark b{color:#c9a8ff;font-style:normal}
+.gossip p.dark .ch{color:#9d86c4}
+@media(max-width:640px){.gossip{width:calc(100% - 24px)}.gossip p:not(:last-child){display:none}}
 .go{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;gap:8px;justify-items:center;text-align:center;max-width:min(460px,calc(100% - 32px));background:rgba(12,15,17,.88);border:1px solid var(--edge);border-radius:6px;padding:16px 20px;color:var(--dim);font-size:14px}
 .go button{font-size:18px;padding:8px 18px;border-color:var(--torch);color:var(--ink)}
 .jump{position:sticky;top:0;z-index:2;display:flex;gap:4px;padding:6px 16px;background:var(--deck2);border-bottom:1px solid var(--edge)}
@@ -147,6 +156,7 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:now
   <canvas id="cv"></canvas>
   <div class="views" id="views"></div>
   <div class="inspect" id="inspect" hidden></div>
+  <div class="gossip" id="gossip" hidden title="Crew talk, voiced by Haiku from what the tape recorded. Bus lines the probe hears; dark lines are said behind the giant, where it can't."></div>
   <div class="sub" id="subt" hidden title="The seat's latest dispatch. Click to read all of it."></div>
   <div class="go" id="go"><button type="button" id="goBtn">▶ Play the tape</button><span>Each day a seat read its report and sent orders, and the console replays what the engine recorded. Space plays or pauses, ← and → step ten minutes, and you can click anything on the plot to inspect it.</span></div>
   <div class="sr" id="live" aria-live="polite"></div>
@@ -256,8 +266,10 @@ function ingest(text,tape,label){
 }
 async function loadBundled(id){
  $('#sub').textContent='loading the stream…';
- const [s,t]=await Promise.all([fetch(`data/${id}.jsonl`).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}),fetch(`data/${id}.json`).then(r=>r.ok?r.json():null).catch(()=>null)]);
- start(ingest(s,t,id));
+ const ix=(IDX||[]).find(x=>x.id===id),[s,t,c]=await Promise.all([fetch(`data/${id}.jsonl`).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}),fetch(`data/${id}.json`).then(r=>r.ok?r.json():null).catch(()=>null),
+  ix&&ix.chatter?fetch(`data/${id}.chatter.json`).then(r=>r.ok?r.json():null).catch(()=>null):null]);
+ const d=ingest(s,t,id);d.CH=c&&Array.isArray(c.lines)?{lines:c.lines.filter(l=>typeof l.t==='number'&&Number.isFinite(l.t)&&l.text).map(l=>({...l,t:+l.t})).sort((a,b)=>a.t-b.t),cast:c.cast||[],truncated:c.truncated||null}:null;
+ start(d);
 }
 function start(d){D=d;T=0;sel=null;fsel=d.fids[0]||'F1';dsel=null;lastTTY=-2;lastLed='';lastD='';lastF='';lastInsp='';prevVals={};const noProbe=d.sys.probe===false;$('#pFoundry').hidden=noProbe;$('.jump [data-j=pFoundry]').hidden=noProbe;$('.jump [data-j=pHive]').hidden=!d.HV;$('#goal').hidden=noProbe;renderHive.k='';resize();$('#scrub').max=d.tmax;buildViews();buildStrip();renderHeader();setPreset('system');paint(true)}
 
@@ -413,6 +425,9 @@ function draw(){
    ctx.setLineDash([2,4]);ctx.strokeStyle='rgba(255,138,107,.45)';ctx.beginPath();ctx.moveTo(S[0],S[1]);for(const q of F.path){if(q[0]<=t)continue;const P=W2S([q[1],q[2]],q[0]);ctx.lineTo(P[0],P[1])}ctx.stroke();ctx.setLineDash([])}
   ctx.save();ctx.translate(S[0],S[1]);ctx.rotate(Math.atan2(hd[1],hd[0]));ctx.fillStyle=st.falling?'#ff8a6b':sel===id?'#fff':'#e9e4ff';ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(-5,4.5);ctx.lineTo(-3,0);ctx.lineTo(-5,-4.5);ctx.fill();ctx.restore();
   const FL=st.falling&&D.falls[id];const lab=FL&&!FL.into?`${id} · ${FL.cause}`:st.falling?`${id} · falling, ${fmtL(Math.max(0,Math.hypot(st.p[0],st.p[1])-D.sys.giant.radius))} up · ${t1(Math.hypot(st.v[0],st.v[1])/1e3)} km/s`:s.at?`${id} at ${s.at}`:`${id} ▸ ${s.to}${s.phase?' · '+s.phase:''}`;text(lab,S[0]+10,S[1]+4,st.falling?'#ff8a6b':'#d8d2ff','left',12.5);pickAdd(id,S[0],S[1],8)}
+ // a drone that spoke in the last hour wears a small mark: amber on the bus, violet and hollow when dark
+ for(const l of talkAt(t,3600)){if(!l.ship||!D.ships.includes(l.ship))continue;const st=ship(l.ship,t);if(!st)continue;const S=W2S(st.p),k=1-(t-l.t)/3600,dark=l.channel==='dark';
+  ctx.globalAlpha=.35+.65*k;ctx.strokeStyle=dark?'#c9a8ff':'#ffb15c';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(S[0]-4,S[1]-11);ctx.lineTo(S[0]+8,S[1]-11);ctx.lineTo(S[0]+8,S[1]-19);ctx.lineTo(S[0]-4,S[1]-19);ctx.closePath();if(dark){ctx.setLineDash([2,2]);ctx.stroke();ctx.setLineDash([])}else ctx.fill();ctx.globalAlpha=1}
  // where a ship was lost: a flash, then a scar that fades over half a day, with the last minutes of its fall
  for(const[id,F]of Object.entries(D.falls||{})){if(t<F.t1||t>F.t1+12*3600)continue;const age=(t-F.t1)/(12*3600),H=W2S(F.hit,t);
   ctx.strokeStyle=`rgba(255,138,107,${.55*(1-age)})`;ctx.lineWidth=1.2;ctx.beginPath();F.path.forEach((q,k)=>{const P=W2S([q[1],q[2]],t);k?ctx.lineTo(P[0],P[1]):ctx.moveTo(P[0],P[1])});ctx.stroke();
@@ -575,7 +590,7 @@ $('#ftabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b
 let lastLed='',prevVals={};
 function ledAt(t){const A=D.LED;if(!A||!A.length||A[0].t>t)return null;let lo=0,hi=A.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(A[m].t<=t)lo=m;else hi=m-1}return A[lo]}
 // fold the hourly ledger: every holder's pool, grouped, checked against the engine's own totals
-function foldLedger(lg){const H=lg.holders||{},sum=p=>Object.entries(p).reduce((a,[k,v])=>a+(['slag','fe','ni','ice','exhaust','alloy_fe','alloy_ni'].includes(k)?+v||0:0),0),ni=p=>(+p.ni||0)+(+p.alloy_ni||0);
+function foldLedger(lg){const H=lg.holders||{},sum=p=>Object.entries(p).reduce((a,[k,v])=>a+(['slag','fe','ni','ice','exhaust','alloy_fe','alloy_ni','d'].includes(k)?+v||0:0),0),ni=p=>(+p.ni||0)+(+p.alloy_ni||0);
  const g={},add=(k,all,n)=>{g[k]=g[k]||[0,0];g[k][0]+=all;g[k][1]+=n};
  for(const[id,p]of Object.entries(H)){
   if(/:(worker|soldier)$/.test(id))add('Ant bodies',sum(p),ni(p));
@@ -587,22 +602,22 @@ function foldLedger(lg){const H=lg.holders||{},sum=p=>Object.entries(p).reduce((
   else if(/^K\d/.test(id))add('Cohorts crawling',sum(p),ni(p));
   else if(/^M-/.test(id))add('Rock in place',sum(p),ni(p));
   else if(id==='yard')add('Yard chunks',sum(p),ni(p));
-  else if(/^D\d/.test(id)){add('Drone hulls, cargo',(+p.fe||0)+(+p.ni||0)+(+p.slag||0),+p.ni||0);add('Drone ice',+p.ice||0,0);add('Exhaust',+p.exhaust||0,0)}
+  else if(/^D\d/.test(id)){add('Drone hulls, cargo',(+p.fe||0)+(+p.ni||0)+(+p.slag||0),+p.ni||0);add('Drone ice',+p.ice||0,0);if(p.d)add('Deuterium aboard',+p.d,0);add('Exhaust',+p.exhaust||0,0)}
   else if(/^F\d+[a-z]$/.test(id))add('Mond loops',sum(p),ni(p));
   else if(/^F\d/.test(id))add('Spin furnaces',sum(p),ni(p));
   else if(/^R\d/.test(id))add('Mond loops',sum(p),ni(p));
-  else if(id==='stock'){add('Refined nickel',+p.ni||0,+p.ni||0);add('Refined iron',+p.fe||0,0);add('Alloy queued',(+p.alloy_fe||0)+(+p.alloy_ni||0),+p.alloy_ni||0);add('Slag heap',+p.slag||0,0);add('Ice at RING',+p.ice||0,0)}
+  else if(id==='stock'){add('Refined nickel',+p.ni||0,+p.ni||0);add('Refined iron',+p.fe||0,0);add('Alloy queued',(+p.alloy_fe||0)+(+p.alloy_ni||0),+p.alloy_ni||0);add('Slag heap',+p.slag||0,0);add('Ice at RING',+p.ice||0,0);if(p.d)add('Deuterium at RING',+p.d,0)}
   else if(id==='foundry')add('Foundry',sum(p),ni(p));
   else if(id==='built')add('New plant',sum(p),ni(p));
   else add('Other: '+id,sum(p),ni(p))}
- const all=Object.values(g).reduce((a,v)=>a+v[0],0),nis=Object.values(g).reduce((a,v)=>a+v[1],0);return{g,all,nis,sk:(+lg.ice_skimmed_g||0)+(+lg.ice_grazed_g||0),grazed:+lg.ice_grazed_g||0}}
+ const all=Object.values(g).reduce((a,v)=>a+v[0],0),nis=Object.values(g).reduce((a,v)=>a+v[1],0);return{g,all,nis,ice:(+lg.ice_skimmed_g||0)+(+lg.ice_grazed_g||0),dIn:+lg.d_sieved_g||0,dOut:+lg.defect_g||0,sk:(+lg.ice_skimmed_g||0)+(+lg.ice_grazed_g||0)+(+lg.d_sieved_g||0)-(+lg.defect_g||0),grazed:+lg.ice_grazed_g||0}}
 function renderLedger(){const lg=ledAt(T);if(!lg)return renderLedgerFrames();const f=D.FR[fi(T)],st=f.stock_g;
  const key='L'+lg.t+'|'+st.ni+'|'+(T>=D.FR[D.FR.length-1].t);if(key===lastLed)return;lastLed=key;
  const L=foldLedger(lg),okM=L.all-L.sk===lg.mass_g,okN=L.nis===f.ni_g,first=D.FR[0];
- const order=['Rock in place','NEST, unbored rock','Ant bodies','Hive larders','Pellet piles','Cohorts crawling','Pellets thrown','Hive bank','Yard chunks','Drone hulls, cargo','Drone ice','Exhaust','Spin furnaces','Alloy queued','Mond loops','Refined nickel','Refined iron','Slag heap','Ice at RING','Foundry','New plant'];
+ const order=['Rock in place','NEST, unbored rock','Ant bodies','Hive larders','Pellet piles','Cohorts crawling','Pellets thrown','Hive bank','Yard chunks','Drone hulls, cargo','Drone ice','Deuterium aboard','Exhaust','Spin furnaces','Alloy queued','Mond loops','Refined nickel','Refined iron','Slag heap','Ice at RING','Deuterium at RING','Foundry','New plant'];
  const keys=order.filter(k=>L.g[k]).concat(Object.keys(L.g).filter(k=>!order.includes(k)));
  $('#ledger').innerHTML=`<tr><td>Hourly fold, T+${fmtT(lg.t)}</td><td>all g</td><td>nickel g</td></tr>`+keys.map(k=>{const[v,n]=L.g[k],pv=prevVals[k];return`<tr><td>${esc(k)}</td><td class="${pv&&pv[0]!==v?'chg':''}">${G(v)}</td><td class="ni${pv&&pv[1]!==n?' chg':''}">${n?G(n):'·'}</td></tr>`}).join('')+
-  `<tr><td>${L.grazed?'Less ice lifted from the ring':'Less ice skimmed'}</td><td>−${G(L.sk)}</td><td></td></tr><tr class="sum"><td>All matter in play</td><td>${G(L.all-L.sk)}</td><td class="ni">${G(L.nis)}</td></tr>`;
+  `<tr><td>${L.grazed?'Less ice lifted from the ring':'Less ice skimmed'}</td><td>−${G(L.ice)}</td><td></td></tr>`+(L.dIn?`<tr><td>Less deuterium the columns sieved in</td><td>−${G(L.dIn)}</td><td></td></tr><tr><td>Plus mass the torches turned to energy</td><td>+${G(L.dOut)}</td><td></td></tr>`:'')+`<tr class="sum"><td>All matter in play</td><td>${G(L.all-L.sk)}</td><td class="ni">${G(L.nis)}</td></tr>`;
  prevVals=Object.fromEntries(keys.map(k=>[k,L.g[k]]));
  goalBar(st);
  $('#seal2').innerHTML=(okM&&okN&&lg.mass_g===first.mass_g&&f.ni_g===first.ni_g)?`<span class="ok">Same nickel, to the gram.</span> Every holder's pool folds to the engine's total mass of ${G(lg.mass_g)} g, and the nickel column to its ${G(f.ni_g)} g, the same as at T+0.`:`<span style="color:var(--warn)">The fold does not close.</span> Holders sum to ${G(L.all-L.sk)} g against ${G(lg.mass_g)} g, nickel ${G(L.nis)} g against ${G(f.ni_g)} g.`}
@@ -706,12 +721,20 @@ function resize(){const r=plotEl.getBoundingClientRect();DPR=Math.min(2,window.d
 const ro=new ResizeObserver(()=>{resize();lastF=''});ro.observe(plotEl);ro.observe(sc);ro.observe(strip);
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let last=performance.now(),tick=0;
-function paint(force){draw();drawScope();if(force||tick%6===0){renderLedger();renderHive();renderTTY();renderDispatch();buildFtabs();renderClock();subtitle();renderInspect();if(tick%60===0)buildViews()}}
+// ---------- crew talk: drone gossip near the playhead (a sidecar per tape, docs/v5-chatter.md) ----------
+const TALK_W=8*3600;
+function talkAt(t,w){const L=D&&D.CH?D.CH.lines:[];let lo=0,hi=L.length-1,i=-1;while(lo<=hi){const m=(lo+hi)>>1;if(L[m].t<=t){i=m;lo=m+1}else hi=m-1}const out=[];for(let k=i;k>=0&&t-L[k].t<=w;k--)out.unshift(L[k]);return out}
+function renderGossip(){const el=$('#gossip');if(!D||!D.CH){el.hidden=true;el.dataset.k='';return}
+ const show=talkAt(T,TALK_W).slice(-3),key=D.label+'|'+show.map(l=>l.t+l.who+l.text.length).join()+'|'+Math.floor(T/1200);if(key===el.dataset.k)return;el.dataset.k=key;
+ if(!show.length){el.hidden=true;return}const v=$('#views');el.style.top=(v.offsetTop+v.offsetHeight+8)+'px';el.hidden=false;
+ el.innerHTML='<div class="gh">crew talk</div>'+show.map(l=>{const dark=l.channel==='dark',age=(T-l.t)/TALK_W;return`<p class="${dark?'dark':'bus'}" style="opacity:${(1-.5*age).toFixed(2)}"><b>${esc(l.who)}</b>${l.ship&&l.ship!==l.who?` · ${esc(l.ship)}`:''} <span class="ch">${dark?'· dark, behind the giant · the probe can\'t hear':'· on the bus'} · T+${esc(fmtT(l.t))}</span><br>${esc(l.text)}</p>`}).join('')}
+function paint(force){draw();drawScope();if(force||tick%6===0){renderLedger();renderHive();renderGossip();renderTTY();renderDispatch();buildFtabs();renderClock();subtitle();renderInspect();if(tick%60===0)buildViews()}}
 function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1e3);last=now;tick++;try{
  if(D){if(playing){T=Math.min(D.tmax,T+dt*warp);if(T>=D.tmax)playing=false}
   const f=D.FR[fi(T)],spinning=f.furnaces.some(x=>x.id===fsel&&x.stage!=='idle');if(spinning&&!reduce)spinA+=dt*.9;
   paint(false)}}catch(err){if(!loop.err){loop.err=1;$('#sub').textContent='The console hit a problem drawing this stream: '+err.message}}}
-(async()=>{try{const idx=await fetch('data/index.json').then(r=>r.json());$('#pick').innerHTML=idx.slice().reverse().map(x=>`<option value="${esc(x.id)}">Seed ${esc(x.seed)} · ${esc(x.mode)} · seat ${esc(Object.keys(x.seats||{P:1})[0])}${Object.keys(x.seats||{})[0]==='H'?' (the hive)':''} is ${x.seat_label?esc(x.seat_label):Object.values(x.seats)[0]==='mind'?'a mind':'the rule seat'}</option>`).join('');await loadBundled($('#pick').value);T=0}catch(err){$('#sub').textContent='Could not load the bundled streams ('+err.message+'). Load one with the button.'}requestAnimationFrame(loop)})();
+let IDX=null;
+(async()=>{try{const idx=IDX=await fetch('data/index.json').then(r=>r.json());$('#pick').innerHTML=idx.slice().reverse().map(x=>`<option value="${esc(x.id)}">Seed ${esc(x.seed)} · ${esc(x.mode)} · seat ${esc(Object.keys(x.seats||{P:1})[0])}${Object.keys(x.seats||{})[0]==='H'?' (the hive)':''} is ${x.seat_label?esc(x.seat_label):Object.values(x.seats)[0]==='mind'?'a mind':'the rule seat'}${x.chatter?' · crew talk':''}</option>`).join('');await loadBundled($('#pick').value);T=0}catch(err){$('#sub').textContent='Could not load the bundled streams ('+err.message+'). Load one with the button.'}requestAnimationFrame(loop)})();
 // The Claude desktop app can install this page as an app of its own. In that window: an icon, a sensible size,
 // and on macOS the header doubles as the title bar. Elsewhere: an install button where the app offers one.
 (async()=>{const c=window.claude;if(!c||typeof c.use!=='function')return;let dk=null;try{dk=await c.use('desktop')}catch(e){}if(!dk)return;
