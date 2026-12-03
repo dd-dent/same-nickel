@@ -138,8 +138,12 @@ def cmd_arbor_plant(a):
     for spec in a.seat:
         seat, _, who = spec.partition("=")
         bind = "sign"
-        if who.endswith("+office"):  # P=OFFICE:SIGN+office: any sign the office sends plays
+        # P=OFFICE:SIGN+office: any sign the office sends plays (so a sign-bound seat's
+        # sign cannot itself end in "+office")
+        if who.endswith("+office"):
             who, bind = who[:-len("+office")], "office"
+        if who == "rules" and bind == "office":
+            raise SystemExit(f"--seat {spec}: a rules seat has no office to bind")
         seats[seat] = {"kind": "rules"} if who == "rules" else (
             {"kind": "mind", **_who(who)} | ({"bind": "office"} if bind == "office" else {}))
     try:

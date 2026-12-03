@@ -58,6 +58,8 @@ def make_seal(seed, mode="race", rouses=20, seats=None, rules=RULES, salt=None, 
             raise ValueError(f"seat {s} kind must be mind or rules")
         if v.get("bind", "sign") not in ("sign", "office"):
             raise ValueError(f"seat {s} bind must be sign or office")
+        if "bind" in v and v["kind"] != "mind":
+            raise ValueError(f"seat {s}: only a mind seat can be bound")
     bound = [v["office"] for v in seats.values() if v.get("bind") == "office"]
     others = [v["office"] for v in seats.values() if v.get("kind") == "mind"]
     if any(others.count(o) > 1 for o in bound):
@@ -128,7 +130,7 @@ def plant(seal, referee, title=None):
     offices = sorted({referee["office"], *(v["office"] for v in minds.values())})
     shared = len({v["office"] for v in minds.values()}) < len(minds)
     seats_line = "; ".join(
-        (f"{s} = office {v['office']} (any sign it sends; first {v['sign']})" if v.get("bind") == "office"
+        (f"{s} = office {v['office']} (any sign it sends; nominally {v['sign']})" if v.get("bind") == "office"
          else f"{s} = {v['sign']} ({v['office']})") if v["kind"] == "mind" else f"{s} = rules"
         for s, v in sorted(seal["seats"].items()))
     table = (f"{_mark('open')}\n"

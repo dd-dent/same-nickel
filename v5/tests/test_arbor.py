@@ -317,3 +317,9 @@ def test_a_seat_bound_by_office_survives_a_new_sign():
         arbor.make_seal(7, seats={"P": P | {"bind": "office"}, "H": H | {"office": P["office"]}})
     with pytest.raises(ValueError):
         arbor.plant(_seal(7, {"P": P | {"bind": "office", "office": REF["office"]}}), REF)
+    for rules in ({"kind": "rules", "bind": "office"}, {"kind": "rules", "bind": "office", "office": "a"}):
+        with pytest.raises(ValueError):
+            arbor.make_seal(7, seats={"P": P, "H": rules})
+    from sn5.cli import main
+    with pytest.raises(SystemExit):
+        main(["arbor", "plant", "--seat", "P=a:A/X@1", "--seat", "H=rules+office", "--referee", "o:S"])
