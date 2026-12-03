@@ -8,6 +8,8 @@
     sn5 verify tapes/*.json            # replay and compare
     sn5 stream tape.json [--every 600] # spectator JSON lines on stdout
     sn5 selftest                       # determinism, parser, every tape
+    sn5 chatter tape.json [--backend cli|api|dry] [--check]
+                                       # the crew's gossip, a sidecar in chatter/
 """
 
 import argparse
@@ -86,6 +88,36 @@ def cmd_stream(a):
         sys.stdout.write(json.dumps(line, separators=(",", ":")) + "\n")
 
 
+def cmd_chatter(a):
+    from .chatter import sheets
+    from .chatter_voice import check, voice
+    tape = json.loads(Path(a.tape).read_text())
+    src = Path(a.tape).resolve()
+    out = Path(a.out) if a.out else (src.parents[1] / "chatter" / src.name if src.parent.name == "tapes"
+                                     else src.with_suffix(".chatter.json"))
+    sh = sheets(tape, library=src.parent, name=src.stem)
+    if sh["problems"]:
+        print("tape did not verify: " + "; ".join(sh["problems"]), file=sys.stderr)
+        return 1
+    if a.sheets:
+        print(json.dumps(sh, indent=1, ensure_ascii=False))
+        return 0
+    if a.check:
+        problems = check(json.loads(out.read_text()), sh)
+        print(f"{'✓' if not problems else '✗'} {out.name}" + "".join(f"\n  {x}" for x in problems))
+        return 1 if problems else 0
+    side = voice(sh, a.backend, budget=a.budget, log=lambda s: print(s, file=sys.stderr))
+    if a.backend == "dry":
+        print(json.dumps(side["usage"]))
+        return 0
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(side, indent=1, ensure_ascii=False) + "\n")
+    u = side["usage"]
+    print(f"{out}: {len(side['lines'])} lines, {u['calls']} calls, {u['total']} tokens"
+          + (" (truncated at budget)" if side["truncated"] else ""))
+    return 0
+
+
 def cmd_selftest(a):
     from . import selftest
     return selftest.run(Path(__file__).resolve().parents[2] / "tapes")
@@ -120,6 +152,14 @@ def main(argv=None):
     p.add_argument("tape")
     p.add_argument("--every", type=float, default=600.0)
     p.set_defaults(fn=cmd_stream)
+    p = sub.add_parser("chatter")
+    p.add_argument("tape")
+    p.add_argument("-o", "--out")
+    p.add_argument("--backend", default="cli", choices=["cli", "api", "dry"])
+    p.add_argument("--budget", type=int, default=100_000)
+    p.add_argument("--check", action="store_true", help="check the existing sidecar instead")
+    p.add_argument("--sheets", action="store_true", help="print the sheets the voice would get")
+    p.set_defaults(fn=cmd_chatter)
     p = sub.add_parser("selftest")
     p.set_defaults(fn=cmd_selftest)
     a = ap.parse_args(argv)
