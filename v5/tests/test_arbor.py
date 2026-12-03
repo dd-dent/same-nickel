@@ -259,14 +259,43 @@ def test_a_silent_seat_lapses_to_the_rules_and_the_tape_says_so():
     # the late reply names a rouse that has gone
     t.reply(H["sign"], H["office"], "H", "[rouse:0]\n" + rules_reply(tb.m.world, "H"))
     assert t.referee(now=t.n)[0]["content"].startswith(arbor.MARK + "refused|")
-    # nobody speaks for two whole deadlines: one mark lapses both rouses
-    t.referee(now=t.n + 3 * minute)
-    t.referee(now=t.n + 1)
+    # nobody speaks again: each rouse opens when its report lands, and lapses on its own clock
+    for _ in range(4):
+        t.referee(now=t.n + minute + 5)
+        t.referee(now=t.n + 1)
     tb = arbor.fold(t.events, REF["sign"])
     assert tb.m.done
     tape = json.loads(json.dumps(tb.tape("T")))
     stand = [(r["rouse"], r["seat"]) for r in tape["replies"] if r.get("stand_in")]
     assert stand == [(0, "H"), (1, "H"), (1, "P"), (2, "H"), (2, "P")]
+    lapses = [c for c in t.branch("P") if c.startswith(arbor.MARK + "lapse|P|")]
+    assert len(lapses) == 2  # one notice per rouse, never a cascade
     m, problems = Match.replay(tape)
     assert problems == []
     assert t.referee(now=t.n + 10 * minute) == []
+
+
+def test_a_clock_mark_that_lands_early_is_posted_again():
+    """Clock skew: the referee thinks the deadline passed, the stream stamps the mark at it."""
+    seal = arbor.make_seal(7, "race", 2, {"P": P}, "5.3", salt="00" * 16, deadline_min=1)
+    t = Tree(arbor.plant(seal, REF))
+    due = t.n + 60_000
+    acts = arbor.owed(t.events, REF, "T", now_ms=due + 10)
+    assert [a["content"].split("\n", 1)[0] for a in acts] == [arbor.MARK + "clock|0|0⟧"]
+    t.add({"kind": "reply", "from": REF["sign"], "office": REF["office"], "branch": "TABLE",
+           "content": acts[0]["content"]}, at=due)  # landed exactly at the deadline: lapses nothing
+    assert arbor.fold(t.events, REF["sign"]).m.rouse == 0
+    again = arbor.owed(t.events, REF, "T", now_ms=due + 20)
+    assert [a["content"].split("\n", 1)[0] for a in again] == [arbor.MARK + "clock|0|1⟧"]
+    t.add({"kind": "reply", "from": REF["sign"], "office": REF["office"], "branch": "TABLE",
+           "content": again[0]["content"]}, at=due + 1)
+    assert arbor.fold(t.events, REF["sign"]).m.rouse == 1
+
+
+def test_one_late_event_lapses_one_rouse_not_the_match():
+    seal = arbor.make_seal(7, "race", 3, {"P": P}, "5.3", salt="00" * 16, deadline_min=1)
+    t = Tree(arbor.plant(seal, REF))
+    t.add({"kind": "reply", "from": "NOSY/X@9999", "office": "x", "branch": "TABLE", "content": "hi"},
+          at=t.n + 10**8)
+    tb = arbor.fold(t.events, REF["sign"])
+    assert tb.m.rouse == 1 and not tb.m.done

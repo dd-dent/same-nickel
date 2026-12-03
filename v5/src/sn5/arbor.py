@@ -44,7 +44,8 @@ def make_seal(seed, mode="race", rouses=20, seats=None, rules=RULES, salt=None, 
     seat that has not replied gets the rule seat's reply for that rouse (a stand-in,
     marked on the tape). None means the table waits for ever, as the server does."""
     seats = dict(seats or {})
-    if deadline_min is not None and not (isinstance(deadline_min, int) and 1 <= deadline_min <= 10080):
+    if deadline_min is not None and not (isinstance(deadline_min, int) and not isinstance(deadline_min, bool)
+                                         and 1 <= deadline_min <= 10080):
         raise ValueError("deadline_min must be whole minutes, 1..10080")
     if not seats or set(seats) - set(SEATS):
         raise ValueError(f"seats must be some of {', '.join(SEATS)}")
@@ -185,9 +186,13 @@ class Table:
         self.expected = []  # [(key, branch, content)] in the order they fell due
         self.accepted = {}  # seat -> [eid, ...]
         self.kibitz = 0
-        self.opened = None  # ms: when the current rouse opened (the plant, then each turn)
+        # ms when the current rouse opened: the plant for rouse 0, then the landing of the
+        # referee's first report or table line for that rouse. A seat's clock starts when it
+        # can read, so a slow referee costs the seats nothing and a lapse never cascades.
+        self.opened = None
         d = seal.get("deadline_min")
-        self.deadline_ms = d * 60_000 if d else None
+        ok = isinstance(d, int) and not isinstance(d, bool) and 1 <= d <= 10080
+        self.deadline_ms = d * 60_000 if ok else None
 
     def due(self):
         """When the current rouse lapses, in ms, or None."""
@@ -195,12 +200,27 @@ class Table:
             return None
         return self.opened + self.deadline_ms
 
-    def clock(self, ms):
-        """Time passes: an event stamped `ms` has landed. Lapse every rouse it outran."""
-        if self.opened is None:
-            self.opened = ms
+    def open_at(self, ms, ev):
+        """The plant opens rouse 0; a referee report or table line for rouse r opens r."""
+        if self.deadline_ms is None or self.opened is not None or self.m.done:
             return
-        while (due := self.due()) is not None and ms > due:
+        if ev.get("kind") == "plant":
+            if self.m.rouse == 0:
+                self.opened = ms
+            return
+        if ev.get("kind") != "reply" or ev.get("from") != self.referee:
+            return
+        c = ev.get("content")
+        key = (_key_of(c) if isinstance(c, str) else None) or ""
+        parts = key.split("|")
+        r = parts[2] if parts[0] == "report" and len(parts) > 2 else (
+            parts[1] if parts[0] == "table" and len(parts) == 2 else None)
+        if r == str(self.m.rouse):
+            self.opened = ms
+
+    def clock(self, ms):
+        """Time passes: an event stamped `ms` has landed. Lapse the open rouse if it outran it."""
+        if (due := self.due()) is not None and ms > due:
             m, r = self.m, self.m.rouse
             quiet = [s for s, v in sorted(self.seal["seats"].items())
                      if v["kind"] == "mind" and s not in m.pending]
@@ -210,7 +230,7 @@ class Table:
                 self._owe(f"lapse|{s}|{r}", s,
                           f"&status:lapsed|rouse {r}|the deadline passed with no orders from you|"
                           f"the rule seat played this rouse for you|")
-            self.opened = due
+            self.opened = None
             if m.rouse != r:
                 self._rouse_turned()
 
@@ -244,8 +264,8 @@ class Table:
         except Refused as e:
             return self._refuse(eid, seat, e.refusals)
         self.accepted.setdefault(seat, []).append(eid)
-        if m.rouse != before and self.deadline_ms is not None:
-            self.opened = _eid_key(eid)[0]
+        if m.rouse != before:
+            self.opened = None
         if m.rouse == before:
             self._owe(f"ack|{eid}", seat, f"&status:accepted|rouse {before}|waiting on the table|")
             self._owe(f"table|{before}|{seat}", TABLE, _table(m).split("\n", 1)[1])
@@ -300,6 +320,7 @@ def fold(events, referee_sign, seal=None):
         ms = _eid_key(eid)[0]
         if ms != float("inf"):
             tb.clock(ms)
+            tb.open_at(ms, ev)
         if ev.get("kind") == "reply":
             tb.take(eid, ev)
     return tb
@@ -339,9 +360,12 @@ def owed(events, referee, tree, now_ms=None):
     tb = fold(events, referee["sign"])
     done = posted_keys(events, referee["sign"])
     due = tb.due()
-    if due is not None and now_ms is not None and now_ms > due and f"clock|{tb.m.rouse}" not in done:
-        tb.expected.append((f"clock|{tb.m.rouse}", TABLE,
-                            f"{_mark(f'clock|{tb.m.rouse}')}\n&status:clock|rouse {tb.m.rouse}|deadline passed|"))
+    if due is not None and now_ms is not None and now_ms > due:
+        # a mark already in the log for this rouse landed at or before `due` (clock skew),
+        # so it lapsed nothing: post another, numbered, until one lands past it
+        n = sum(1 for k in done if k.startswith(f"clock|{tb.m.rouse}|"))
+        key = f"clock|{tb.m.rouse}|{n}"
+        tb.expected.append((key, TABLE, f"{_mark(key)}\n&status:clock|rouse {tb.m.rouse}|deadline passed|"))
     acts = [{"do": "reply", "from": referee["sign"], "office": referee["office"], "id": tree,
              "branch": branch, "content": content, "hold_s": 5}
             for key, branch, content in tb.expected if key not in done]
