@@ -115,7 +115,7 @@ Answered 2026-12-01, verbatim:
 ## Build order
 
 1. **2a: the hive alone.** Hive economy, bores, cohorts and the weighted dialect, with a rule seat for the hive. It must terminate, and conservation holds under the property suite.
-2. **2b: fog.** Emissions, both seats' senses, contact lines in reports, and the info-flow property.
+2. **2b: fog.** Emissions, both seats' senses, contact lines in reports, and the info-flow property. &status:first_cut_built| Rules 5.6 (2026-12-03): burns and touch only; see the design doc's 5.6 note.
 3. **2c: contention.** Both animals in one field: contact damage and wrecks.
 4. **2d: tapes by minds.** Two Claude seats play through the server, and their `{branch:F}` feedback gets read first. As the brief says, each earlier version was cut from a tape.
 

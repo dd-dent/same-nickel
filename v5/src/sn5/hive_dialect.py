@@ -9,6 +9,7 @@ import re
 
 from . import cfg
 from .hive import BODY, CASTES, NEST, ORE, reach_kms, gap_to, hive_event, shares
+from . import senses
 from .mass import G_PER_T, total
 
 VERBS = {"forage": "worker", "guard": "soldier"}
@@ -224,6 +225,10 @@ def report(world, note=None, refusals=None, snap=None):
                      + ("workers here|" if rid in hv.sites and total(hv.sites[rid].castes["worker"], BODY) > 0
                         else ""))
     lines.append("{branch_end:rocks}")
+    if world.fog is not None:  # 5.6: first contact, from the hive's own book of what it felt
+        lines.append("{branch:felt|what the ring told your sites since the last rouse}")
+        lines.extend(senses.hive_lines(world, int(rouse_start(world) / cfg.HOUR + 0.5)))
+        lines.append("{branch_end:felt}")
     lines.append("{branch:since|what happened}")
     start = rouse_start(world)
     # fog, both ways: with a probe on the map the hive reads only its own events
@@ -304,7 +309,10 @@ def reply_shape(world):
            "(each t of workers carries a t) and the rest keep mining.")
         + " Bodies are 50% Fe, 10% Ni, 40% ice; NEST broods "
         f"{H['brood_g_h'] / G_PER_T:g} t an hour.",
-    ]
+    ] + ([
+        "legend: the ring is not only yours. Your sites feel heat on the ring: a burn far brighter than any "
+        "spitter, from a bearing, faint or bright or blinding, never how many. Ants at a rock feel touch when "
+        "something hard settles among them."] if world.fog is not None else [])
 
 
 def _eta(world, k, horizon_h=240):
