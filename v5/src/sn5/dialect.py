@@ -9,6 +9,7 @@ import re
 from . import cfg
 from .flight import blocked, brachistochrone_h
 from .furnace import HEAT, IDLE, SPIN, STRATIFY
+from .hive import hive_event
 from .mass import G_PER_T
 from .system import sunlit
 
@@ -315,7 +316,8 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None):
         lines.extend(refusals)
         lines.append("{branch_end:refused}")
 
-    since = [e for e in world.events if e["t"] >= rouse_start(world)]
+    # fog: the probe never reads the hive's own events, only what its instruments could see
+    since = [e for e in world.events if e["t"] >= rouse_start(world) and not hive_event(e)]
     lines.append("{branch:attention|act on these first}")
     att = _attention(world, end_t, to_dusk, shade, since)
     lines.extend(att or ["&status:attention|nothing needs you|"])

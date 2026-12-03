@@ -422,6 +422,16 @@ class Hive:
         return True
 
 
+# fog (slice 2b, first cut): which events are the hive's own. A seat's report shows its
+# own side's events only; the arbor tournament found cohort_launch lines, purpose and all,
+# in the probe's report. Report text is free under the tape rule, so this needs no gate.
+HIVE_KINDS = frozenset({"spit", "cohort_arrive", "cohort_launch", "bored", "hive_target", "out_of_reach"})
+
+
+def hive_event(e):
+    return e["kind"] in HIVE_KINDS or "cohort" in e or e.get("by") == "hive"
+
+
 def body_pellets(grams):
     """A starting pellet pile: slag and iron, half and half."""
     fe = grams // 2

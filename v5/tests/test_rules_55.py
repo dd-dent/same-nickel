@@ -170,3 +170,21 @@ def test_the_dusk_answer_does_not_depend_on_who_asked_first():
     a._to_dusk(0.0)
     b._to_dusk(30.0)
     assert a._to_dusk(100.0) == b._to_dusk(100.0) == World(7, "sandbox", "5.5")._to_dusk(100.0)
+
+
+# -- fog, first cut: each seat reads only its own side's events
+
+def test_fog_the_probe_never_reads_the_hives_events_nor_the_hive_the_probes():
+    from sn5.dialect import report
+    from sn5.hive import hive_event
+    from sn5.hive_dialect import report as hive_report
+    m = Match(7, "sandbox", {"P": "rules", "H": "rules"}, rouses=6)
+    w = m.world
+    assert any(hive_event(e) for e in w.events), "the hive should have done something by rouse 6"
+    assert any(e["kind"] == "chunk_cut" for e in w.events)
+    p = report(w, "P")
+    for word in ("cohort", "bored", "spit", "out_of_reach", "hive_target"):
+        assert word not in p, word
+    since = hive_report(w).split("{branch:since")[1].split("{branch_end:since}")[0]
+    for word in ("chunk_cut", "chunk_delivered", "depart", "casting"):
+        assert word not in since, word

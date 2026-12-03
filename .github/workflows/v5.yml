@@ -22,7 +22,13 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest]
         python: ["3.11", "3.13"]
+        # macOS runners are scarce and the 3.11 leg kept dying unacquired, on main too.
+        # One macOS leg still checks the second platform's floats bit for bit; it advises, never blocks.
+        exclude:
+          - os: macos-latest
+            python: "3.11"
     runs-on: ${{ matrix.os }}
+    continue-on-error: ${{ matrix.os == 'macos-latest' }}
     defaults:
       run:
         working-directory: v5

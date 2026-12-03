@@ -8,7 +8,7 @@ each replacing what stands for that verb.
 import re
 
 from . import cfg
-from .hive import BODY, CASTES, NEST, ORE, reach_kms, gap_to, shares
+from .hive import BODY, CASTES, NEST, ORE, reach_kms, gap_to, hive_event, shares
 from .mass import G_PER_T, total
 
 VERBS = {"forage": "worker", "guard": "soldier"}
@@ -226,7 +226,9 @@ def report(world, note=None, refusals=None, snap=None):
     lines.append("{branch_end:rocks}")
     lines.append("{branch:since|what happened}")
     start = rouse_start(world)
-    shown = [e for e in world.events if e["t"] >= start and e["kind"] != "spit"]
+    # fog, both ways: with a probe on the map the hive reads only its own events
+    shown = [e for e in world.events if e["t"] >= start and e["kind"] != "spit"
+             and (not world.probe or hive_event(e))]
     for e in shown[-30:]:
         rest = "|".join(f"{k} {_fmt(v)}" for k, v in e.items() if k not in ("t", "kind", "moves"))
         if e["kind"] == "out_of_reach":  # round 3: "have 0.0" read as a cohort still speeding up
