@@ -109,7 +109,7 @@ def test_a_drone_docked_among_ants_is_touch_both_ways():
     w.ships["D1"].at = rid
     w.run_hours(1)
     (c,) = [c for c in w.fog["P"]["contacts"] if c["kind"] == "touch"]
-    assert c["at"] == rid and c["by"] == ["D1"] and c["warm_t"] > 0
+    assert c["at"] == rid and c["by"] == ["D1"] and c["warm"].endswith("of them")
     assert any(e["kind"] == "touch" and e["site"] == rid for e in w.fog["H"]["felt"])
     assert f"warm bodies on {rid}" in report(w, "P")
     assert f"something hard among the workers at {rid}" in hive_report(w)
@@ -133,3 +133,29 @@ def test_a_56_contact_tape_replays_bit_for_bit(seed):
     m = Match(seed, "sandbox", {"P": "rules", "H": "rules"}, rouses=3)
     again, problems = Match.replay(json.loads(json.dumps(m.to_tape())))
     assert problems == []
+
+
+# -- review: the hive feels a direction, never a count
+
+def test_two_burns_one_way_in_one_hour_are_one_feeling():
+    b = senses.new_book()
+    senses._felt(b, 5, "heat", "NEST", "ahead", "faint")
+    senses._felt(b, 5, "heat", "NEST", "ahead", "bright")
+    assert [(e["first_h"], e["last_h"], e["strength"]) for e in b["H"]["felt"]] == [(5, 5, "bright")]
+
+
+def test_a_long_feeling_continues_past_shorter_ones():
+    b = senses.new_book()
+    for h in range(1, 10):
+        senses._felt(b, h, "heat", "NEST", "ahead", "faint")
+        if h == 3:
+            senses._felt(b, h, "heat", "NEST", "outward", "faint")
+    senses._felt(b, 10, "heat", "NEST", "ahead", "faint")
+    assert [(e["bearing"], e["first_h"], e["last_h"]) for e in b["H"]["felt"]] == [
+        ("ahead", 1, 10), ("outward", 3, 3)]
+
+
+def test_a_live_old_track_outlasts_the_trim():
+    entries = [{"last_h": 100}] + [{"last_h": i} for i in range(senses.KEEP)]
+    senses._trim(entries)
+    assert len(entries) == senses.KEEP and entries[0]["last_h"] == 100 and entries[1]["last_h"] == 1

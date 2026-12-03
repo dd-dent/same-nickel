@@ -15,7 +15,11 @@ for `TRACK_GAP_H` and the next sighting is a new contact. No names, no castes.
 The hive feels. Any torch burn in line of sight of a site with ants is heat on the
 ring, field-wide (a 4 GW plume against the ant floor). It comes with a rough
 bearing and a strength, never a count. A drone docked at a rock where ants live is
-touch, for both sides: the drone sees warm bodies, the ants feel something hard.
+touch, for both sides: the drone sees warm bodies (an order of magnitude, not a
+census), the ants feel something hard.
+
+Known gap: a cohort that lands (or falls) leaves the book before the hourly tick,
+so the last part-hour of its braking burn goes unseen.
 
 Exact ops only (+ - * / sqrt, comparisons), so a book replays bit for bit.
 """
@@ -123,10 +127,10 @@ def _probe_sees(world, book, h, src, power, x, y):
 
 def _felt(book, h, kind, site, bearing_, strength):
     felt = book["H"]["felt"]
+    # review: merge with this hour too, or two drones burning one way read as two lines (a count);
+    # and scan the whole book, since last_h is not monotonic along it
     for e in reversed(felt):
-        if e["last_h"] < h - 1:
-            break
-        if (e["kind"], e["site"], e["bearing"]) == (kind, site, bearing_) and e["last_h"] == h - 1:
+        if (e["kind"], e["site"], e["bearing"]) == (kind, site, bearing_) and h - 1 <= e["last_h"] <= h:
             e["last_h"] = h
             if strength == "blinding" or (strength == "bright" and e["strength"] == "faint"):
                 e["strength"] = strength
@@ -168,8 +172,27 @@ def sense(world):
         if at in live:
             _touch(world, book, h, sid, at)
     for side, key in (("P", "contacts"), ("H", "felt")):
-        if len(book[side][key]) > KEEP:
-            del book[side][key][:-KEEP]
+        _trim(book[side][key])
+
+
+def _trim(entries):
+    """Keep the KEEP most recently seen entries, in their order (review: an old but live
+    track must not drop and come back under a new label)."""
+    if len(entries) <= KEEP:
+        return
+    by_age = sorted(range(len(entries)), key=lambda i: (entries[i]["last_h"], i))
+    drop = set(by_age[:len(entries) - KEEP])
+    entries[:] = [e for i, e in enumerate(entries) if i not in drop]
+
+
+def _warm_words(g):
+    """Touch is close, not a census: an order of magnitude, never the tonne."""
+    t = g / 1e6
+    if t < 10:
+        return "a few t of them"
+    if t < 100:
+        return "tens of t of them"
+    return "hundreds of t of them"
 
 
 def _touch(world, book, h, sid, rock):
@@ -182,7 +205,7 @@ def _touch(world, book, h, sid, rock):
         p["contacts"].append(c)
     s = world.hive.sites[rock]
     c.update(last_h=h, by=sorted(set(c.get("by", [])) | {sid}, key=lambda k: int(k[1:])),
-             warm_t=round(sum(s.grams(k) for k in sorted(s.castes)) / 1e6))
+             warm=_warm_words(sum(s.grams(k) for k in sorted(s.castes))))
     _felt(book, h, "touch", rock, None, None)
 
 
@@ -200,7 +223,7 @@ def probe_lines(world, since_h):
                        f"|range {c['lo_mm']:,.1f}–{c['hi_mm']:,.1f} Mm if 0.1–10 MW|{when}"
                        f"|seen by {', '.join(c['by'])}|")
         else:
-            out.append(f"&contact|{c['label']}|warm bodies on {c['at']}, about {c['warm_t']:,} t of them"
+            out.append(f"&contact|{c['label']}|warm bodies on {c['at']}, {c['warm']}"
                        f"|{', '.join(c['by'])} docked among them|{when}|")
     if len(shown) > 12:
         out.append(f"&status:trimmed|{len(shown) - 12} earlier contacts not shown|")
