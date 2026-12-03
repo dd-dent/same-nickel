@@ -162,7 +162,7 @@ def cmd_arbor_tick(a):
     ref = _who(a.referee)
     import time
     now = a.now_ms if a.now_ms is not None else int(time.time() * 1000)
-    print(json.dumps(arbor.owed(log, ref, a.tree, now), indent=1, ensure_ascii=False))
+    print(json.dumps(arbor.owed(log, ref, a.tree, now, start=a.start), indent=1, ensure_ascii=False))
     if a.tape:
         tb = arbor.fold(log, ref["sign"])
         if not tb.m.done:
@@ -217,6 +217,7 @@ def main(argv=None):
     q.add_argument("--referee", required=True, help="OFFICE:SIGN")
     q.add_argument("--tape", help="also write the tape folded so far")
     q.add_argument("--now-ms", type=int, help="the clock, in ms (default: now)")
+    q.add_argument("--start", action="store_true", help="start the deadline clock (posts TABLE table|0)")
     q.set_defaults(fn=cmd_arbor_tick)
     p = sub.add_parser("chatter")
     p.add_argument("tape")

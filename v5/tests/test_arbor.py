@@ -42,8 +42,8 @@ class Tree:
         return self.add({"kind": "reply", "from": sign, "office": office, "branch": branch,
                          "content": content})
 
-    def referee(self, now=None):
-        acts = arbor.owed(self.events, REF, "T", now)
+    def referee(self, now=None, start=True):
+        acts = arbor.owed(self.events, REF, "T", now, start=start)
         for a in acts:
             if a["do"] == "grow":
                 self.add({"kind": "grow", "from": a["from"], "branch": a["branch"], "office": a["office"]})
@@ -244,6 +244,8 @@ def test_the_hands_open_when_the_match_ends():
 def test_a_silent_seat_lapses_to_the_rules_and_the_tape_says_so():
     seal = arbor.make_seal(7, "race", 3, {"P": P, "H": H}, "5.3", salt="00" * 16, deadline_min=1)
     t = Tree(arbor.plant(seal, REF))
+    t.referee(now=t.n + 1)  # the referee starts the clock
+    assert t.branch("TABLE")[-1].startswith(arbor.MARK + "table|0")
     t0, minute = t.n, 60_000
     tb = arbor.fold(t.events, REF["sign"])
     t.reply(P["sign"], P["office"], "P", "[rouse:0]\n" + rules_reply(tb.m.world, "P"))
@@ -279,6 +281,7 @@ def test_a_clock_mark_that_lands_early_is_posted_again():
     """Clock skew: the referee thinks the deadline passed, the stream stamps the mark at it."""
     seal = arbor.make_seal(7, "race", 2, {"P": P}, "5.3", salt="00" * 16, deadline_min=1)
     t = Tree(arbor.plant(seal, REF))
+    t.referee(now=t.n + 1)  # start
     due = t.n + 60_000
     acts = arbor.owed(t.events, REF, "T", now_ms=due + 10)
     assert [a["content"].split("\n", 1)[0] for a in acts] == [arbor.MARK + "clock|0|0⟧"]
@@ -295,6 +298,10 @@ def test_a_clock_mark_that_lands_early_is_posted_again():
 def test_one_late_event_lapses_one_rouse_not_the_match():
     seal = arbor.make_seal(7, "race", 3, {"P": P}, "5.3", salt="00" * 16, deadline_min=1)
     t = Tree(arbor.plant(seal, REF))
+    t.add({"kind": "reply", "from": "NOSY/X@9999", "office": "x", "branch": "TABLE", "content": "hi"},
+          at=t.n + 10**8)  # before the clock starts, nothing lapses however late
+    assert arbor.fold(t.events, REF["sign"]).m.rouse == 0
+    t.referee(now=t.n + 1)  # start
     t.add({"kind": "reply", "from": "NOSY/X@9999", "office": "x", "branch": "TABLE", "content": "hi"},
           at=t.n + 10**8)
     tb = arbor.fold(t.events, REF["sign"])

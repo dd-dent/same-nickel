@@ -197,7 +197,7 @@ class Table:
         self.expected = []  # [(key, branch, content)] in the order they fell due
         self.accepted = {}  # seat -> [eid, ...]
         self.kibitz = 0
-        # ms when the current rouse opened: the plant for rouse 0, then the landing of the
+        # ms when the current rouse opened: the start mark for rouse 0, then the landing of the
         # referee's first report or table line for that rouse. A seat's clock starts when it
         # can read, so a slow referee costs the seats nothing and a lapse never cascades.
         self.opened = None
@@ -212,12 +212,9 @@ class Table:
         return self.opened + self.deadline_ms
 
     def open_at(self, ms, ev):
-        """The plant opens rouse 0; a referee report or table line for rouse r opens r."""
+        """The referee's start mark (`table|0`) opens rouse 0, so the clock waits until the
+        seats have been told; a referee report or table line for rouse r opens r."""
         if self.deadline_ms is None or self.opened is not None or self.m.done:
-            return
-        if ev.get("kind") == "plant":
-            if self.m.rouse == 0:
-                self.opened = ms
             return
         if ev.get("kind") != "reply" or ev.get("from") != self.referee:
             return
@@ -363,7 +360,7 @@ def grown(events, referee_sign):
             if ev.get("kind") == "grow" and ev.get("from") == referee_sign}
 
 
-def owed(events, referee, tree, now_ms=None):
+def owed(events, referee, tree, now_ms=None, start=False):
     """The arbor acts the referee still owes, in order: replies, then at the end, the hands.
 
     With a deadline on the table and `now_ms` past it, the referee also owes a clock
@@ -371,6 +368,9 @@ def owed(events, referee, tree, now_ms=None):
     what lapses the rouse on the next tick."""
     tb = fold(events, referee["sign"])
     done = posted_keys(events, referee["sign"])
+    if start and tb.deadline_ms is not None and tb.m.rouse == 0 and "table|0" not in done:
+        tb.expected.append(("table|0", TABLE, f"{_mark('table|0')}\n&status:clock|the clock starts|"
+                            f"each rouse stays open {tb.deadline_ms // 60_000} min from its report|"))
     due = tb.due()
     if due is not None and now_ms is not None and now_ms > due:
         # a mark already in the log for this rouse landed at or before `due` (clock skew),
