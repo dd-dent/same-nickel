@@ -214,3 +214,15 @@ BY_RULES["5.4"] = {
     # what is left after the crossing: ~2 t of D, ~45 full-thrust hours ⚑
     "START": {"drones": 1, "ice": 200 * G_PER_T, "ni": 0, "fe": 0, "d": 2_000_000},
 }
+
+# -- 5.5: playtest round 4's asks (docs/v5-playtest-2026-12-02-r4.md, Balance).
+#    A carry leaves its miners; it goes when the larder holds a load of nickel,
+#    not of ice; forage sites leave the ring's ice to the nest's grazers. GUESS.
+BY_RULES["5.5"] = {
+    "HIVE": BY_RULES["5.3"]["HIVE"] | {
+        "carry_ni": 5 * G_PER_T,  # a rock site sends nickel home once its larder holds this much
+        "carry_keep_pct": 50,  # and never takes more than this share of the site's workers as bearers
+        "forage_grazes": False,  # only NEST grazes ring ice; a rock's larder is nickel
+    },
+}
+FIT_PAD = 1.3  # 5.5 start[fit]: heat time over the mirror-only ideal (radiation on the way) ⚑

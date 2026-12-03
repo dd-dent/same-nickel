@@ -255,12 +255,17 @@ class Hive:
                     s.pellets["fe"] += bite["fe"]
                 if rock.mass <= 0:
                     world.emit("rock_spent", rock=sid, by="hive")
-            # graze: ring ice, booked like the skimmer's
+            # graze: ring ice, booked like the skimmer's (5.5: at NEST only)
+            if sid != NEST and not h.get("forage_grazes", True):
+                continue
             ice = w * h["graze_permille"] // 1000
             s.larder["ice"] += ice
             world.ledger["ice_grazed"] += ice
         self._brood(world)
-        self._haul_home(world)
+        if "carry_ni" in h:
+            self._carry_ni(world, h)
+        else:
+            self._haul_home(world)
         for caste, kind in (("worker", "forage"), ("soldier", "guard")):
             self._allocate(world, caste, kind)
         if world.mode == "race" and self.bank >= h["target_bank"] and not world.over:
@@ -309,6 +314,28 @@ class Hive:
             bearers = cargo_g
             castes = {c: empty(BODY) for c in CASTES}
             castes["worker"] = take(s.castes["worker"], bearers, BODY)
+            cargo = take(s.larder, cargo_g, BODY)
+            if not self._launch(world, s, NEST, castes, cargo, "carry"):
+                for key in BODY:
+                    s.castes["worker"][key] += castes["worker"][key]
+                    s.larder[key] += cargo[key]
+
+    def _carry_ni(self, world, h):
+        """5.5: a rock site sends its nickel home once there is a load of it,
+        borne by at most half its workers, so the rest keep mining."""
+        for sid in sorted(self.sites):
+            if sid == NEST:
+                continue
+            s = self.sites[sid]
+            if s.larder["ni"] < h["carry_ni"]:
+                continue
+            bearers = s.grams("worker") * h["carry_keep_pct"] // 100
+            load = total(s.larder, BODY)
+            cargo_g = load if load < bearers else bearers
+            if cargo_g <= 0:
+                continue
+            castes = {c: empty(BODY) for c in CASTES}
+            castes["worker"] = take(s.castes["worker"], cargo_g, BODY)
             cargo = take(s.larder, cargo_g, BODY)
             if not self._launch(world, s, NEST, castes, cargo, "carry"):
                 for key in BODY:
@@ -393,6 +420,16 @@ class Hive:
                    cargo_t=tonnes(total(cargo, BODY)), pellets_t=tonnes(mass),
                    moves=[[site.id, k.id, dry + mass]])
         return True
+
+
+# fog (slice 2b, first cut): which events are the hive's own. A seat's report shows its
+# own side's events only; the arbor tournament found cohort_launch lines, purpose and all,
+# in the probe's report. Report text is free under the tape rule, so this needs no gate.
+HIVE_KINDS = frozenset({"spit", "cohort_arrive", "cohort_launch", "bored", "hive_target", "out_of_reach"})
+
+
+def hive_event(e):
+    return e["kind"] in HIVE_KINDS or "cohort" in e or e.get("by") == "hive"
 
 
 def body_pellets(grams):

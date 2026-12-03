@@ -70,7 +70,14 @@ def reply(world, data):
         if builds:
             lines.append("build → " + ", ".join(builds))
     if data.draw(st.booleans()):
-        lines.append(f"furnace → start[{data.draw(st.sampled_from(['now', 'dawn']))}]")
+        policies = ["now", "dawn", "fit"] if world.since("5.5") else ["now", "dawn"]
+        who = "furnace"
+        if world.since("5.5") and data.draw(st.booleans()):
+            who = data.draw(st.sampled_from([f.id for f in world.furnaces] + ["F9"]))
+        lines.append(f"{who} → start[{data.draw(st.sampled_from(policies))}]")
+    if world.since("5.5") and data.draw(st.booleans()):
+        nums = data.draw(st.lists(st.integers(0, len(world.builds) + 2), min_size=1, max_size=3))
+        lines.append("cancel → " + ", ".join(f"#{n}" for n in nums))
     if data.draw(st.booleans()):
         lines.append("note → " + data.draw(st.text(max_size=40)).replace("\n", " "))
     return "\n".join(lines)
