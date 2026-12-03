@@ -137,7 +137,11 @@ def cmd_arbor_plant(a):
     seats = {}
     for spec in a.seat:
         seat, _, who = spec.partition("=")
-        seats[seat] = {"kind": "rules"} if who == "rules" else {"kind": "mind", **_who(who)}
+        bind = "sign"
+        if who.endswith("+office"):  # P=OFFICE:SIGN+office: any sign the office sends plays
+            who, bind = who[:-len("+office")], "office"
+        seats[seat] = {"kind": "rules"} if who == "rules" else (
+            {"kind": "mind", **_who(who)} | ({"bind": "office"} if bind == "office" else {}))
     try:
         seal = arbor.make_seal(a.seed if a.seed is not None else 7, a.mode, a.rouses, seats,
                                deadline_min=a.deadline_min)

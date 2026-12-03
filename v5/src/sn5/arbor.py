@@ -56,6 +56,12 @@ def make_seal(seed, mode="race", rouses=20, seats=None, rules=RULES, salt=None, 
             raise ValueError(f"mind seat {s} needs an office and a sign")
         if v.get("kind") not in ("mind", "rules"):
             raise ValueError(f"seat {s} kind must be mind or rules")
+        if v.get("bind", "sign") not in ("sign", "office"):
+            raise ValueError(f"seat {s} bind must be sign or office")
+    bound = [v["office"] for v in seats.values() if v.get("bind") == "office"]
+    others = [v["office"] for v in seats.values() if v.get("kind") == "mind"]
+    if any(others.count(o) > 1 for o in bound):
+        raise ValueError("a seat bound by office needs an office no other seat shares")
     if not 1 <= int(rouses) <= MAX_ROUSES:
         raise ValueError(f"rouses must be 1..{MAX_ROUSES}")
     return {"via": VIA, "rules": rules, "seed": seed, "mode": mode, "rouses": rouses,
@@ -117,10 +123,13 @@ def plant(seal, referee, title=None):
     minds = {s: v for s, v in seal["seats"].items() if v["kind"] == "mind"}
     if any(v["sign"] == referee["sign"] for v in minds.values()):
         raise ValueError("a seat cannot share the referee's sign: the referee ignores its own replies")
+    if any(v.get("bind") == "office" and v["office"] == referee["office"] for v in minds.values()):
+        raise ValueError("a seat bound by office cannot share the referee's office")
     offices = sorted({referee["office"], *(v["office"] for v in minds.values())})
     shared = len({v["office"] for v in minds.values()}) < len(minds)
     seats_line = "; ".join(
-        f"{s} = {v['sign']} ({v['office']})" if v["kind"] == "mind" else f"{s} = rules"
+        (f"{s} = office {v['office']} (any sign it sends; first {v['sign']})" if v.get("bind") == "office"
+         else f"{s} = {v['sign']} ({v['office']})") if v["kind"] == "mind" else f"{s} = rules"
         for s, v in sorted(seal["seats"].items()))
     table = (f"{_mark('open')}\n"
              f"{{state:intensity|plain[0.9]|}}\n"
@@ -243,7 +252,8 @@ class Table:
         spec = self.seal["seats"].get(seat)
         if who == self.referee or spec is None or spec["kind"] != "mind":
             return
-        if who != spec["sign"]:
+        mine = (ev.get("office") == spec["office"]) if spec.get("bind") == "office" else (who == spec["sign"])
+        if not mine:
             self.kibitz += 1
             return
         m = self.m

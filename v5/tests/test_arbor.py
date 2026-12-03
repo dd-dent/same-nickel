@@ -299,3 +299,21 @@ def test_one_late_event_lapses_one_rouse_not_the_match():
           at=t.n + 10**8)
     tb = arbor.fold(t.events, REF["sign"])
     assert tb.m.rouse == 1 and not tb.m.done
+
+
+def test_a_seat_bound_by_office_survives_a_new_sign():
+    """Some offices roll their sign or hand a seat to a successor mid-match."""
+    seal = _seal(7, {"P": P | {"bind": "office"}, "H": H}, rouses=2)
+    t = Tree(arbor.plant(seal, REF))
+    assert "any sign it sends" in t.branch("TABLE")[0]
+    tb = arbor.fold(t.events, REF["sign"])
+    t.reply("PROBE/X@new1", P["office"], "P", "[rouse:0]\n" + rules_reply(tb.m.world, "P"))
+    t.reply("PROBE/X@new2", "elsewhere", "P", "[rouse:0]\n" + rules_reply(tb.m.world, "P"))  # wrong office
+    t.reply(H["sign"], H["office"], "H", "[rouse:0]\n" + rules_reply(tb.m.world, "H"))
+    tb = arbor.fold(t.events, REF["sign"])
+    assert tb.m.rouse == 1 and tb.kibitz == 1
+    import pytest
+    with pytest.raises(ValueError):
+        arbor.make_seal(7, seats={"P": P | {"bind": "office"}, "H": H | {"office": P["office"]}})
+    with pytest.raises(ValueError):
+        arbor.plant(_seal(7, {"P": P | {"bind": "office", "office": REF["office"]}}), REF)
