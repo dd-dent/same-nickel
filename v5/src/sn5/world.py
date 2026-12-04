@@ -67,6 +67,16 @@ class Ship:
         self.d_burned = 0  # 5.4: grams of D ever burned (its mass defect is d_burned * 0.38%)
         self.ice_torched = 0  # 5.4: grams of ice thrown while the torch ran on D
         self.dry_fuel = False
+        self.morale = None  # 5.9: the crew's, per mille; None for a hull with no crew
+        self.heard = None  # 5.9: what the foreman last said of them: (per mille, hour)
+
+    @property
+    def pace(self):
+        """5.9: quarters of a full cut step this crew will give."""
+        m = self.morale
+        if m is None or m >= cfg.MORALE["slow_at"]:
+            return 4
+        return 2 if m >= cfg.MORALE["slow_at"] // 2 else 1
 
     @property
     def dry(self):
@@ -84,7 +94,8 @@ class Ship:
             "dry_tanks", "leg_start", "phase_seen", "phase_since", "route")} | (
             {"fuel": self.fuel, "d_burned": self.d_burned, "ice_torched": self.ice_torched,
              "dry_fuel": self.dry_fuel}
-            if self.fuel is not None else {})
+            if self.fuel is not None else {}) | (
+            {"morale": self.morale, "heard": self.heard} if self.morale is not None else {})
 
     @property
     def defect(self):
@@ -135,6 +146,7 @@ class World:
             s = Ship(f"D{i + 1}")
             s.prop = s.tank
             self.ships[s.id] = s
+            self._crew(s)
         self.next_ship = self.k("START")["drones"] + 1
         self.stock = {"ice": self.k("START")["ice"], "ni": self.k("START")["ni"], "fe": self.k("START")["fe"],
                       "alloy_fe": 0, "alloy_ni": 0, "slag": 0}
@@ -383,15 +395,20 @@ class World:
             if arrived:
                 ship.at, ship.phase = ship.dest, None
                 ship.thrust_a = (0.0, 0.0)
-                self.emit("arrive", ship=ship.id, at=ship.at,
-                          hours=(t - ship.leg_start) / cfg.HOUR, prop_t=tonnes(ship.prop))
+                hours = (t - ship.leg_start) / cfg.HOUR
+                self.emit("arrive", ship=ship.id, at=ship.at, hours=hours, prop_t=tonnes(ship.prop))
+                mo = cfg.MORALE
+                if ship.morale is not None and hours > mo["crawl_h"]:
+                    self._gripe(ship, "long crawl", min(mo["crawl_cap"], int(hours - mo["crawl_h"]) * mo["crawl_per_h"]))
                 return
             if ship.prop <= 0 and not ship.dry_tanks:
                 ship.dry_tanks = True
                 self.emit("tanks_dry", ship=ship.id, d_km=d / 1000.0, v_kms=v / 1000.0)
+                self._gripe(ship, "dry drift", cfg.MORALE["dry"])
             if ship.fuel is not None and ship.fuel <= 0 and not ship.dry_fuel:
                 ship.dry_fuel = True
                 self.emit("fuel_dry", ship=ship.id, d_km=d / 1000.0, v_kms=v / 1000.0)
+                self._gripe(ship, "dry drift", cfg.MORALE["dry"])
             x, y = ship.x, ship.y
             if x * x + y * y < cfg.R_GIANT * cfg.R_GIANT:
                 self.emit("lost", ship=ship.id, cause="fell into the giant",
@@ -417,6 +434,10 @@ class World:
                 ship.cargo = None
                 self.emit("chunk_delivered", ship=ship.id, chunk=c["id"],
                           moves=[[ship.id, "yard", chunk_mass(c)]])
+                self._gripe(ship, "home with a chunk", -cfg.MORALE["home"])
+            if ship.morale is not None and self.t % cfg.HOUR == 0:  # an hour at RING
+                self._gripe(ship, None, -cfg.MORALE["rest_per_h"])
+                ship.heard = [min(cfg.MORALE["max"], ship.morale + cfg.MORALE["shade"]), int(self.t / cfg.HOUR)]
             if ship.prop < ship.tank and self.stock["ice"] > 0:
                 g = min(cfg.REFUEL_STEP, ship.tank - ship.prop, self.stock["ice"])
                 ship.prop += g
@@ -459,7 +480,7 @@ class World:
             ship.cutting = {"slag": 0, "fe": 0, "ni": 0}
             self.emit("cutting", ship=ship.id, rock=rock.id, chunk_t=tonnes(want))
         so_far = chunk_mass(ship.cutting)
-        g = min(ship.cut_step, want - so_far)
+        g = min(ship.cut_step * ship.pace // 4, want - so_far)
         for k, v in take(rock.pool, g).items():
             ship.cutting[k] += v
         if chunk_mass(ship.cutting) >= want or rock.mass <= 0:
@@ -473,6 +494,7 @@ class World:
                       t_=tonnes(chunk_mass(chunk)), ni_t=tonnes(chunk["ni"]))
             if rock.mass <= 0:
                 self.emit("rock_spent", rock=rock.id)
+                self._gripe(ship, "stripped rock", cfg.MORALE["strip"])
             self._depart(ship, HOME, t)
 
     def _tug(self, ship, rock, t, dt):
@@ -712,6 +734,7 @@ class World:
             s = Ship(f"D{self.next_ship}", b["kind"])
             self.next_ship += 1
         self.ships[s.id] = s
+        self._crew(s)
         moves = [["foundry", s.id, s.dry]]
         # 5.1: a drone costs more than its hull; the rest stands as its berth
         # (dock, cradle, tooling) at RING, so every gram stays booked.
@@ -726,6 +749,25 @@ class World:
             self.set_task(s.id, dict(b["task"]))
         self.emit("assembled", item=b["kind"], ship=s.id, moves=moves)
 
+    def _crew(self, ship):
+        """5.9: a new drone comes with a crew in good heart, and the foreman has met them."""
+        if self.since("5.9") and ship.kind == "drone":
+            ship.morale = cfg.MORALE["max"]
+            ship.heard = [cfg.MORALE["max"], int(self.t / cfg.HOUR)]
+
+    def _gripe(self, ship, why, n):
+        """5.9: move a crew's morale by -n (a cheer when n < 0). Only a felt
+        grievance is an event, and a change of pace; the probe reads neither."""
+        if ship.morale is None:
+            return
+        pace = ship.pace
+        ship.morale = max(0, min(cfg.MORALE["max"], ship.morale - n))
+        if why and n > 0:
+            self.emit("grievance", ship=ship.id, why=why, morale=ship.morale)
+        if ship.pace != pace:
+            self.emit("slowdown" if ship.pace < pace else "back_to_work", ship=ship.id,
+                      pace=ship.pace, morale=ship.morale)
+
     def _roll_spare(self):
         """5.7: the last drone is gone; the mothballed hull rolls out, dry, on hold."""
         s = Ship(f"D{self.next_ship}")
@@ -735,6 +777,7 @@ class World:
         self.stock_built["ni"] -= s.dry_ni
         s.fuel = 0  # RING fills it from the D stock
         self.ships[s.id] = s
+        self._crew(s)
         self.emit("spare_rolled", ship=s.id, spares_left=self.spare, moves=[["built", s.id, s.dry]])
 
     # -- views

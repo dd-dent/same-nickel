@@ -265,3 +265,8 @@ Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills d
 - *Rhythm is the tell.* At first the felt line drifted bearing to bearing and rested in every shadow, so the hive never noticed anything. Following one steady heat through bearings and short rests fixed it: over a day the hive's line goes from `kin? 0.8` to `kin? 0.2|it has not rested: no ant burns like that`. &pattern:the_tell_is_time|
 - *Range is physics.* NEST sits across the field from the rocks a probe tugs, 190 Mm away, so only ants already out foraging near the works feel a tug. That is the design's asymmetry, unforced.
 - *Drone union moves to 5.9.*
+**Rules 5.9, first slice: drone crews and the foreman (2026-12-04, engine thread).** {state:intensity|building[0.8]|wry[0.6]|}
+- *Grievances are things that happened.* Morale moves on a dry drift, a crawl past a day, a stripped rock, and comes back with rest at RING and chunks home. No dice: the same orders make the same mood, so tapes replay and Haiku chatter narrates a state it cannot change.
+- *The rule seat keeps happy crews.* Over four seeds and 40 rouses its fleets only ever felt a stripped rock or two. Slow cruises are what hurt: on tape 47, D1 drifts dry, its crew drops to 750, and the foreman, who last saw it at h320, still calls it `in good heart, as of 100 h ago`. &pattern:the_sensor_has_a_mouth|
+- *Slowdown is the only teeth so far*: half pace below 600, a quarter below 300. A careful seat sees it as a chunk that takes too long, not as a number.
+- *Next slices:* refusals and work-to-rule; crews that talk to each other at RING.
