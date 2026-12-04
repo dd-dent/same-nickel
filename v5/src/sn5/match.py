@@ -29,10 +29,18 @@ class Refused(Exception):
 
 
 class Match:
-    def __init__(self, seed, mode="race", seats=None, rouses=cfg.ROUSES, rules=RULES):
+    def __init__(self, seed, mode="race", seats=None, rouses=cfg.ROUSES, rules=RULES, hooks=False, shelf=None):
         self.seed, self.mode, self.rouses = seed, mode, rouses
         self.seats = dict(seats or {"P": "mind"})
         self.world = World(seed, mode, rules, seats=tuple(self.seats))
+        # hooks step 1: the course and its record, frozen at the start and kept in the
+        # tape header (replay ignores it), so what a seat was shown can be rebuilt
+        self.hooks, self.course = bool(hooks), None
+        if self.hooks:
+            from . import marks
+            tapes = marks.shelf(shelf)
+            self.course = {s: marks.standing(marks.course_of(self.seats, s, seed, mode, self.world.rules), tapes)
+                           for s, k in self.seats.items() if k == "mind"}
         self.rouse = 0
         self.replies = []  # {"rouse","seat","orders","raw"}
         self.summaries = []  # one per completed rouse
@@ -47,8 +55,29 @@ class Match:
     def report(self, seat):
         if seat not in self.seats:  # an answer, not an exception: the door never throws on a look
             return f"&refused|no seat {seat}|this table seats {', '.join(sorted(self.seats))}|"
-        return report(self.world, seat, self.notes.get(seat), self.last_refusals.get(seat),
+        text = report(self.world, seat, self.notes.get(seat), self.last_refusals.get(seat),
                       end_t=self.rouses * cfg.ROUSE_H * cfg.HOUR, snap=self.snap)
+        if not self.hooks:
+            return text
+        if self.done:
+            return "\n".join(self.close(seat)) + "\n" + text
+        if self.rouse == 0:
+            from .marks import course_line
+            line = course_line((self.course or {}).get(seat))
+            if line:
+                lines = text.split("\n")
+                at = next((i + 1 for i, x in enumerate(lines) if x.startswith("&status:goal|")), 1)
+                lines.insert(at, line)
+                text = "\n".join(lines)
+        return text
+
+    def close(self, seat):
+        """The debrief a seat sees after the whistle: result, record, marks, and an offer."""
+        if not (self.hooks and self.done and seat in self.seats):
+            return []
+        from .marks import close_lines
+        offer = f"same seed, same side, same table: `sn5 rematch <this match file> <a new file> --seat {seat}`"
+        return close_lines(self.world, seat, (self.course or {}).get(seat), offer)
 
     def submit(self, seat, text):
         """Record a reply. Raises Refused with the fixes if it does not parse."""
@@ -74,6 +103,8 @@ class Match:
         read the probe's bank in `sn5 reply` output as a rival they couldn't find)."""
         out = self._status()
         if not (self.world.probe and self.world.hive):
+            if self.done and seat in self.seats and self.hooks:
+                out["close"] = self.close(seat)
             return out
         if seat == "H":
             for k in ("ni_banked_t", "drones", "furnaces"):
@@ -81,6 +112,8 @@ class Match:
         elif seat == "P":
             for k in ("hive_bank_t", "cohorts"):
                 out.pop(k, None)
+        if self.done and seat in self.seats and self.hooks:
+            out["close"] = self.close(seat)
         return out
 
     def _status(self):
@@ -138,7 +171,8 @@ class Match:
         return {"game": "same-nickel", "rules": self.world.rules, "seed": self.seed, "mode": self.mode,
                 "rouses": self.rouses, "seats": self.seats, "replies": self.replies,
                 "summaries": self.summaries, "hash": state_hash(self.world),
-                "events": len(self.world.events)}
+                "events": len(self.world.events)} | (
+                    {"hooks": True, "course": self.course} if self.hooks else {})
 
     @classmethod
     def replay(cls, tape, observer=None, on_rouse=None):
@@ -157,6 +191,7 @@ class Match:
         m.rouse, m.replies, m.summaries = 0, [], []
         m.pending, m.notes, m.last_refusals, m.done = {}, {}, {}, False
         m.snap = None
+        m.hooks, m.course = bool(tape.get("hooks")), tape.get("course")
         by_rouse = {}
         for r in tape["replies"]:
             by_rouse.setdefault(r["rouse"], []).append(r)
