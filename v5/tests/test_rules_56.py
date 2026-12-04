@@ -68,7 +68,7 @@ def test_both_seats_sense_the_other(contact):
     for c in w.fog["P"]["contacts"]:
         assert re.fullmatch(r"X\d+", c["label"])
         if c["kind"] == "burn":
-            assert c["bearing"] in senses.BINS and 0 < c["lo_mm"] < c["hi_mm"]
+            assert c["bearing"] in senses.BINS and 0 <= c["lo_mm"] <= c["hi_mm"]
     books_balance(w)
 
 

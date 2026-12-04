@@ -1,0 +1,134 @@
+"""Rules 5.7: what the arbor tournament found (tapes 36-43).
+
+{state:intensity|checking[0.8]|} Each test names the tape or seat that found it.
+"""
+
+import math
+
+import pytest
+
+from sn5 import cfg, flight
+from sn5.dialect import parse, report
+from sn5.hive import NEST
+from sn5.hive_dialect import parse as hive_parse
+from sn5.mass import G_PER_T
+from sn5.world import World
+from test_properties import books_balance
+
+TALLY_SEED = 2195925609  # tape 41: D1 lost at h5.4 with a 400 t chunk at cruise[10]
+
+
+# -- the gate
+
+@pytest.mark.parametrize("rules", ["5.4", "5.6"])
+def test_older_rules_keep_no_spare(rules):
+    w = World(7, "race", rules)
+    assert "spare" not in w.to_json() and w.spare == 0
+
+
+# -- cruise guard
+
+def test_periapsis_of_a_circle_is_its_radius_and_a_fall_is_deep():
+    r = 1e8
+    v = math.sqrt(cfg.GM / r)
+    assert flight.periapsis(r, 0.0, 0.0, v) == pytest.approx(r, rel=1e-9)
+    assert flight.periapsis(r, 0.0, -1000.0, 0.3 * v) < 0.2 * r
+
+
+@pytest.mark.parametrize("rules, survives", [("5.5", False), ("5.7", True)])
+def test_tallys_opening_haul(rules, survives):
+    w = World(TALLY_SEED, "race", rules, seats=("P", "H"))
+    w.set_task("D1", {"do": "haul", "rock": "M-14", "chunk": 400 * G_PER_T, "cruise": 10_000.0})
+    w.run_hours(12)
+    lost = any(e["kind"] == "lost" and e.get("ship") == "D1" for e in w.events)
+    assert lost is not survives
+    if survives:
+        assert any(e["kind"] == "chunk_delivered" for e in w.events)
+    books_balance(w)
+
+
+# -- spare hull
+
+def test_a_lost_fleet_gets_its_spare_hull():
+    w = World(7, "race", "5.7")
+    assert w.spare == 1
+    d1 = w.ships.pop("D1")
+    w.lost.append(d1)  # as the giant would; its grams stay on the books
+    w.step()
+    (e,) = [e for e in w.events if e["kind"] == "spare_rolled"]
+    assert e["ship"] == "D2" and w.spare == 0 and w.ships["D2"].fuel == 0
+    assert "&status:spare" not in report(w, "P")
+    books_balance(w)
+    w.ships.clear()
+    w.step()
+    assert not w.ships  # one spare, once
+
+
+def test_57_books_the_spare_in_its_state():
+    assert World(7, "race", "5.7").to_json()["spare"] == 1
+
+
+def test_the_guard_never_floors_below_a_deep_targets_orbit():
+    assert flight._floor(7.2e7, 6.5e7, 0.0) == pytest.approx(6.5e7)
+    assert flight._floor(7.2e7, 1.05e8, 0.0) == 7.2e7
+
+
+def test_periapsis_outbound_is_here_and_retrograde_matches_prograde():
+    r = 1e8
+    v = math.sqrt(cfg.GM / r)
+    assert flight.periapsis(r, 0.0, 100.0, v) == r
+    assert flight.periapsis(r, 0.0, -100.0, -0.8 * v) == pytest.approx(flight.periapsis(r, 0.0, -100.0, 0.8 * v))
+
+
+def test_the_report_names_the_spare():
+    assert "&status:spare|1 hull mothballed at RING" in report(World(7, "race", "5.7"), "P")
+
+
+# -- hive: a share of 0 empties the site, NEST too (KESTREL, tape 37)
+
+@pytest.mark.parametrize("rules, moves", [("5.5", False), ("5.7", True)])
+def test_nest_at_share_zero_moves_out(rules, moves):
+    w = World(7, "race", rules, seats=("H",))
+    hv = w.hive
+    rid = min(w.rocks, key=lambda r: flight_gap(w, r))
+    hv.set_weights("forage", {rid: 1000})
+    nest = hv.sites[NEST]
+    for k in nest.castes["worker"]:  # KESTREL's 41 t: turn the rest into soldiers, grams kept
+        g = nest.castes["worker"][k] * 19 // 60
+        nest.castes["worker"][k] -= g
+        nest.castes["soldier"][k] += g
+    assert cfg.HIVE_ZERO_MIN <= nest.grams("worker") < cfg.HIVE["cohort_g"]
+    w.run_hours(2)
+    launched = [e for e in w.events if e["kind"] == "cohort_launch" and e["frm"] == NEST
+                and e.get("workers_t", 1) > 0]
+    assert bool(launched) is moves
+    books_balance(w)
+
+
+def flight_gap(w, rid):
+    from sn5.hive import gap_to
+    return abs(gap_to(w, NEST, rid))
+
+
+# -- the door: a sign-off is not an order (RILL, TALLY)
+
+def test_a_potato_signoff_is_not_refused():
+    w = World(7, "race", "5.7", seats=("P", "H"))
+    orders, refusals = parse(w, "D1 → haul M-03\n🥔")
+    assert refusals == [] and orders["tasks"]["D1"]["rock"] == "M-03"
+    orders, refusals = hive_parse(w, "{state:weighted|forage NEST[1.0]|}\n🥔 ✨")
+    assert refusals == []
+
+
+# -- report: say what binds
+
+def test_the_report_says_when_refining_binds():
+    w = World(7, "race", "5.7")
+    w.stock["alloy_fe"] += 500 * G_PER_T  # a report-only check; the books are not asked
+    text = report(w, "P", end_t=w.t + 48 * cfg.HOUR)
+    line = next(l for l in text.splitlines() if "refining binds" in l)
+    assert "refines before the match ends" in line and "build → refinery" in line
+
+
+def test_the_report_says_how_long_a_rouse_runs():
+    assert f"each rouse runs {cfg.ROUSE_H} game hours" in report(World(7, "race", "5.7"), "P")

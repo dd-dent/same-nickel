@@ -219,6 +219,29 @@ def _attention(world, end_t, to_dusk, shade, since=()):
             out.append(f"&status:attention|deuterium {(world.stock['d'] + aboard) / 1000:,.0f} kg in all, "
                        f"no column|a drone needs {cfg.D_RESERVE / 1000:,.0f} kg to leave RING; "
                        f"without a column the fleet strands; build → column|")
+    if world.since("5.4") and world.ships:
+        if (world.columns or any(b["kind"] == "column" for b in world.builds)) \
+                and world.stock["d"] < cfg.D_RESERVE and any(s.at == "RING" and s.fuel < cfg.D_RESERVE
+                                                              for s in world.ships.values()):
+            # tournament: KESTREL ran D to 0 with a column up and no word from the report
+            rate = len(world.columns) * cfg.COLUMN_G_PER_H
+            out.append(f"&status:attention|deuterium low: {world.stock['d'] / 1000:,.0f} kg at RING|"
+                       f"a drone waits there for {cfg.D_RESERVE / 1000:,.0f} kg; "
+                       + (f"{len(world.columns)} column{'' if len(world.columns) == 1 else 's'} send "
+                          f"{rate / 1000:g} kg an hour; another column adds {cfg.COLUMN_G_PER_H / 1000:g}|"
+                          if rate else "the column is still building|"))
+    alloy = world.stock["alloy_fe"] + world.stock["alloy_ni"]
+    warm = sum(1 for c in getattr(world, "coupled", ()) if not c["cold"])  # review: cold loops refine nothing
+    rate = world.k("REFINE_T_PER_H") * G_PER_T * (len(world.refineries) + warm)
+    if rate and alloy > 24 * rate:
+        # tournament: every probe ended with 575-1,119 t of alloy it never refined
+        spec = world.k("BUILDS")["refinery"]
+        hrs = alloy / rate
+        left = f"; {_t(min(alloy, rate * max(0.0, end_t - world.t) / cfg.HOUR))} of it refines before the match ends" \
+            if end_t is not None else ""
+        out.append(f"&status:attention|refining binds: {_t(alloy)} of alloy waits, {hrs:,.0f} h at the loops you have"
+                   f"{left}|build → refinery adds {world.k('REFINE_T_PER_H') * 24:,.0f} t a day "
+                   f"(Ni {_t(spec['ni'])} Fe {_t(spec['fe'])})|")
     if world.lit:
         for f in world.furnaces:
             if f.stage == SPIN and f.start == "now" and to_dusk < DUSK_WARN_H * cfg.HOUR:
@@ -306,6 +329,7 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None):
         sun = f"in the giant's shadow|dawn in {_h(shade)}"
     rail = world.station
     lines.append(f"[context:RING|orbit r {_km(rail.radius)}|period {_h(rail.period)}|{sun}]")
+    lines.append(f"&status:clock|each rouse runs {cfg.ROUSE_H} game hours|")  # tournament: asked twice
     if world.mode == "race":
         lines.append(f"&status:goal|bank {_t(world.k('TARGET_NI'))} refined Ni|banked {_t(st['ni'])}|builds spend from it|")
     lines.append(f"&status:stock|Ni {_t(st['ni'])}|Fe {_t(st['fe'])}|alloy {_t(st['alloy_fe'] + st['alloy_ni'])}"
@@ -340,6 +364,9 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None):
                          f"slag {_t(f.slag)}|metal {_t(f.fe + f.ni)}|start[{f.start}]|{_last_cycle(f)}")
         if world.since("5.3"):
             lines.extend(_furnace_kit(world, f))
+    if getattr(world, "spare", 0):
+        lines.append(f"&status:spare|{world.spare} hull mothballed at RING|it rolls out on its own, dry, "
+                     f"if the last drone is lost|")
     busy = [f"R{i + 1}" for i, r in enumerate(world.refineries) if r]
     idle = [f"R{i + 1}" for i, r in enumerate(world.refineries) if not r]
     bits = []
@@ -572,6 +599,15 @@ def reply_shape(world):
 
 # -- reading a reply
 
+_WORDY = re.compile(r"[A-Za-z0-9{}\[\]|→<>-]")
+
+
+def signoff(line):
+    """A line with no letter, digit or CHOFF mark (a 🥔, a ✨) is a sign-off, not an
+    order; the arbor tournament refused two whole replies over one potato."""
+    return not _WORDY.search(line)
+
+
 _ORDER = re.compile(r"^([A-Za-z][\w,\s]*?)\s*(?:→|->)\s*(.*)$")
 _HAUL = re.compile(r"^haul\s+(M-\d+)((?:\s+\w+\[[^\]]*\])*)\s*$", re.I)
 _HAUL_53 = re.compile(r"^haul\s+(M-\d+)((?:\s+then\s+M-\d+)*)((?:\s+\w+\[[^\]]*\])*)\s*$", re.I)
@@ -600,7 +636,7 @@ def parse(world, text, seat="P"):
             else:
                 fb.append(line)
             continue
-        if not line or line.startswith("#"):
+        if not line or line.startswith("#") or signoff(line):
             continue
         if line.startswith("{branch:F}"):
             rest = line[len("{branch:F}"):]
