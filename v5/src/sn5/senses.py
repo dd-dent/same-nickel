@@ -227,7 +227,7 @@ def _touch(world, book, h, sid, rock):
         p["next"] += 1
         p["contacts"].append(c)
     s = world.hive.sites[rock]
-    c.update(last_h=h, by=sorted(set(c.get("by", [])) | {sid}, key=lambda k: int(k[1:])),
+    c.update(last_h=h, by=sorted(set(c.get("by", [])) | {sid}, key=lambda k: (int(k[1:]), k)),
              warm=_warm_words(sum(s.grams(k) for k in sorted(s.castes))))
     _felt(book, h, "noant" if world.ships[sid].kind == "tug" else "touch", rock, None, None)
 

@@ -74,7 +74,7 @@ class Match:
                 "of": self.rouses, "hour": w.t / cfg.HOUR, "done": self.done,
                 "waiting_on": [s for s in self.seats if s not in self.pending and not self.done],
                 "over": w.over} | (
-                    {"ni_banked_t": tonnes(w.stock["ni"]), "drones": len(w.ships),
+                    {"ni_banked_t": tonnes(w.stock["ni"]), "drones": sum(1 for s in w.ships.values() if s.kind == "drone"),
                      "furnaces": len(w.furnaces)} if w.probe else {}) | (
                     {"hive_bank_t": tonnes(w.hive.bank), "cohorts": len(w.hive.cohorts)} if w.hive else {})
 

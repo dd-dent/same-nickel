@@ -195,3 +195,24 @@ def test_a_tug_world_is_deterministic():
     ja = json.loads(json.dumps(a.to_json()))
     assert ja == json.loads(json.dumps(b.to_json()))
     assert copy.deepcopy(ja)["ships"][1]["kind"] == "tug"
+
+
+# -- review (cross-tier, 5.8)
+
+def test_57_reads_tug_as_no_order_of_its_own():
+    w = World(7, "race", "5.7")
+    _, refusals = parse(w, "D1 → tug M-05 r[100000]")
+    assert refusals and "only a tug can tug" not in refusals[-1]
+
+
+def test_the_rule_seat_leaves_the_tug_be_and_counts_drones():
+    from sn5.seats import rules_reply
+    w = with_tug()
+    text = rules_reply(w, "P")
+    assert not any(l.startswith("T1 →") for l in text.splitlines())
+    assert f"drones {sum(1 for s in w.ships.values() if s.kind == 'drone')}|" in text
+    assert w.summary()["drones"] == sum(1 for s in w.ships.values() if s.kind == "drone")
+
+
+def test_felt_by_sorts_the_same_whatever_the_hash():
+    assert sorted({"T10", "D2", "T2", "D10"}, key=lambda k: (int(k[1:]), k)) == ["D2", "T2", "D10", "T10"]

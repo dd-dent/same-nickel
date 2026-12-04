@@ -430,7 +430,7 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None):
     lines.append("{branch_end:works}")
 
     ranked = _rank(world)
-    tasked = {s.task["rock"] for s in world.ships.values() if s.task["do"] == "haul"}
+    tasked = {s.task["rock"] for s in world.ships.values() if s.task["do"] in ("haul", "tug")}
     shown = [r for i, r in enumerate(ranked) if i < ROCKS_SHOWN or r[2] in tasked]
     spent = sum(1 for r in world.rocks.values() if r.mass <= 0)
     lines.append(f"{{branch:rocks|best Ni per round-trip hour first; trip out empty / back with 400 t}}")
@@ -628,7 +628,7 @@ def reply_shape(world):
                    "sunlit hours only) to spiral its orbit to r 105,000 km, about 2,400 km a day for a 10 kt "
                    "rock. A rock's phase drifts against RING by its radius, so time the last stretch to park "
                    "it close. A tug never cuts and never throws metal: it stops when the slag does. A driver "
-                   "sheds heat and no plume, like a spitter, only louder.")
+                   "sheds heat but shows no plume.")
     return out
 
 
@@ -747,7 +747,7 @@ def parse(world, text, seat="P"):
                                 f"{','.join(sorted(world.ships, key=lambda k: int(k[1:])))}|")
                 continue
             tugs = [x for x in ids if world.ships[x].kind == "tug"]
-            if what.lower().startswith("tug"):
+            if what.lower().startswith("tug") and world.since("5.8"):
                 task = _tug_task(world, what, line, refusals, ids, tugs)
             elif tugs and what.lower().startswith("haul"):
                 refusals.append(f"&refused|{line}|fix: a tug moves rocks, it doesn't cut them: "

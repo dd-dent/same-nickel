@@ -251,6 +251,8 @@ class World:
                 ship.dest = task["rock"]
             elif task["do"] == "tug":
                 ship.dest = task["rock"]
+        elif ship.kind == "tug":
+            ship.phase = None  # a fresh order speaks afresh: drive or idle, said once
 
     def cancel_build(self, kind):
         """5.1: drop the newest build of `kind` (or every one, for 'all') that is
@@ -789,7 +791,7 @@ class World:
         import json
         blob = json.dumps(self.to_json(), sort_keys=True, separators=(",", ":"))
         out = {"h": self.t / cfg.HOUR, "ni_t": tonnes(self.stock["ni"]),
-               "drones": len(self.ships), "over": self.over,
+               "drones": sum(1 for s in self.ships.values() if s.kind == "drone"), "over": self.over,
                "hash": hashlib.sha256(blob.encode()).hexdigest()[:16]}
         if self.hive:
             out["hive_bank_t"] = tonnes(self.hive.bank)
