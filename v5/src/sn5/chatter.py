@@ -129,7 +129,7 @@ PROBE_KINDS = {
     "chunk_loaded", "spun_up", "melted", "disc_formed", "slag_scooped", "refining", "refined",
     "nickel_harvested", "loop_warm", "loop_cold", "dusk", "dawn", "casting", "cast", "assembled",
     "build_cancelled", "froze", "rock_spent", "haul_next", "target_reached", "lost", "tanks_dry",
-    "cancel_missed", "grievance", "slowdown", "back_to_work",
+    "cancel_missed", "grievance", "slowdown", "back_to_work", "stood_down", "refusal", "refusal_over",
 }
 
 
@@ -279,6 +279,12 @@ def _crew(ships, ev, watch, t0, t1):
                 notes.append(f"crew sore: {e['why']} (morale {e['morale']} of {cfg.MORALE['max']})")
             elif k == "slowdown":
                 notes.append("crew went slow on the saw" + (", quarter pace" if e["pace"] == 1 else ", half pace"))
+            elif k == "stood_down":
+                notes.append("stood down a full rest at RING")
+            elif k == "refusal":
+                notes.append("crew REFUSED to fly: sitting it out at RING")
+            elif k == "refusal_over":
+                notes.append("crew agreed to fly again")
             elif k == "back_to_work":
                 notes.append("crew back up to " + ("full pace" if e["pace"] == 4 else "half pace"))
         if notes:
