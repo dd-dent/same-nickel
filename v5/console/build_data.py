@@ -2,14 +2,16 @@
 
     cd v5 && uv run python console/build_data.py
 
-Writes console/data/<tape id>.jsonl.gz (exactly what `sn5 stream` prints, gzipped
-with no timestamp so a rebuild is byte-identical; the page unzips it) and
+Writes console/data/<tape id>.jsonl.gz.b64 (exactly what `sn5 stream` prints, gzipped
+with no timestamp so a rebuild is byte-identical, then base64, because the artifact
+host serves text but not application/gzip; the page decodes and unzips it) and
 console/data/<tape id>.json (the tape, for the seat's replies), and
 console/data/index.json listing them. A tape with crew chatter (chatter/<tape id>.json,
 see docs/v5-chatter.md) also gets console/data/<tape id>.chatter.json. The console
 reads only these files.
 """
 
+import base64
 import gzip
 import json
 import pathlib
@@ -42,8 +44,10 @@ def main():
         n = len(tape.get("summaries", ()))
         lines = stream(tape, 3600.0 if n > LONGER_ROUSES else 1800.0 if n > LONG_ROUSES else 600.0)
         text = "".join(json.dumps(x) + "\n" for x in lines).encode()
-        (OUT / f"{path.stem}.jsonl.gz").write_bytes(gzip.compress(text, 9, mtime=0))
-        (OUT / f"{path.stem}.jsonl").unlink(missing_ok=True)  # the plain stream, from before the gzip
+        packed = base64.encodebytes(gzip.compress(text, 9, mtime=0))  # 76-column lines
+        (OUT / f"{path.stem}.jsonl.gz.b64").write_bytes(packed)
+        for old in (".jsonl", ".jsonl.gz"):  # earlier forms of the same stream
+            (OUT / f"{path.stem}{old}").unlink(missing_ok=True)
         (OUT / path.name).write_text(path.read_text())
         end = lines[-1]
         talk = CHATTER / path.name

@@ -275,8 +275,9 @@ function ingest(text,tape,label){
 }
 // bundled streams ship gzipped (index entry gz); a host that already undid the gzip hands back plain text, so sniff the magic bytes
 async function unpack(buf){const b=new Uint8Array(buf);if(b[0]===0x1f&&b[1]===0x8b){if(typeof DecompressionStream!=='function')throw new Error('this browser cannot unzip streams (DecompressionStream is missing); a current Chrome, Safari or Firefox can');return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}return new TextDecoder().decode(b)}
-// the gzipped stream first, the plain one if a host or an older bundle only has that
-const fetchStream=id=>fetch(`data/${id}.jsonl.gz`).then(r=>r.ok?r:fetch(`data/${id}.jsonl`)).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(unpack);
+// bundled streams are gzip then base64 (.jsonl.gz.b64: the host serves text, not gzip); older bundles had .jsonl
+const unb64=s=>{const a=atob(s.replace(/\s+/g,'')),b=new Uint8Array(a.length);for(let i=0;i<a.length;i++)b[i]=a.charCodeAt(i);return b.buffer};
+const fetchStream=id=>fetch(`data/${id}.jsonl.gz.b64`).then(r=>r.ok?r.text().then(unb64):fetch(`data/${id}.jsonl`).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()})).then(unpack);
 async function loadBundled(id){
  $('#sub').textContent='loading the stream…';
  const ix=(IDX||[]).find(x=>x.id===id),[s,t,c]=await Promise.all([fetchStream(id),fetch(`data/${id}.json`).then(r=>r.ok?r.json():null).catch(()=>null),
