@@ -290,3 +290,17 @@ BY_RULES["5.10"] = {
         "refuse_until": 400,  # ...until rest brings it back to this ⚑
     },
 }
+
+# -- 5.11: hooks step 3, the oddity (docs/v5-hooks.md §3). One body per map the survey
+#    couldn't explain, drawn after every earlier draw. Mass and grade only: a rock with
+#    its own grades, so conservation is unchanged. Never powered, never a signal, never alive.
+ODD_ID = "Q-1"
+ODD_ATAXITE_P = 0.6  # duds are part of it: a mystery that always pays is a better rock with a "?" ⚑
+ODD_MASS_T = (1_500.0, 3_000.0)  # both kinds draw the same mass, so mass never tells them apart ⚑
+ODD = {
+    # an iron-meteorite core: real ataxites run 16% Ni of metal and up
+    "ataxite": {"metal": (0.93, 0.97), "ni": (0.18, 0.30)},
+    # rocks carry no ice pool, so slice 1's dud is a rubble pile of glassy slag, not the
+    # design doc's ice ball: the trip is still the whole cost (deviation noted in the doc)
+    "dud": {"metal": (0.02, 0.06), "ni": ROCK_NI},
+}

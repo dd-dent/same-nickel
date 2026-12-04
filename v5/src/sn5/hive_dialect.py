@@ -478,8 +478,8 @@ def _weighted(world, line, orders, refusals):
         else:
             key = target.upper()
             if key != NEST and key not in world.rocks:
-                refusals.append(f"&refused|{item}|fix: {v} NEST or a rock id (M-01 to M-"
-                                f"{len(world.rocks):02d})|")
+                ids = sorted(world.rocks)
+                refusals.append(f"&refused|{item}|fix: {v} NEST or a rock id ({ids[0]} to {ids[-1]})|")
                 return
             if v == "forage" and key != NEST and world.rocks[key].mass <= 0:
                 refusals.append(f"&refused|{item}|fix: {key} is spent; forage a rock with ore left|")

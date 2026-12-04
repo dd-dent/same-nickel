@@ -21,7 +21,7 @@ def _tape(name, seed=7, side="P", other="rules", won=True, h=300.0, rules="5.10"
 
 
 def _short(hooks, seats=None, shelf=None):
-    m = Match(7, "race", seats or {"P": "mind"}, rouses=1, hooks=hooks, shelf=shelf)
+    m = Match(7, "race", seats or {"P": "mind"}, rouses=1, hooks=hooks, shelf=shelf, rules="5.10")
     return m
 
 
@@ -114,7 +114,7 @@ def test_rematch_seats_the_same_course(tmp_path, monkeypatch, capsys):
 
 
 def test_a_sandbox_close_lists_no_win_marks(tmp_path):
-    m = Match(31, "sandbox", {"P": "mind"}, rouses=1, hooks=True, shelf=tmp_path)
+    m = Match(31, "sandbox", {"P": "mind"}, rouses=1, hooks=True, shelf=tmp_path, rules="5.10")
     m.submit("P", rules_reply(m.world, "P"))
     rep = m.report("P")
     assert "&close|the sandbox closed at h24|" in rep and "still open" not in rep
@@ -156,7 +156,7 @@ def _shelf_with(tmp_path, summaries, name="01-x"):
 def test_ghost_speaks_from_rouse_1_and_only_banked_tonnes(tmp_path):
     _shelf_with(tmp_path, [{"h": 24.0, "ni_t": 30.0, "hive_bank_t": 9.0}, {"h": 48.0, "ni_t": 90.0},
                            {"h": 72.0, "ni_t": 1250.0, "over": {"winner": "P", "by": "target", "t": 60 * 3600}}])
-    m = Match(7, "race", {"P": "mind"}, rouses=5, hooks=True, shelf=tmp_path, ghost=True)
+    m = Match(7, "race", {"P": "mind"}, rouses=5, hooks=True, shelf=tmp_path, ghost=True, rules="5.10")
     assert "&ghost" not in m.report("P")  # rouse 0 is the course line's
     m.submit("P", rules_reply(m.world, "P"))
     line = next(x for x in m.report("P").split("\n") if x.startswith("&ghost"))
@@ -172,12 +172,12 @@ def test_ghost_speaks_from_rouse_1_and_only_banked_tonnes(tmp_path):
 def test_no_ghost_and_no_record_mean_no_line(tmp_path):
     _shelf_with(tmp_path, [{"h": 24.0, "ni_t": 30.0}, {"h": 48.0, "ni_t": 1250.0,
                                                        "over": {"winner": "P", "by": "target", "t": 40 * 3600}}])
-    m = Match(7, "race", {"P": "mind"}, rouses=3, hooks=True, shelf=tmp_path, ghost=False)
+    m = Match(7, "race", {"P": "mind"}, rouses=3, hooks=True, shelf=tmp_path, ghost=False, rules="5.10")
     m.submit("P", rules_reply(m.world, "P"))
     assert "&ghost" not in m.report("P") and "ghost" not in m.course["P"]
     empty = tmp_path / "empty"
     empty.mkdir()
-    m2 = Match(7, "race", {"P": "mind"}, rouses=3, hooks=True, shelf=empty, ghost=True)
+    m2 = Match(7, "race", {"P": "mind"}, rouses=3, hooks=True, shelf=empty, ghost=True, rules="5.10")
     m2.submit("P", rules_reply(m2.world, "P"))
     assert "&ghost" not in m2.report("P")
 

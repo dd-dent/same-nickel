@@ -35,7 +35,7 @@ def test_stream_shape(tmp_path):
     import json
     tape = json.loads((tmp_path / f"{mid}.json").read_text())
     lines = stream(tape, every_s=3600.0)
-    assert lines[0]["type"] == "system" and len(lines[0]["rocks"]) == 24
+    assert lines[0]["type"] == "system" and len(lines[0]["rocks"]) == 25  # 24 field rocks and 5.11's oddity
     assert lines[-1]["type"] == "end" and lines[-1]["verified"]
     frames = [x for x in lines if x["type"] == "frame"]
     assert len(frames) >= 47

@@ -250,13 +250,40 @@ def _rank(world):
     """Live rocks with their trip estimate, best Ni per round-trip hour first."""
     rows = []
     for rid, rock in world.rocks.items():
-        if rock.mass <= 0:
+        if rock.mass <= 0 or (rock.odd and not world.odd_read(rid)):  # 5.11: its grades are unknown, so is its rank
             continue
         d, out, back, far = trip_estimate(world, rid)
         per = cfg.DEFAULT_CHUNK * rock.metal * rock.ni
         rows.append((per / G_PER_T / (out + back + CUT_H), d, rid, rock, out, back, far, per))
     rows.sort(key=lambda r: (-r[0], r[2]))
     return rows
+
+
+ODD_WORDS = {"ataxite": "an iron-meteorite core, nearly all metal and rich in Ni",
+             "dud": "a rubble pile of slag glass, almost no metal"}
+
+
+def _odd_read_words(world, rid):
+    """5.11: on a read oddity's row, what the docking drone found."""
+    got = world.odd_read(rid)
+    if not got:
+        return ""
+    return f"read by {got['ship']} at h{got['t'] / cfg.HOUR:.0f}: {ODD_WORDS[world.rocks[rid].odd]}|"
+
+
+def _odd_unread_lines(world):
+    """5.11: the body the survey couldn't explain, until a drone docks with it. Always listed,
+    whatever the ranking, and with nothing that tells one kind from another."""
+    out = []
+    for rid, rock in world.rocks.items():
+        if not rock.odd or rock.mass <= 0 or world.odd_read(rid):
+            continue
+        d, o, b, far = trip_estimate(world, rid)
+        mass = f"about {round(rock.mass / G_PER_T, -2) / 1000:.1f} kt"  # the survey's guess, not the scale
+        out.append(f"{rid}|?|{_km(d)}{'|far side' if far else ''}|≈{o:.1f} h out, {b:.1f} h back|{mass}|"
+                   f"radar-bright, unlike any rock here: the survey can't say what it is|"
+                   f"a drone that docks with it will|")
+    return out
 
 
 def d_burn_rate(world, psnap=None):
@@ -547,10 +574,11 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None, psnap=N
     for score, d, rid, rock, out, back, far, per in shown:
         flag = "|far side" if far else ""
         left_n = -(-rock.mass // cfg.DEFAULT_CHUNK)
-        lines.append(f"{rid}|{_km(d)}{flag}|≈{out:.1f} h out, {back:.1f} h back|left {_t(rock.mass)}, "
+        lines.append(f"{rid}|{_odd_read_words(world, rid)}{_km(d)}{flag}|≈{out:.1f} h out, {back:.1f} h back|left {_t(rock.mass)}, "
                      f"≈{left_n} chunk{'' if left_n == 1 else 's'}|metal {rock.metal:.2f}|"
                      f"Ni {rock.ni:.3f} of metal|≈{_t(per)} Ni in a {_t(cfg.DEFAULT_CHUNK * rock.metal)} "
                      f"rim per 400 t chunk|≈{score:.1f} t Ni per trip-hour|")
+    lines.extend(_odd_unread_lines(world))
     hidden = len(ranked) - len(shown)
     if hidden or spent:
         lines.append(f"&status:rocks_not_shown|{hidden} live, ranked lower|{spent} spent|"
@@ -767,9 +795,9 @@ def signoff(line):
 
 
 _ORDER = re.compile(r"^([A-Za-z][\w,\s]*?)\s*(?:→|->)\s*(.*)$")
-_HAUL = re.compile(r"^haul\s+(M-\d+)((?:\s+\w+\[[^\]]*\])*)\s*$", re.I)
-_HAUL_53 = re.compile(r"^haul\s+(M-\d+)((?:\s+then\s+M-\d+)*)((?:\s+\w+\[[^\]]*\])*)\s*$", re.I)
-_THEN = re.compile(r"then\s+(M-\d+)", re.I)
+_HAUL = re.compile(r"^haul\s+([MQ]-\d+)((?:\s+\w+\[[^\]]*\])*)\s*$", re.I)
+_HAUL_53 = re.compile(r"^haul\s+([MQ]-\d+)((?:\s+then\s+[MQ]-\d+)*)((?:\s+\w+\[[^\]]*\])*)\s*$", re.I)
+_THEN = re.compile(r"then\s+([MQ]-\d+)", re.I)
 _OPT = re.compile(r"(\w+)\[([^\]]*)\]")
 
 
@@ -889,7 +917,7 @@ def parse(world, text, seat="P"):
     return orders, refusals
 
 
-_TUG = re.compile(r"^tug\s+(M-\d+)\s+r\[\s*([\d,_.]+)\s*\]\s*$", re.I)
+_TUG = re.compile(r"^tug\s+([MQ]-\d+)\s+r\[\s*([\d,_.]+)\s*\]\s*$", re.I)
 
 
 def _tug_task(world, what, line, refusals, ids, tugs):
