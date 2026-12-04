@@ -10,6 +10,7 @@ from . import cfg
 from .flight import blocked, brachistochrone_h
 from .furnace import HEAT, IDLE, SPIN, STRATIFY
 from .hive import hive_event
+from . import senses
 from .mass import G_PER_T
 from .system import sunlit
 
@@ -404,6 +405,11 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None):
             continue
         shown_ev.append(e)
     refined = [e for e in since if e["kind"] == "refined"]
+    if world.fog is not None:  # 5.6: first contact, from the probe's own book of what it caught
+        lines.append("{branch:contacts|heat the telescope and drones caught since the last rouse; "
+                     "a contact is a heat source, not a who}")
+        lines.extend(senses.probe_lines(world, int(rouse_start(world) / cfg.HOUR + 0.5)))
+        lines.append("{branch_end:contacts}")
     lines.append("{branch:since|last rouse}")
     if trips:
         lines.append("&status:legs_flown|" + "|".join(f"{k} {v}" for k, v in sorted(trips.items())) + "|")
@@ -555,6 +561,12 @@ def reply_shape(world):
                    f"goes ballistic (fuel_dry). The match starts with what the crossing left; after that, "
                    f"build → column puts a column in the ring that sieves ice it never lifts and sends up "
                    f"{cfg.COLUMN_G_PER_H / 1000:g} kg of D an hour.")
+    if world.fog is not None:
+        out.append("legend: something else is out here. The station telescope and every drone see heat, never "
+                   "names: a burn too dim for a torch is caught field-wide past the giant, and a single sensor "
+                   "knows its brightness, not its power, so range comes as a band. A contact keeps its X number "
+                   f"only while it is tracked; unseen for {senses.TRACK_GAP_H} h, the next sighting is new. "
+                   "A drone docked at a rock where something warm lives says so.")
     return out
 
 

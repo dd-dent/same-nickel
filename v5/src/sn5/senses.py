@@ -1,0 +1,248 @@
+"""Rules 5.6, first contact: what each seat senses of the other, once an hour.
+
+{state:intensity|careful[0.8]|} Slice 2b's fog (docs/v5-slice2-hive.md, branch FOG),
+first cut. Nothing here moves a gram or a body: it reads the world and writes two
+books, one per seat, which the reports render. A report reads its seat's book and
+never the other side's state, so what a seat knows is what it sensed.
+
+The probe sees heat. A cohort that spat during the hour shed its spitter's waste
+heat (`signals.waste_heat_w`, about 1.6 MW for a 100 t cohort), and the station
+telescope and any drone with a clear line past the giant catch it above their
+floors. A single sensor knows flux, not power, so range comes as a band over an
+assumed power class. A contact keeps its label only while it is tracked; lose it
+for `TRACK_GAP_H` and the next sighting is a new contact. No names, no castes.
+
+The hive feels. Any torch burn in line of sight of a site with ants is heat on the
+ring, field-wide (a 4 GW plume against the ant floor). It comes with a rough
+bearing and a strength, never a count. A drone docked at a rock where ants live is
+touch, for both sides: the drone sees warm bodies (an order of magnitude, not a
+census), the ants feel something hard.
+
+Known gap: a cohort that lands (or falls) leaves the book before the hourly tick,
+so the last part-hour of its braking burn goes unseen.
+
+Exact ops only (+ - * / sqrt, comparisons), so a book replays bit for bit.
+"""
+
+from . import cfg, signals
+from .detmath import sqrt
+
+TRACK_GAP_H = 6  # hours unseen before a contact's label lapses ⚑
+P_CLASS = (1e5, 1e7)  # W: the power class the probe assumes for a dim burn (0.1-10 MW) ⚑
+SPIT_EFFICIENCY = 0.9  # ⚑ GIVEN in the hive design: 1.6 MW of waste heat from a 100 t cohort
+KEEP = 60  # entries a book keeps; older ones drop (the report shows the last day)
+TAN_22_5 = 0.41421356237309503  # tan(pi/8), for compass bins without atan2
+
+# eight bins in a frame every orbiting body shares: toward the giant, and prograde
+BINS = ("ahead", "ahead-outward", "outward", "behind-outward",
+        "behind", "behind-giantward", "giantward", "ahead-giantward")
+
+
+def new_book():
+    return {"P": {"next": 1, "contacts": []}, "H": {"felt": []}, "last": {}}
+
+
+def bearing(sx, sy, tx, ty):
+    """Bin the direction from (sx, sy) to (tx, ty) in the sensor's own frame:
+    `ahead` is prograde (counterclockwise), `giantward` is toward the origin."""
+    dx, dy = tx - sx, ty - sy
+    r = sqrt(sx * sx + sy * sy)
+    if r <= 0.0:
+        return "ahead"
+    a = (-sy * dx + sx * dy) / r  # along prograde
+    o = (sx * dx + sy * dy) / r  # along outward
+    aa, ao = abs(a), abs(o)
+    if ao <= TAN_22_5 * aa:
+        return "ahead" if a >= 0.0 else "behind"
+    if aa <= TAN_22_5 * ao:
+        return "outward" if o >= 0.0 else "giantward"
+    if a >= 0.0:
+        return "ahead-outward" if o >= 0.0 else "ahead-giantward"
+    return "behind-outward" if o >= 0.0 else "behind-giantward"
+
+
+def _hour(world):
+    return int(world.t / cfg.HOUR + 0.5)
+
+
+def _ship_pos(world, s):
+    if s.at is None:
+        return s.x, s.y
+    return world.body(s.at).pos(world.t)
+
+
+def _probe_sensors(world):
+    out = [("telescope", "telescope") + tuple(world.station.pos(world.t))]
+    for sid in sorted(world.ships, key=lambda k: int(k[1:])):
+        out.append((sid, "drone") + tuple(_ship_pos(world, world.ships[sid])))
+    return out
+
+
+def _ant_sites(world):
+    hv = world.hive
+    out = []
+    for sid in sorted(hv.sites):
+        s = hv.sites[sid]
+        if sid == "NEST" or any(s.grams(c) > 0 for c in sorted(s.castes)):
+            rock = hv.nest if sid == "NEST" else world.rocks[sid]
+            out.append((sid,) + tuple(rock.rail.pos(world.t)))
+    return out
+
+
+def _strength(f):
+    if f >= 1e-5:
+        return "blinding"
+    if f >= 1e-7:
+        return "bright"
+    return "faint"
+
+
+def _burned(book, key, now):
+    """True if a body's exhaust grew since the last tick; remembers the new count."""
+    was = book["last"].get(key, 0)  # a new cohort or drone starts at 0
+    book["last"][key] = now
+    return now > was
+
+
+def _probe_sees(world, book, h, src, power, x, y):
+    seen = []
+    for name, kind, sx, sy in _probe_sensors(world):
+        if signals.sees(kind, power, sx, sy, x, y):
+            dx, dy = x - sx, y - sy
+            seen.append((name, sx, sy, signals.flux(power, sqrt(dx * dx + dy * dy))))
+    if not seen:
+        return
+    name, sx, sy, f = seen[0]  # the telescope when it sees it, else the lowest-numbered drone
+    lo, hi = signals.range_band(f, *P_CLASS)
+    p = book["P"]
+    c = next((c for c in reversed(p["contacts"])
+              if c["src"] == src and c["kind"] == "burn" and h - c["last_h"] <= TRACK_GAP_H), None)
+    if c is None:
+        c = {"label": f"X{p['next']}", "src": src, "kind": "burn", "first_h": h}
+        p["next"] += 1
+        p["contacts"].append(c)
+    c.update(last_h=h, frm=name, bearing=bearing(sx, sy, x, y),
+             lo_mm=round(lo / 1e6, 1), hi_mm=round(hi / 1e6, 1), by=[s[0] for s in seen])
+
+
+def _felt(book, h, kind, site, bearing_, strength):
+    felt = book["H"]["felt"]
+    # review: merge with this hour too, or two drones burning one way read as two lines (a count);
+    # and scan the whole book, since last_h is not monotonic along it
+    for e in reversed(felt):
+        if (e["kind"], e["site"], e["bearing"]) == (kind, site, bearing_) and h - 1 <= e["last_h"] <= h:
+            e["last_h"] = h
+            if strength == "blinding" or (strength == "bright" and e["strength"] == "faint"):
+                e["strength"] = strength
+            return
+    felt.append({"kind": kind, "site": site, "bearing": bearing_, "strength": strength,
+                 "first_h": h, "last_h": h})
+
+
+def sense(world):
+    """The hourly tick: both seats' senses, written to `world.fog`."""
+    book, h = world.fog, _hour(world)
+    hv = world.hive
+    # the probe sees cohorts that spat this hour
+    for k in sorted(hv.cohorts, key=lambda k: k.id):
+        if _burned(book, k.id, k.exhaust):
+            thrust_n = k.thrust
+            _probe_sees(world, book, h, k.id, signals.waste_heat_w(thrust_n, k.ve, SPIT_EFFICIENCY), k.x, k.y)
+    gone = {k for k in book["last"] if k.startswith("K")} - {k.id for k in hv.cohorts}
+    for k in sorted(gone):
+        del book["last"][k]
+    # the hive feels torches that burned this hour
+    sites = _ant_sites(world)
+    for sid in sorted(world.ships, key=lambda k: int(k[1:])):
+        s = world.ships[sid]
+        if not _burned(book, sid, s.exhaust):
+            continue
+        x, y = _ship_pos(world, s)
+        power = signals.plume_w(s.thrust, s.ve)
+        for site, sx, sy in sites:  # the nest first when it feels it, then rock sites by id
+            if signals.sees("ant", power, sx, sy, x, y):
+                dx, dy = x - sx, y - sy
+                f = signals.flux(power, sqrt(dx * dx + dy * dy))
+                _felt(book, h, "heat", site, bearing(sx, sy, x, y), _strength(f))
+                break
+    # touch: a drone docked at a rock where ants live
+    live = {sid for sid, _, _ in sites if sid != "NEST"}
+    for sid in sorted(world.ships, key=lambda k: int(k[1:])):
+        at = world.ships[sid].at
+        if at in live:
+            _touch(world, book, h, sid, at)
+    for side, key in (("P", "contacts"), ("H", "felt")):
+        _trim(book[side][key])
+
+
+def _trim(entries):
+    """Keep the KEEP most recently seen entries, in their order (review: an old but live
+    track must not drop and come back under a new label)."""
+    if len(entries) <= KEEP:
+        return
+    by_age = sorted(range(len(entries)), key=lambda i: (entries[i]["last_h"], i))
+    drop = set(by_age[:len(entries) - KEEP])
+    entries[:] = [e for i, e in enumerate(entries) if i not in drop]
+
+
+def _warm_words(g):
+    """Touch is close, not a census: an order of magnitude, never the tonne."""
+    t = g / 1e6
+    if t < 10:
+        return "a few t of them"
+    if t < 100:
+        return "tens of t of them"
+    return "hundreds of t of them"
+
+
+def _touch(world, book, h, sid, rock):
+    p = book["P"]
+    c = next((c for c in reversed(p["contacts"])
+              if c["kind"] == "touch" and c["at"] == rock and h - c["last_h"] <= TRACK_GAP_H), None)
+    if c is None:
+        c = {"label": f"X{p['next']}", "src": rock, "kind": "touch", "at": rock, "first_h": h}
+        p["next"] += 1
+        p["contacts"].append(c)
+    s = world.hive.sites[rock]
+    c.update(last_h=h, by=sorted(set(c.get("by", [])) | {sid}, key=lambda k: int(k[1:])),
+             warm=_warm_words(sum(s.grams(k) for k in sorted(s.castes))))
+    _felt(book, h, "touch", rock, None, None)
+
+
+# -- what each seat is shown
+
+def probe_lines(world, since_h):
+    book = world.fog["P"]
+    out = []
+    shown = [c for c in book["contacts"] if c["last_h"] >= since_h]
+    for c in shown[-12:]:
+        when = f"h{c['first_h']}" + (f"–h{c['last_h']}" if c["last_h"] != c["first_h"] else "")
+        if c["kind"] == "burn":
+            frm = "RING" if c["frm"] == "telescope" else c["frm"]
+            out.append(f"&contact|{c['label']}|a burn too dim for a torch|{c['bearing']} of {frm}"
+                       f"|range {c['lo_mm']:,.1f}–{c['hi_mm']:,.1f} Mm if 0.1–10 MW|{when}"
+                       f"|seen by {', '.join(c['by'])}|")
+        else:
+            out.append(f"&contact|{c['label']}|warm bodies on {c['at']}, {c['warm']}"
+                       f"|{', '.join(c['by'])} docked among them|{when}|")
+    if len(shown) > 12:
+        out.append(f"&status:trimmed|{len(shown) - 12} earlier contacts not shown|")
+    if not shown:
+        out.append("&status:quiet|nothing warm or burning caught since the last rouse|")
+    return out
+
+
+def hive_lines(world, since_h):
+    felt = [e for e in world.fog["H"]["felt"] if e["last_h"] >= since_h]
+    out = []
+    for e in felt[-12:]:
+        when = f"h{e['first_h']}" + (f"–h{e['last_h']}" if e["last_h"] != e["first_h"] else "")
+        if e["kind"] == "heat":
+            out.append(f"&felt|heat on the ring|{e['bearing']} of {e['site']}|{e['strength']}|{when}|")
+        else:
+            out.append(f"&felt|touch|something hard among the workers at {e['site']}|{when}|")
+    if len(felt) > 12:
+        out.append(f"&status:trimmed|{len(felt) - 12} earlier feelings not shown|")
+    if not felt:
+        out.append("&status:quiet|the ring was cold since the last rouse|")
+    return out
