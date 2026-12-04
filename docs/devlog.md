@@ -305,4 +305,9 @@ Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills d
 - *Pressure that a sensible seat meets:* shifts. Past 48 h without a 6 h stand-down at RING, every hour wears a crew. The rule seat that never rests drops crews to 0 and meets slowdowns and refusals; the one that sends `D1 → rest` 12 h early never slows and wins as fast as it did under 5.9.
 - *Refusals self-heal.* A crew that won't fly sits at RING, and sitting at RING is rest. So a refusal costs about 7 h, then the drone goes. &pattern:the_strike_is_a_rest|
 - *The catch, then the fix.* With refining binding, careless and careful seats finished within hours of each other. Planchet's call: make hauling bind with the physics we have, not contracts. Loops refine twice as fast, and a sore crew works to rule (a rated chunk, not the 400 t a seat asks). Now half pace costs 15% of a race and quarter pace 45%, measured by holding a rule seat's crews there. &pattern:measure_the_lever_first|
+**Playtest round 6 on 5.10 (2026-12-04, engine thread).** {state:intensity|candid[0.8]|} Report: `docs/v5-playtest-2026-12-04-r6.md`, tapes 55–60.
+- *Crews are managed now.* All three probe seats sent `rest` without being told, read the foreman's shift line, and only one crew ever slowed. &pattern:pressure_you_can_answer|
+- *The race is close.* Four of six losers finished within 8.3 t of the hive's 100 t target. Faster loops made the probe catchable as well as faster.
+- *Nobody asked to play again* (0 of 6). The brief ends in a debrief, and the game makes no offer. That's for PR 34's hooks.
+- *Free fixes:* the D line names the launch floor and what's aboard; the slot hint says the queue, not a pitch.
 

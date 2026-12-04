@@ -209,8 +209,21 @@ def _d_line(world):
     burn = cfg.DRONE["thrust"] / cfg.DRONE["ve"] * 3600 * cfg.D_PER_ICE_G
     cols = (f"{len(world.columns)} column{'' if len(world.columns) == 1 else 's'} send up {made:,.2f} kg/h"
             if world.columns else "no column yet: what you burn is gone")
-    return (f"&status:deuterium|stock {world.stock['d'] / 1000:,.0f} kg|{cols}|"
+    line = (f"&status:deuterium|stock {world.stock['d'] / 1000:,.0f} kg|{cols}|"
             f"a full-thrust hour burns {burn:,.1f} kg; coasting burns none|")
+    # rounds 5 and 6: every probe seat met the D wall unwarned. The wall is the launch floor:
+    # say what is aboard, what the burn has been, and how long the columns take to fill one floor
+    aboard = sum(s.fuel or 0 for s in world.ships.values())
+    hours = world.t / cfg.HOUR
+    burned = sum(s.d_burned for s in list(world.ships.values()) + world.lost)
+    floor = cfg.D_RESERVE / 1000
+    bits = [f"{aboard / 1000:,.0f} kg more aboard ships"]
+    if hours >= 12 and burned:
+        bits.append(f"burned {burned / 1000 / hours:,.1f} kg/h on average so far, columns make {made:,.2f}")
+    if made:
+        bits.append(f"a drone leaves RING with {floor:,.0f} kg aboard; from dry, the columns make that in {floor / made:,.0f} h")
+    line += "|".join(bits) + "|"
+    return line
 
 
 ROCKS_SHOWN = 8  # best rocks by Ni per round-trip hour, plus any a drone is tasked to
@@ -267,9 +280,12 @@ def _attention(world, end_t, to_dusk, shade, since=()):
                        f"{','.join(idle)} idle{'s' if len(idle) == 1 else ''} when it is spent|")
     if world.since("5.3") and world.slots == 1 and len(world.builds) >= 2:
         spec = world.k("BUILDS")["slot"]
-        out.append(f"&status:attention|{len(world.builds)} builds wait in one line|"
-                   f"build → slot runs two at once (Ni {_t(spec['ni'])} Fe {_t(spec['fe'])}); "
-                   f"seats who bought it early ran a day ahead|")
+        line_h = sum(world.k("BUILDS")[b["kind"]]["cast_h"] + world.k("BUILDS")[b["kind"]]["assemble_h"]
+                     for b in world.builds)
+        # rounds 5 and 6: "seats who bought it early ran a day ahead" read as a pitch; say the queue instead
+        out.append(f"&status:attention|{len(world.builds)} builds wait in one line, about {line_h:.0f} h of work "
+                   f"end to end|build → slot runs two at once (Ni {_t(spec['ni'])} Fe {_t(spec['fe'])}, "
+                   f"{spec['cast_h'] + spec['assemble_h']:.0f} h to build)|")
     if world.since("5.4") and world.ships:
         aboard = sum(s.fuel for s in world.ships.values())
         coming = world.columns or any(b["kind"] == "column" for b in world.builds)

@@ -86,3 +86,26 @@ def test_a_cut_carried_to_another_rock_books_to_the_rock_it_began_on():
     took, drop = _probe_took(w, snap), _drop(w, mass0)
     assert sum(took.values()) == sum(drop.values())  # every gram is booked somewhere
     assert took.get("M-03", 0) >= drop["M-03"]
+
+
+# -- round 6 (rules 5.10, tapes 55-60)
+
+def test_the_d_line_says_the_launch_floor_and_whats_aboard():
+    # KILN, tape 55: "stock 168 kg" while both drones would soon wait at RING for 250 kg
+    tape = json.loads((TAPES / "55-r510-seed11-race-opus.json").read_text())
+    tape["replies"] = [r for r in tape["replies"] if r["rouse"] < 6]
+    tape.pop("summaries", None)
+    m, _ = Match.replay(tape)
+    line = next(l for l in m.report("P").splitlines() if l.startswith("&status:deuterium"))
+    assert "kg more aboard ships" in line and "leaves RING with 250 kg aboard" in line and "in 30 h" in line
+
+
+def test_the_slot_hint_says_the_queue_not_a_pitch():
+    from sn5.dialect import report
+    from sn5.world import World
+    w = World(7, "race", "5.10")
+    w.queue_build("drone")
+    w.queue_build("furnace")
+    text = report(w, "P")
+    assert "ran a day ahead" not in text
+    assert "builds wait in one line, about" in text and "h to build)" in text
