@@ -27,6 +27,11 @@ def rules_reply(world, seat="P"):
     for i, sid in enumerate(hulls):  # a tug is not a hauler; the rule seat leaves it be
         s = world.ships[sid]
         rock = s.task.get("rock")
+        if s.task["do"] == "rest":  # 5.10: let the stand-down run
+            continue
+        if s.shift is not None and (world.t - s.shift) / cfg.HOUR > world.k("MORALE")["shift_h"] - 12:
+            lines.append(f"{sid} → rest")  # stand the crew down before the shift wears it
+            continue
         if s.task["do"] == "haul" and rock in live:
             continue
         if best:

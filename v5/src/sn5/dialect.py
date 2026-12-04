@@ -16,7 +16,7 @@ from .system import sunlit
 
 G = 9.80665
 FLIGHT = {"burn", "coast", "turnover", "depart", "arrive", "cutting"}
-CREW = {"grievance", "slowdown", "back_to_work"}  # 5.9: the crews' truth; the probe hears the foreman
+CREW = {"grievance", "slowdown", "back_to_work", "stood_down", "refusal", "refusal_over"}  # 5.9: the crews' truth; the probe hears the foreman
 # never trimmed from the since branch, however busy the day was
 # one word per build stage in the since log (seats read "cast" and "casting" as the same thing)
 STAGE_WORD = {"casting": "build_paid_casting", "cast": "build_cast_assembling", "assembled": "build_done"}
@@ -89,6 +89,8 @@ def order_words(task):
     """A standing order as the seat would write it."""
     if task["do"] == "tug":  # 5.8
         return f"tug {task['rock']} r[{task['r'] / 1000:.0f}]"
+    if task["do"] == "rest" and task.get("then"):  # 5.10
+        return f"rest, then {order_words(task['then'])}"
     if task["do"] != "haul":
         return task["do"]
     bits = [f"haul {task['rock']}"] + [f"then {r}" for r in task.get("then", ())]
@@ -164,7 +166,17 @@ def foreman_words(world, s):
     else:
         mood = "crew slow on the saw"
     ago = int(world.t / cfg.HOUR) - h
-    return mood + (f", as of {ago} h ago" if ago > 1 else "")
+    out = mood + (f", as of {ago} h ago" if ago > 1 else "")
+    if s.shift is not None:  # 5.10: the station logs dockings; how long a shift has run is a fact
+        mo = world.k("MORALE")
+        if s.out:  # a crew that won't fly is no secret, whatever the foreman says
+            return "crew won't fly: they sit at RING until rested"
+        if s.at == "RING" and s.stood:
+            out += f"; standing down {s.stood * cfg.DT / cfg.HOUR:.1f} of {mo['stand_h']} h"
+        else:
+            on = (world.t - s.shift) / cfg.HOUR
+            out += f"; on shift {on:.0f} h" + (f", past {mo['shift_h']} h it wears them" if on > mo["shift_h"] * 0.75 else "")
+    return out
 
 
 def _tug_words(world, s):
@@ -653,6 +665,13 @@ def reply_shape(world):
                    "crawls past a day, a rock cut down to nothing under them. Rest at RING and a chunk brought "
                    "home make up for some of it. A sore enough crew cuts slower. You hear of them through the "
                    "foreman at RING, who sees a crew only when it docks and likes to say it's fine.")
+    if world.since("5.10"):
+        mo = world.k("MORALE")
+        out.append(f"legend: a crew's shift runs from its last stand-down, {mo['stand_h']} h in a row docked at RING "
+                   f"(a quick refuel is not one). Past {mo['shift_h']} h on shift every hour wears them, and a leg "
+                   f"past {mo['crawl_h']:g} h is a long crawl. D1 → rest flies it home, stands it down "
+                   f"{mo['stand_h']} h, then takes up the order it had; a drone on hold at RING stands down too. A crew worn "
+                   "far enough won't fly at all until rest at RING brings it round.")
     return out
 
 
@@ -861,11 +880,12 @@ def _build_item(world, item, pending, refusals):
 def _task(world, what, line, refusals):
     w = what.strip()
     low = w.lower()
-    if low in ("home", "hold"):
+    if low in ("home", "hold") or (low == "rest" and world.since("5.10")):
         return {"do": low}
     hm = (_HAUL_53 if world.since("5.3") else _HAUL).match(w)
     if not hm:
-        refusals.append(f"&refused|{line}|fix: haul ROCK [chunk[t]] [cruise[km/s]], or home, or hold, "
+        refusals.append(f"&refused|{line}|fix: haul ROCK [chunk[t]] [cruise[km/s]], or home, or hold"
+                        + (", or rest" if world.since("5.10") else "") + ", "
                         f"e.g. haul M-03 chunk[400]|")
         return None
     rid = hm.group(1).upper()
