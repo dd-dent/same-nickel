@@ -38,6 +38,8 @@ h1 small{display:block;font:400 14px/1.3 "IBM Plex Sans Condensed",sans-serif;co
 .plot canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .views{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:4px;right:12px;pointer-events:none}
 .views>*{pointer-events:auto}
+.views .eyes{margin-left:auto;display:flex;gap:4px;align-items:center}
+.views .eyes span{color:var(--faint);font-size:12px;letter-spacing:.04em;text-transform:uppercase;background:rgba(7,9,11,.7);padding:2px 4px}
 .inspect{position:absolute;left:12px;bottom:12px;width:min(340px,calc(100% - 24px));background:rgba(18,23,26,.92);border:1px solid var(--edge);border-radius:4px;padding:10px 12px;font-size:14px}
 .inspect td:first-child{padding-right:10px}
 .inspect h3{margin:0 0 2px;font-size:18px;font-weight:700}
@@ -219,6 +221,7 @@ const fmtL=m=>m>=1e6?`${G(m/1e3)} km`:m>=1e3?`${t1(m/1e3)} km`:m>=1?`${Math.roun
 let ROUSE_S=24*3600;  // replaced by the header's rouse_h when the stream carries it
 const RHO=4500;          // cfg.ROCK_DENSITY, kg/m3, for sizing rocks and chunks
 let D=null,T=0,playing=false,warp=1800,sel=null,fsel='F1',dsel=null,rawTTY=false;
+let EYES='all';  // whose eyes the plot shows: 'all' (the spectator, default), 'P' the probe's, 'H' the hive's
 
 // ---------- loading ----------
 function ingest(text,tape,label){
@@ -275,7 +278,7 @@ async function loadBundled(id){
  const d=ingest(s,t,id);d.CH=c&&Array.isArray(c.lines)?{lines:c.lines.filter(l=>typeof l.t==='number'&&Number.isFinite(l.t)&&l.text).map(l=>({...l,t:+l.t})).sort((a,b)=>a.t-b.t),cast:c.cast||[],truncated:c.truncated||null}:null;
  start(d);
 }
-function start(d){D=d;T=0;sel=null;fsel=d.fids[0]||'F1';dsel=null;lastTTY=-2;lastLed='';lastD='';lastF='';lastInsp='';prevVals={};const noProbe=d.sys.probe===false;$('#pFoundry').hidden=noProbe;$('.jump [data-j=pFoundry]').hidden=noProbe;$('.jump [data-j=pHive]').hidden=!d.HV;$('#goal').hidden=noProbe;renderHive.k='';resize();$('#scrub').max=d.tmax;buildViews();buildStrip();renderHeader();setPreset('system');paint(true)}
+function start(d){D=d;T=0;sel=null;EYES='all';D.FOG=d.FR.some(f=>f.fog);fsel=d.fids[0]||'F1';dsel=null;lastTTY=-2;lastLed='';lastD='';lastF='';lastInsp='';prevVals={};const noProbe=d.sys.probe===false;$('#pFoundry').hidden=noProbe;$('.jump [data-j=pFoundry]').hidden=noProbe;$('.jump [data-j=pHive]').hidden=!d.HV;$('#goal').hidden=noProbe;renderHive.k='';resize();$('#scrub').max=d.tmax;buildViews();buildStrip();renderHeader();setPreset('system');paint(true)}
 
 // ---------- interpolation ----------
 function fi(t){const F=D.FR;let lo=0,hi=F.length-1;if(t<F[0].t)return 0;while(lo<hi){const m=(lo+hi+1)>>1;if(F[m].t<=t)lo=m;else hi=m-1}return lo}
@@ -372,7 +375,41 @@ function drawHive(t){const hv=hiveAt(t),sites=hv?hv.sites:[],col=a=>rgb(HVC,a);
   const fl=clamp(1-(t-C.t1)/1800,0,1);if(fl>0){ctx.globalCompositeOperation='lighter';glow(HP[0],HP[1],10+40*fl,HVC,.9*fl);ctx.globalCompositeOperation='source-over'}
   ctx.strokeStyle=`rgba(255,138,107,${.9*(1-age)})`;ctx.lineWidth=1.2;hexPath(HP[0],HP[1],7);ctx.stroke();
   text(`${C.id} lost T+${fmtT(C.t1)} · ${C.lost}`,HP[0]+12,HP[1]-8,`rgba(255,138,107,${Math.max(.35,1-age)})`,'left',12.5);pickAdd('klost-'+C.id,HP[0],HP[1],8)}}
-function renderHive(){const el=$('#pHive');if(!D.HV){el.hidden=true;return}el.hidden=false;const hv=hiveAt(T);if(!hv)return;
+// ---------- whose eyes: the fog books (rules 5.6+), frame.fog ----------
+// bearings are eight bins in the sensor's own frame: ahead is prograde, outward is away from the giant
+const BIN={'ahead':0,'ahead-outward':45,'outward':90,'behind-outward':135,'behind':180,'behind-giantward':225,'giantward':270,'ahead-giantward':315};
+const FOG_W=12;  // hours a sense stays on the plot, fading
+function binDir(P,deg){const r=Math.hypot(P[0],P[1])||1,o=[P[0]/r,P[1]/r],a=[-o[1],o[0]],th=deg*Math.PI/180,c=Math.cos(th),s=Math.sin(th);return[c*a[0]+s*o[0],c*a[1]+s*o[1]]}
+function fogAt(t){const f=D.FR[fi(t)];return f&&f.fog||null}
+function sensorPos(frm,t){if(frm&&frm!=='telescope'){const s=ship(frm,t);if(s)return s.p}return rpos(D.sys.station.id,t)}
+let FOGPICK={};
+function drawProbeEyes(t){const fg=fogAt(t);FOGPICK={};if(!fg)return;const h=t/3600,A=k=>`rgba(255,177,92,${k})`,groups={};
+ for(const c of fg.P||[]){const k=clamp(1-(h-c.last_h)/FOG_W,0,1);if(k<=0)continue;
+  if(c.kind==='touch'){if(!D.rail[c.at])continue;const S=W2S(rpos(c.at,t));ctx.strokeStyle=A(.9*k);ctx.lineWidth=1.3;ctx.setLineDash([2,3]);ctx.beginPath();ctx.arc(S[0],S[1],14,0,TAU);ctx.stroke();ctx.setLineDash([]);
+   text(`${c.label} · ${c.at} is warm${c.warm?', '+c.warm:''}`,S[0]+18,S[1]-12,A(Math.max(.45,k)),'left',12);const id='fog-'+c.label;FOGPICK[id]=[c];pickAdd(id,S[0],S[1],14);continue}
+  if(BIN[c.bearing]==null||!(c.lo_mm>0))continue;
+  // the wedge: its bearing bin (±22.5°) between the ends of its range band, drawn from where the sensor was at the sighting
+  const O=sensorPos(c.frm,c.last_h*3600),deg=BIN[c.bearing],lo=c.lo_mm*1e6,hi=c.hi_mm*1e6,arc=(r,a0,a1)=>{const q=[];for(let i=0;i<=10;i++){const d=binDir(O,a0+(a1-a0)*i/10);q.push(W2S([O[0]+d[0]*r,O[1]+d[1]*r]))}return q};
+  const pts=arc(lo,deg-22.5,deg+22.5).concat(arc(hi,deg+22.5,deg-22.5));ctx.fillStyle=A(.08*k);ctx.strokeStyle=A(.5*k);ctx.lineWidth=1;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill();ctx.stroke();
+  const d=binDir(O,deg),N=W2S([O[0]+d[0]*lo,O[1]+d[1]*lo]),g=(c.frm||'telescope')+'|'+c.bearing;
+  ctx.fillStyle=A(k);ctx.beginPath();ctx.arc(N[0],N[1],h-c.last_h<1.5?3.5:2.5,0,TAU);ctx.fill();
+  const G_=groups[g]=groups[g]||{cs:[],N,k:0};G_.cs.push(c);if(k>=G_.k){G_.k=k;G_.N=N}}
+ // one label per sensor and bearing, so a dozen sightings down one bin read as one line
+ for(const G_ of Object.values(groups)){const cs=G_.cs,lo=Math.min(...cs.map(c=>c.lo_mm)),hi=Math.max(...cs.map(c=>c.hi_mm)),names=cs.map(c=>c.label),fr=cs[0].frm==='telescope'?"RING's telescope":cs[0].frm;
+  text(`${names.slice(0,3).join(' ')}${names.length>3?' +'+(names.length-3):''} · burn ${cs[0].bearing} of ${fr} · ${G(lo)}–${G(hi)} Mm`,G_.N[0]+8,G_.N[1]-6,A(Math.max(.45,G_.k)),'left',12);
+  const id='fog-'+names[0];FOGPICK[id]=cs;pickAdd(id,G_.N[0],G_.N[1],8)}}
+const STR_PX={faint:30,bright:52,blinding:78};
+function drawHiveEyes(t){const fg=fogAt(t);FOGPICK={};if(!fg)return;const h=t/3600,sites={};
+ for(const e of fg.H||[]){const k=clamp(1-(h-e.last_h)/FOG_W,0,1);if(k<=0||!D.rail[e.site])continue;const P=rpos(e.site,t),S=W2S(P),s=sites[e.site]=sites[e.site]||{S,es:[],best:null};s.es.push(e);if(!s.best||e.last_h>=s.best.last_h)s.best=e;
+  if(e.kind==='touch'){ctx.strokeStyle=rgb(HVC,.95*k);ctx.lineWidth=1.6;hexPath(S[0],S[1],15+2*Math.sin(performance.now()/300));ctx.stroke();continue}
+  if(BIN[e.bearing]==null)continue;
+  // a felt heat is a direction and a strength, never a range: the wedge's length is the strength
+  const L=STR_PX[e.strength]||30,col=e.kind==='kin'?[192,112,63]:HVC,ray=a=>{const v=dirS(binDir(P,a)),n=Math.hypot(v[0],v[1])||1;return[v[0]/n,v[1]/n]},a=ray(BIN[e.bearing]-22.5),b=ray(BIN[e.bearing]+22.5),m=ray(BIN[e.bearing]);
+  const g=ctx.createRadialGradient(S[0],S[1],6,S[0],S[1],L+10);g.addColorStop(0,rgb(col,.55*k));g.addColorStop(1,rgb(col,0));ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(S[0]+a[0]*8,S[1]+a[1]*8);ctx.lineTo(S[0]+a[0]*(L+10),S[1]+a[1]*(L+10));ctx.lineTo(S[0]+b[0]*(L+10),S[1]+b[1]*(L+10));ctx.lineTo(S[0]+b[0]*8,S[1]+b[1]*8);ctx.closePath();ctx.fill();
+  ctx.strokeStyle=rgb(col,.8*k);ctx.lineWidth=e.kind==='kin'?1.6:1.1;if(e.kind==='kin')ctx.setLineDash([4,3]);ctx.beginPath();ctx.moveTo(S[0]+m[0]*8,S[1]+m[1]*8);ctx.lineTo(S[0]+m[0]*(L+8),S[1]+m[1]*(L+8));ctx.stroke();ctx.setLineDash([])}
+ const say=e=>e.kind==='touch'?'something hard touching it':`${e.kind==='kin'?'a steady heat, like kin,':'heat'} ${e.bearing}, ${e.strength}${e.hours>1?' for '+e.hours+' h':''}`;
+ for(const[id,s]of Object.entries(sites)){const e=s.best,k=clamp(1-(h-e.last_h)/FOG_W,0,1);text(`${id} felt ${say(e)}${s.es.length>1?' · and more':''}`,s.S[0]+14,s.S[1]-12,rgb(e.kind==='kin'?[192,112,63]:HVC,Math.max(.5,k)),'left',12);const pid='fog-'+id;FOGPICK[pid]=s.es;pickAdd(pid,s.S[0],s.S[1],12)}}
+function renderHive(){const el=$('#pHive');$('#pFoundry').hidden=D.sys.probe===false||EYES==='H';$('.jump [data-j=pFoundry]').hidden=$('#pFoundry').hidden;$('.jump [data-j=pHive]').hidden=!D.HV||EYES==='P';if(!D.HV||EYES==='P'){el.hidden=true;return}el.hidden=false;const hv=hiveAt(T);if(!hv)return;
  const key='H'+fi(T)+'|'+cohortsAt(T).join();if(key===renderHive.k)return;renderHive.k=key;
  const goal=+D.HV.target_bank_g||100e6,won=lastEv(T,e=>e.kind==='hive_target'),bank=won&&T>=D.FR[D.FR.length-1].t?Math.max(hv.bank_g,Math.round(won.bank_t*1e6)):hv.bank_g;
  $('#hgoal i').style.width=clamp(bank/goal,0,1)*100+'%';$('#hgoal span').textContent=`${t1(bank/1e6)} of ${t1(goal/1e6)} t of nickel banked at NEST`;
@@ -395,7 +432,8 @@ function draw(){
   const n=[-sun[1],sun[0]],L=1e5;ctx.fillStyle='rgba(0,0,0,.34)';ctx.beginPath();ctx.moveTo(C[0]+n[0]*rr,C[1]+n[1]*rr);ctx.lineTo(C[0]+n[0]*rr-sun[0]*L,C[1]+n[1]*rr-sun[1]*L);ctx.lineTo(C[0]-n[0]*rr-sun[0]*L,C[1]-n[1]*rr-sun[1]*L);ctx.lineTo(C[0]-n[0]*rr,C[1]-n[1]*rr);ctx.fill();
   if(rr>6)pickAdd('GIANT',C[0],C[1],rr)}
  // station rail
- const sr=D.rail[sys.station.id].radius/sc;if(sc>3000){ctx.setLineDash([3,6]);ctx.strokeStyle='rgba(223,231,234,.22)';ctx.beginPath();ctx.arc(C[0],C[1],sr,0,TAU);ctx.stroke();ctx.setLineDash([])}
+ const seeP=EYES!=='H',seeH=EYES!=='P';
+ const sr=D.rail[sys.station.id].radius/sc;if(seeP&&sc>3000){ctx.setLineDash([3,6]);ctx.strokeStyle='rgba(223,231,234,.22)';ctx.beginPath();ctx.arc(C[0],C[1],sr,0,TAU);ctx.stroke();ctx.setLineDash([])}
  // rocks
  const clusters={};sys.rocks.forEach((r,i)=>{const P=rpos(r.id,t),S=W2S(P),mass=(r.pool.slag+r.pool.fe+r.pool.ni)/1e3,rad=Math.cbrt(3*mass/RHO/(4*Math.PI)),px=Math.max(2.5,rad/sc);
   if(S[0]<-50||S[0]>W+50||S[1]<-50||S[1]>H+50)return;
@@ -403,9 +441,9 @@ function draw(){
   pickAdd(r.id,S[0],S[1],px);(clusters[Math.floor(i/4)]=clusters[Math.floor(i/4)]||[]).push([r.id,S])});
  for(const k in clusters){const c2=clusters[k],spread=Math.hypot(c2[0][1][0]-c2[c2.length-1][1][0],c2[0][1][1]-c2[c2.length-1][1][1]);
   if(spread>60)for(const[id,S]of c2)text(id,S[0]+8,S[1]-6,'#b9ab92','left',12);else{const S=c2[0][1];text(`${c2[0][0]}–${c2[c2.length-1][0].slice(2)}`,S[0]+9,S[1]-7,'#b9ab92','left',12)}}
- if(D.HV)drawHive(t);
- // RING and its works
- const RP=rpos(sys.station.id,t),RS=W2S(RP),f0=D.FR[fi(t)];
+ if(D.HV&&seeH)drawHive(t);
+ // RING and its works, its drones, their talk and their falls: all hidden in the hive's eyes
+ if(seeP){const RP=rpos(sys.station.id,t),RS=W2S(RP),f0=D.FR[fi(t)];
  drawWorks(t,RP,f0);
  ctx.strokeStyle='#dfe7ea';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(RS[0],RS[1],Math.max(5,600/sc),0,TAU);ctx.stroke();if(600/sc<40){ctx.beginPath();ctx.moveTo(RS[0]-9,RS[1]);ctx.lineTo(RS[0]+9,RS[1]);ctx.stroke()}
  if(sc>40)text(`RING${f0.lit?'':' · in shadow'}`,RS[0]-10,RS[1]+20,'#dfe7ea','right');else text('RING',RS[0]+Math.max(8,600/sc+6),RS[1]+4,'#dfe7ea');pickAdd('RING',RS[0],RS[1],Math.max(6,600/sc));
@@ -437,7 +475,8 @@ function draw(){
   ctx.strokeStyle=`rgba(255,138,107,${.55*(1-age)})`;ctx.lineWidth=1.2;ctx.beginPath();F.path.forEach((q,k)=>{const P=W2S([q[1],q[2]],t);k?ctx.lineTo(P[0],P[1]):ctx.moveTo(P[0],P[1])});ctx.stroke();
   const fl=clamp(1-(t-F.t1)/1800,0,1);if(fl>0){ctx.globalCompositeOperation='lighter';glow(H[0],H[1],10+40*fl,[255,190,120],.9*fl);ctx.globalCompositeOperation='source-over'}
   ctx.fillStyle=`rgba(40,14,8,${.8*(1-age)})`;ctx.beginPath();ctx.arc(H[0],H[1],4,0,TAU);ctx.fill();ctx.strokeStyle=`rgba(255,138,107,${.9*(1-age)})`;ctx.beginPath();ctx.arc(H[0],H[1],7,0,TAU);ctx.stroke();
-  text(`${id} lost T+${fmtT(F.t1)} · ${F.cause}`,H[0]+12,H[1]-8,`rgba(255,138,107,${Math.max(.35,1-age)})`,'left',12.5);pickAdd('lost-'+id,H[0],H[1],8)}
+  text(`${id} lost T+${fmtT(F.t1)} · ${F.cause}`,H[0]+12,H[1]-8,`rgba(255,138,107,${Math.max(.35,1-age)})`,'left',12.5);pickAdd('lost-'+id,H[0],H[1],8)}}
+ if(EYES==='P')drawProbeEyes(t);else if(EYES==='H')drawHiveEyes(t);
  if(sel&&PICK.find(p=>p.id===sel)){const p=PICK.find(q=>q.id===sel);ctx.strokeStyle='#fff';ctx.lineWidth=1;const r=Math.max(10,p.r+5);ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.stroke()}
  hud(t,sun);
 }
@@ -511,8 +550,9 @@ function hud(t,sun){const sc=cam.scale;
  let L=10**Math.floor(Math.log10(sc*130));for(const m of[5,2])if(L*m/sc<=170){L*=m;break}const px=L/sc,x0=16,y0=H-20;
  ctx.strokeStyle='#dfe7ea';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x0,y0-5);ctx.lineTo(x0,y0);ctx.lineTo(x0+px,y0);ctx.lineTo(x0+px,y0-5);ctx.stroke();text(fmtL(L),x0+px+8,y0+4,'#dfe7ea');
  if(!$('#inspect').hidden)return;
- const cx=W-40,cy=56;ctx.strokeStyle='rgba(138,153,163,.5)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,20,0,TAU);ctx.stroke();ctx.strokeStyle='#ffe3a0';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+sun[0]*18,cy+sun[1]*18);ctx.stroke();text('sun',clamp(cx+sun[0]*30,cx-30,W-14),cy+sun[1]*30+4,'#ffe3a0','center',12);
- text(cam.anchor?`riding ${cam.anchor} · giant below`:'giant-centred · fixed to the stars',x0,y0-14,'#8a99a3','left',12)}
+ const vw=$('#views'),cx=W-40,cy=Math.max(56,vw.offsetTop+vw.offsetHeight+38);ctx.strokeStyle='rgba(138,153,163,.5)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,20,0,TAU);ctx.stroke();ctx.strokeStyle='#ffe3a0';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+sun[0]*18,cy+sun[1]*18);ctx.stroke();text('sun',clamp(cx+sun[0]*30,cx-30,W-14),cy+sun[1]*30+4,'#ffe3a0','center',12);
+ text(cam.anchor?`riding ${cam.anchor} · giant below`:'giant-centred · fixed to the stars',x0,y0-14,'#8a99a3','left',12);
+ if(EYES!=='all')text(EYES==='P'?"the probe's eyes: only what RING's telescope and its drones caught in the last 12 h":"the hive's eyes: only the heat and touch its sites felt in the last 12 h",x0,y0-30,EYES==='P'?'#ffb15c':rgb(HVC),'left',12)}
 
 // ---------- camera ----------
 function setPreset(k){const m=Math.min(W,H)||600;cam.anim=null;
@@ -524,9 +564,12 @@ function setPreset(k){const m=Math.min(W,H)||600;cam.anim=null;
  sel=k==='system'||k==='field'?sel:(k==='works'?sel:k);buildViews()}
 function goWorld(A,off,scale){const V=toView([A[0]+off[0],A[1]+off[1]],T);cam.pan=V;cam.scale=scale}
 const VT={nest:"The hive's home moonlet and the rocks around it, riding with NEST",system:"The whole system, giant at the centre, fixed to the stars",field:"The rocks around RING, riding with the station",works:"RING's own works: cradles, dishes, yard and slag heap"};
-function buildViews(){const v=[['system','Whole system'],['field','Near RING'],['works','RING works']].concat(D.HV?[['nest','Near NEST']]:[]).concat(D.ships.filter(id=>ship(id,T)).map(id=>[id,'Ride '+id])).concat(cohortsAt(T).map(id=>[id,'Ride '+id]));
- const cur=cam.anchor===null?'system':cam.anchor;const h=v.map(([k,l])=>`<button type="button" data-v="${esc(k)}" title="${esc(VT[k]||('Ride along with '+k+', the giant kept below'))}" aria-pressed="${k===cur||(k==='field'&&cam.anchor===D.sys.station.id&&cam.scale>2e4)?'true':'false'}">${esc(l)}</button>`).join('');if(h!==$('#views').dataset.h){$('#views').innerHTML=h;$('#views').dataset.h=h}}
-$('#views').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setPreset(b.dataset.v)});
+function buildViews(){const sp=EYES!=='H',sh=EYES!=='P',v=[['system','Whole system']].concat(sp?[['field','Near RING'],['works','RING works']]:[]).concat(D.HV&&sh?[['nest','Near NEST']]:[]).concat(sp?D.ships.filter(id=>ship(id,T)).map(id=>[id,'Ride '+id]):[]).concat(sh?cohortsAt(T).map(id=>[id,'Ride '+id]):[]);
+ const cur=cam.anchor===null?'system':cam.anchor;const h=v.map(([k,l])=>`<button type="button" data-v="${esc(k)}" title="${esc(VT[k]||('Ride along with '+k+', the giant kept below'))}" aria-pressed="${k===cur||(k==='field'&&cam.anchor===D.sys.station.id&&cam.scale>2e4)?'true':'false'}">${esc(l)}</button>`).join('')+(D.FOG?`<div class="eyes" role="group" aria-label="Whose eyes"><span>eyes</span>${[['all','Everything','Everything that happened, as the engine recorded it'],['P',"Probe's","Only what the probe sensed: heat its telescope and drones caught, as a bearing and a range band, and warm bodies its drones touched"],['H',"Hive's","Only what the hive felt: torch heat at its sites, as a bearing and a strength, and something hard touching a rock"]].map(([k,l,tt])=>`<button type="button" data-e="${k}" title="${esc(tt)}" aria-pressed="${EYES===k}">${esc(l)}</button>`).join('')}</div>`:'');if(h!==$('#views').dataset.h){$('#views').innerHTML=h;$('#views').dataset.h=h}}
+$('#views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.e)setEyes(b.dataset.e);else setPreset(b.dataset.v)});
+// switching eyes drops a selection the new eyes can't see, and leaves a camera riding something now hidden
+function setEyes(k){EYES=k;sel=null;lastTTY=-2;renderHive.k='';renderInspect();const a=cam.anchor,ship_=a&&(D.ships.includes(a)||a===D.sys.station.id),hive_=a&&(a==='NEST'||(D.COH&&D.COH[a]));
+ if(k==='H'&&ship_)setPreset(D.HV?'nest':'system');else if(k==='P'&&hive_)setPreset('field');else buildViews();paint(true)}
 function zoomAt(mx,my,f){const s2=clamp(cam.scale*f,.004,4e6),V=[cam.pan[0]+(mx-W/2)*cam.scale,cam.pan[1]-(my-H/2)*cam.scale];cam.pan=[V[0]-(mx-W/2)*s2,V[1]+(my-H/2)*s2];cam.scale=s2}
 plotEl.addEventListener('wheel',e=>{e.preventDefault();const r=plotEl.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(e.deltaY*.0015))},{passive:false});
 const ptr=new Map();let drag=null,moved=0,pinch=null;
@@ -549,6 +592,9 @@ function renderInspect(force){const el=$('#inspect');if(!sel){el.hidden=true;ret
   if(s.to&&D.rail[s.to]){const v=rvel(s.to,t),TP=rpos(s.to,t);rel=row('Closing speed on '+s.to,`${t1(Math.hypot(st.v[0]-v[0],st.v[1]-v[1])/1e3)} km/s`)+row('Distance to '+s.to,fmtL(Math.hypot(TP[0]-st.p[0],TP[1]-st.p[1])))}
   const pl0=st.falling?null:planFor(sel,t),acc=s.ax!=null?Math.hypot(s.ax,s.ay):null,task=s.task&&s.task.do?`${s.task.do}${s.task.rock?' '+s.task.rock:''}`:'';
   h=`<h3>${esc(sel)}</h3><p class="k">${s.kind==='tug'?'slag tug':'torch drone'} · ${st.falling?esc(D.falls[sel].into?'falling into the giant, no thrust left to save it':D.falls[sel].cause):s.at?'docked at '+esc(s.at):'bound for '+esc(s.to)+(s.phase?' · '+esc(s.phase):' · '+'manoeuvring')}${task?' · standing order: '+esc(task):''}</p><table class="drum">${s.at?'':rel}${acc!=null?row('Thrust',acc>.01?`${(acc/9.80665).toFixed(2)} g`:'off'):''}${pl0?row('Turnover',pl0.t_flip>t?'T+'+fmtT(pl0.t_flip):'done')+row('Arrives (plan)','T+'+fmtT(pl0.t_arrive))+row('Ice the trip burns',G(pl0.ice_g)+' g'):''}${row('Reaction mass (ice)',G(s.prop_g)+' g')}${row('Cargo',G(s.cargo_g)+' g')}${s.morale!=null?row('Crew morale',`${Math.round(s.morale/10)} %`)+row('Pace',PACE[s.pace]||String(s.pace))+(Array.isArray(s.heard)?row('Foreman last told the probe',`${Math.round(s.heard[0]/10)} % at T+${fmtT(s.heard[1]*3600)}`):''):''}${s.lit===false?row('Sunlight',"in the giant's shadow"):''}</table><p class="note">${pl0?'The dashed path is the guidance\'s own dry run from its last plan; the square is turnover. ':''}Double-click to ride along.</p>`}
+ else if(/^fog-/.test(sel)&&FOGPICK[sel]){const cs=FOGPICK[sel],h0=t/3600,ago=x=>{const a=Math.max(0,Math.round(h0-x));return a?a+' h ago':'this hour'};
+  if(EYES==='P'){h=`<h3>${esc(cs.map(c=>c.label).join(' · '))}</h3><p class="k">what the probe sensed · ${cs[0].kind==='touch'?'a touch':'heat under power'}</p><table class="drum">${cs.map(c=>c.kind==='touch'?row(c.label,`${c.at} warm${c.warm?', '+c.warm:''} · ${ago(c.last_h)}`):row(c.label,`${c.bearing} · ${G(c.lo_mm)}–${G(c.hi_mm)} Mm · ${ago(c.last_h)}`)).join('')}${row('Caught by',[...new Set(cs.flatMap(c=>c.by||[]))].join(', '))}${row('First seen','T+'+fmtT(Math.min(...cs.map(c=>c.first_h))*3600))}</table><p class="note">One sensor knows flux, not power, so range is a band over a guessed power, 0.1 to 10 MW. Spectator only, not in the probe's report: ${esc([...new Set(cs.map(c=>c.src))].join(', '))}.</p>`}
+  else{h=`<h3>${esc(sel.slice(4))}</h3><p class="k">what the hive felt there</p><table class="drum">${cs.slice().reverse().map(e=>row(e.kind==='touch'?'touch':e.kind==='kin'?'steady heat':'heat',e.kind==='touch'?'something hard · '+ago(e.last_h):`${e.bearing}, ${e.strength} · ${ago(e.last_h)}`)).join('')}</table><p class="note">Ants feel a torch as heat on the ring: a bearing and a strength, never a range or a count. The wedge's length is the strength.</p>`}}
  else if(/^klost-/.test(sel)&&D.COH[sel.slice(6)]){const C=D.COH[sel.slice(6)],ev=D.EV.find(e=>e.kind==='lost'&&e.cohort===C.id),g=ev&&ev.moves?ev.moves.reduce((a,m)=>a+(+m[2]||0),0):0;h=`<h3>${esc(C.id)} lost</h3><p class="k">T+${esc(fmtT(C.t1))} · ${esc(C.lost)}</p><table class="drum">${row('Crawling',`${C.frm} for ${C.to} (${C.why})`)}${row('Mass lost with it',G(g)+' g')}${row('Out',t1((C.t1-C.t0)/3600)+' h')}</table><p class="note">Drawn from the engine's last position for the cohort; the dashed line is its last six hours.</p>`}
  else if(/^lost-/.test(sel)&&D.falls[sel.slice(5)]){const F=D.falls[sel.slice(5)];h=`<h3>${esc(sel.slice(5))} lost</h3><p class="k">T+${esc(fmtT(F.t1))} · ${esc(F.cause)}</p><table class="drum">${row('Mass lost with it',G(F.g)+' g')}</table><p class="note">${F.into?'The fall is drawn from its last frame under the giant\'s gravity alone, timed to land at the engine\'s logged loss.':'Drawn at its last frame sample.'}</p>`}
  else if(D.COH&&D.COH[sel]){const c=cohort(sel,t);if(!c){el.hidden=true;return}const k=c.k,C=c.C,b=burnAt(sel,t),P=D.rail[C.to]?rpos(C.to,t):null,V=D.rail[C.to]?rvel(C.to,t):null;
@@ -655,7 +701,7 @@ function renderDispatch(){const tabs=D.replies.map(r=>`<button type="button" dat
   <div class="tabs" style="margin-top:8px">${rep?`<button type="button" data-raw="2" aria-pressed="${mode==='2'}">What the seat was shown</button>`:''}<button type="button" data-raw="1" aria-pressed="${mode==='1'}">The reply as sent</button></div>${mode==='1'?`<pre>${esc(r.raw)}</pre>`:mode==='2'&&rep?`<pre>${esc(rep)}</pre>`:''}`}
 $('#dtabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const r=+b.dataset.d;dsel=null;T=r*ROUSE_S+1;lastD=''});
 $('#disp').addEventListener('click',e=>{const b=e.target.closest('[data-raw]');if(b){$('#disp').dataset.raw=$('#disp').dataset.raw===b.dataset.raw?'0':b.dataset.raw;lastD=''}});
-function subtitle(){const r=curDispatch(T),el=$('#subt');if(!r||T-r.rouse*ROUSE_S>6*3600){el.hidden=true;return}const s=[r.orders.register,...(r.orders.log||[])].filter(Boolean).join('\n');if(el.textContent!==s){el.textContent=s;el.classList.remove('open');$('#live').textContent=s?'New dispatch from the seat: '+s.split('\n')[0]:''}el.hidden=!s;if(el.dataset.m!==s){el.dataset.m=s;el.classList.toggle('long',el.scrollHeight>el.clientHeight+2)}}
+function subtitle(){const r=EYES==='all'?curDispatch(T):D.replies.filter(x=>x.rouse*ROUSE_S<=T&&(!x.seat||x.seat===EYES)).pop(),el=$('#subt');if(!r||T-r.rouse*ROUSE_S>6*3600){el.hidden=true;return}const s=[r.orders.register,...(r.orders.log||[])].filter(Boolean).join('\n');if(el.textContent!==s){el.textContent=s;el.classList.remove('open');$('#live').textContent=s?'New dispatch from the seat: '+s.split('\n')[0]:''}el.hidden=!s;if(el.dataset.m!==s){el.dataset.m=s;el.classList.toggle('long',el.scrollHeight>el.clientHeight+2)}}
 
 // ---------- teleprinter ----------
 const km=x=>G(x)+' km',tt=x=>t1(x)+' t';
@@ -688,11 +734,14 @@ depart:e=>`${e.ship} departs ${e.frm} for ${e.to} · ${tt(e.prop_t)} ice aboard$
  lost:e=>`${e.ship||e.cohort} lost: ${e.cause||'no reason given'}${e.moves?' · '+G(e.moves.reduce((a,m)=>a+(+m[2]||0),0))+' g with it':''}`,
  plan:e=>`${e.ship} plots ${e.to}: turnover T+${fmtT(e.t_flip)}, arrive T+${fmtT(e.t_arrive)} · ${G(e.ice_g)} g ice to burn`,
  reply:e=>`dispatch from seat ${e.seat} received${e.register?' · '+e.register:''}`,
- rouse:e=>`day ${e.rouse} closes · ${tt(e.ni_t)} banked · ${e.drones} drones · state ${e.hash}`};
+ rouse:e=>EYES==='H'?`day ${e.rouse} closes · state ${e.hash}`:`day ${e.rouse} closes · ${tt(e.ni_t)} banked · ${e.drones} drones · state ${e.hash}`};
 let lastTTY=-2;
 function pi(t){const E=D.PR;let lo=-1,hi=E.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(E[m].t<=t)lo=m;else hi=m-1}return lo}
-function renderTTY(){const i=pi(T);if(i===lastTTY)return;lastTTY=i;const from=Math.max(0,i-60),el=$('#tty');
- el.innerHTML=D.PR.slice(from,i+1).map(e=>{if(rawTTY)return`<div>${esc(JSON.stringify(e.type==='plan'?{...e,path:`[${e.path.length} points]`}:e))}</div>`;if(e.type!=='event')e={...e,kind:e.type};const f=SAY[e.kind],s=f?f(e):`${e.kind} ${JSON.stringify(e)}`;const mv=e.moves?' · '+e.moves.map(m=>`${m[0]}→${m[1]} ${G(m[2])} g`).join(', '):'';return`<div class="k-${esc(e.kind)}"><i>T+${fmtT(e.t)}</i> ${esc(s)}<i>${esc(mv)}</i></div>`}).join('');el.scrollTop=el.scrollHeight}
+// whose side a teleprinter line belongs to, for the eyes toggle: hive events as engine/hive.py's HIVE_KINDS, plus anything a cohort or site does
+const HIVE_KINDS=new Set(['spit','cohort_arrive','cohort_launch','bored','hive_target','out_of_reach']);
+const sideOf=e=>e.type==='rouse'?null:e.type==='reply'?(e.seat==='H'?'H':'P'):e.type==='event'&&(HIVE_KINDS.has(e.kind)||e.cohort||e.site)?'H':'P';
+function renderTTY(){const i=pi(T);if(i===lastTTY)return;lastTTY=i;const el=$('#tty'),seen=e=>EYES==='all'||sideOf(e)!==(EYES==='P'?'H':'P');
+ el.innerHTML=D.PR.slice(Math.max(0,i-400),i+1).filter(seen).slice(-60).map(e=>{if(rawTTY)return`<div>${esc(JSON.stringify(e.type==='plan'?{...e,path:`[${e.path.length} points]`}:e))}</div>`;if(e.type!=='event')e={...e,kind:e.type};const f=SAY[e.kind],s=f?f(e):`${e.kind} ${JSON.stringify(e)}`;const mv=e.moves?' · '+e.moves.map(m=>`${m[0]}→${m[1]} ${G(m[2])} g`).join(', '):'';return`<div class="k-${esc(e.kind)}"><i>T+${fmtT(e.t)}</i> ${esc(s)}<i>${esc(mv)}</i></div>`}).join('');el.scrollTop=el.scrollHeight}
 $('#raw').addEventListener('click',()=>{rawTTY=!rawTTY;$('#raw').setAttribute('aria-pressed',rawTTY);lastTTY=-2});
 
 // ---------- header, seal, strip ----------
@@ -732,7 +781,7 @@ let last=performance.now(),tick=0;
 // ---------- crew talk: drone gossip near the playhead (a sidecar per tape, docs/v5-chatter.md) ----------
 const TALK_W=8*3600;
 function talkAt(t,w){const L=D&&D.CH?D.CH.lines:[];let lo=0,hi=L.length-1,i=-1;while(lo<=hi){const m=(lo+hi)>>1;if(L[m].t<=t){i=m;lo=m+1}else hi=m-1}const out=[];for(let k=i;k>=0&&t-L[k].t<=w;k--)out.unshift(L[k]);return out}
-function renderGossip(){const el=$('#gossip');if(!D||!D.CH){el.hidden=true;el.dataset.k='';return}
+function renderGossip(){const el=$('#gossip');if(!D||!D.CH||EYES==='H'){el.hidden=true;el.dataset.k='';return}
  const show=talkAt(T,TALK_W).slice(-3),key=D.label+'|'+show.map(l=>l.t+l.who+l.text.length).join()+'|'+Math.floor(T/1200);if(key===el.dataset.k)return;el.dataset.k=key;
  if(!show.length){el.hidden=true;return}const v=$('#views');el.style.top=(v.offsetTop+v.offsetHeight+8)+'px';el.hidden=false;
  el.innerHTML='<div class="gh">crew talk</div>'+show.map(l=>{const dark=l.channel==='dark',age=(T-l.t)/TALK_W;return`<p class="${dark?'dark':'bus'}" style="opacity:${(1-.5*age).toFixed(2)}"><b>${esc(l.who)}</b>${l.ship&&l.ship!==l.who?` · ${esc(l.ship)}`:''} <span class="ch">${dark?'· dark, behind the giant · the probe can\'t hear':'· on the bus'} · T+${esc(fmtT(l.t))}</span><br>${esc(l.text)}</p>`}).join('')}
