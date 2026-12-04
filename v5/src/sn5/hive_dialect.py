@@ -42,7 +42,48 @@ def snapshot(world):
     rock[NEST] = hv.nest.mass
     return {"t": world.t, "bank": hv.bank,
             "worker": hv.caste_total("worker"), "soldier": hv.caste_total("soldier"),
-            "rock": rock, "ni_held": _ni_held(hv), "lost": len(hv.lost)}
+            "rock": rock, "ni_held": _ni_held(hv), "lost": len(hv.lost), "sawn": _sawn(world)}
+
+
+def _sawn(world):
+    """Chunks under the probe's saws right now: {ship: [the rock it was begun on, grams]}.
+    A drone keeps its part-cut chunk through a re-task, so the rock is the one its
+    last `cutting` event named, not where the drone is now."""
+    out = {}
+    for s in list(world.ships.values()) + world.lost:
+        if s.cutting:
+            out[s.id] = [_begun_at(world, s.id), sum(s.cutting[k] for k in ("slag", "fe", "ni"))]
+    return out
+
+
+def _begun_at(world, sid):
+    for e in reversed(world.events):
+        if e["kind"] == "cutting" and e.get("ship") == sid:
+            return e["rock"]
+    return None
+
+
+def _probe_took(world, snap):
+    """What the probe's drones took from each rock since the snapshot, by the
+    rock each chunk was begun on: chunks finished, plus the cut under the saw
+    now, less what was already under it then. (A chunk begun on one rock and
+    finished on another after a re-task is booked to the first.)"""
+    then = snap.get("sawn", {})
+    begun = {sid: (v[0], v[1]) for sid, v in then.items()}  # the chunk each ship carried in
+    took = {}
+    for e in world.events:
+        if e["t"] < snap["t"] or e["kind"] not in ("cutting", "chunk_cut"):
+            continue
+        sid = e["ship"]
+        if e["kind"] == "cutting":
+            begun[sid] = (e["rock"], 0)
+        else:
+            rock, before = begun.pop(sid, (e["rock"], 0))
+            took[rock] = took.get(rock, 0) + e["moves"][0][2] - before
+    for sid, (rock, g) in _sawn(world).items():
+        before = begun.get(sid, (rock, 0))[1]
+        took[rock] = took.get(rock, 0) + g - before
+    return took
 
 
 def _rock(world, sid):
@@ -78,9 +119,13 @@ def _flow(world, snap):
     hours = (world.t - snap["t"]) / cfg.HOUR
     if hours <= 0:
         return []
-    # ore eaten: every site the hive holds now, against its rock at the rouse start (a site
-    # born mid-day counts too). In 2a only ants eat rock; 2c will need the probe's cuts out.
-    ate = sum(snap["rock"][sid] - _rock(world, sid).mass for sid in hv.sites if sid in snap["rock"])
+    # ore eaten: every site the hive held at the rouse start, against its rock then, less
+    # what the probe's drones cut from it (round 5, SEDGE: "ate 1,307.6 t" while M-02 ate
+    # 4.4 t/h; the rest was the probe's saw). Clamped: a rock can't lose less than was cut.
+    shrank = {sid: snap["rock"][sid] - _rock(world, sid).mass for sid in hv.sites if sid in snap["rock"]}
+    took = _probe_took(world, snap) if world.probe else {}
+    sawn = {sid: max(0, min(shrank[sid], took.get(sid, 0))) for sid in shrank if sid != NEST}
+    ate = sum(shrank.values()) - sum(sawn.values())
     banked = hv.bank - snap["bank"]
     gone = hv.lost[snap["lost"]:]  # cohorts lost to the giant today: their bodies and cargo were kept, then lost
     lost_w = sum(total(k.castes["worker"], BODY) for k in gone)
@@ -93,6 +138,10 @@ def _flow(world, snap):
     lines = [f"&status:flow|{hours:.0f} h|ate {_t(ate)} of ore|Ni kept {_t(came)} ({came / G_PER_T / hours:.2f} t/h)"
              f"|banked {_t(banked)}|new bodies: workers {_signed(dw)} soldiers {_signed(ds)} (Ni {_t(bodies_ni)})"
              f"|larders and carriers {_signed(held)} Ni|"]
+    lost_rock = {sid: g for sid, g in sawn.items() if g > 0}
+    if lost_rock:  # a rock can be weighed; who cut it is not said
+        lines.append("&status:rock_lost|your rocks lost ore you did not eat|" + "|".join(
+            f"{sid} {_t(g)}" for sid, g in sorted(lost_rock.items())) + "|")
     if gone:
         lines.append("&status:lost|" + "|".join(
             f"{k.id} fell into the giant with {_t(total(k.castes['worker'], BODY) + total(k.castes['soldier'], BODY))}"

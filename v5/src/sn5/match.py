@@ -68,7 +68,22 @@ class Match:
             self._advance()
         return orders
 
-    def status(self):
+    def status(self, seat=None):
+        """The table's state. With a seat, only that side's numbers: on a map with
+        both animals neither seat sees the other's score (round 5: two hive seats
+        read the probe's bank in `sn5 reply` output as a rival they couldn't find)."""
+        out = self._status()
+        if not (self.world.probe and self.world.hive):
+            return out
+        if seat == "H":
+            for k in ("ni_banked_t", "drones", "furnaces"):
+                out.pop(k, None)
+        elif seat == "P":
+            for k in ("hive_bank_t", "cohorts"):
+                out.pop(k, None)
+        return out
+
+    def _status(self):
         w = self.world
         return {"rules": self.world.rules, "seed": self.seed, "mode": self.mode, "rouse": self.rouse,
                 "of": self.rouses, "hour": w.t / cfg.HOUR, "done": self.done,

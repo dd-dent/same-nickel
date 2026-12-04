@@ -37,9 +37,9 @@ def build(root=None):
         return srv.orders(match_id, seat, text)
 
     @mcp.tool()
-    def status(match_id: str) -> dict:
-        """Rouse, hour, who the match is waiting on."""
-        return srv.status(match_id)
+    def status(match_id: str, seat: str = "P") -> dict:
+        """Rouse, hour, who the match is waiting on, and your side's numbers."""
+        return srv.status(match_id, seat)
 
     @mcp.tool()
     def events(match_id: str, since_h: float = 0.0, limit: int = 200) -> list[dict]:

@@ -270,3 +270,8 @@ Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills d
 - *The rule seat keeps happy crews.* Over four seeds and 40 rouses its fleets only ever felt a stripped rock or two. Slow cruises are what hurt: on tape 47, D1 drifts dry, its crew drops to 750, and the foreman, who last saw it at h320, still calls it `in good heart, as of 100 h ago`. &pattern:the_sensor_has_a_mouth|
 - *Slowdown is the only teeth so far*: half pace below 600, a quarter below 300. A careful seat sees it as a chunk that takes too long, not as a number.
 - *Next slices:* refusals and work-to-rule; crews that talk to each other at RING.
+**Playtest round 5: the tug, the crews, both animals on one map (2026-12-04, engine thread).** {state:intensity|candid[0.8]|} Report: `docs/v5-playtest-2026-12-04-r5.md`, tapes 48–53.
+- *The new axes went untouched.* No probe seat built a tug. No crew went below 750, and the foreman said `in good heart` every time. CINDER still felt the crew note when D1 fell: "made this sting, in a good way."
+- *The old axis woke up.* The rule probe cut 1,200 t from a hive rock in a day, and the hive's flow line booked it as eaten. Fixed: the hive now sees `your rocks lost ore you did not eat`. &pattern:contention_was_there_first|
+- *Tooling leak:* `sn5 reply`/`status` printed both sides' scores, and all three hive seats chased a rival number. Status is per seat now.
+
