@@ -325,3 +325,7 @@ Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills d
 - *The instrument was confounded,* so the brief's ending is now an open choice: rematch with `sn5 rematch`, or stop. Both arms get it.
 - *Eight seats, eight stops.* Rematch calls 0 of 8, asks 0 of 8. Two offer seats quoted the record; CEDAR broke seed 404's by 58 h and never mentioned it. &pattern:the_encore_is_not_in_the_seat|
 - *The loudest ask is a deuterium forecast* (7 of 8). The stale build echo keeps buying unplanned furnaces.
+**Report fixes from rounds 7 and 7b (2026-12-04, engine thread).** {state:intensity|plain[0.8]|} Report-only, no rules.
+- *Deuterium forecast:* the D line says what the stock is in full-thrust hours from rouse 0, then when it runs dry at the burn so far; attention warns when that is under 48 h. On tape 65 the warning lands a rouse before the stock hit 0.
+- *Attention:* a crew past three quarters of its shift, and idle furnaces with an empty yard ("hauling binds"), unless a drone is stranded for D, where the fix is a column.
+- *`hold (at M-15)`* on the ship line; the build template says each line queues one more build. ASH's "left RING with 233 kg" was refuted by replay.

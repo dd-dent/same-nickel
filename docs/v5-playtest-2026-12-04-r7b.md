@@ -36,7 +36,7 @@ Both arms got this brief. Eight Claude subagent seats played the probe against t
 2. **Attention misses crews and idle capacity** (GORSE, HAZEL, ASH): "nothing needs you" beside a crew past 48 h, or beside three idle furnaces. Raised by round 7 too. Free.
 3. **`hold` is ambiguous** (EMBER): it holds where the drone is, not at RING. "standing: hold at M-15" would have caught it. Free.
 4. **The build echo goes stale** (FLINT): the template still says "now drone haul M-15" after the build starts. GLEN's double furnace (round 7) and ASH's third furnace are the same stickiness. Free, and worth doing first.
-5. **A drone left RING with 233 kg** (ASH), under the 250 kg floor. Not yet checked against the replay; it may be the floor waiving itself when no column is up.
+5. **A drone left RING with 233 kg** (ASH), under the 250 kg floor. **Refuted by replay:** on tape 65 no drone ever left RING under 250 kg. The 233 kg leg ASH saw left from a rock, and the floor applies only at RING.
 6. **"slot runs two at once" over-promises** (FLINT, EMBER): a slot queued behind other builds gives nothing until it's built, and the queue-hours figure didn't reconcile for EMBER.
 7. **Contacts and warm bodies never change a decision** (BIRCH, GORSE, HAZEL). That's the deliberate fog, and it's the hook for 2c.
 

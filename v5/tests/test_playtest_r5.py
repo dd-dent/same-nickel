@@ -109,3 +109,35 @@ def test_the_slot_hint_says_the_queue_not_a_pitch():
     text = report(w, "P")
     assert "ran a day ahead" not in text
     assert "builds wait in one line, about" in text and "h to build)" in text
+
+
+# -- round 7b: the report fixes seats asked for
+def test_d_line_forecasts_from_the_first_rouse():
+    from sn5.world import World
+    from sn5.dialect import report
+    w = World(7, "race", "5.10")
+    line = next(x for x in report(w, "P").split("\n") if x.startswith("&status:deuterium"))
+    assert "the stock is 37 full-thrust hours" in line
+
+
+def test_hold_says_where_and_build_echo_is_not_a_standing_order():
+    from sn5.world import World
+    from sn5.dialect import report
+    w = World(7, "race", "5.10")
+    rep = report(w, "P")
+    assert "standing: hold (at RING)" in rep
+    assert "each line queues one more build; already queued or building: empty" in rep
+
+
+def test_attention_names_a_long_shift_and_idle_furnaces():
+    import json
+    from sn5.match import Match
+    tape = json.loads((Path(__file__).resolve().parents[1] / "tapes" / "65-r7b-seed7-race-sonnet-offer.json").read_text())
+    seen = {}
+
+    def on(m, _):
+        seen[m.rouse] = [x for x in m.report("P").split("\n") if x.startswith("&status:attention")]
+    Match.replay(tape, on_rouse=on)
+    assert any(x.startswith("&status:attention|D1 on shift 72 h|") for x in seen[3])
+    assert any(x.startswith("&status:attention|deuterium dry in about 21 h") for x in seen[4])
+    assert not any("hauling binds" in x for x in seen[6])  # stranded on D: the fix is a column
