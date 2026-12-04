@@ -8,7 +8,7 @@ out) is appended to `events` with its time, so a spectator can be shown the
 world rather than told about it.
 """
 
-from . import KNOWN_RULES, RULES, cfg, flight, rules_key
+from . import KNOWN_RULES, RULES, cfg, flight, rules_key, senses
 from .detmath import TAU, sqrt
 from .mass import G_PER_T, take, tonnes, total
 from .furnace import HARVEST, IDLE, Furnace
@@ -149,6 +149,8 @@ class World:
         self.chunks_cut = 0
         self.ledger = {"ice_skimmed": 0}
         self.columns = []  # 5.4: deuterium columns in the ring, {"id","steps","made"}
+        # 5.6: first contact. Each seat's book of what it sensed of the other; None unless both are here
+        self.fog = senses.new_book() if self.since("5.6") and self.hive and self.probe else None
         if self.since("5.4"):
             # what is left of the crossing's deuterium; the starting drones fill from it
             self.stock["d"] = self.k("START")["d"]
@@ -340,6 +342,8 @@ class World:
         self.stock["ice"] += ice
         self.ledger["ice_skimmed"] += ice
         self.t = t + dt
+        if self.fog is not None and self.hive.clock == 0:
+            senses.sense(self)
         if self.mode == "race" and not self.over and self.stock["ni"] >= self.k("TARGET_NI"):
             self.over = {"winner": "P", "by": "target", "t": self.t}
             self.emit("target_reached", ni_t=tonnes(self.stock["ni"]))
@@ -702,7 +706,8 @@ class World:
             "lit": self.lit, "n_events": len(self.events),
         } | ({"probe": self.probe, "hive": self.hive.to_json()} if self.hive else {}) | (
             {"slots": self.slots, "coupled": self.coupled} if self.since("5.3") else {}) | (
-            {"columns": self.columns} if self.since("5.4") else {})
+            {"columns": self.columns} if self.since("5.4") else {}) | (
+            {"fog": self.fog} if self.fog is not None else {})
 
     def summary(self):
         import hashlib

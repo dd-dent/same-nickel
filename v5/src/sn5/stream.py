@@ -19,6 +19,11 @@ Line types, in time order after the header:
              position, thrust vector, pellets left. The `spit` event marks
              only the start; this line carries both ends so a viewer can
              draw the plume for exactly as long as it burned.
+- `frame.fog` (rules 5.6, both seats on the map) each seat's book of what
+             it sensed: `P` contacts (label, kind burn|touch, bearing, range
+             band in Mm, first_h/last_h, by; `src` is the true source, for the
+             everything layer only) and `H` felt (kind heat|touch, site,
+             bearing, strength). The last 12 of each.
 - `ledger`   hourly: every holder's pool in grams, plus ice skimmed, so a
              viewer can fold it to the gram.
 - `rouse`    after each rouse: the recorded summary with its state hash.
@@ -135,6 +140,8 @@ def frame(world, since=None):
              "yard": len(world.yard), "mass_g": world.mass_total(), "ni_g": world.nickel_total()}
     if world.hive:
         frame["hive"] = hive_frame(world)
+    if world.fog is not None:  # 5.6: each seat's book; the fog toggle reads these, never world state
+        frame["fog"] = {"P": world.fog["P"]["contacts"][-12:], "H": world.fog["H"]["felt"][-12:]}
     if world.since("5.4"):
         frame["columns"] = [{"id": c["id"], "made_g": c["made"]} for c in world.columns]
     if world.since("5.3"):
