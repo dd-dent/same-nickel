@@ -1,0 +1,940 @@
+{
+ "game": "same-nickel",
+ "rules": "5.10",
+ "seed": 7,
+ "mode": "race",
+ "rouses": 20,
+ "seats": {
+  "H": "mind",
+  "P": "rules"
+ },
+ "replies": [
+  {
+   "rouse": 0,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 500,
+      "M-05": 300,
+      "M-06": 200
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 300,
+      "soldier": 100,
+      "worker": 600
+     }
+    },
+    "log": [
+     "rouse 1: half the workers stay at NEST, the rest go to M-05 and M-06, the two low-delta-v rocks with the most nickel grade."
+    ],
+    "note": "Bank is 0 of 100 t. Ni comes from rocks, so keep workers out at M-05 and M-06 and watch the larder.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "The report's rock table is clear, and the delta-v column made choosing easy. Unclear: how much a cohort carries per trip, and whether \"forage\" moves workers whose share is already at a rock. Please say in the report when a cohort is in flight and when it lands."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage NEST[0.5]|forage M-05[0.3]|forage M-06[0.2]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.3]|brood soldier[0.1]|brood worker[0.6]|}\nlog \u2192 rouse 1: half the workers stay at NEST, the rest go to M-05 and M-06, the two low-delta-v rocks with the most nickel grade.\nnote \u2192 Bank is 0 of 100 t. Ni comes from rocks, so keep workers out at M-05 and M-06 and watch the larder.\n{branch:F} The report's rock table is clear, and the delta-v column made choosing easy. Unclear: how much a cohort carries per trip, and whether \"forage\" moves workers whose share is already at a rock. Please say in the report when a cohort is in flight and when it lands. {branch_end:F}\n"
+  },
+  {
+   "rouse": 0,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03",
+      "then": [
+       "M-02"
+      ],
+      "cruise": 40000.0
+     }
+    },
+    "builds": [
+     "column"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 0 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 haul M-03 then M-02 cruise[40]\nbuild \u2192 column\nlog \u2192 &status:rules|Ni 0 t|drones 1|"
+  },
+  {
+   "rouse": 1,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 400,
+      "M-05": 600
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 300,
+      "soldier": 100,
+      "worker": 600
+     }
+    },
+    "log": [
+     "rouse 2: most workers now go to M-05, the richest near rock by Ni per ore; NEST keeps about a third."
+    ],
+    "note": "Bank 0.9 of 100 t after 24 h. Ore eaten sets the pace. K1 is inbound to M-05 (arrives ~56 h). Next: check the larder Ni at NEST and whether M-06 fills.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "The \"pace\" line is the most useful thing in the report: it says the bottleneck is ore, not the brood split. Confusing: the forage \"wants\" numbers add up to total workers across NEST and cohorts in flight, so I could not tell at once whether K1's 25 t counts against NEST. A line giving the expected Ni per hour at current workers would help me decide."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage NEST[0.4]|forage M-05[0.6]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.3]|brood soldier[0.1]|brood worker[0.6]|}\nlog \u2192 rouse 2: most workers now go to M-05, the richest near rock by Ni per ore; NEST keeps about a third.\nnote \u2192 Bank 0.9 of 100 t after 24 h. Ore eaten sets the pace. K1 is inbound to M-05 (arrives ~56 h). Next: check the larder Ni at NEST and whether M-06 fills.\n{branch:F} The \"pace\" line is the most useful thing in the report: it says the bottleneck is ore, not the brood split. Confusing: the forage \"wants\" numbers add up to total workers across NEST and cohorts in flight, so I could not tell at once whether K1's 25 t counts against NEST. A line giving the expected Ni per hour at current workers would help me decide. {branch_end:F}\n"
+  },
+  {
+   "rouse": 1,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 11 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 11 t|drones 1|"
+  },
+  {
+   "rouse": 2,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 300,
+      "M-05": 700
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 300,
+      "soldier": 100,
+      "worker": 600
+     }
+    },
+    "log": [
+     "rouse 3: NEST is past its useful 30 t, so the share drops to 0.3 and M-05 takes 0.7; two cohorts are on the way there."
+    ],
+    "note": "Nickel is the bottleneck at about 0.1 t an hour. Bank 0.9 of 100 t. M-05 is the richest near rock for ore per Ni. Watch whether NEST larder Ni ever rises above 0.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "At 0.1 t an hour, 100 t of bank in 20 rouses needs about five times this rate, so the first job is more miners on rock, not more bank. The report says NEST workers past 30 t add nothing, which is clear and useful. The \"rocks\" delta-v column drifts a lot between rouses (M-03 went from 1.4 to 1.1 km/s and M-17 became out of reach). A note on how far those drift would help me judge whether a cohort I send now will still reach."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage NEST[0.3]|forage M-05[0.7]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.3]|brood soldier[0.1]|brood worker[0.6]|}\nlog \u2192 rouse 3: NEST is past its useful 30 t, so the share drops to 0.3 and M-05 takes 0.7; two cohorts are on the way there.\nnote \u2192 Nickel is the bottleneck at about 0.1 t an hour. Bank 0.9 of 100 t. M-05 is the richest near rock for ore per Ni. Watch whether NEST larder Ni ever rises above 0.\n{branch:F} At 0.1 t an hour, 100 t of bank in 20 rouses needs about five times this rate, so the first job is more miners on rock, not more bank. The report says NEST workers past 30 t add nothing, which is clear and useful. The \"rocks\" delta-v column drifts a lot between rouses (M-03 went from 1.4 to 1.1 km/s and M-17 became out of reach). A note on how far those drift would help me judge whether a cohort I send now will still reach. {branch_end:F}\n"
+  },
+  {
+   "rouse": 2,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 95 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nlog \u2192 &status:rules|Ni 95 t|drones 1|"
+  },
+  {
+   "rouse": 3,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 300,
+      "M-05": 700
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 300,
+      "soldier": 100,
+      "worker": 600
+     }
+    },
+    "log": [
+     "rouse 4: K1 and K2 reach M-05 in about 8 h and K3 in about 49 h; the share stays at 0.3 NEST, 0.7 M-05, and bodies still take all the nickel."
+    ],
+    "note": "Bank 0.9 of 100 t after 72 h. Brood is eating every gram of NEST nickel while cohorts are in flight. Check once K1 lands whether M-05 larder Ni reaches 5 t.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "The \"felt\" section is my favourite part: heat by bearing, faint to blinding, with hours. Confusing: M-03 ore fell from 2,168 t to 931 t in one rouse with no cohort of ours there, and the report doesn't say who is mining it. Also a \"blinding\" burn outward at h72 with no detail; I can't tell from the table whether it is a threat to K3's route."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage NEST[0.3]|forage M-05[0.7]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.3]|brood soldier[0.1]|brood worker[0.6]|}\nlog \u2192 rouse 4: K1 and K2 reach M-05 in about 8 h and K3 in about 49 h; the share stays at 0.3 NEST, 0.7 M-05, and bodies still take all the nickel.\nnote \u2192 Bank 0.9 of 100 t after 72 h. Brood is eating every gram of NEST nickel while cohorts are in flight. Check once K1 lands whether M-05 larder Ni reaches 5 t.\n{branch:F} The \"felt\" section is my favourite part: heat by bearing, faint to blinding, with hours. Confusing: M-03 ore fell from 2,168 t to 931 t in one rouse with no cohort of ours there, and the report doesn't say who is mining it. Also a \"blinding\" burn outward at h72 with no detail; I can't tell from the table whether it is a threat to K3's route. {branch_end:F}\n"
+  },
+  {
+   "rouse": 3,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     "column"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 173 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 column\nlog \u2192 &status:rules|Ni 173 t|drones 1|"
+  },
+  {
+   "rouse": 4,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 700,
+      "NEST": 300
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 800,
+      "worker": 200
+     }
+    },
+    "log": [
+     "rouse 5: M-05 has 51 t of workers and 3.8 t of Ni in its larder; I am turning brood down so the bank gets the nickel now that the mine is staffed."
+    ],
+    "note": "Bank 0.9 of 100 t at 96 h. Watch M-05 larder hit 5 t, then carriers go home. Brood is down to 0.2 worker; soldiers unchanged at 10 t.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "The shift from \"ore eaten sets the pace\" to a Ni-limited bank is clear in the flow line, and \"larders and carriers +3.8 t Ni\" told me the cohort-to-NEST step is next. Confusing: \"trimmed 6 earlier feelings not shown\" with no way to see them; I'd like the felt list to stay whole, or to say what it hides. The rock table now shows \"workers here\" which is very helpful."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage M-05[0.7]|forage NEST[0.3]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.8]|brood worker[0.2]|}\nlog \u2192 rouse 5: M-05 has 51 t of workers and 3.8 t of Ni in its larder; I am turning brood down so the bank gets the nickel now that the mine is staffed.\nnote \u2192 Bank 0.9 of 100 t at 96 h. Watch M-05 larder hit 5 t, then carriers go home. Brood is down to 0.2 worker; soldiers unchanged at 10 t.\n{branch:F} The shift from \"ore eaten sets the pace\" to a Ni-limited bank is clear in the flow line, and \"larders and carriers +3.8 t Ni\" told me the cohort-to-NEST step is next. Confusing: \"trimmed 6 earlier feelings not shown\" with no way to see them; I'd like the felt list to stay whole, or to say what it hides. The rock table now shows \"workers here\" which is very helpful. {branch_end:F}\n"
+  },
+  {
+   "rouse": 4,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 236 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 236 t|drones 1|"
+  },
+  {
+   "rouse": 5,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 800,
+      "NEST": 200
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 800,
+      "worker": 200
+     }
+    },
+    "log": [
+     "rouse 6: bank at 2.3 t; NEST holds about 13 t more than its share, so I am dropping its forage share to 0.2 so a cohort leaves for M-05; K5 carries 5.2 t of Ni home."
+    ],
+    "note": "Bank 2.3 of 100 t at 120 h. Keep bank at 0.8. Watch K5 land (about 60 h) and whether NEST larder Ni shows nonzero.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "Useful: \"banked 1.4 t\" in flow and \"larders and carriers +5.4 t Ni\" let me trace the nickel from rock to bank. The \"NEST wants 49.3 t has 62.2 t\" line is what told me to move NEST's share; a line saying how far over a site must be before a cohort leaves (the 25 t rule) right next to it would save me working it out. The \"out of reach\" tag on some rocks is clear."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage M-05[0.8]|forage NEST[0.2]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.8]|brood worker[0.2]|}\nlog \u2192 rouse 6: bank at 2.3 t; NEST holds about 13 t more than its share, so I am dropping its forage share to 0.2 so a cohort leaves for M-05; K5 carries 5.2 t of Ni home.\nnote \u2192 Bank 2.3 of 100 t at 120 h. Keep bank at 0.8. Watch K5 land (about 60 h) and whether NEST larder Ni shows nonzero.\n{branch:F} Useful: \"banked 1.4 t\" in flow and \"larders and carriers +5.4 t Ni\" let me trace the nickel from rock to bank. The \"NEST wants 49.3 t has 62.2 t\" line is what told me to move NEST's share; a line saying how far over a site must be before a cohort leaves (the 25 t rule) right next to it would save me working it out. The \"out of reach\" tag on some rocks is clear. {branch_end:F}\n"
+  },
+  {
+   "rouse": 5,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     "slot"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 317 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nbuild \u2192 slot\nlog \u2192 &status:rules|Ni 317 t|drones 1|"
+  },
+  {
+   "rouse": 6,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 800,
+      "NEST": 200
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 800,
+      "worker": 200
+     }
+    },
+    "log": [
+     "rouse 7: bank 3.7 t of 100 at 144 h; three carriers are going home with nickel and K6 is headed to M-05; the split stays."
+    ],
+    "note": "Bank 3.7 of 100 t at 144 h, about 0.3 t an hour needed for the rest. Keep split 0.8/0.2. Watch K8 landing (~55 h) and whether M-05 larder reaches 5 t.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "Two things I could not work out from the report. First, pellets pile up at M-05 (now 326 t, up from 102 t) with no line saying what they are for beyond crawl fuel. Second, \"ahead\" and \"behind\" for rocks: I can't tell whether that is relative to NEST or to the giant, which matters when I choose a route. The \"since\" section, with launch and arrival hours, is the clearest part of the report."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage M-05[0.8]|forage NEST[0.2]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.8]|brood worker[0.2]|}\nlog \u2192 rouse 7: bank 3.7 t of 100 at 144 h; three carriers are going home with nickel and K6 is headed to M-05; the split stays.\nnote \u2192 Bank 3.7 of 100 t at 144 h, about 0.3 t an hour needed for the rest. Keep split 0.8/0.2. Watch K8 landing (~55 h) and whether M-05 larder reaches 5 t.\n{branch:F} Two things I could not work out from the report. First, pellets pile up at M-05 (now 326 t, up from 102 t) with no line saying what they are for beyond crawl fuel. Second, \"ahead\" and \"behind\" for rocks: I can't tell whether that is relative to NEST or to the giant, which matters when I choose a route. The \"since\" section, with launch and arrival hours, is the clearest part of the report. {branch_end:F}\n"
+  },
+  {
+   "rouse": 6,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 338 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 338 t|drones 1|"
+  },
+  {
+   "rouse": 7,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 800,
+      "NEST": 200
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 800,
+      "worker": 200
+     }
+    },
+    "log": [
+     "rouse 8: bank 5.1 t of 100 at 168 h; K4 and K6 reach M-05 soon, and M-05 eats 5.6 t/h of its 10 t/h cap; the split holds."
+    ],
+    "note": "Bank 5.1 of 100 t at 168 h, needs about 0.33 t an hour for twelve rouses. Kept nickel is 0.38 t an hour now. Watch whether M-05 workers pass 100 t, the per-site cap.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "The \"eats 5.6 of 10 t/h\" figure lets me see the cap, which is clear. Pellets at M-05 are now 445 t and climbing with nothing that says whether they will ever be used. The \"blinding\" burn ahead-outward of M-05 at h160 is the first one that reached the top of its scale; I can't tell if it is a threat to the mine. Ring feelings are otherwise easy to read."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage M-05[0.8]|forage NEST[0.2]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.8]|brood worker[0.2]|}\nlog \u2192 rouse 8: bank 5.1 t of 100 at 168 h; K4 and K6 reach M-05 soon, and M-05 eats 5.6 t/h of its 10 t/h cap; the split holds.\nnote \u2192 Bank 5.1 of 100 t at 168 h, needs about 0.33 t an hour for twelve rouses. Kept nickel is 0.38 t an hour now. Watch whether M-05 workers pass 100 t, the per-site cap.\n{branch:F} The \"eats 5.6 of 10 t/h\" figure lets me see the cap, which is clear. Pellets at M-05 are now 445 t and climbing with nothing that says whether they will ever be used. The \"blinding\" burn ahead-outward of M-05 at h160 is the first one that reached the top of its scale; I can't tell if it is a threat to the mine. Ring feelings are otherwise easy to read. {branch_end:F}\n"
+  },
+  {
+   "rouse": 7,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     {
+      "kind": "scoop",
+      "target": "F1"
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 419 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nbuild \u2192 scoop F1\nlog \u2192 &status:rules|Ni 419 t|drones 1|"
+  },
+  {
+   "rouse": 8,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 800,
+      "NEST": 200
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 800,
+      "worker": 200
+     }
+    },
+    "log": [
+     "rouse 9: bank 14.8 t of 100 at 192 h after the first carriers landed; M-05 has 71 t of workers, and K11 is on its way to add more."
+    ],
+    "note": "Bank 14.8 of 100 t at 192 h; 11 rouses left, about 0.32 t an hour needed, kept nickel runs 0.45. Keep the split. Check M-05 workers against 100 t.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "The carrier loop is now readable: \"arrives in\" and \"carrying 5.0 t (Ni 5.0 t)\" let me follow each load to the bank, and the since-section's \"cohort_arrive ... hours 78.3\" helped. Confusing: \"spitting\" for K10 is not explained in the works section, only in the legend. Pellets at M-05 are now 606 t, which seems large for a site that doesn't need them."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage M-05[0.8]|forage NEST[0.2]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.8]|brood worker[0.2]|}\nlog \u2192 rouse 9: bank 14.8 t of 100 at 192 h after the first carriers landed; M-05 has 71 t of workers, and K11 is on its way to add more.\nnote \u2192 Bank 14.8 of 100 t at 192 h; 11 rouses left, about 0.32 t an hour needed, kept nickel runs 0.45. Keep the split. Check M-05 workers against 100 t.\n{branch:F} The carrier loop is now readable: \"arrives in\" and \"carrying 5.0 t (Ni 5.0 t)\" let me follow each load to the bank, and the since-section's \"cohort_arrive ... hours 78.3\" helped. Confusing: \"spitting\" for K10 is not explained in the works section, only in the legend. Pellets at M-05 are now 606 t, which seems large for a site that doesn't need them. {branch_end:F}\n"
+  },
+  {
+   "rouse": 8,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     "furnace"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 483 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 furnace\nlog \u2192 &status:rules|Ni 483 t|drones 1|"
+  },
+  {
+   "rouse": 9,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 600,
+      "M-07": 200,
+      "NEST": 200
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 800,
+      "worker": 200
+     }
+    },
+    "log": [
+     "rouse 10: bank 33.2 t of 100 at 216 h; M-05 has 90 t of workers near its 100 t cap, so I am opening M-07 (near, Ni 0.077, ore 0.82) for the next cohort."
+    ],
+    "note": "Bank 33.2 of 100 t at 216 h; 10 rouses left, about 0.28 t an hour needed, kept nickel runs 0.53. M-05 cap is 100 t of workers; M-07 is the second mine. Keep bank at 0.8.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "Two things. The report is now easy to follow: \"M-05 ... eats 9.0 of 10 t/h\" makes the cap plain, and the cohort list tells me each carrier's Ni. The one hole: the trimmed feelings line (\"1 earlier feelings not shown\") appears at the end of the list, so I cannot see which feeling was dropped. Also \"forage\" weights are shares of total workers, not of rock size; saying that in the legend would help."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage M-05[0.6]|forage M-07[0.2]|forage NEST[0.2]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.8]|brood worker[0.2]|}\nlog \u2192 rouse 10: bank 33.2 t of 100 at 216 h; M-05 has 90 t of workers near its 100 t cap, so I am opening M-07 (near, Ni 0.077, ore 0.82) for the next cohort.\nnote \u2192 Bank 33.2 of 100 t at 216 h; 10 rouses left, about 0.28 t an hour needed, kept nickel runs 0.53. M-05 cap is 100 t of workers; M-07 is the second mine. Keep bank at 0.8.\n{branch:F} Two things. The report is now easy to follow: \"M-05 ... eats 9.0 of 10 t/h\" makes the cap plain, and the cohort list tells me each carrier's Ni. The one hole: the trimmed feelings line (\"1 earlier feelings not shown\") appears at the end of the list, so I cannot see which feeling was dropped. Also \"forage\" weights are shares of total workers, not of rock size; saying that in the legend would help. {branch_end:F}\n"
+  },
+  {
+   "rouse": 9,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 510 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nbuild \u2192 furnace\nlog \u2192 &status:rules|Ni 510 t|drones 1|"
+  },
+  {
+   "rouse": 10,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-07": 500,
+      "M-05": 300,
+      "NEST": 200
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 800,
+      "worker": 200
+     }
+    },
+    "log": [
+     "rouse 11: bank 45.6 t of 100 at 240 h; M-05 is at its 100 t cap with 25 t more arriving, so I am moving its share down to 0.3 so a cohort goes to M-07."
+    ],
+    "note": "Bank 45.6 of 100 t at 240 h; 9 rouses left, 0.23 t an hour needed, nickel runs 0.57. M-05 over its cap; M-07 is the second mine now. Keep bank at 0.8.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "I sent 25 t to M-05 one rouse too late; the report's \"workers past 100.0 t add nothing here\" told me after the fact, not before. A forecast of cap overflow in the forage line would help. The \"waits: a cohort leaves only with 25.0 t spare (most spare anywhere 24.3 t)\" line is the most useful line in the forage block; keep it."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage M-07[0.5]|forage M-05[0.3]|forage NEST[0.2]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.8]|brood worker[0.2]|}\nlog \u2192 rouse 11: bank 45.6 t of 100 at 240 h; M-05 is at its 100 t cap with 25 t more arriving, so I am moving its share down to 0.3 so a cohort goes to M-07.\nnote \u2192 Bank 45.6 of 100 t at 240 h; 9 rouses left, 0.23 t an hour needed, nickel runs 0.57. M-05 over its cap; M-07 is the second mine now. Keep bank at 0.8.\n{branch:F} I sent 25 t to M-05 one rouse too late; the report's \"workers past 100.0 t add nothing here\" told me after the fact, not before. A forecast of cap overflow in the forage line would help. The \"waits: a cohort leaves only with 25.0 t spare (most spare anywhere 24.3 t)\" line is the most useful line in the forage block; keep it. {branch_end:F}\n"
+  },
+  {
+   "rouse": 10,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     {
+      "kind": "drone",
+      "task": {
+       "do": "haul",
+       "rock": "M-24"
+      }
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 541 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 drone haul M-24\nlog \u2192 &status:rules|Ni 541 t|drones 1|"
+  },
+  {
+   "rouse": 11,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-07": 500,
+      "M-05": 300,
+      "NEST": 200
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 800,
+      "worker": 200
+     }
+    },
+    "log": [
+     "rouse 12: bank 55.5 t of 100 at 264 h; K18 and K19 reach M-07 in about 14 h, and carriers K20 and K21 are on their way from M-05; split held."
+    ],
+    "note": "Bank 55.5 of 100 t at 264 h; 8 rouses left, 0.22 t an hour needed, nickel runs 0.49. M-07 should start producing after K18 lands. Keep split.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "The \"since\" section made the M-07 move easy to check: launch hour, arrival hour and cargo for each cohort. Confusing: the rock table says M-05 \"workers here\" but not whether its ore is still reachable, and the felt list trims 3 earlier feelings without saying which ones."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage M-07[0.5]|forage M-05[0.3]|forage NEST[0.2]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.8]|brood worker[0.2]|}\nlog \u2192 rouse 12: bank 55.5 t of 100 at 264 h; K18 and K19 reach M-07 in about 14 h, and carriers K20 and K21 are on their way from M-05; split held.\nnote \u2192 Bank 55.5 of 100 t at 264 h; 8 rouses left, 0.22 t an hour needed, nickel runs 0.49. M-07 should start producing after K18 lands. Keep split.\n{branch:F} The \"since\" section made the M-07 move easy to check: launch hour, arrival hour and cargo for each cohort. Confusing: the rock table says M-05 \"workers here\" but not whether its ore is still reachable, and the felt list trims 3 earlier feelings without saying which ones. {branch_end:F}\n"
+  },
+  {
+   "rouse": 11,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     "column"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 627 t|drones 2|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nbuild \u2192 column\nlog \u2192 &status:rules|Ni 627 t|drones 2|"
+  },
+  {
+   "rouse": 12,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-07": 500,
+      "M-05": 300,
+      "NEST": 200
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 800,
+      "worker": 200
+     }
+    },
+    "log": [
+     "rouse 13: bank 64.2 t of 100 at 288 h; M-07 is now bored and both cohorts landed there; K23 is on its way with 27.6 t; carriers K20 to K22 are inbound to NEST."
+    ],
+    "note": "Bank 64.2 of 100 t at 288 h; 7 rouses left, 0.19 t an hour needed, nickel runs 0.49. Keep split. Check M-07 larder against 5 t.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "\"bored|site M-07\" was a surprise in the since-section: the legend says workers \"bore a new rock first\", so I guessed, but a one-line gloss in the since-section would save the guess. The M-07 arrival lines were the clearest part of the report. The felt list is still trimmed (\"5 earlier feelings not shown\")."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage M-07[0.5]|forage M-05[0.3]|forage NEST[0.2]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.8]|brood worker[0.2]|}\nlog \u2192 rouse 13: bank 64.2 t of 100 at 288 h; M-07 is now bored and both cohorts landed there; K23 is on its way with 27.6 t; carriers K20 to K22 are inbound to NEST.\nnote \u2192 Bank 64.2 of 100 t at 288 h; 7 rouses left, 0.19 t an hour needed, nickel runs 0.49. Keep split. Check M-07 larder against 5 t.\n{branch:F} \"bored|site M-07\" was a surprise in the since-section: the legend says workers \"bore a new rock first\", so I guessed, but a one-line gloss in the since-section would save the guess. The M-07 arrival lines were the clearest part of the report. The felt list is still trimmed (\"5 earlier feelings not shown\"). {branch_end:F}\n"
+  },
+  {
+   "rouse": 12,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-18",
+      "then": [
+       "M-20"
+      ],
+      "cruise": 40000.0
+     }
+    },
+    "builds": [
+     {
+      "kind": "coupled",
+      "target": "F1"
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 705 t|drones 2|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 haul M-18 then M-20 cruise[40]\nbuild \u2192 coupled F1\nlog \u2192 &status:rules|Ni 705 t|drones 2|"
+  },
+  {
+   "rouse": 13,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-07": 500,
+      "M-05": 300,
+      "NEST": 200
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 800,
+      "worker": 200
+     }
+    },
+    "log": [
+     "rouse 14: bank 70.8 t of 100 at 312 h; M-07 larder has 3.7 t of Ni and is near its 5 t trigger; K23 lands there in about 21 h; split held."
+    ],
+    "note": "Bank 70.8 of 100 t at 312 h; 6 rouses left, 0.17 t an hour needed, nickel runs 0.68. Keep split. Watch M-07 larder reach 5 t, then carriers.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "The rock table's \"workers here\" marker is clear for M-05 and M-07, and the \"waits ... 9.5 t short\" line on M-05 is the best single sentence in the forage block. The felt list now says 26 earlier feelings are trimmed, so the ring section is almost unreadable in full; I'd prefer a count by bearing, or a line saying how many faint and bright there were."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage M-07[0.5]|forage M-05[0.3]|forage NEST[0.2]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.8]|brood worker[0.2]|}\nlog \u2192 rouse 14: bank 70.8 t of 100 at 312 h; M-07 larder has 3.7 t of Ni and is near its 5 t trigger; K23 lands there in about 21 h; split held.\nnote \u2192 Bank 70.8 of 100 t at 312 h; 6 rouses left, 0.17 t an hour needed, nickel runs 0.68. Keep split. Watch M-07 larder reach 5 t, then carriers.\n{branch:F} The rock table's \"workers here\" marker is clear for M-05 and M-07, and the \"waits ... 9.5 t short\" line on M-05 is the best single sentence in the forage block. The felt list now says 26 earlier feelings are trimmed, so the ring section is almost unreadable in full; I'd prefer a count by bearing, or a line saying how many faint and bright there were. {branch_end:F}\n"
+  },
+  {
+   "rouse": 13,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "D2": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 770 t|drones 2|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nD2 \u2192 rest\nbuild \u2192 refinery\nlog \u2192 &status:rules|Ni 770 t|drones 2|"
+  },
+  {
+   "rouse": 14,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-07": 500,
+      "M-05": 300,
+      "NEST": 200
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 800,
+      "worker": 200
+     }
+    },
+    "log": [
+     "rouse 15: bank 77.3 t of 100 at 336 h; K23 landed at M-07 and K29 is on its way; carriers from M-05 and M-07 are inbound to NEST; the split holds."
+    ],
+    "note": "Bank 77.3 of 100 t at 336 h; 5 rouses left, 0.15 t an hour needed, nickel runs 0.63. Keep split. Check the ring near NEST: several blinding burns ahead of it since h323.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "The \"waits ... 17.4 t short\" line on M-05 and the \"arrives in\" hours are what I rely on, and both are clear. The ring has been blinding ahead of NEST for three hours (h323 to h325) with no further sign of what it is; I would like a line saying whether the burn can reach the hive, or at least whether the guard at NEST is in its path."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage M-07[0.5]|forage M-05[0.3]|forage NEST[0.2]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.8]|brood worker[0.2]|}\nlog \u2192 rouse 15: bank 77.3 t of 100 at 336 h; K23 landed at M-07 and K29 is on its way; carriers from M-05 and M-07 are inbound to NEST; the split holds.\nnote \u2192 Bank 77.3 of 100 t at 336 h; 5 rouses left, 0.15 t an hour needed, nickel runs 0.63. Keep split. Check the ring near NEST: several blinding burns ahead of it since h323.\n{branch:F} The \"waits ... 17.4 t short\" line on M-05 and the \"arrives in\" hours are what I rely on, and both are clear. The ring has been blinding ahead of NEST for three hours (h323 to h325) with no further sign of what it is; I would like a line saying whether the burn can reach the hive, or at least whether the guard at NEST is in its path. {branch_end:F}\n"
+  },
+  {
+   "rouse": 14,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     {
+      "kind": "coupled",
+      "target": "F1"
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 898 t|drones 2|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 coupled F1\nlog \u2192 &status:rules|Ni 898 t|drones 2|"
+  },
+  {
+   "rouse": 15,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-07": 500,
+      "M-05": 300,
+      "NEST": 200
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 800,
+      "worker": 200
+     }
+    },
+    "log": [
+     "rouse 16: bank 90.6 t of 100 at 360 h; about 9.4 t to go and carriers K26 to K32 are inbound; the split holds."
+    ],
+    "note": "Bank 90.6 of 100 t at 360 h; 4 rouses left, 9.4 t needed, nickel runs 0.67 an hour. Keep split. Expect the bank to pass 100 within two rouses.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "Clear: the bank line and the \"since\" carriers let me see the finish in sight. Confusing: M-24 and M-18 rock ore fell sharply (365 t and 1,021 t) with no cohort of ours there, which suggests another party is mining them. The report does not say who."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage M-07[0.5]|forage M-05[0.3]|forage NEST[0.2]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.8]|brood worker[0.2]|}\nlog \u2192 rouse 16: bank 90.6 t of 100 at 360 h; about 9.4 t to go and carriers K26 to K32 are inbound; the split holds.\nnote \u2192 Bank 90.6 of 100 t at 360 h; 4 rouses left, 9.4 t needed, nickel runs 0.67 an hour. Keep split. Expect the bank to pass 100 within two rouses.\n{branch:F} Clear: the bank line and the \"since\" carriers let me see the finish in sight. Confusing: M-24 and M-18 rock ore fell sharply (365 t and 1,021 t) with no cohort of ours there, which suggests another party is mining them. The report does not say who. {branch_end:F}\n"
+  },
+  {
+   "rouse": 15,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "D2": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 1145 t|drones 2|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nD2 \u2192 rest\nbuild \u2192 refinery\nlog \u2192 &status:rules|Ni 1145 t|drones 2|"
+  }
+ ],
+ "summaries": [
+  {
+   "h": 24.0,
+   "ni_t": 11.288312,
+   "drones": 1,
+   "over": null,
+   "hash": "1adfbaec69d727dd",
+   "hive_bank_t": 0.916232
+  },
+  {
+   "h": 48.0,
+   "ni_t": 94.724418,
+   "drones": 1,
+   "over": null,
+   "hash": "02cac3bf42ab9590",
+   "hive_bank_t": 0.916232
+  },
+  {
+   "h": 72.0,
+   "ni_t": 172.945947,
+   "drones": 1,
+   "over": null,
+   "hash": "812a45e78362e2d9",
+   "hive_bank_t": 0.916232
+  },
+  {
+   "h": 96.0,
+   "ni_t": 236.382232,
+   "drones": 1,
+   "over": null,
+   "hash": "92bba8a55c429bc8",
+   "hive_bank_t": 0.916232
+  },
+  {
+   "h": 120.0,
+   "ni_t": 317.211143,
+   "drones": 1,
+   "over": null,
+   "hash": "ce36a1cd8f33c74e",
+   "hive_bank_t": 2.311016
+  },
+  {
+   "h": 144.0,
+   "ni_t": 338.040035,
+   "drones": 1,
+   "over": null,
+   "hash": "019efdaa353daea8",
+   "hive_bank_t": 3.7058
+  },
+  {
+   "h": 168.0,
+   "ni_t": 418.868952,
+   "drones": 1,
+   "over": null,
+   "hash": "3d2f478090443198",
+   "hive_bank_t": 5.100584
+  },
+  {
+   "h": 192.0,
+   "ni_t": 483.042841,
+   "drones": 1,
+   "over": null,
+   "hash": "170266e445e88563",
+   "hive_bank_t": 14.789014
+  },
+  {
+   "h": 216.0,
+   "ni_t": 510.49468,
+   "drones": 1,
+   "over": null,
+   "hash": "c199ea537b3fffc4",
+   "hive_bank_t": 33.162746
+  },
+  {
+   "h": 240.0,
+   "ni_t": 540.682211,
+   "drones": 1,
+   "over": null,
+   "hash": "bd164540e4f67986",
+   "hive_bank_t": 45.56398
+  },
+  {
+   "h": 264.0,
+   "ni_t": 627.170896,
+   "drones": 2,
+   "over": null,
+   "hash": "5b4aca828ca2e7e3",
+   "hive_bank_t": 55.486884
+  },
+  {
+   "h": 288.0,
+   "ni_t": 705.354164,
+   "drones": 2,
+   "over": null,
+   "hash": "6f33a0190f9294fb",
+   "hive_bank_t": 64.162562
+  },
+  {
+   "h": 312.0,
+   "ni_t": 769.745639,
+   "drones": 2,
+   "over": null,
+   "hash": "3e04195179484128",
+   "hive_bank_t": 70.78391
+  },
+  {
+   "h": 336.0,
+   "ni_t": 897.519583,
+   "drones": 2,
+   "over": null,
+   "hash": "ce470899b35156e1",
+   "hive_bank_t": 77.345856
+  },
+  {
+   "h": 360.0,
+   "ni_t": 1145.278197,
+   "drones": 2,
+   "over": null,
+   "hash": "fac9c40927768b8d",
+   "hive_bank_t": 90.63222
+  },
+  {
+   "h": 369.65833333333336,
+   "ni_t": 1252.020398,
+   "drones": 2,
+   "over": {
+    "winner": "P",
+    "by": "target",
+    "t": 1330770.0
+   },
+   "hash": "20a60df21052cae5",
+   "hive_bank_t": 94.834655
+  }
+ ],
+ "hash": "20a60df21052cae5d9357374af80998915be91668791adb0605abf854e6eaf8f",
+ "events": 2973
+}
