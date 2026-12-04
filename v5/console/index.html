@@ -659,7 +659,7 @@ function subtitle(){const r=curDispatch(T),el=$('#subt');if(!r||T-r.rouse*ROUSE_
 
 // ---------- teleprinter ----------
 const km=x=>G(x)+' km',tt=x=>t1(x)+' t';
-const PACE={4:'full',2:'half, a slowdown',1:'a quarter, a slowdown'};
+const PACE={4:'full',2:'half, a slowdown',1:'quarter, a slowdown'};
 const SAY={cohort_launch:e=>`${e.cohort} crawls from ${e.frm} for ${e.to} (${e.why}) · ${tt(e.workers_t)} workers${e.soldiers_t?' · '+tt(e.soldiers_t)+' soldiers':''}${e.cargo_t?' · '+tt(e.cargo_t)+' cargo':''} · ${tt(e.pellets_t)} pellets`,
  cohort_arrive:e=>`${e.cohort} reaches ${e.at} after ${t1(e.hours)} h · ${tt(e.pellets_left_t)} pellets left`,
  spit:e=>`${e.cohort} spits toward ${e.to} · ${km(e.d_km)} to go`,
@@ -677,7 +677,7 @@ depart:e=>`${e.ship} departs ${e.frm} for ${e.to} · ${tt(e.prop_t)} ice aboard$
  loop_warm:e=>`${e.loop} warms on ${e.furnace}'s heat and starts drawing`,loop_cold:e=>`${e.loop} goes cold: ${e.why||e.furnace+' too cool'}`,
  froze:e=>`${e.furnace} ${e.chunk} froze at ${Math.round(e.T)} K with ${Math.round(e.left_s/60)} min of melt to go`,rock_spent:e=>`${e.rock} is cut out`,
  haul_next:e=>`${e.ship} turns from spent ${e.spent} to ${e.to}`,
- tanks_dry:e=>`${e.ship} tanks dry at ${e.v_kms.toFixed(2)} km/s, ${km(e.d_km)} out: drifting`,build_cancelled:e=>`foundry drops the ${e.item} order`,cancel_missed:e=>`cancel ${e.item} missed: ${e.why}`,
+ tanks_dry:e=>`${e.ship} tanks dry at ${(+e.v_kms||0).toFixed(2)} km/s, ${km(e.d_km)} out: drifting`,build_cancelled:e=>`foundry drops the ${e.item} order`,cancel_missed:e=>`cancel ${e.item} missed: ${e.why}`,
  tug_drive:e=>`${e.ship} leans on ${e.rock}: ${km(e.r_km)} out, pushing for ${km(e.to_km)}`,tug_idle:e=>`${e.ship} idles on ${e.rock} (${e.why})`,
  grievance:e=>`${e.ship}'s crew sour: ${e.why} · morale ${Math.round(e.morale/10)} %`,slowdown:e=>`${e.ship}'s crew slows to ${PACE[e.pace]?PACE[e.pace].split(',')[0]:e.pace} pace · morale ${Math.round(e.morale/10)} %`,back_to_work:e=>`${e.ship}'s crew is back to ${PACE[e.pace]?PACE[e.pace].split(',')[0]:e.pace} pace · morale ${Math.round(e.morale/10)} %`,
  refining:e=>`${e.loop} takes ${tt(e.alloy_t)} of alloy`,refined:e=>`${e.loop} yields ${tt(e.ni_t)} nickel, ${tt(e.fe_t)} iron`,
