@@ -178,7 +178,7 @@ class Match:
         if self.world.probe:  # round 8: the D forecast reads the rouse just run, not the match average
             w = self.world
             self.psnap = {"t": w.t, "d_burned": sum(s.d_burned for s in list(w.ships.values()) + w.lost),
-                          "d_stock": w.stock["d"]}
+                          "d_stock": w.stock["d"], "cols": len(w.columns), "ships": sorted(w.ships)}
 
     # -- tapes
     def to_tape(self):

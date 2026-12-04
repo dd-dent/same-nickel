@@ -227,8 +227,8 @@ def _d_line(world, psnap=None):
         # round 7b: seven of eight seats asked for a forecast, not a postmortem
         rate = d_burn_rate(world, psnap) / 1000
         if stock >= floor and rate > made:
-            bits.append(f"at the recent draw ({rate:,.1f} kg/h) the stock runs dry in about "
-                        f"{stock / (rate - made):,.0f} h")
+            bits.append(f"at the recent draw ({rate:,.1f} kg/h) the stock reaches the {floor:,.0f} kg "
+                        f"launch floor in about {(stock - floor) / (rate - made):,.0f} h")
     elif stock > 0:
         bits.append(f"the stock is {stock / burn:,.0f} full-thrust hours")
     if any(b["kind"] == "drone" for b in world.builds):
@@ -270,8 +270,11 @@ def d_burn_rate(world, psnap=None):
     rate = burned / hours
     if psnap and world.t - psnap["t"] >= 12 * cfg.HOUR:
         dt = (world.t - psnap["t"]) / cfg.HOUR
-        made = len(world.columns) * cfg.COLUMN_G_PER_H
-        rate = max(rate, (burned - psnap["d_burned"]) / dt, (psnap["d_stock"] - world.stock["d"]) / dt + made)
+        made = psnap.get("cols", len(world.columns)) * cfg.COLUMN_G_PER_H  # columns that ran all rouse
+        # a new drone's first fill is a lump, not a rate: take it back out (review, PR 41 follow-up)
+        born = sum((x.fuel or 0) + x.d_burned for sid, x in world.ships.items() if sid not in psnap.get("ships", ()))
+        rate = max(rate, (burned - psnap["d_burned"]) / dt,
+                   (psnap["d_stock"] - world.stock["d"] - born) / dt + made)
     return rate
 
 
