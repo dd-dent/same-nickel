@@ -136,7 +136,7 @@ def step(ship, rail, t, dt, heavy_aware=False, guard=False):
         if v_want > d / cfg.GUIDE_FINAL:
             v_want = d / cfg.GUIDE_FINAL
         if ship.cruise > 0.0 and v_want > ship.cruise and not (
-                guard and periapsis(ship.x, ship.y, ship.vx, ship.vy) < keep):
+                guard and periapsis(ship.x, ship.y, ship.vx, ship.vy) < _floor(keep, tx, ty)):
             v_want = ship.cruise
         ux, uy = -rx / d, -ry / d
     ax = ffx + (ux * v_want - rvx) / cfg.GUIDE_TAU
@@ -352,6 +352,13 @@ def crawl_dv(rs, rt, gap, route=0.0):
 
 def hypot2(x, y):
     return sqrt(x * x + y * y)
+
+
+def _floor(keep, tx, ty):
+    """5.7 guard: a coast may dip to keep-out, or to the target's own orbit if that is
+    deeper (review: else a deep target would lift the cap for the whole leg)."""
+    rt = sqrt(tx * tx + ty * ty)
+    return keep if keep < rt else rt
 
 
 def periapsis(x, y, vx, vy):

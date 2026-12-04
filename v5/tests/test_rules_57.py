@@ -64,6 +64,22 @@ def test_a_lost_fleet_gets_its_spare_hull():
     assert not w.ships  # one spare, once
 
 
+def test_57_books_the_spare_in_its_state():
+    assert World(7, "race", "5.7").to_json()["spare"] == 1
+
+
+def test_the_guard_never_floors_below_a_deep_targets_orbit():
+    assert flight._floor(7.2e7, 6.5e7, 0.0) == pytest.approx(6.5e7)
+    assert flight._floor(7.2e7, 1.05e8, 0.0) == 7.2e7
+
+
+def test_periapsis_outbound_is_here_and_retrograde_matches_prograde():
+    r = 1e8
+    v = math.sqrt(cfg.GM / r)
+    assert flight.periapsis(r, 0.0, 100.0, v) == r
+    assert flight.periapsis(r, 0.0, -100.0, -0.8 * v) == pytest.approx(flight.periapsis(r, 0.0, -100.0, 0.8 * v))
+
+
 def test_the_report_names_the_spare():
     assert "&status:spare|1 hull mothballed at RING" in report(World(7, "race", "5.7"), "P")
 

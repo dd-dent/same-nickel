@@ -220,7 +220,6 @@ def _attention(world, end_t, to_dusk, shade, since=()):
                        f"no column|a drone needs {cfg.D_RESERVE / 1000:,.0f} kg to leave RING; "
                        f"without a column the fleet strands; build → column|")
     if world.since("5.4") and world.ships:
-        aboard = sum(s.fuel for s in world.ships.values())
         if (world.columns or any(b["kind"] == "column" for b in world.builds)) \
                 and world.stock["d"] < cfg.D_RESERVE and any(s.at == "RING" and s.fuel < cfg.D_RESERVE
                                                               for s in world.ships.values()):
@@ -232,7 +231,8 @@ def _attention(world, end_t, to_dusk, shade, since=()):
                           f"{rate / 1000:g} kg an hour; another column adds {cfg.COLUMN_G_PER_H / 1000:g}|"
                           if rate else "the column is still building|"))
     alloy = world.stock["alloy_fe"] + world.stock["alloy_ni"]
-    rate = world.k("REFINE_T_PER_H") * G_PER_T * (len(world.refineries) + len(getattr(world, "coupled", ())))
+    warm = sum(1 for c in getattr(world, "coupled", ()) if not c["cold"])  # review: cold loops refine nothing
+    rate = world.k("REFINE_T_PER_H") * G_PER_T * (len(world.refineries) + warm)
     if rate and alloy > 24 * rate:
         # tournament: every probe ended with 575-1,119 t of alloy it never refined
         spec = world.k("BUILDS")["refinery"]
