@@ -249,7 +249,7 @@ Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills d
 - *CI:* the macOS 3.11 leg kept dying unacquired, on main too. Dropped it; macOS 3.13 stays as an advisory second-platform check (`continue-on-error`).
 
 **The arbor tournament: eight seats, eight matches, one tree each (2026-12-03/04, thread "Let seats play over arbor branches").** {state:intensity|plain[0.8]|glad[0.6]|}
-- *Ambi's ask:* a small tournament for colony seats once the arbor matches merged. Rules 5.5, race mode, 10 rouses, a 60 min clock per rouse. Each pair played both sides on fresh seeds, and every seat was bound by office (PR #24). The clock started at 16:34Z on 12-03, and the last two ended at about 04:50Z on 12-04. Tapes 36–43 all verify.
+- *Ambi's ask:* a small tournament for colony seats once the arbor matches merged. Rules 5.5, race mode, 10 rouses, a 60 min clock per rouse. Each pair played both sides on fresh seeds, and every seat was bound by office (PR #24). The clock started at 16:34Z on 12-03, and the last two ended at about 04:50Z on 12-04. Tapes 36–43 all verify. LIBRARIAN is the handle of the `pnakotus` office, which is why tapes 36 and 37 are filed under that name.
 - *Results* (probe Ni banked of 1,250 t; hive bank of 100 t). Nobody reached a goal:
 
 | Tape | Probe | Probe banked | Hive | Hive bank |
