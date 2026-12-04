@@ -16,6 +16,7 @@ import gzip
 import json
 import pathlib
 
+from sn5.marks import marks
 from sn5.stream import stream
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -54,9 +55,20 @@ def main():
         if talk.exists():
             (OUT / f"{path.stem}.chatter.json").write_text(talk.read_text())
         print(path.stem, len(lines), "lines, verified" if end["verified"] else end["problems"])
+        # round 7 on: "-offer" tapes ran with the closing offer and marks (header hooks), "-bare" without
+        stem, offer = path.stem, None
+        for tail, flag in (("-offer", True), ("-bare", False)):
+            if stem.endswith(tail):
+                stem, offer = stem[: -len(tail)], flag
+        extra = {}
+        if offer is not None or tape.get("hooks"):
+            extra["offer"] = bool(tape.get("hooks"))
+        if tape.get("hooks"):  # what each seat earned, for the spectator once the whistle goes
+            got, _ = marks(tape)
+            extra["marks"] = {seat: {"marks": m["marks"], "earned": m["earned"]} for seat, m in got.items()}
         index.append({"id": path.stem, "seed": tape["seed"], "mode": tape["mode"],
                       "seats": tape["seats"], "verified": end["verified"],
-                      "seat_label": SEAT_LABEL.get(path.stem.rsplit("-", 1)[-1]), "gz": True,
+                      "seat_label": SEAT_LABEL.get(stem.rsplit("-", 1)[-1]), "gz": True, **extra,
                       **({"chatter": True} if talk.exists() else {})})
     (OUT / "index.json").write_text(json.dumps(index, indent=1) + "\n")
 
