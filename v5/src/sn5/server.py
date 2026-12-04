@@ -80,7 +80,8 @@ class MatchServer:
             m = Match(seed, mode, seats, rouses)
             self._save(mid, m)
             self._live[mid] = m
-        return {"id": mid, **m.status()}
+        minds = [s for s, k in seats.items() if k == "mind"]
+        return {"id": mid, **m.status(minds[0] if len(minds) == 1 else None)}
 
     def match_list(self):
         return sorted(p.stem for p in self.root.glob("*.json"))

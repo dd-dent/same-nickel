@@ -38,7 +38,7 @@ def cmd_new(a):
     m = Match(a.seed if a.seed is not None else 7, a.mode, seats, a.rouses)
     srv._live[mid] = m
     srv._save(mid, m)
-    print(json.dumps(m.status(), indent=1))
+    print(json.dumps(m.status(None if a.rules else seat), indent=1))
 
 
 def cmd_report(a):
@@ -194,7 +194,8 @@ def main(argv=None):
     for name, fn in (("report", cmd_report), ("status", cmd_status), ("rules", cmd_rules)):
         p = sub.add_parser(name)
         p.add_argument("file")
-        p.add_argument("--seat", default=None if name == "status" else "P")
+        p.add_argument("--seat", default=None if name == "status" else "P",
+                       help="status: one side's numbers; left out, the lone mind's side, else all")
         p.set_defaults(fn=fn)
     p = sub.add_parser("reply")
     p.add_argument("file")
