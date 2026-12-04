@@ -1,6 +1,6 @@
 """sn5: the game without a page.
 
-    sn5 new match.json [--seed N] [--mode race|sandbox] [--rules]
+    sn5 new match.json [--seed N] [--mode race|sandbox] [--rules] [--hive] [--vs-rules]
     sn5 report match.json              # the probe's report and reply shape
     sn5 reply match.json reply.txt     # a CHOFF reply ("-" reads stdin)
     sn5 rules match.json               # let the rules answer this rouse
@@ -32,7 +32,10 @@ def _open(path):
 def cmd_new(a):
     srv, mid = _open(a.file)
     seat = "H" if a.hive else "P"
-    m = Match(a.seed if a.seed is not None else 7, a.mode, {seat: "rules" if a.rules else "mind"}, a.rouses)
+    seats = {seat: "rules" if a.rules else "mind"}
+    if a.vs_rules:  # both animals on one map; the rules play the other side
+        seats["P" if seat == "H" else "H"] = "rules"
+    m = Match(a.seed if a.seed is not None else 7, a.mode, seats, a.rouses)
     srv._live[mid] = m
     srv._save(mid, m)
     print(json.dumps(m.status(), indent=1))
@@ -60,7 +63,11 @@ def cmd_rules(a):
 
 def cmd_status(a):
     srv, mid = _open(a.file)
-    print(json.dumps(srv.status(mid), indent=1))
+    seat = a.seat
+    if seat is None:  # a lone mind at the table sees its own side by default
+        minds = [s for s, k in srv._get(mid).seats.items() if k == "mind"]
+        seat = minds[0] if len(minds) == 1 else None
+    print(json.dumps(srv.status(mid, seat), indent=1))
 
 
 def verify(path):
@@ -182,11 +189,12 @@ def main(argv=None):
     p.add_argument("--rouses", type=int, default=20)
     p.add_argument("--rules", action="store_true", help="rules play the seat")
     p.add_argument("--hive", action="store_true", help="seat H, the hive, alone (rules 5.2)")
+    p.add_argument("--vs-rules", action="store_true", help="add the other side, played by the rules")
     p.set_defaults(fn=cmd_new)
     for name, fn in (("report", cmd_report), ("status", cmd_status), ("rules", cmd_rules)):
         p = sub.add_parser(name)
         p.add_argument("file")
-        p.add_argument("--seat", default="P")
+        p.add_argument("--seat", default=None if name == "status" else "P")
         p.set_defaults(fn=fn)
     p = sub.add_parser("reply")
     p.add_argument("file")

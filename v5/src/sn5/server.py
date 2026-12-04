@@ -98,11 +98,11 @@ class MatchServer:
             except Refused as e:
                 return {"ok": False, "refused": e.refusals}
             self._save(mid, m)
-            return {"ok": True, **m.status()}
+            return {"ok": True, **m.status(seat)}
 
-    def status(self, mid):
+    def status(self, mid, seat=None):
         with self._lock:
-            return self._get(mid).status()
+            return self._get(mid).status(seat)
 
     def events(self, mid, since_h=0.0, limit=500):
         """Read-only: the world's evidence since an hour, for spectators."""

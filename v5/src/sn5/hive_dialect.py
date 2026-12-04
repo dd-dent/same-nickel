@@ -42,7 +42,24 @@ def snapshot(world):
     rock[NEST] = hv.nest.mass
     return {"t": world.t, "bank": hv.bank,
             "worker": hv.caste_total("worker"), "soldier": hv.caste_total("soldier"),
-            "rock": rock, "ni_held": _ni_held(hv), "lost": len(hv.lost)}
+            "rock": rock, "ni_held": _ni_held(hv), "lost": len(hv.lost), "sawn": _sawn(world)}
+
+
+def _sawn(world):
+    """Grams under the probe's saws right now, by rock (a cut not yet finished)."""
+    out = {}
+    for s in world.ships.values():
+        if s.cutting and s.at in world.rocks:
+            out[s.at] = out.get(s.at, 0) + sum(s.cutting[k] for k in ("slag", "fe", "ni"))
+    return out
+
+
+def _cut_from(world, snap, rid):
+    """What the probe's drones took from a rock since the snapshot: chunks
+    finished, plus the cut under the saw now, less what was under it then."""
+    done = sum(m[2] for e in world.events if e["kind"] == "chunk_cut" and e["t"] >= snap["t"]
+               for m in e.get("moves", []) if m[0] == rid)
+    return done + _sawn(world).get(rid, 0) - snap.get("sawn", {}).get(rid, 0)
 
 
 def _rock(world, sid):
@@ -79,8 +96,11 @@ def _flow(world, snap):
     if hours <= 0:
         return []
     # ore eaten: every site the hive holds now, against its rock at the rouse start (a site
-    # born mid-day counts too). In 2a only ants eat rock; 2c will need the probe's cuts out.
-    ate = sum(snap["rock"][sid] - _rock(world, sid).mass for sid in hv.sites if sid in snap["rock"])
+    # born mid-day counts too), less what the probe's drones cut from it (round 5, SEDGE:
+    # "ate 1,307.6 t" while M-02 ate 4.4 t/h; the rest was the probe's saw)
+    shrank = {sid: snap["rock"][sid] - _rock(world, sid).mass for sid in hv.sites if sid in snap["rock"]}
+    sawn = {sid: _cut_from(world, snap, sid) for sid in shrank if sid != NEST}
+    ate = sum(shrank.values()) - sum(sawn.values())
     banked = hv.bank - snap["bank"]
     gone = hv.lost[snap["lost"]:]  # cohorts lost to the giant today: their bodies and cargo were kept, then lost
     lost_w = sum(total(k.castes["worker"], BODY) for k in gone)
@@ -93,6 +113,10 @@ def _flow(world, snap):
     lines = [f"&status:flow|{hours:.0f} h|ate {_t(ate)} of ore|Ni kept {_t(came)} ({came / G_PER_T / hours:.2f} t/h)"
              f"|banked {_t(banked)}|new bodies: workers {_signed(dw)} soldiers {_signed(ds)} (Ni {_t(bodies_ni)})"
              f"|larders and carriers {_signed(held)} Ni|"]
+    lost_rock = {sid: g for sid, g in sawn.items() if g > 0}
+    if lost_rock:  # a rock can be weighed; who cut it is not said
+        lines.append("&status:rock_lost|your rocks lost ore you did not eat|" + "|".join(
+            f"{sid} {_t(g)}" for sid, g in sorted(lost_rock.items())) + "|")
     if gone:
         lines.append("&status:lost|" + "|".join(
             f"{k.id} fell into the giant with {_t(total(k.castes['worker'], BODY) + total(k.castes['soldier'], BODY))}"
