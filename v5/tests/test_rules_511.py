@@ -69,7 +69,7 @@ def test_docking_reads_it():
         got = w.odd_read(Q)
         assert got and got["ship"] == "D1"
         (row,) = _rows(w)
-        assert row.startswith(f"{Q}|read by D1 at h") and ("iron-meteorite" in row) == (kind == "ataxite")
+        assert row.split("|")[-2].startswith("read by D1 at h") and ("iron-meteorite" in row) == (kind == "ataxite")
         assert "metal " in row and "?" not in row.split("|")[1]
         books_balance(w)
 

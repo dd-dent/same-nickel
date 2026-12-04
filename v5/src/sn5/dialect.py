@@ -264,7 +264,7 @@ ODD_WORDS = {"ataxite": "an iron-meteorite core, nearly all metal and rich in Ni
 
 
 def _odd_read_words(world, rid):
-    """5.11: on a read oddity's row, what the docking drone found."""
+    """5.11: at the end of a read oddity's row (review: the same columns as every rock), what the docking drone found."""
     got = world.odd_read(rid)
     if not got:
         return ""
@@ -574,10 +574,10 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None, psnap=N
     for score, d, rid, rock, out, back, far, per in shown:
         flag = "|far side" if far else ""
         left_n = -(-rock.mass // cfg.DEFAULT_CHUNK)
-        lines.append(f"{rid}|{_odd_read_words(world, rid)}{_km(d)}{flag}|≈{out:.1f} h out, {back:.1f} h back|left {_t(rock.mass)}, "
+        lines.append(f"{rid}|{_km(d)}{flag}|≈{out:.1f} h out, {back:.1f} h back|left {_t(rock.mass)}, "
                      f"≈{left_n} chunk{'' if left_n == 1 else 's'}|metal {rock.metal:.2f}|"
                      f"Ni {rock.ni:.3f} of metal|≈{_t(per)} Ni in a {_t(cfg.DEFAULT_CHUNK * rock.metal)} "
-                     f"rim per 400 t chunk|≈{score:.1f} t Ni per trip-hour|")
+                     f"rim per 400 t chunk|≈{score:.1f} t Ni per trip-hour|{_odd_read_words(world, rid)}")
     lines.extend(_odd_unread_lines(world))
     hidden = len(ranked) - len(shown)
     if hidden or spent:
