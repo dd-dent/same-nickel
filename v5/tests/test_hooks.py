@@ -144,3 +144,39 @@ def test_marks_on_a_shelf_tape_are_pure():
     assert got["P"]["marks"] == marks.MARKS_V
     assert got["P"]["earned"] == ["Nobody fell", "Good heart"]
     assert got == marks.marks(tape)[0]  # the same tape, the same marks, whatever else is on the shelf
+
+
+# -- hooks step 2: the ghost
+def _shelf_with(tmp_path, summaries, name="01-x"):
+    t = {"game": "same-nickel", "rules": "5.10", "seed": 7, "mode": "race", "seats": {"P": "mind"},
+         "summaries": summaries}
+    (tmp_path / f"{name}.json").write_text(json.dumps(t))
+
+
+def test_ghost_speaks_from_rouse_1_and_only_banked_tonnes(tmp_path):
+    _shelf_with(tmp_path, [{"h": 24.0, "ni_t": 30.0, "hive_bank_t": 9.0}, {"h": 48.0, "ni_t": 90.0},
+                           {"h": 72.0, "ni_t": 1250.0, "over": {"winner": "P", "by": "target", "t": 60 * 3600}}])
+    m = _short(True, shelf=tmp_path)
+    m.rouses = 5
+    assert "&ghost" not in m.report("P")  # rouse 0 is the course line's
+    m.submit("P", rules_reply(m.world, "P"))
+    line = next(x for x in m.report("P").split("\n") if x.startswith("&ghost"))
+    assert line.startswith("&ghost|the record run had 30.0 t banked by h24|you have ")
+    assert "9.0" not in line
+    m.submit("P", rules_reply(m.world, "P"))
+    m.submit("P", rules_reply(m.world, "P"))
+    assert "&ghost|the record run was done by h60|" in m.report("P")
+    assert m.to_tape()["course"]["P"]["ghost"][0] == [24.0, 30.0]  # what the seat was shown rides in the tape
+
+
+def test_no_ghost_and_no_record_mean_no_line(tmp_path):
+    _shelf_with(tmp_path, [{"h": 24.0, "ni_t": 30.0}, {"h": 48.0, "ni_t": 1250.0,
+                                                       "over": {"winner": "P", "by": "target", "t": 40 * 3600}}])
+    m = Match(7, "race", {"P": "mind"}, rouses=3, hooks=True, shelf=tmp_path, ghost=False)
+    m.submit("P", rules_reply(m.world, "P"))
+    assert "&ghost" not in m.report("P") and "ghost" not in m.course["P"]
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    m2 = Match(7, "race", {"P": "mind"}, rouses=3, hooks=True, shelf=empty)
+    m2.submit("P", rules_reply(m2.world, "P"))
+    assert "&ghost" not in m2.report("P")

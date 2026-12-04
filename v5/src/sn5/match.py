@@ -29,7 +29,7 @@ class Refused(Exception):
 
 
 class Match:
-    def __init__(self, seed, mode="race", seats=None, rouses=cfg.ROUSES, rules=RULES, hooks=False, shelf=None):
+    def __init__(self, seed, mode="race", seats=None, rouses=cfg.ROUSES, rules=RULES, hooks=False, shelf=None, ghost=None):
         self.seed, self.mode, self.rouses = seed, mode, rouses
         self.seats = dict(seats or {"P": "mind"})
         self.world = World(seed, mode, rules, seats=tuple(self.seats))
@@ -39,7 +39,9 @@ class Match:
         if self.hooks:
             from . import marks
             tapes = marks.shelf(shelf)
-            self.course = {s: marks.standing(marks.course_of(self.seats, s, seed, mode, self.world.rules), tapes)
+            ghost = True if ghost is None else ghost  # hooks step 2 rides with hooks unless turned off
+            self.course = {s: marks.standing(marks.course_of(self.seats, s, seed, mode, self.world.rules), tapes,
+                                             ghost=ghost)
                            for s, k in self.seats.items() if k == "mind"}
         self.rouse = 0
         self.replies = []  # {"rouse","seat","orders","raw"}
@@ -61,14 +63,20 @@ class Match:
             return text
         if self.done:
             return "\n".join(self.close(seat)) + "\n" + text
+        from .marks import course_line, ghost_line
+        st = (self.course or {}).get(seat)
         if self.rouse == 0:
-            from .marks import course_line
-            line = course_line((self.course or {}).get(seat))
-            if line:
-                lines = text.split("\n")
-                at = next((i + 1 for i, x in enumerate(lines) if x.startswith("&status:goal|")), 1)
-                lines.insert(at, line)
-                text = "\n".join(lines)
+            line = course_line(st)
+        else:
+            w = self.world
+            mine = tonnes(w.stock["ni"] if seat == "P" else w.hive.bank)
+            rec = (st or {}).get("record")
+            line = ghost_line(st, self.rouse, mine, rec["h"] if rec else 0.0)
+        if line:
+            lines = text.split("\n")
+            at = next((i + 1 for i, x in enumerate(lines) if x.startswith("&status:goal|")), 1)
+            lines.insert(at, line)
+            text = "\n".join(lines)
         return text
 
     def close(self, seat):
