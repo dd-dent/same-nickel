@@ -275,8 +275,9 @@ function ingest(text,tape,label){
 }
 // bundled streams ship gzipped (index entry gz); a host that already undid the gzip hands back plain text, so sniff the magic bytes
 async function unpack(buf){const b=new Uint8Array(buf);if(b[0]===0x1f&&b[1]===0x8b){if(typeof DecompressionStream!=='function')throw new Error('this browser cannot unzip streams (DecompressionStream is missing); a current Chrome, Safari or Firefox can');return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}return new TextDecoder().decode(b)}
-// the gzipped stream first, the plain one if a host or an older bundle only has that
-const fetchStream=id=>fetch(`data/${id}.jsonl.gz`).then(r=>r.ok?r:fetch(`data/${id}.jsonl`)).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(unpack);
+// bundled streams are gzip then base64 (.jsonl.gz.b64: the host serves text, not gzip); older bundles had .jsonl
+const unb64=s=>{let a;try{a=atob(s.replace(/\s+/g,''))}catch(_){throw new Error('the bundled stream is not valid base64 (did the host send a page instead?)')}const b=new Uint8Array(a.length);for(let i=0;i<a.length;i++)b[i]=a.charCodeAt(i);return b.buffer};
+const fetchStream=id=>fetch(`data/${id}.jsonl.gz.b64`).then(r=>r.ok?r.text().then(unb64):fetch(`data/${id}.jsonl`).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()})).then(unpack);
 async function loadBundled(id){
  $('#sub').textContent='loading the stream…';
  const ix=(IDX||[]).find(x=>x.id===id),[s,t,c]=await Promise.all([fetchStream(id),fetch(`data/${id}.json`).then(r=>r.ok?r.json():null).catch(()=>null),
@@ -753,7 +754,10 @@ function renderTTY(){const i=pi(T);if(i===lastTTY)return;lastTTY=i;const el=$('#
 $('#raw').addEventListener('click',()=>{rawTTY=!rawTTY;$('#raw').setAttribute('aria-pressed',rawTTY);lastTTY=-2});
 
 // ---------- header, seal, strip ----------
-function renderHeader(){const s=D.sys,e=D.END;$('#sub').textContent=`seed ${s.seed} · ${s.mode==='race'?(s.probe===false&&s.hive?`race: the hive to bank ${t1((+s.hive.target_bank_g||100e6)/1e6)} t of nickel at NEST`:`race to ${t1((s.target_ni_g||300e6)/1e6)} t of refined nickel`+(s.hive?`, against the hive`:'')):'sandbox, no target'} · rules ${s.rules}${e&&e.over?` · ${e.over.by==='target'?'target reached':'ended ('+e.over.by+')'} at T+${fmtT(e.over.t)}`:''}`;
+function renderHeader(){const s=D.sys,e=D.END,ix=(IDX||[]).find(x=>x.id===D.label),crs=D.tape&&D.tape.course,ended=!!(e&&e.over&&T>=e.over.t);renderHeader.ended=ended;
+ // round 7: the course record the seat was shown, and once the whistle goes, the marks each seat earned
+ const rec=crs&&Object.values(crs).map(c=>c.record).find(r=>r&&r.h),mk=ended&&ix&&ix.marks?Object.entries(ix.marks).filter(([,m])=>m.earned&&m.earned.length).map(([k,m])=>`${k==='H'?'hive':'probe'} earned ${m.earned.join(', ')}`).join(' · '):'';
+ $('#sub').textContent=`seed ${s.seed} · ${s.mode==='race'?(s.probe===false&&s.hive?`race: the hive to bank ${t1((+s.hive.target_bank_g||100e6)/1e6)} t of nickel at NEST`:`race to ${t1((s.target_ni_g||300e6)/1e6)} t of refined nickel`+(s.hive?`, against the hive`:'')):'sandbox, no target'} · rules ${s.rules}${e&&e.over?` · ${e.over.by==='target'?'target reached':'ended ('+e.over.by+')'} at T+${fmtT(e.over.t)}`:''}${ix&&ix.offer?' · with the closing offer':ix&&ix.offer===false?' · no offer':''}${rec?` · course record ${t1(rec.h)} h`:''}${mk?' · marks: '+mk:''}`;
  const seal=$('#seal'),v=e&&e.verified,chain=Object.keys(D.hashAt).sort((a,b)=>a-b).map(k=>D.hashAt[k].slice(0,4)).join('›');
  seal.className='seal'+(v?'':' bad');seal.innerHTML=`<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.5" fill="none" stroke="${v?'#79d3a3':'#ff8a6b'}" stroke-width="1.5"/>${v?'<path d="M6.5 11.5l3 3 6-7" fill="none" stroke="#79d3a3" stroke-width="2"/>':'<path d="M7 7l8 8M15 7l-8 8" stroke="#ff8a6b" stroke-width="2"/>'}</svg><span title="${esc('Checked by the sn5 replay that cut this stream.'+(chain?' Day hashes: '+chain:''))}"><b>${v?'Tape verified':'Not verified'}</b>${D.tape&&D.tape.hash?` · seal ${esc(D.tape.hash.slice(0,8))}`:chain?` · ${Object.keys(D.hashAt).length} day hashes`:''}</span>`}
 const strip=$('#strip'),stx=strip.getContext('2d');
@@ -761,7 +765,7 @@ function buildStrip(){const r=strip.getBoundingClientRect(),w=r.width||600,h=22;
  for(const l of D.lit){stx.fillStyle=l.lit?'rgba(255,227,160,.10)':'rgba(0,0,0,.55)';stx.fillRect(X(l.t0),0,X(l.t1)-X(l.t0),h)}
  for(const e of D.EV){const x=X(e.t);if(e.kind==='spit'){stx.fillStyle='rgba(95,212,232,.75)';stx.fillRect(x,14,1,6);continue}if(e.kind==='cohort_launch'||e.kind==='cohort_arrive'){stx.fillStyle='#5fd4e8';stx.fillRect(x-1,0,2,22);continue}if(e.kind==='hive_target'){stx.fillStyle='#5fd4e8';stx.fillRect(x-2,0,4,22);continue}if(e.kind==='lost'){stx.fillStyle='#ff8a6b';stx.fillRect(x-1,0,3,22)}else if(e.kind==='burn'){stx.fillStyle='rgba(195,182,255,.7)';stx.fillRect(x,14,1,6)}else if(e.kind==='disc_formed'){stx.fillStyle='#ffb15c';stx.fillRect(x-1,8,2,6)}else if(e.kind==='refined'){stx.fillStyle='rgba(121,211,163,.6)';stx.fillRect(x,2,1,5)}else if(e.kind==='assembled'){stx.fillStyle='#fff';stx.fillRect(x-1,0,2,22)}else if(e.kind==='target_reached'){stx.fillStyle='#79d3a3';stx.fillRect(x-2,0,4,22)}}
  for(const r2 of D.replies){const x=X(r2.rouse*ROUSE_S);stx.fillStyle='#c3b6ff';stx.beginPath();stx.moveTo(x,0);stx.lineTo(x+5,0);stx.lineTo(x,6);stx.fill()}}
-function renderClock(){const f0=D.FR[fi(T)];$('#clock').innerHTML=`T+${fmtT(T)}<small>day ${Math.floor(T/ROUSE_S)+1} · RING ${f0.lit?'in sunlight':'in shadow'}</small>`;$('#scrub').value=T;$('#play').textContent=playing?'❚❚':'▶';$('#play').setAttribute('aria-label',playing?'Pause':'Play');if(playing||T>0)started=true;$('#go').hidden=started;const r=curDispatch(T),n=D.replies.length;$('#dayN').textContent=n?`${r?D.replies.indexOf(r)+1:0} / ${n}`:''}
+function renderClock(){if(D.END&&D.END.over&&(T>=D.END.over.t)!==renderHeader.ended)renderHeader();const f0=D.FR[fi(T)];$('#clock').innerHTML=`T+${fmtT(T)}<small>day ${Math.floor(T/ROUSE_S)+1} · RING ${f0.lit?'in sunlight':'in shadow'}</small>`;$('#scrub').value=T;$('#play').textContent=playing?'❚❚':'▶';$('#play').setAttribute('aria-label',playing?'Pause':'Play');if(playing||T>0)started=true;$('#go').hidden=started;const r=curDispatch(T),n=D.replies.length;$('#dayN').textContent=n?`${r?D.replies.indexOf(r)+1:0} / ${n}`:''}
 let started=false;
 
 // ---------- controls and loop ----------
@@ -800,7 +804,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1
   paint(false)}}catch(err){if(!loop.err){loop.err=1;$('#sub').textContent='The console hit a problem drawing this stream: '+err.message}}}
 let IDX=null;
 // one seat: "seat P is an Opus mind"; both animals on the map: "probe: an Opus mind · hive: rule seat"
-function pickSeats(x){const S=x.seats||{P:'rules'},K=Object.keys(S),who=k=>S[k]==='mind'?(x.seat_label&&!/rule/.test(x.seat_label)?x.seat_label:'a mind'):'the rule seat';
+function pickSeats(x){if(x.offer!=null)return pickSeats({...x,offer:undefined})+(x.offer?' · with the offer':' · no offer');const S=x.seats||{P:'rules'},K=Object.keys(S),who=k=>S[k]==='mind'?(x.seat_label&&!/rule/.test(x.seat_label)?x.seat_label:'a mind'):'the rule seat';
  if(K.length<2)return`seat ${esc(K[0])}${K[0]==='H'?' (the hive)':''} is ${esc(x.seat_label||who(K[0]))}`;return`probe: ${esc(who('P'))} · hive: ${esc(who('H'))}`}
 (async()=>{try{const idx=IDX=await fetch('data/index.json').then(r=>r.json());$('#pick').innerHTML=idx.slice().reverse().map(x=>`<option value="${esc(x.id)}">Seed ${esc(x.seed)} · ${esc(x.mode)} · ${pickSeats(x)}${x.chatter?' · crew talk':''}</option>`).join('');await loadBundled($('#pick').value);T=0}catch(err){$('#sub').textContent='Could not load the bundled streams ('+err.message+'). Load one with the button.'}requestAnimationFrame(loop)})();
 // The Claude desktop app can install this page as an app of its own. In that window: an icon, a sensible size,
