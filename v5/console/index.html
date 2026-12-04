@@ -91,6 +91,7 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 .ok{color:var(--ni)}
 .goal{position:relative;height:18px;background:#1c252b;border-radius:3px;margin:8px 0 2px;overflow:hidden}
 .goal i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#3f8f69,var(--ni))}
+.goal b{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#c9a8ff;box-shadow:0 0 4px #c9a8ff}
 .goal span{position:absolute;left:8px;top:0;font:500 12px/18px "IBM Plex Mono",monospace;color:#fff;text-shadow:0 0 3px #000,0 0 2px #000}
 .disp{border:1px solid var(--edge);border-radius:4px;background:#0f1416;padding:10px 12px}
 .disp .reg{font:13px "IBM Plex Mono",monospace;color:var(--torch);overflow-wrap:anywhere}
@@ -188,7 +189,7 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:now
   </section>
   <section class="panel" id="pLedger">
    <h2>Ledger <span>grams, as the engine counts them</span></h2>
-   <div class="goal" id="goal"><i></i><span></span></div>
+   <div class="goal" id="goal"><i></i><b hidden></b><span></span></div>
    <table class="ledger drum" id="ledger"></table>
    <p class="note" id="seal2"></p>
   </section>
@@ -679,7 +680,11 @@ function renderLedger(){const lg=ledAt(T);if(!lg)return renderLedgerFrames();con
  prevVals=Object.fromEntries(keys.map(k=>[k,L.g[k]]));
  goalBar(st);
  $('#seal2').innerHTML=(okM&&okN&&lg.mass_g===first.mass_g&&f.ni_g===first.ni_g)?`<span class="ok">Same nickel, to the gram.</span> Every holder's pool folds to the engine's total mass of ${G(lg.mass_g)} g, and the nickel column to its ${G(f.ni_g)} g, the same as at T+0.`:`<span style="color:var(--warn)">The fold does not close.</span> Holders sum to ${G(L.all-L.sk)} g against ${G(lg.mass_g)} g, nickel ${G(L.nis)} g against ${G(f.ni_g)} g.`}
-function goalBar(st){const won=lastEv(T,e=>e.kind==='target_reached'),niShown=won&&T>=D.FR[D.FR.length-1].t?Math.max(st.ni,Math.round(won.ni_t*1e6)):st.ni;const goal=D.sys.mode==='race'?(D.sys.target_ni_g||300e6):Math.max(300e6,(D.END&&D.END.ni_banked_t||0)*1e6),k=clamp(niShown/goal,0,1);$('#goal i').style.width=(k*100)+'%';$('#goal span').textContent=D.sys.mode==='race'?`${t1(niShown/1e6)} of ${t1((D.sys.target_ni_g||300e6)/1e6)} t refined nickel banked`:`${t1(niShown/1e6)} t refined nickel banked · sandbox, no target`}
+function goalBar(st){const won=lastEv(T,e=>e.kind==='target_reached'),niShown=won&&T>=D.FR[D.FR.length-1].t?Math.max(st.ni,Math.round(won.ni_t*1e6)):st.ni;const goal=D.sys.mode==='race'?(D.sys.target_ni_g||300e6):Math.max(300e6,(D.END&&D.END.ni_banked_t||0)*1e6),k=clamp(niShown/goal,0,1);$('#goal i').style.width=(k*100)+'%';$('#goal span').textContent=D.sys.mode==='race'?`${t1(niShown/1e6)} of ${t1((D.sys.target_ni_g||300e6)/1e6)} t refined nickel banked`:`${t1(niShown/1e6)} t refined nickel banked · sandbox, no target`;
+ // round 8: the ghost, the course record's banked nickel by hour, which the seat was shown each rouse
+ const gs=D.tape&&D.tape.course&&D.tape.course.P&&D.tape.course.P.ghost,gb=$('#goal b');if(!Array.isArray(gs)||!gs.length||D.sys.mode!=='race'){gb.hidden=true;return}
+ const h=T/3600;let v=0;for(let i=0;i<gs.length;i++){const[h1,v1]=gs[i],[h0,v0]=i?gs[i-1]:[0,0];if(h<=h1){v=v0+(v1-v0)*clamp((h-h0)/Math.max(1e-9,h1-h0),0,1);break}v=v1}
+ gb.hidden=false;gb.style.left=clamp(v*1e6/goal,0,1)*100+'%';gb.title=`ghost: the course record had ${t1(v)} t banked at this hour`;$('#goal span').textContent+=` · ghost ${t1(v)} t`}
 function renderLedgerFrames(){const f=D.FR[fi(T)],st=f.stock_g;
  const cargo=f.ships.reduce((a,s)=>a+s.cargo_g,0),prop=f.ships.reduce((a,s)=>a+s.prop_g,0),furn=f.furnaces.reduce((a,x)=>a+x.slag_g+x.metal_g,0),built=f.built_g.ni+f.built_g.fe;
  const rows=[['Refined nickel',st.ni,'ni'],['Refined iron',st.fe],['Alloy waiting for the Mond loops',st.alloy_ni+st.alloy_fe],['Slag heap',st.slag],['Spin furnaces',furn],['Chunks aboard drones',cargo],['Drone ice',prop],['Ice at RING',st.ice],['New plant',built]];
@@ -804,7 +809,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1
   paint(false)}}catch(err){if(!loop.err){loop.err=1;$('#sub').textContent='The console hit a problem drawing this stream: '+err.message}}}
 let IDX=null;
 // one seat: "seat P is an Opus mind"; both animals on the map: "probe: an Opus mind · hive: rule seat"
-function pickSeats(x){if(x.offer!=null)return pickSeats({...x,offer:undefined})+(x.offer?' · with the offer':' · no offer');const S=x.seats||{P:'rules'},K=Object.keys(S),who=k=>S[k]==='mind'?(x.seat_label&&!/rule/.test(x.seat_label)?x.seat_label:'a mind'):'the rule seat';
+function pickSeats(x){if(x.ghost!=null)return pickSeats({...x,ghost:undefined})+(x.ghost?' · with the ghost':' · no ghost');if(x.offer!=null)return pickSeats({...x,offer:undefined})+(x.offer?' · with the offer':' · no offer');const S=x.seats||{P:'rules'},K=Object.keys(S),who=k=>S[k]==='mind'?(x.seat_label&&!/rule/.test(x.seat_label)?x.seat_label:'a mind'):'the rule seat';
  if(K.length<2)return`seat ${esc(K[0])}${K[0]==='H'?' (the hive)':''} is ${esc(x.seat_label||who(K[0]))}`;return`probe: ${esc(who('P'))} · hive: ${esc(who('H'))}`}
 (async()=>{try{const idx=IDX=await fetch('data/index.json').then(r=>r.json());$('#pick').innerHTML=idx.slice().reverse().map(x=>`<option value="${esc(x.id)}">Seed ${esc(x.seed)} · ${esc(x.mode)} · ${pickSeats(x)}${x.chatter?' · crew talk':''}</option>`).join('');await loadBundled($('#pick').value);T=0}catch(err){$('#sub').textContent='Could not load the bundled streams ('+err.message+'). Load one with the button.'}requestAnimationFrame(loop)})();
 // The Claude desktop app can install this page as an app of its own. In that window: an icon, a sensible size,
