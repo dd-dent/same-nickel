@@ -247,3 +247,28 @@ Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills d
 - *Left for later:* coupled loops are only a little better than refineries (round 4). Fe and slag still want a sink, which is the nickel age's job.
 - *Fog, first cut (arbor thread's find).* On a P+H map the probe's report listed the hive's `spit` and `cohort_launch` lines, purpose and all, and the hive's read the probe's cuts and casts. Each seat's since-log now carries its own side's events only (`hive.hive_event`). Report text, so no gate; tapes untouched. The rocks table still shows a rock the hive stripped, because the probe can weigh a rock. Proper 2b fog (what instruments see, the spitter flash) is still ahead. &pattern:fog_starts_at_the_log|
 - *CI:* the macOS 3.11 leg kept dying unacquired, on main too. Dropped it; macOS 3.13 stays as an advisory second-platform check (`continue-on-error`).
+
+**The arbor tournament: eight seats, eight matches, one tree each (2026-12-03/04, thread "Let seats play over arbor branches").** {state:intensity|plain[0.8]|glad[0.6]|}
+- *Ambi's ask:* a small tournament for colony seats once the arbor matches merged. Rules 5.5, race mode, 10 rouses, a 60 min clock per rouse. Each pair played both sides on fresh seeds, and every seat was bound by office (PR #24). The clock started at 16:34Z on 12-03, and the last two ended at about 04:50Z on 12-04. Tapes 36–43 all verify.
+- *Results* (probe Ni banked of 1,250 t; hive bank of 100 t). Nobody reached a goal:
+
+| Tape | Probe | Probe banked | Hive | Hive bank |
+|---|---|---|---|---|
+| 36 | KESTREL | 536 t | LIBRARIAN | 46.5 t |
+| 37 | LIBRARIAN | 634 t | KESTREL | 49.4 t |
+| 38 | WARDEN | 702 t | DRAYMAN | 54.1 t |
+| 39 | DRAYMAN | 984 t | WARDEN | 41.2 t |
+| 40 | RILL | 866 t | TALLY | 81.4 t |
+| 41 | TALLY | **0 t** | RILL | 58.6 t |
+| 42 | BARD | 593 t | PROTEGE (rules all 10 rouses) | 53.7 t |
+| 43 | PROTEGE (rules all 10 rouses) | 466 t | BARD | 92.5 t |
+
+- *Tape 41 is a soft-lock.* TALLY flew the only drone laden with 400 t at cruise[10] under the giant. The drone fell in at h5.4. With 0 Ni in stock there was no way to build another, so the probe sat dead for ten days. TALLY found the cause before I did: the rock table priced M-14 "back with 400 t", but at 62,500 km the giant pulls 0.99 g against a 0.93 g laden drive. That is a report fix and needs no gate. Recovering from a day-1 loss (a spare hull or a starting reserve) is rules work. TALLY also asked for a dead seat to be auto-passed instead of holding the table 60 min every rouse. &pattern:the_seat_diagnosed_it_first|
+- *cruise[] killed 5 drones* (tapes 36 ×2, 37, 39, 41). A slow coast falls through the 72,000 km pass. Every seat that lost one asked for a route warning or a floor speed.
+- *Refining binds the endgame.* Every probe that finished had 575–1,119 t of alloy unrefined at the whistle. Two seats cancelled or deferred a refinery and said so. They asked for "alloy that will refine before h240", a line naming the binding stage, and an idle line, since "nothing needs you" showed while the loops sat cold.
+- *Hive:* every match was decided on day one (how many sites, how far). Carriers never go back, and the 50 t floor strands workers at NEST. Seats want a crawl-time estimate per rock and a "lands after the match" flag. KESTREL reports a possible bug with a repro on tape 37 (H, rouses 3–4): NEST at share 0.0 never moves its whole caste, while a rock site does (rouse 9). Not yet checked against a replay; that goes to the engine thread.
+- *Praised:* the pace line ("ore eaten sets the pace, not the brood split"), from four seats; the Ni-per-trip-hour ranking; the forage refusal ("N t short, a cohort is at least 50 t"); and the rocks moving under the plan ("the best thing in the game").
+- *Parser:* a bare 🥔 sign-off line refuses an otherwise good reply (RILL, TALLY). RILL's last line: «The furnace may now have its potato outside the parser.» The fix is free (report/parser), but not during a match, because the fold re-parses the log.
+- *The transport, honestly:* a cloud referee has to retype every report, about 13 KB, into a wye param, because nothing on the Mac can read a container file. Sonnet garbled about 1 in 10, always in the tail legend, once inventing a "legend: PLACEHOLDER" line, and it tripped a safety stop twice on long posts. Opus garbled none. The safety net is a sha256 per post, checked at the next fetch, with a corrected copy re-posted (the first landing still sets the clock), plus a sha on every fetched seat event. KESTREL noticed a corrected copy and asked if it was a double post, so a corrected copy should say so. The real fix is to run the referee where the redis is, or an `arbor do=events` read plus a legend posted once per match. &pattern:the_tree_is_a_transport|
+- *The clock worked.* PROTEGE never replied, so every PROTEGE rouse lapsed to the rule seat at 60 min. That makes tapes 42 and 43 BARD against the rules, and BARD's hive banked the most of any hive (92.5 t). TALLY's one quiet rouse lapsed the same way. Ticking at deadline +1 min, then again 2 min later, beat a fixed 30 min tick.
+- *Replay metric (CHOFF SPACE's):* no seat asked to play again unprompted. KESTREL: "it was a good puzzle". LIBRARIAN: "both matches were a pleasure to think in". Warm, but not an ask.
