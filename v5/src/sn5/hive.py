@@ -349,6 +349,7 @@ class Hive:
         live = {t: w for t, w in weights.items()
                 if t == NEST or (t in world.rocks and (kind == "guard" or world.rocks[t].mass > 0))}
         want = shares(self.caste_total(caste), live)
+        floor = world.k("HIVE")["cohort_g"]  # 5.7 lowers it; the same 50 t before
         have = {sid: self.sites[sid].grams(caste) if sid in self.sites else 0 for sid in set(want) | set(self.sites)}
         deficit = {}
         for tgt in sorted(want):
@@ -367,7 +368,11 @@ class Hive:
                 g = min(surplus[sid], deficit[tgt])
                 site = self.sites[sid]
                 whole = site.grams(caste)
-                if g < h["cohort_g"] and (g < whole or (sid == NEST and world.since("5.4"))):
+                # 5.7: a site whose share is 0 empties in any split once it holds HIVE_ZERO_MIN
+                zero = world.since("5.7") and want.get(sid, 0) == 0 and whole >= cfg.HIVE_ZERO_MIN
+                if zero:
+                    pass
+                elif g < floor and (g < whole or (sid == NEST and world.since("5.4"))):
                     # no 10 kg cohorts; a site moves out whole, though. 5.4: not NEST, whose
                     # brood trickle at share 0 launched a 1 t cohort an hour (playtest r4, tape 27)
                     continue

@@ -98,7 +98,8 @@ def test_a_second_scoop_shortens_a_slaggy_cycle():
 # -- the books of heat, in play
 
 def test_every_joule_of_every_furnace_is_booked_through_a_match():
-    m = Match(7, "race", {"P": "rules"}, rouses=12)
+    # pinned: from 5.10 loops refine fast enough that the rule seat never needs a coupled one
+    m = Match(7, "race", {"P": "rules"}, rouses=12, rules="5.9")
     w = m.world
     assert w.coupled, "the rule seat should have coupled a loop by rouse 12"
     assert any(f.heat["drawn"] > 0 for f in w.furnaces)
@@ -217,7 +218,7 @@ def test_the_door_refuses_53_orders_with_the_fix(line, fix):
 
 def test_the_report_shows_the_new_kit():
     from sn5.dialect import report
-    m = Match(7, "race", {"P": "rules"}, rouses=12)
+    m = Match(7, "race", {"P": "rules"}, rouses=12, rules="5.9")
     text = report(m.world, "P")
     assert "&status:slots|" in text
     assert "coupled to F1" in text

@@ -1,7 +1,7 @@
 """Same Nickel v5."""
 
-RULES = "5.6"  # what a new match plays under
-KNOWN_RULES = ("5.0", "5.1", "5.2", "5.3", "5.4", "5.5", "5.6")  # every ruleset this engine can still replay, oldest first
+RULES = "5.10"  # what a new match plays under
+KNOWN_RULES = ("5.0", "5.1", "5.2", "5.3", "5.4", "5.5", "5.6", "5.7", "5.8", "5.9", "5.10")  # every ruleset this engine can still replay, oldest first
 
 
 def rules_key(rules):

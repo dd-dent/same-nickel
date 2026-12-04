@@ -67,6 +67,21 @@ class Ship:
         self.d_burned = 0  # 5.4: grams of D ever burned (its mass defect is d_burned * 0.38%)
         self.ice_torched = 0  # 5.4: grams of ice thrown while the torch ran on D
         self.dry_fuel = False
+        self.morale = None  # 5.9: the crew's, per mille; None for a hull with no crew
+        self.heard = None  # 5.9: what the foreman last said of them: (per mille, hour)
+        self.rest = 0  # 5.9: steps docked at RING toward the next hour's rest
+        self.shift = None  # 5.10: when this crew's shift began (its last stand-down ended), s
+        self.stood = 0  # 5.10: steps docked at RING in a row
+        self.out = False  # 5.10: the crew refuses to fly
+        self.warned = False  # 5.10: this shift's "long shift" has been said
+
+    @property
+    def pace(self):
+        """5.9: quarters of a full cut step this crew will give."""
+        m = self.morale
+        if m is None or m >= cfg.MORALE["slow_at"]:
+            return 4
+        return 2 if m >= cfg.MORALE["slow_at"] // 2 else 1
 
     @property
     def dry(self):
@@ -84,7 +99,9 @@ class Ship:
             "dry_tanks", "leg_start", "phase_seen", "phase_since", "route")} | (
             {"fuel": self.fuel, "d_burned": self.d_burned, "ice_torched": self.ice_torched,
              "dry_fuel": self.dry_fuel}
-            if self.fuel is not None else {})
+            if self.fuel is not None else {}) | (
+            {"morale": self.morale, "heard": self.heard, "rest": self.rest} if self.morale is not None else {}) | (
+            {"shift": self.shift, "stood": self.stood, "out": self.out, "warned": self.warned} if self.shift is not None else {})
 
     @property
     def defect(self):
@@ -135,11 +152,19 @@ class World:
             s = Ship(f"D{i + 1}")
             s.prop = s.tank
             self.ships[s.id] = s
+            self._crew(s)
         self.next_ship = self.k("START")["drones"] + 1
         self.stock = {"ice": self.k("START")["ice"], "ni": self.k("START")["ni"], "fe": self.k("START")["fe"],
                       "alloy_fe": 0, "alloy_ni": 0, "slag": 0}
         self.yard = []  # chunks waiting for the furnace
         self.stock_built = {"ni": 0, "fe": 0}  # metal standing as furnaces and loops
+        # 5.7: a mothballed hull stands at RING (booked as built metal) and rolls out on its
+        # own if the fleet is lost, so a day-one loss is not a dead position (tape 41)
+        self.spare = cfg.SPARE_HULLS if self.since("5.7") and self.probe else 0
+        if self.spare:
+            hull = Ship("spare")
+            self.stock_built["fe"] += self.spare * hull.dry_fe
+            self.stock_built["ni"] += self.spare * hull.dry_ni
         self.furnaces = [Furnace("F1", ledger=self.since("5.3"))]
         self.refineries = [None]  # Mond loops: None idle, or {"fe","ni","left"}
         self.builds = []  # queue of {"kind","stage","left"} (5.3: maybe "target", "task")
@@ -235,13 +260,21 @@ class World:
         if self.since("5.1") and task.get("chunk", 0) > top:
             # the parser refuses these with the reason; only direct API callers reach here
             task = dict(task, chunk=top)
+        if task["do"] == "rest" and "then" not in task:  # 5.10: back to this order after
+            prev = ship.task.get("then") if ship.task["do"] == "rest" else ship.task
+            if prev and prev["do"] in ("haul", "tug"):
+                task = dict(task, then=prev)
         ship.task = task
         ship.cruise = float(task.get("cruise", 0.0))
         if ship.at is None:  # retarget in flight
-            if task["do"] == "home":
+            if task["do"] in ("home", "rest"):
                 ship.dest = HOME
             elif task["do"] == "haul" and ship.cargo is None and ship.dest != HOME:
                 ship.dest = task["rock"]
+            elif task["do"] == "tug":
+                ship.dest = task["rock"]
+        elif ship.kind == "tug":
+            ship.phase = None  # a fresh order speaks afresh: drive or idle, said once
 
     def cancel_build(self, kind):
         """5.1: drop the newest build of `kind` (or every one, for 'all') that is
@@ -316,6 +349,8 @@ class World:
             return
         for sid in sorted(self.ships):
             self._ship(self.ships[sid], t, dt)
+        if self.spare and not any(sh.kind == "drone" for sh in self.ships.values()):
+            self._roll_spare()
         lit = sunlit(*self.station.pos(t))
         if lit != self.lit:
             self.lit = lit
@@ -357,28 +392,43 @@ class World:
         ship.at, ship.dest, ship.phase, ship.phase_seen = None, dest, None, None
         ship.route = 0.0
         ship.leg_start = t
+        if ship.shift is not None:
+            ship.stood = 0
 
     def _ship(self, ship, t, dt):
         if self.since("5.3") and self._next_haul(ship):
             if ship.at is None and ship.cargo is None and ship.dest != HOME:
                 ship.dest = ship.task["rock"]
         task = ship.task
+        if ship.shift is not None and ship.at != HOME and self.t % cfg.HOUR == 0:  # 5.10: the shift
+            mo = self.k("MORALE")
+            over = int((self.t - ship.shift) / cfg.HOUR) - mo["shift_h"]
+            if over > 0:  # one grievance said when the shift runs long; every hour after it still wears
+                self._gripe(ship, None if ship.warned else "long shift", mo["tired_per_h"])
+                ship.warned = True
         if ship.at is None:
             used0 = ship.exhaust
             arrived, phase, d, v = flight.step(ship, self.body(ship.dest), t, dt,
-                                                heavy_aware=self.since("5.1"))
+                                                heavy_aware=self.since("5.1"), guard=self.since("5.7"))
             if arrived:
                 ship.at, ship.phase = ship.dest, None
                 ship.thrust_a = (0.0, 0.0)
-                self.emit("arrive", ship=ship.id, at=ship.at,
-                          hours=(t - ship.leg_start) / cfg.HOUR, prop_t=tonnes(ship.prop))
+                hours = (t - ship.leg_start) / cfg.HOUR
+                self.emit("arrive", ship=ship.id, at=ship.at, hours=hours, prop_t=tonnes(ship.prop))
+                mo = self.k("MORALE")
+                if ship.morale is not None and hours > mo["crawl_h"]:
+                    self._gripe(ship, "long crawl", min(mo["crawl_cap"], int(hours - mo["crawl_h"]) * mo["crawl_per_h"]))
                 return
             if ship.prop <= 0 and not ship.dry_tanks:
                 ship.dry_tanks = True
                 self.emit("tanks_dry", ship=ship.id, d_km=d / 1000.0, v_kms=v / 1000.0)
+                if not ship.dry_fuel:  # one drift, one grievance, whichever ran out first
+                    self._gripe(ship, "dry drift", self.k("MORALE")["dry"])
             if ship.fuel is not None and ship.fuel <= 0 and not ship.dry_fuel:
                 ship.dry_fuel = True
                 self.emit("fuel_dry", ship=ship.id, d_km=d / 1000.0, v_kms=v / 1000.0)
+                if not ship.dry_tanks:
+                    self._gripe(ship, "dry drift", self.k("MORALE")["dry"])
             x, y = ship.x, ship.y
             if x * x + y * y < cfg.R_GIANT * cfg.R_GIANT:
                 self.emit("lost", ship=ship.id, cause="fell into the giant",
@@ -404,6 +454,23 @@ class World:
                 ship.cargo = None
                 self.emit("chunk_delivered", ship=ship.id, chunk=c["id"],
                           moves=[[ship.id, "yard", chunk_mass(c)]])
+                self._gripe(ship, "home with a chunk", -self.k("MORALE")["home"])
+            if ship.morale is not None:  # 5.9: rest by time docked; the foreman is here to see them
+                mo = self.k("MORALE")
+                ship.rest += 1
+                if ship.rest * dt >= cfg.HOUR:
+                    ship.rest = 0
+                    self._gripe(ship, None, -mo["rest_per_h"])
+                ship.heard = [min(mo["max"], ship.morale + mo["shade"]), int(self.t / cfg.HOUR)]
+                if ship.shift is not None:  # 5.10: a stand-down is hours in a row at RING
+                    ship.stood += 1
+                    if ship.stood * dt == mo["stand_h"] * cfg.HOUR:
+                        ship.shift = self.t + dt  # the shift clock starts again
+                        ship.warned = False
+                        self.emit("stood_down", ship=ship.id, morale=ship.morale)
+                    if ship.out and ship.morale >= mo["refuse_until"]:
+                        ship.out = False
+                        self.emit("refusal_over", ship=ship.id, morale=ship.morale)
             if ship.prop < ship.tank and self.stock["ice"] > 0:
                 g = min(cfg.REFUEL_STEP, ship.tank - ship.prop, self.stock["ice"])
                 ship.prop += g
@@ -418,9 +485,15 @@ class World:
                 ship.dry_fuel = False
                 if ship.fuel < cfg.D_TANK and self.stock["d"] > 0:
                     return
-            if task["do"] == "haul":
+            if task["do"] == "rest":  # 5.10: stand down, then back to the order it had
+                if ship.shift is None or ship.stood * dt >= self.k("MORALE")["stand_h"] * cfg.HOUR:
+                    ship.task = task.get("then") or {"do": "hold"}
+                return
+            if task["do"] in ("haul", "tug"):
                 rock = self.rocks[task["rock"]]
                 if rock.mass <= 0:
+                    return
+                if ship.shift is not None and self._refuses(ship):
                     return
                 if ship.prop >= cfg.RESERVE_PROP and (ship.fuel is None or ship.fuel >= cfg.D_RESERVE):
                     self._depart(ship, rock.id, t)
@@ -429,21 +502,26 @@ class World:
         # at a rock
         if task["do"] == "hold":
             return
-        if task["do"] == "home" or ship.cargo:
+        if task["do"] in ("home", "rest") or ship.cargo:
             self._depart(ship, HOME, t)
             return
-        if task["do"] == "haul" and task["rock"] != ship.at:
+        if task["do"] in ("haul", "tug") and task["rock"] != ship.at:
             self._depart(ship, task["rock"], t)
+            return
+        if task["do"] == "tug":
+            self._tug(ship, self.rocks[ship.at], t, dt)
             return
         rock = self.rocks[ship.at]
         want = int(task.get("chunk", cfg.DEFAULT_CHUNK))
+        if ship.shift is not None and ship.pace < 4:  # 5.10: work-to-rule, the rated chunk and no more
+            want = min(want, self.k("CHUNK_MAX") * ship.pace // 4)
         if ship.cutting is None:
             if rock.mass <= 0:
                 return
             ship.cutting = {"slag": 0, "fe": 0, "ni": 0}
             self.emit("cutting", ship=ship.id, rock=rock.id, chunk_t=tonnes(want))
         so_far = chunk_mass(ship.cutting)
-        g = min(ship.cut_step, want - so_far)
+        g = min(ship.cut_step * ship.pace // 4, want - so_far)
         for k, v in take(rock.pool, g).items():
             ship.cutting[k] += v
         if chunk_mass(ship.cutting) >= want or rock.mass <= 0:
@@ -457,7 +535,52 @@ class World:
                       t_=tonnes(chunk_mass(chunk)), ni_t=tonnes(chunk["ni"]))
             if rock.mass <= 0:
                 self.emit("rock_spent", rock=rock.id)
+                self._gripe(ship, "stripped rock", self.k("MORALE")["strip"])
             self._depart(ship, HOME, t)
+
+    def _tug(self, ship, rock, t, dt):
+        """5.8: drive the rock along its orbit on its own slag until its rail
+        reaches the ordered radius. Tangential thrust on a near-circular orbit
+        spirals it at dr/dt = 2 a / n; the rail is rebuilt each step with the
+        same angle, so the rock never jumps. Sunlight only (the driver runs on
+        a film mirror). The thrown slag is the tug's exhaust, booked to the gram."""
+        rail = rock.rail
+        want = ship.task["r"]
+        gap = want - rail.radius
+        why = None
+        if -cfg.TUG_R_TOL < gap < cfg.TUG_R_TOL:
+            why = "done"
+        elif rock.pool["slag"] <= 0:
+            why = "no slag"
+        elif not sunlit(*rail.pos(t)):
+            why = "shadow"
+        if why:
+            if ship.phase != why:
+                ship.phase = why
+                self.emit("tug_idle", ship=ship.id, rock=rock.id, why=why, r_km=rail.radius / 1000.0)
+            if why in ("done", "no slag"):
+                ship.task = {"do": "hold"}
+            return
+        if ship.phase != "drive":
+            ship.phase = "drive"
+            self.emit("tug_drive", ship=ship.id, rock=rock.id, r_km=rail.radius / 1000.0,
+                      to_km=want / 1000.0)
+        g = cfg.TUG_G_PER_STEP if rock.pool["slag"] >= cfg.TUG_G_PER_STEP else rock.pool["slag"]
+        m = (rock.mass + ship.dry + ship.prop + (ship.fuel or 0)) / 1000.0
+        thrust = g / 1000.0 / dt * cfg.TUG["ve"]
+        dr = 2.0 * thrust / m / rail.n * dt
+        if dr > abs(gap):
+            dr = abs(gap)
+        rock.pool["slag"] -= g
+        ship.exhaust += g
+        r = rail.radius + (dr if gap > 0.0 else -dr)
+        if r < cfg.SAFE_R:
+            r = cfg.SAFE_R
+        t1 = t + dt
+        ang = rail.angle(t1)
+        new = Rail(r, 0.0)
+        new.phase0 = ang - new.n * t1
+        rock.rail = new
 
     # -- the station's industry
     def _refine(self, dt):
@@ -644,9 +767,15 @@ class World:
             self.coupled.append({"id": lid, "furnace": fid, "batch": None, "cold": True})
             self.emit("assembled", item="coupled", loop=lid, furnace=fid, moves=moves)
             return
-        s = Ship(f"D{self.next_ship}", b["kind"])
-        self.next_ship += 1
+        if b["kind"] == "tug":  # 5.8: its own numbering, T1.., and a heavier hull
+            n = sum(1 for x in list(self.ships.values()) + self.lost if x.kind == "tug")
+            s = Ship(f"T{n + 1}", "tug")
+            s.dry_fe, s.dry_ni = cfg.TUG["dry_fe"], cfg.TUG["dry_ni"]
+        else:
+            s = Ship(f"D{self.next_ship}", b["kind"])
+            self.next_ship += 1
         self.ships[s.id] = s
+        self._crew(s)
         moves = [["foundry", s.id, s.dry]]
         # 5.1: a drone costs more than its hull; the rest stands as its berth
         # (dock, cradle, tooling) at RING, so every gram stays booked.
@@ -660,6 +789,50 @@ class World:
         if "task" in b:  # 5.3: born with a standing order
             self.set_task(s.id, dict(b["task"]))
         self.emit("assembled", item=b["kind"], ship=s.id, moves=moves)
+
+    def _crew(self, ship):
+        """5.9: a new drone comes with a crew in good heart, and the foreman has met them."""
+        if self.since("5.9") and ship.kind == "drone":
+            ship.morale = cfg.MORALE["max"]
+            ship.heard = [cfg.MORALE["max"], int(self.t / cfg.HOUR)]
+            if self.since("5.10"):
+                ship.shift, ship.stood = self.t, 0
+
+    def _gripe(self, ship, why, n):
+        """5.9: move a crew's morale by -n (a cheer when n < 0). Only a felt
+        grievance is an event, and a change of pace; the probe reads neither."""
+        if ship.morale is None:
+            return
+        pace = ship.pace
+        ship.morale = max(0, min(self.k("MORALE")["max"], ship.morale - n))
+        if why and n > 0:
+            self.emit("grievance", ship=ship.id, why=why, morale=ship.morale)
+        if ship.pace != pace:
+            self.emit("slowdown" if ship.pace < pace else "back_to_work", ship=ship.id,
+                      pace=ship.pace, morale=ship.morale)
+
+    def _refuses(self, ship):
+        """5.10: a crew sore enough won't fly out of RING until rest brings it back."""
+        mo = self.k("MORALE")
+        if not ship.out and ship.morale < mo["refuse_below"]:
+            ship.out = True
+            self.emit("refusal", ship=ship.id, morale=ship.morale)
+        elif ship.out and ship.morale >= mo["refuse_until"]:
+            ship.out = False
+            self.emit("refusal_over", ship=ship.id, morale=ship.morale)
+        return ship.out
+
+    def _roll_spare(self):
+        """5.7: the last drone is gone; the mothballed hull rolls out, dry, on hold."""
+        s = Ship(f"D{self.next_ship}")
+        self.next_ship += 1
+        self.spare -= 1
+        self.stock_built["fe"] -= s.dry_fe
+        self.stock_built["ni"] -= s.dry_ni
+        s.fuel = 0  # RING fills it from the D stock
+        self.ships[s.id] = s
+        self._crew(s)
+        self.emit("spare_rolled", ship=s.id, spares_left=self.spare, moves=[["built", s.id, s.dry]])
 
     # -- views
     def ship_pos(self, ship):
@@ -707,14 +880,15 @@ class World:
         } | ({"probe": self.probe, "hive": self.hive.to_json()} if self.hive else {}) | (
             {"slots": self.slots, "coupled": self.coupled} if self.since("5.3") else {}) | (
             {"columns": self.columns} if self.since("5.4") else {}) | (
-            {"fog": self.fog} if self.fog is not None else {})
+            {"fog": self.fog} if self.fog is not None else {}) | (
+            {"spare": self.spare} if self.since("5.7") else {})
 
     def summary(self):
         import hashlib
         import json
         blob = json.dumps(self.to_json(), sort_keys=True, separators=(",", ":"))
         out = {"h": self.t / cfg.HOUR, "ni_t": tonnes(self.stock["ni"]),
-               "drones": len(self.ships), "over": self.over,
+               "drones": sum(1 for s in self.ships.values() if s.kind == "drone"), "over": self.over,
                "hash": hashlib.sha256(blob.encode()).hexdigest()[:16]}
         if self.hive:
             out["hive_bank_t"] = tonnes(self.hive.bank)

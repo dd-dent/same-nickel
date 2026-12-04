@@ -32,6 +32,10 @@ P_CLASS = (1e5, 1e7)  # W: the power class the probe assumes for a dim burn (0.1
 SPIT_EFFICIENCY = 0.9  # ⚑ GIVEN in the hive design: 1.6 MW of waste heat from a 100 t cohort
 KEEP = 60  # entries a book keeps; older ones drop (the report shows the last day)
 TAN_22_5 = 0.41421356237309503  # tan(pi/8), for compass bins without atan2
+# 5.8 kin: what a driver's steady heat looks like from a site with ants ⚑
+KIN_FAR, KIN_TRUST_H, KIN_DECAY, KIN_FLOOR = 0.8, 4, 0.05, 0.2
+KIN_REST_H = 3  # a gap this short is a rest in shadow, not the end of the burn
+TUG_THRUST = cfg.TUG_G_PER_STEP / 1000.0 / cfg.DT * cfg.TUG["ve"]  # N, from the slag it throws
 
 # eight bins in a frame every orbiting body shares: toward the giant, and prograde
 BINS = ("ahead", "ahead-outward", "outward", "behind-outward",
@@ -127,6 +131,20 @@ def _probe_sees(world, book, h, src, power, x, y):
 
 def _felt(book, h, kind, site, bearing_, strength):
     felt = book["H"]["felt"]
+    if kind == "kin":
+        # 5.8: the hive follows one steady heat through its bearings and through a short rest
+        # in shadow; an ant coasts for many hours between burns, a tug rests for two
+        for e in reversed(felt):
+            if e["kind"] == "kin" and e["site"] == site and h - KIN_REST_H <= e["last_h"] <= h:
+                if e["last_h"] != h:
+                    e["hours"] += 1
+                e["last_h"], e["bearing"] = h, bearing_
+                if strength == "blinding" or (strength == "bright" and e["strength"] == "faint"):
+                    e["strength"] = strength
+                return
+        felt.append({"kind": kind, "site": site, "bearing": bearing_, "strength": strength,
+                     "first_h": h, "last_h": h, "hours": 1})
+        return
     # review: merge with this hour too, or two drones burning one way read as two lines (a count);
     # and scan the whole book, since last_h is not monotonic along it
     for e in reversed(felt):
@@ -158,12 +176,17 @@ def sense(world):
         if not _burned(book, sid, s.exhaust):
             continue
         x, y = _ship_pos(world, s)
-        power = signals.plume_w(s.thrust, s.ve)
+        kind, power = "heat", signals.plume_w(s.thrust, s.ve)
+        if s.kind == "tug" and s.at is not None:
+            # 5.8: a tug driving its rock: radiator heat and no plume, a spitter's kind of signal
+            if s.at in {sid_ for sid_, _, _ in sites}:
+                continue  # among the ants: touch says what it is
+            kind, power = "kin", signals.waste_heat_w(TUG_THRUST, cfg.TUG["ve"], cfg.TUG["eff"])
         for site, sx, sy in sites:  # the nest first when it feels it, then rock sites by id
             if signals.sees("ant", power, sx, sy, x, y):
                 dx, dy = x - sx, y - sy
                 f = signals.flux(power, sqrt(dx * dx + dy * dy))
-                _felt(book, h, "heat", site, bearing(sx, sy, x, y), _strength(f))
+                _felt(book, h, kind, site, bearing(sx, sy, x, y), _strength(f))
                 break
     # touch: a drone docked at a rock where ants live
     live = {sid for sid, _, _ in sites if sid != "NEST"}
@@ -204,12 +227,26 @@ def _touch(world, book, h, sid, rock):
         p["next"] += 1
         p["contacts"].append(c)
     s = world.hive.sites[rock]
-    c.update(last_h=h, by=sorted(set(c.get("by", [])) | {sid}, key=lambda k: int(k[1:])),
+    c.update(last_h=h, by=sorted(set(c.get("by", [])) | {sid}, key=lambda k: (int(k[1:]), k)),
              warm=_warm_words(sum(s.grams(k) for k in sorted(s.castes))))
-    _felt(book, h, "touch", rock, None, None)
+    _felt(book, h, "noant" if world.ships[sid].kind == "tug" else "touch", rock, None, None)
 
 
 # -- what each seat is shown
+
+def kin(e):
+    """5.8: how much a driver's heat still reads as one of ours. Ants burn at an apsis
+    and coast between; something that burns on for hours without resting is not an ant."""
+    run = e.get("hours", e["last_h"] - e["first_h"] + 1)  # hours it was felt burning
+    if run <= KIN_TRUST_H:
+        return KIN_FAR
+    k = KIN_FAR - KIN_DECAY * (run - KIN_TRUST_H)
+    return k if k > KIN_FLOOR else KIN_FLOOR
+
+
+def _mm(x):
+    return f"{x:,.1f}" if x >= 0.1 else "under 0.1"
+
 
 def probe_lines(world, since_h):
     book = world.fog["P"]
@@ -220,7 +257,7 @@ def probe_lines(world, since_h):
         if c["kind"] == "burn":
             frm = "RING" if c["frm"] == "telescope" else c["frm"]
             out.append(f"&contact|{c['label']}|a burn too dim for a torch|{c['bearing']} of {frm}"
-                       f"|range {c['lo_mm']:,.1f}–{c['hi_mm']:,.1f} Mm if 0.1–10 MW|{when}"
+                       f"|range {_mm(c['lo_mm'])}–{_mm(c['hi_mm'])} Mm if 0.1–10 MW|{when}"
                        f"|seen by {', '.join(c['by'])}|")
         else:
             out.append(f"&contact|{c['label']}|warm bodies on {c['at']}, {c['warm']}"
@@ -239,6 +276,13 @@ def hive_lines(world, since_h):
         when = f"h{e['first_h']}" + (f"–h{e['last_h']}" if e["last_h"] != e["first_h"] else "")
         if e["kind"] == "heat":
             out.append(f"&felt|heat on the ring|{e['bearing']} of {e['site']}|{e['strength']}|{when}|")
+        elif e["kind"] == "kin":
+            k = kin(e)
+            out.append(f"&felt|a big spitter burning|{e['bearing']} of {e['site']}|{e['strength']}|kin? {k:.1f}"
+                       + ("|it has not rested: no ant burns like that" if k <= 0.4 else "") + f"|{when}|")
+        elif e["kind"] == "noant":
+            out.append(f"&felt|touch|something hard and humming among the workers at {e['site']}, "
+                       f"throwing the rock's slag: that's no ant|{when}|")
         else:
             out.append(f"&felt|touch|something hard among the workers at {e['site']}|{when}|")
     if len(felt) > 12:

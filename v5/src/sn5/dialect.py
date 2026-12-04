@@ -16,6 +16,7 @@ from .system import sunlit
 
 G = 9.80665
 FLIGHT = {"burn", "coast", "turnover", "depart", "arrive", "cutting"}
+CREW = {"grievance", "slowdown", "back_to_work", "stood_down", "refusal", "refusal_over"}  # 5.9: the crews' truth; the probe hears the foreman
 # never trimmed from the since branch, however busy the day was
 # one word per build stage in the since log (seats read "cast" and "casting" as the same thing)
 STAGE_WORD = {"casting": "build_paid_casting", "cast": "build_cast_assembling", "assembled": "build_done"}
@@ -86,6 +87,10 @@ def trip_estimate(world, rid):
 
 def order_words(task):
     """A standing order as the seat would write it."""
+    if task["do"] == "tug":  # 5.8
+        return f"tug {task['rock']} r[{task['r'] / 1000:.0f}]"
+    if task["do"] == "rest" and task.get("then"):  # 5.10
+        return f"rest, then {order_words(task['then'])}"
     if task["do"] != "haul":
         return task["do"]
     bits = [f"haul {task['rock']}"] + [f"then {r}" for r in task.get("then", ())]
@@ -120,6 +125,8 @@ def ship_line(world, s):
             nxt = _backup(world, task)
             doing += (f"|{task['rock']} is spent, on to {nxt}" if nxt
                       else f"|idle: {task['rock']} is spent")
+        if s.kind == "tug" and s.at in world.rocks:
+            doing += "|" + _tug_words(world, s)
         if s.cutting:
             doing += f"|cutting {_t(sum(s.cutting[k] for k in ('slag', 'fe', 'ni')))} so far"
             if s.at in world.rocks:  # the rock under the saw, even after a mid-cut re-task
@@ -141,8 +148,59 @@ def ship_line(world, s):
             fuel += ", dry: ballistic"
         elif s.at == "RING" and s.fuel < cfg.D_RESERVE and task["do"] == "haul":
             fuel += f", waits for {cfg.D_RESERVE / 1000:,.0f} kg to leave"
-    return (f"&status:{s.id}|{doing}|prop {_t(s.prop)}/{_t(s.tank)}{fuel}{cargo}|"
+    crew = f"|foreman: {foreman_words(world, s)}" if s.heard is not None else ""
+    return (f"&status:{s.id}|{doing}|prop {_t(s.prop)}/{_t(s.tank)}{fuel}{cargo}{crew}|"
             f"standing: {order}|")
+
+
+def foreman_words(world, s):
+    """5.9: what the foreman at RING says of a crew: their mood when last docked,
+    rounded up. Never the crew's own number, and never fresher than that dock."""
+    m, h = s.heard
+    if m >= 900:
+        mood = "crew in good heart"
+    elif m >= 700:
+        mood = "crew grumbling, nothing in it"
+    elif m >= 500:
+        mood = "crew sore, still working"
+    else:
+        mood = "crew slow on the saw"
+    ago = int(world.t / cfg.HOUR) - h
+    out = mood + (f", as of {ago} h ago" if ago > 1 else "")
+    if s.shift is not None:  # 5.10: the station logs dockings; how long a shift has run is a fact
+        mo = world.k("MORALE")
+        if s.out:  # a crew that won't fly is no secret, whatever the foreman says
+            return "crew won't fly: they sit at RING until rested"
+        if s.at == "RING" and s.stood:
+            done = min(s.stood * cfg.DT / cfg.HOUR, mo["stand_h"])
+            out += (f"; standing down {done:.1f} of {mo['stand_h']} h" if done < mo["stand_h"]
+                    else "; stood down, fresh shift")
+        else:
+            on = (world.t - s.shift) / cfg.HOUR
+            out += f"; on shift {on:.0f} h" + (f", past {mo['shift_h']} h it wears them" if on > mo["shift_h"] * 0.75 else "")
+    return out
+
+
+def _tug_words(world, s):
+    """5.8: where a tug has its rock, where it is taking it, and what that costs."""
+    rock = world.rocks[s.at]
+    r = rock.rail.radius
+    bits = [f"{s.at} at r {_km(r)}", f"slag left {_t(rock.pool['slag'])}"]
+    if s.task["do"] == "tug" and s.task["rock"] == s.at:
+        want = s.task["r"]
+        m = (rock.mass + s.dry + s.prop + (s.fuel or 0)) / 1000.0
+        thrust = cfg.TUG_G_PER_STEP / 1000.0 / cfg.DT * cfg.TUG["ve"]
+        rate = 2.0 * thrust / m / rock.rail.n  # m/s of radius while driving
+        need = abs(want - r)
+        burn_h = need / rate / cfg.HOUR
+        slag = burn_h * cfg.HOUR / cfg.DT * cfg.TUG_G_PER_STEP
+        bits.append(f"to r {_km(want)}: about {burn_h:,.0f} h of sunlit driving, "
+                    f"{_t(slag)} of slag" + (" (more than it has: it stops when the slag does; "
+                                             "a tug never throws metal)" if slag > rock.pool["slag"] else ""))
+    if s.phase in ("shadow", "no slag", "done"):
+        bits.append({"shadow": "driver idle in shadow", "no slag": "stopped: no slag left",
+                     "done": "there"}[s.phase])
+    return "|".join(bits)
 
 
 def _d_line(world):
@@ -219,6 +277,29 @@ def _attention(world, end_t, to_dusk, shade, since=()):
             out.append(f"&status:attention|deuterium {(world.stock['d'] + aboard) / 1000:,.0f} kg in all, "
                        f"no column|a drone needs {cfg.D_RESERVE / 1000:,.0f} kg to leave RING; "
                        f"without a column the fleet strands; build → column|")
+    if world.since("5.4") and world.ships:
+        if (world.columns or any(b["kind"] == "column" for b in world.builds)) \
+                and world.stock["d"] < cfg.D_RESERVE and any(s.at == "RING" and s.fuel < cfg.D_RESERVE
+                                                              for s in world.ships.values()):
+            # tournament: KESTREL ran D to 0 with a column up and no word from the report
+            rate = len(world.columns) * cfg.COLUMN_G_PER_H
+            out.append(f"&status:attention|deuterium low: {world.stock['d'] / 1000:,.0f} kg at RING|"
+                       f"a drone waits there for {cfg.D_RESERVE / 1000:,.0f} kg; "
+                       + (f"{len(world.columns)} column{'' if len(world.columns) == 1 else 's'} send "
+                          f"{rate / 1000:g} kg an hour; another column adds {cfg.COLUMN_G_PER_H / 1000:g}|"
+                          if rate else "the column is still building|"))
+    alloy = world.stock["alloy_fe"] + world.stock["alloy_ni"]
+    warm = sum(1 for c in getattr(world, "coupled", ()) if not c["cold"])  # review: cold loops refine nothing
+    rate = world.k("REFINE_T_PER_H") * G_PER_T * (len(world.refineries) + warm)
+    if rate and alloy > 24 * rate:
+        # tournament: every probe ended with 575-1,119 t of alloy it never refined
+        spec = world.k("BUILDS")["refinery"]
+        hrs = alloy / rate
+        left = f"; {_t(min(alloy, rate * max(0.0, end_t - world.t) / cfg.HOUR))} of it refines before the match ends" \
+            if end_t is not None else ""
+        out.append(f"&status:attention|refining binds: {_t(alloy)} of alloy waits, {hrs:,.0f} h at the loops you have"
+                   f"{left}|build → refinery adds {world.k('REFINE_T_PER_H') * 24:,.0f} t a day "
+                   f"(Ni {_t(spec['ni'])} Fe {_t(spec['fe'])})|")
     if world.lit:
         for f in world.furnaces:
             if f.stage == SPIN and f.start == "now" and to_dusk < DUSK_WARN_H * cfg.HOUR:
@@ -306,6 +387,7 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None):
         sun = f"in the giant's shadow|dawn in {_h(shade)}"
     rail = world.station
     lines.append(f"[context:RING|orbit r {_km(rail.radius)}|period {_h(rail.period)}|{sun}]")
+    lines.append(f"&status:clock|each rouse runs {cfg.ROUSE_H} game hours|")  # tournament: asked twice
     if world.mode == "race":
         lines.append(f"&status:goal|bank {_t(world.k('TARGET_NI'))} refined Ni|banked {_t(st['ni'])}|builds spend from it|")
     lines.append(f"&status:stock|Ni {_t(st['ni'])}|Fe {_t(st['fe'])}|alloy {_t(st['alloy_fe'] + st['alloy_ni'])}"
@@ -318,7 +400,8 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None):
         lines.append("{branch_end:refused}")
 
     # fog: the probe never reads the hive's own events, only what its instruments could see
-    since = [e for e in world.events if e["t"] >= rouse_start(world) and not hive_event(e)]
+    since = [e for e in world.events if e["t"] >= rouse_start(world) and not hive_event(e)
+             and e["kind"] not in CREW]
     lines.append("{branch:attention|act on these first}")
     att = _attention(world, end_t, to_dusk, shade, since)
     lines.extend(att or ["&status:attention|nothing needs you|"])
@@ -340,6 +423,9 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None):
                          f"slag {_t(f.slag)}|metal {_t(f.fe + f.ni)}|start[{f.start}]|{_last_cycle(f)}")
         if world.since("5.3"):
             lines.extend(_furnace_kit(world, f))
+    if getattr(world, "spare", 0):
+        lines.append(f"&status:spare|{world.spare} hull mothballed at RING|it rolls out on its own, dry, "
+                     f"if the last drone is lost|")
     busy = [f"R{i + 1}" for i, r in enumerate(world.refineries) if r]
     idle = [f"R{i + 1}" for i, r in enumerate(world.refineries) if not r]
     bits = []
@@ -377,7 +463,7 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None):
     lines.append("{branch_end:works}")
 
     ranked = _rank(world)
-    tasked = {s.task["rock"] for s in world.ships.values() if s.task["do"] == "haul"}
+    tasked = {s.task["rock"] for s in world.ships.values() if s.task["do"] in ("haul", "tug")}
     shown = [r for i, r in enumerate(ranked) if i < ROCKS_SHOWN or r[2] in tasked]
     spent = sum(1 for r in world.rocks.values() if r.mass <= 0)
     lines.append(f"{{branch:rocks|best Ni per round-trip hour first; trip out empty / back with 400 t}}")
@@ -567,10 +653,41 @@ def reply_shape(world):
                    "knows its brightness, not its power, so range comes as a band. A contact keeps its X number "
                    f"only while it is tracked; unseen for {senses.TRACK_GAP_H} h, the next sighting is new. "
                    "A drone docked at a rock where something warm lives says so.")
+    if world.since("5.8"):
+        spec = world.k("BUILDS")["tug"]
+        out.append(f"legend: build → tug (Ni {_t(spec['ni'])} Fe {_t(spec['fe'])}) makes a slag tug, T1 and on. "
+                   "T1 → tug M-07 r[105000] flies it to M-07 on a drone's torch, then a mass driver on a film "
+                   f"mirror throws the rock's own slag ({cfg.TUG_G_PER_STEP / cfg.DT * 3.6:,.0f} kg an hour, "
+                   "sunlit hours only) to spiral its orbit to r 105,000 km, about 2,400 km a day for a 10 kt "
+                   "rock. A rock's phase drifts against RING by its radius, so time the last stretch to park "
+                   "it close. A tug never cuts and never throws metal: it stops when the slag does. A driver "
+                   "sheds heat but shows no plume.")
+    if world.since("5.9"):
+        out.append("legend: every drone has a crew, and crews keep score: a drift on dry tanks, a leg that "
+                   "crawls past a day, a rock cut down to nothing under them. Rest at RING and a chunk brought "
+                   "home make up for some of it. A sore enough crew cuts slower. You hear of them through the "
+                   "foreman at RING, who sees a crew only when it docks and likes to say it's fine.")
+    if world.since("5.10"):
+        mo = world.k("MORALE")
+        out.append(f"legend: a crew's shift runs from its last stand-down, {mo['stand_h']} h in a row docked at RING "
+                   f"(a quick refuel is not one). Past {mo['shift_h']} h on shift every hour wears them, and a leg "
+                   f"past {mo['crawl_h']:g} h is a long crawl. D1 → rest flies it home, stands it down "
+                   f"{mo['stand_h']} h, then takes up the order it had; a drone on hold at RING stands down too. A sore crew works "
+                   "to rule: it cuts slower and brings home only part of the chunk you ask. A crew worn far enough "
+                   "won't fly at all until rest at RING brings it round.")
     return out
 
 
 # -- reading a reply
+
+_WORDY = re.compile(r"[A-Za-z0-9{}\[\]|→<>-]")
+
+
+def signoff(line):
+    """A line with no letter, digit or CHOFF mark (a 🥔, a ✨) is a sign-off, not an
+    order; the arbor tournament refused two whole replies over one potato."""
+    return not _WORDY.search(line)
+
 
 _ORDER = re.compile(r"^([A-Za-z][\w,\s]*?)\s*(?:→|->)\s*(.*)$")
 _HAUL = re.compile(r"^haul\s+(M-\d+)((?:\s+\w+\[[^\]]*\])*)\s*$", re.I)
@@ -600,7 +717,7 @@ def parse(world, text, seat="P"):
             else:
                 fb.append(line)
             continue
-        if not line or line.startswith("#"):
+        if not line or line.startswith("#") or signoff(line):
             continue
         if line.startswith("{branch:F}"):
             rest = line[len("{branch:F}"):]
@@ -675,13 +792,53 @@ def parse(world, text, seat="P"):
                 refusals.append(f"&refused|{line}|fix: no unit {','.join(bad)}; units are "
                                 f"{','.join(sorted(world.ships, key=lambda k: int(k[1:])))}|")
                 continue
-            task = _task(world, what, line, refusals)
+            tugs = [x for x in ids if world.ships[x].kind == "tug"]
+            if what.lower().startswith("tug") and world.since("5.8"):
+                task = _tug_task(world, what, line, refusals, ids, tugs)
+            elif tugs and what.strip().lower() == "rest":  # 5.10: a tug has no crew to stand down
+                refusals.append(f"&refused|{line}|fix: a tug has no crew to rest: {tugs[0]} → hold, or home|")
+                continue
+            elif tugs and what.lower().startswith("haul"):
+                refusals.append(f"&refused|{line}|fix: a tug moves rocks, it doesn't cut them: "
+                                f"{tugs[0]} → tug M-03 r[100000] (km), or home, or hold|")
+                continue
+            else:
+                task = _task(world, what, line, refusals)
             if task:
                 for sid in ids:
                     orders["tasks"][sid] = task
     if fb:
         orders["feedback"] = "\n".join(fb).strip()
     return orders, refusals
+
+
+_TUG = re.compile(r"^tug\s+(M-\d+)\s+r\[\s*([\d,_.]+)\s*\]\s*$", re.I)
+
+
+def _tug_task(world, what, line, refusals, ids, tugs):
+    """5.8: `T1 → tug M-07 r[105000]` drives M-07's orbit to that radius in km."""
+    drones = [x for x in ids if x not in tugs]
+    if drones:
+        refusals.append(f"&refused|{line}|fix: only a tug can tug; {', '.join(drones)} "
+                        f"{'is a drone' if len(drones) == 1 else 'are drones'} (build → tug)|")
+        return None
+    m = _TUG.match(what)
+    if not m:
+        refusals.append(f"&refused|{line}|fix: tug ROCK r[km], e.g. {ids[0]} → tug M-07 r[105000]|")
+        return None
+    rid, km = m.group(1).upper(), m.group(2).replace(",", "").replace("_", "")
+    if rid not in world.rocks:
+        refusals.append(f"&refused|{line}|fix: no rock {rid}|")
+        return None
+    try:
+        r = float(km) * 1000.0
+    except ValueError:
+        r = -1.0
+    lo, hi = cfg.SAFE_R * 1.2, cfg.FIELD_R[1] * 1.2
+    if not lo <= r <= hi:
+        refusals.append(f"&refused|{line}|fix: r between {lo / 1e3:,.0f} and {hi / 1e3:,.0f} km|")
+        return None
+    return {"do": "tug", "rock": rid, "r": r}
 
 
 def _build_item(world, item, pending, refusals):
@@ -729,11 +886,12 @@ def _build_item(world, item, pending, refusals):
 def _task(world, what, line, refusals):
     w = what.strip()
     low = w.lower()
-    if low in ("home", "hold"):
+    if low in ("home", "hold") or (low == "rest" and world.since("5.10")):
         return {"do": low}
     hm = (_HAUL_53 if world.since("5.3") else _HAUL).match(w)
     if not hm:
-        refusals.append(f"&refused|{line}|fix: haul ROCK [chunk[t]] [cruise[km/s]], or home, or hold, "
+        refusals.append(f"&refused|{line}|fix: haul ROCK [chunk[t]] [cruise[km/s]], or home, or hold"
+                        + (", or rest" if world.since("5.10") else "") + ", "
                         f"e.g. haul M-03 chunk[400]|")
         return None
     rid = hm.group(1).upper()

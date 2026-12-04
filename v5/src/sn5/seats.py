@@ -23,9 +23,17 @@ def rules_reply(world, seat="P"):
         scored.append((ni_per_trip / (out + back + 2.0), rid))
     scored.sort(reverse=True)
     best = [rid for _, rid in scored]
-    for i, sid in enumerate(sorted(world.ships, key=lambda k: int(k[1:]))):
+    hulls = [sid for sid in sorted(world.ships, key=lambda k: int(k[1:])) if world.ships[sid].kind == "drone"]
+    for i, sid in enumerate(hulls):  # a tug is not a hauler; the rule seat leaves it be
         s = world.ships[sid]
         rock = s.task.get("rock")
+        if s.task["do"] == "rest":  # 5.10: let the stand-down run
+            continue
+        homing = s.at == "RING" or (s.at is None and s.dest == "RING")
+        on = (world.t - s.shift) / cfg.HOUR if s.shift is not None else 0.0
+        if s.shift is not None and on > world.k("MORALE")["shift_h"] - (24 if homing else 6):  # rest on the way home; turn back a leg only when late
+            lines.append(f"{sid} → rest")  # stand the crew down before the shift wears it
+            continue
         if s.task["do"] == "haul" and rock in live:
             continue
         if best:
@@ -43,10 +51,14 @@ def rules_reply(world, seat="P"):
             lines.append("build → refinery")
         elif len(world.yard) >= 3 and len(world.furnaces) < 3:
             lines.append("build → furnace")
-        elif len(world.ships) < 6:
+        elif _drones(world) < 6:
             lines.append("build → drone")
-    lines.append(f"log → &status:rules|Ni {st['ni'] / G_PER_T:.0f} t|drones {len(world.ships)}|")
+    lines.append(f"log → &status:rules|Ni {st['ni'] / G_PER_T:.0f} t|drones {_drones(world)}|")
     return "\n".join(lines)
+
+
+def _drones(world):
+    return sum(1 for s in world.ships.values() if s.kind == "drone")
 
 
 def _builds_53(world, best):
@@ -59,7 +71,7 @@ def _builds_53(world, best):
     kinds = [b["kind"] for b in world.builds]
     if world.since("5.4"):  # fuel first: a column for every drone
         cols = len(world.columns) + kinds.count("column")
-        drones = len(world.ships) + kinds.count("drone")
+        drones = _drones(world) + kinds.count("drone")
         if cols < drones + 1 and "column" not in kinds:
             return ["build → column"]
     coupled = sum(1 for c in world.coupled if c["furnace"] == f1.id) + kinds.count("coupled")
@@ -73,6 +85,6 @@ def _builds_53(world, best):
         return ["build → scoop F1"]
     if len(world.yard) >= 3 and len(world.furnaces) + kinds.count("furnace") < 3:
         return ["build → furnace"]
-    if len(world.ships) + kinds.count("drone") < 6 and best:
+    if _drones(world) + kinds.count("drone") < 6 and best:
         return [f"build → drone haul {best[0]}"]
     return []

@@ -226,3 +226,67 @@ BY_RULES["5.5"] = {
     },
 }
 FIT_PAD = 1.3  # 5.5 start[fit]: heat time over the mirror-only ideal (radiation on the way) ⚑
+
+# -- 5.7: the arbor tournament's findings (docs/devlog.md, 2026-12-04).
+#    A smaller cohort floor so carriers home at NEST go back out to a site that
+#    is short less than 50 t (KESTREL, tape 37); a site whose share is 0 moves
+#    all its caste out once it holds HIVE_ZERO_MIN, NEST included (tape 37,
+#    rouses 2-4: 41 t sat at NEST for a day). GUESS.
+BY_RULES["5.7"] = {
+    "HIVE": BY_RULES["5.5"]["HIVE"] | {"cohort_g": 25 * G_PER_T},
+}
+HIVE_ZERO_MIN = 10 * G_PER_T  # 5.7: a share-0 site moves out once its caste reaches this, in any split ⚑
+SPARE_HULLS = 1  # 5.7: a mothballed drone hull at RING that rolls out if the fleet is lost ⚑
+
+# -- 5.8: the slag tug (docs/v5-campaign-projects.md, TUG and KIN). A mass driver
+#    mounted on a rock throws the rock's own slag to spiral it between rails, on
+#    one furnace mirror's worth of power, in sunlight only. It sheds waste heat
+#    and no plume, so to the hive it reads as a big spitter cohort. GUESS.
+TUG = {
+    "jet_w": 40e6,  # W of jet, from a film mirror the size of a furnace's ⚑
+    "ve": 3_000.0,  # m/s, the same class of driver as an ant's spitter
+    "eff": 0.9,  # ⚑ the share of electric power the bucket line puts into the jet
+    "dry_fe": 90 * G_PER_T, "dry_ni": 20 * G_PER_T,  # hull, coils, mirror; flies on a drone's torch
+}
+TUG_G_PER_STEP = 88_889  # g of slag thrown per DT: 2 * jet / ve^2 = 8.889 kg/s ⚑
+TUG_R_TOL = 1_000.0  # m: a tug is done when its rock's rail is this close to the order
+BY_RULES["5.8"] = {
+    "BUILDS": BY_RULES["5.4"]["BUILDS"] | {
+        "tug": {"ni": 30 * G_PER_T, "fe": 120 * G_PER_T, "cast_h": 12.0, "assemble_h": 24.0},
+    },
+}
+
+
+# -- 5.9: the drone crews, first slice (docs/v5-design.md, "drone union"). Each drone's crew
+#    keeps a morale, per mille, moved only by things that happened to it: a drift on dry tanks,
+#    a leg that crawled past a day, a rock cut down to nothing under it. Rest at RING and a
+#    chunk brought home lift it. Below SLOW_AT the saw runs at half pace, below half that at a
+#    quarter. The foreman at RING sees a crew only when it docks, and rounds up. All GUESS.
+MORALE = {
+    "max": 1000,
+    "dry": 250,  # tanks or fuel ran dry in flight: a drift nobody chose ⚑
+    "crawl_h": 24.0, "crawl_per_h": 10, "crawl_cap": 200,  # per hour a leg runs past a day ⚑
+    "strip": 150,  # the rock under the saw is spent ⚑
+    "rest_per_h": 40,  # each hour docked at RING ⚑
+    "home": 30,  # a chunk delivered
+    "slow_at": 600,  # half pace below this, quarter pace below half of it ⚑
+    "shade": 200,  # what the foreman adds, saying how a crew is ⚑
+}
+
+
+# -- 5.10: crew pressure (round 5: no crew went below 750 in six matches). A crew's shift
+#    runs from its last stand-down: STAND_H hours in a row docked at RING. Past SHIFT_H
+#    each hour on shift wears it. Stand a crew down (`D1 → rest`) or run it into a slowdown.
+BY_RULES["5.10"] = {
+    # hauling binds: loops refine twice as fast, so tonnage on the clock follows the drones
+    # (rule seat: 459 h → 378 h; a crew held at half pace costs 15%, at quarter pace 45%)
+    "REFINE_T_PER_H": 30.0,  # ⚑
+    "MORALE": MORALE | {
+        "shift_h": 48,  # hours a crew works before the shift wears ⚑
+        "tired_per_h": 15,  # each hour past that ⚑
+        "stand_h": 6,  # hours in a row docked at RING that count as a stand-down ⚑
+        "crawl_h": 18.0,  # a leg past 18 h is a long crawl now ⚑
+        "refuse_below": 150,  # a crew this sore won't leave RING ⚑
+        "refuse_until": 400,  # ...until rest brings it back to this ⚑
+    },
+}

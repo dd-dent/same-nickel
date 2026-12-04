@@ -122,6 +122,10 @@ def frame(world, since=None):
                       "cargo_g": s.cargo_mass, "prop_g": s.prop})
         if s.fuel is not None:  # 5.4: deuterium aboard
             ships[-1]["fuel_g"] = s.fuel
+        if s.kind != "drone":  # 5.8: a tug, drawn as one
+            ships[-1]["kind"] = s.kind
+        if s.morale is not None:  # 5.9: crew truth for the spectator; the probe seat never reads it
+            ships[-1] |= {"morale": s.morale, "pace": s.pace, "heard": s.heard}
     furn = []
     for f in world.furnaces:
         temp, fs, fm = f.state()
