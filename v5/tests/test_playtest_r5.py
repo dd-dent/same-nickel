@@ -109,3 +109,50 @@ def test_the_slot_hint_says_the_queue_not_a_pitch():
     text = report(w, "P")
     assert "ran a day ahead" not in text
     assert "builds wait in one line, about" in text and "h to build)" in text
+
+
+# -- round 7b: the report fixes seats asked for
+def test_d_line_forecasts_from_the_first_rouse():
+    from sn5.world import World
+    from sn5.dialect import report
+    w = World(7, "race", "5.10")
+    line = next(x for x in report(w, "P").split("\n") if x.startswith("&status:deuterium"))
+    assert "the stock is 37 full-thrust hours" in line
+
+
+def test_hold_says_where_and_build_echo_is_not_a_standing_order():
+    from sn5.world import World
+    from sn5.dialect import report
+    w = World(7, "race", "5.10")
+    rep = report(w, "P")
+    assert "standing: hold (at RING)" in rep
+    assert "each line queues one more build; already queued or building: empty" in rep
+
+
+def test_attention_names_a_long_shift_and_idle_furnaces():
+    import json
+    from sn5.match import Match
+    tape = json.loads((Path(__file__).resolve().parents[1] / "tapes" / "65-r7b-seed7-race-sonnet-offer.json").read_text())
+    seen = {}
+
+    def on(m, _):
+        seen[m.rouse] = [x for x in m.report("P").split("\n") if x.startswith("&status:attention")]
+    Match.replay(tape, on_rouse=on)
+    assert any(x.startswith("&status:attention|D1 on shift 72 h|") for x in seen[3])
+    assert any(x.startswith("&status:attention|deuterium under 250 kg at RING in about") and "none is coming" in x
+               for x in seen[3] + seen[4])  # round 8: warn before the first column, not after the stock is 0
+    assert not any("hauling binds" in x for x in seen[6])  # stranded on D: the fix is a column
+
+
+def test_d_wall_counts_the_launch_floor():
+    from sn5 import cfg
+    from sn5.dialect import _attention
+    from sn5.world import World
+    w = World(7, "race", "5.10")
+    w.columns.append(object())
+    w.t = 24 * cfg.HOUR
+    d1 = next(iter(w.ships.values()))
+    d1.d_burned = int(24 * (10_000 + cfg.COLUMN_G_PER_H))  # net 10 kg/h after the column
+    w.stock["d"] = 300_000
+    att = _attention(w, None, 0, 0)
+    assert any(x.startswith("&status:attention|deuterium under 250 kg at RING in about 5 h") for x in att), att

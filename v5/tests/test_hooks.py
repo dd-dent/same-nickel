@@ -107,7 +107,7 @@ def test_rematch_seats_the_same_course(tmp_path, monkeypatch, capsys):
     assert main(["new", str(old), "--seed", "11", "--hive", "--vs-rules", "--rouses", "2"]) == 0
     assert main(["rematch", str(old), str(new), "--seat", "H"]) == 0
     a, b = json.loads(old.read_text()), json.loads(new.read_text())
-    for k in ("seed", "mode", "seats", "rouses", "rules", "hooks"):
+    for k in ("seed", "mode", "seats", "rouses", "rules", "hooks", "ghost"):
         assert a[k] == b[k], k
     assert main(["rematch", str(old), str(new)]) == 1  # never overwrites a match
     assert main(["rematch", str(tmp_path / "nope.json"), str(tmp_path / "c.json")]) == 1
@@ -144,3 +144,50 @@ def test_marks_on_a_shelf_tape_are_pure():
     assert got["P"]["marks"] == marks.MARKS_V
     assert got["P"]["earned"] == ["Nobody fell", "Good heart"]
     assert got == marks.marks(tape)[0]  # the same tape, the same marks, whatever else is on the shelf
+
+
+# -- hooks step 2: the ghost
+def _shelf_with(tmp_path, summaries, name="01-x"):
+    t = {"game": "same-nickel", "rules": "5.10", "seed": 7, "mode": "race", "seats": {"P": "mind"},
+         "summaries": summaries}
+    (tmp_path / f"{name}.json").write_text(json.dumps(t))
+
+
+def test_ghost_speaks_from_rouse_1_and_only_banked_tonnes(tmp_path):
+    _shelf_with(tmp_path, [{"h": 24.0, "ni_t": 30.0, "hive_bank_t": 9.0}, {"h": 48.0, "ni_t": 90.0},
+                           {"h": 72.0, "ni_t": 1250.0, "over": {"winner": "P", "by": "target", "t": 60 * 3600}}])
+    m = Match(7, "race", {"P": "mind"}, rouses=5, hooks=True, shelf=tmp_path, ghost=True)
+    assert "&ghost" not in m.report("P")  # rouse 0 is the course line's
+    m.submit("P", rules_reply(m.world, "P"))
+    line = next(x for x in m.report("P").split("\n") if x.startswith("&ghost"))
+    assert line.startswith("&ghost|the record run had 30.0 t banked by h24|you have ")
+    assert "9.0" not in line
+    m.submit("P", rules_reply(m.world, "P"))
+    m.submit("P", rules_reply(m.world, "P"))
+    assert "&ghost|the record run was done by h60|you have " in m.report("P")
+    assert " t to go|" in m.report("P")
+    assert m.to_tape()["course"]["P"]["ghost"][0] == [24.0, 30.0]  # what the seat was shown rides in the tape
+
+
+def test_no_ghost_and_no_record_mean_no_line(tmp_path):
+    _shelf_with(tmp_path, [{"h": 24.0, "ni_t": 30.0}, {"h": 48.0, "ni_t": 1250.0,
+                                                       "over": {"winner": "P", "by": "target", "t": 40 * 3600}}])
+    m = Match(7, "race", {"P": "mind"}, rouses=3, hooks=True, shelf=tmp_path, ghost=False)
+    m.submit("P", rules_reply(m.world, "P"))
+    assert "&ghost" not in m.report("P") and "ghost" not in m.course["P"]
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    m2 = Match(7, "race", {"P": "mind"}, rouses=3, hooks=True, shelf=empty, ghost=True)
+    m2.submit("P", rules_reply(m2.world, "P"))
+    assert "&ghost" not in m2.report("P")
+
+
+def test_rematch_keeps_the_ghost_setting_without_a_record(tmp_path, monkeypatch):
+    from sn5.cli import main
+    monkeypatch.setenv("SN5_SHELF", str(tmp_path / "shelf"))
+    (tmp_path / "shelf").mkdir()
+    for flag, want in ((["--ghost"], True), ([], False)):
+        old, new = tmp_path / f"a{want}.json", tmp_path / f"b{want}.json"
+        assert main(["new", str(old), "--seed", "7", "--rouses", "2"] + flag) == 0
+        assert main(["rematch", str(old), str(new)]) == 0
+        assert json.loads(new.read_text())["ghost"] is want

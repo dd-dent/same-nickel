@@ -1,6 +1,6 @@
 """sn5: the game without a page.
 
-    sn5 new match.json [--seed N] [--mode race|sandbox] [--rules] [--hive] [--vs-rules] [--bare]
+    sn5 new match.json [--seed N] [--mode race|sandbox] [--rules] [--hive] [--vs-rules] [--bare] [--ghost]
     sn5 report match.json              # the probe's report and reply shape
     sn5 reply match.json reply.txt     # a CHOFF reply ("-" reads stdin)
     sn5 rules match.json               # let the rules answer this rouse
@@ -38,7 +38,7 @@ def cmd_new(a):
     seats = {seat: "rules" if a.rules else "mind"}
     if a.vs_rules:  # both animals on one map; the rules play the other side
         seats["P" if seat == "H" else "H"] = "rules"
-    m = Match(a.seed if a.seed is not None else 7, a.mode, seats, a.rouses, hooks=not a.bare)
+    m = Match(a.seed if a.seed is not None else 7, a.mode, seats, a.rouses, hooks=not a.bare, ghost=a.ghost)
     srv._live[mid] = m
     srv._save(mid, m)
     print(json.dumps(m.status(None if a.rules else seat), indent=1))
@@ -56,7 +56,7 @@ def cmd_rematch(a):
     if nsrv._path(mid).exists():
         print(f"{a.new} exists; pick a new file", file=sys.stderr)
         return 1
-    m = Match(m0.seed, m0.mode, m0.seats, m0.rouses, rules=m0.world.rules, hooks=m0.hooks)
+    m = Match(m0.seed, m0.mode, m0.seats, m0.rouses, rules=m0.world.rules, hooks=m0.hooks, ghost=m0.ghost)
     nsrv._live[mid] = m
     nsrv._save(mid, m)
     seat = a.seat
@@ -238,6 +238,7 @@ def main(argv=None):
     p.add_argument("--hive", action="store_true", help="seat H, the hive, alone (rules 5.2)")
     p.add_argument("--vs-rules", action="store_true", help="add the other side, played by the rules")
     p.add_argument("--bare", action="store_true", help="no course line, no closing debrief (hooks off)")
+    p.add_argument("--ghost", action="store_true", help="also a per-rouse word of the record run (hooks step 2)")
     p.set_defaults(fn=cmd_new)
     for name, fn in (("report", cmd_report), ("status", cmd_status), ("rules", cmd_rules)):
         p = sub.add_parser(name)

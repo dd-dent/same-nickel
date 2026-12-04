@@ -1,7 +1,7 @@
 # Same Nickel v5: what brings a seat back
 
 {state:intensity|designing[0.8]|plain[0.8]|guessing_where_marked[0.6]|}
-[context:design|proposal|written 2026-12-04 by the hooks thread for Planchet|status: reviewed (Sonnet), revised; step 1 built 2026-12-04 (`sn5/marks.py`, see devlog); Ambi's calls at the end]
+[context:design|proposal|written 2026-12-04 by the hooks thread for Planchet|status: reviewed (Sonnet), revised; steps 1 and 2 built 2026-12-04 (`sn5/marks.py`, see devlog); Ambi's calls at the end]
 
 Ambi, 2026-12-04:
 > If u want em coming back for moar, u need achievement, strategic inter system stakes, catcalls, incentive to explore in shape of cosmic curious

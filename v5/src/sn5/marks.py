@@ -118,13 +118,45 @@ def records(tapes=None):
     return out
 
 
-def standing(c, tapes=None):
-    """What the course line shows before a match: the record and pace on this course, if any."""
+def standing(c, tapes=None, ghost=False):
+    """What the course line shows before a match: the record and pace on this course, if any.
+    With ghost, also the record run's banked tonnes at the end of each rouse (hooks step 2)."""
     if c["mode"] != "race":
         return None
+    tapes = shelf() if tapes is None else tapes
     rec = records(tapes).get(course_key(c))
-    return {"course": c, "record": rec and rec["record"], "pace": rec and rec["pace"],
-            "runs": rec["runs"] if rec else 0}
+    out = {"course": c, "record": rec and rec["record"], "pace": rec and rec["pace"],
+           "runs": rec["runs"] if rec else 0}
+    if ghost and out["record"]:
+        g = ghost_of(dict(tapes)[out["record"]["tape"]], c["side"])
+        if g:
+            out["ghost"] = g
+    return out
+
+
+def ghost_of(tape, side):
+    """[[hour, banked t], ...] at the end of each rouse of a tape, for one side. Banked only:
+    never rocks, routes or builds, and never the other side's numbers."""
+    key = "ni_t" if side == "P" else "hive_bank_t"
+    if any(key not in s for s in tape["summaries"]):
+        return None  # a missing number is not a zero
+    return [[s["h"], round(s[key], 1)] for s in tape["summaries"]]
+
+
+def ghost_line(st, rouse, banked_t, record_h, target_t=None):
+    """Hooks step 2, once per rouse from rouse 1: where the record run stood at this hour.
+    Anonymous on purpose: who ran it, and where the word comes from, is Ambi's question 8."""
+    g = (st or {}).get("ghost")
+    if not g or rouse < 1:
+        return None
+    if rouse - 1 < len(g) - 1:  # the record run's last rouse is the one it won in
+        h, t = g[rouse - 1]
+        gap = round(banked_t, 1) - t  # compare what the seat reads
+        where = ("level with it" if abs(gap) < 0.05 else
+                 f"{abs(gap):,.1f} t {'ahead of' if gap > 0 else 'behind'} it")
+        return f"&ghost|the record run had {t:,.1f} t banked by h{h:.0f}|you have {banked_t:,.1f} t, {where}|"
+    togo = f", {target_t - banked_t:,.1f} t to go" if target_t and target_t > banked_t else ""
+    return f"&ghost|the record run was done by h{record_h:.0f}|you have {banked_t:,.1f} t{togo}|"
 
 
 # -- marks
@@ -203,6 +235,8 @@ def course_line(st):
         bits.append("no record yet: no mind has won this course|")
     if st["pace"]:
         bits.append(f"pace set by code h{st['pace']['h']:.0f}|")
+    if rec and st.get("ghost"):  # round 8: two seats asked what the ghost line was
+        bits.append("each rouse a ghost line says where the record run stood at the same hour|")
     return "".join(bits)
 
 

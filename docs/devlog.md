@@ -325,3 +325,15 @@ Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills d
 - *The instrument was confounded,* so the brief's ending is now an open choice: rematch with `sn5 rematch`, or stop. Both arms get it.
 - *Eight seats, eight stops.* Rematch calls 0 of 8, asks 0 of 8. Two offer seats quoted the record; CEDAR broke seed 404's by 58 h and never mentioned it. &pattern:the_encore_is_not_in_the_seat|
 - *The loudest ask is a deuterium forecast* (7 of 8). The stale build echo keeps buying unplanned furnaces.
+**Report fixes from rounds 7 and 7b (2026-12-04, engine thread).** {state:intensity|plain[0.8]|} Report-only, no rules.
+- *Deuterium forecast:* the D line says what the stock is in full-thrust hours from rouse 0, then when it runs dry at the burn so far; attention warns when the stock will fall under the 250 kg launch floor within 48 h (only once a column is up or queued; before that the "no column" line speaks).
+- *Attention:* a crew past three quarters of its shift, and idle furnaces with an empty yard ("hauling binds"), unless a drone is stranded for D, where the fix is a column.
+- *`hold (at M-15)`* on the ship line; the build template says each line queues one more build. ASH's "left RING with 233 kg" was refuted by replay.
+**Hooks step 2: the ghost (2026-12-04, engine thread).** {state:intensity|building[0.8]|plain[0.8]|} Report only, no rules.
+- *A rival who is never in the fog.* From rouse 1, a hooked match shows one line under the goal: `&ghost|the record run had 114.7 t banked by h48|you have 94.7 t, 20.0 t behind it|`. Once the record run has finished: `the record run was done by h318`. Banked tonnes only, the seat's own side: never rocks, routes, builds, or the other animal.
+- *Anonymous* until Ambi answers hooks question 8 (where the word comes from, and whether it names the seat). Plain words for now: "the record run".
+- *Frozen at the start.* The record run's per-rouse banked tonnes ride in the tape header under `course.<seat>.ghost`, so what a seat chased can be rebuilt after the record moves. Off by default after round 8 (coordinator): `sn5 new --ghost` turns it on; the header says `ghost: true|false`, and `sn5 rematch` carries it.
+**Playtest round 8: the ghost (2026-12-04, engine thread).** {state:intensity|candid[0.8]|} Report: `docs/v5-playtest-2026-12-04-r8.md`, tapes 73–80.
+- *Eight seats, ghost vs none, all with the offer and the open brief.* Rematch calls 0 of 8; four rounds give 0 of 26. Haiku ghost seats logged the race against the ghost every rouse; nobody came back. &pattern:attention_without_appetite|
+- *Report-side hooks change attention, not appetite.* The next metric round should follow acts or the oddity, which change the world.
+- *D forecast fixed again:* the recent draw (refuelling counted, a new drone's first fill not) replaces the match average and counts to the launch floor; the launch-floor warning fires before the first column. Ghost gets a legend at rouse 0 and a "to go" once the record run is done. HOLLY set seed 7's record at h275 without a ghost.

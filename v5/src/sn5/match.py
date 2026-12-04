@@ -29,17 +29,19 @@ class Refused(Exception):
 
 
 class Match:
-    def __init__(self, seed, mode="race", seats=None, rouses=cfg.ROUSES, rules=RULES, hooks=False, shelf=None):
+    def __init__(self, seed, mode="race", seats=None, rouses=cfg.ROUSES, rules=RULES, hooks=False, shelf=None, ghost=None):
         self.seed, self.mode, self.rouses = seed, mode, rouses
         self.seats = dict(seats or {"P": "mind"})
         self.world = World(seed, mode, rules, seats=tuple(self.seats))
         # hooks step 1: the course and its record, frozen at the start and kept in the
         # tape header (replay ignores it), so what a seat was shown can be rebuilt
         self.hooks, self.course = bool(hooks), None
+        self.ghost = bool(hooks) and bool(ghost)  # step 2: off unless asked for (coordinator, after round 8)
         if self.hooks:
             from . import marks
             tapes = marks.shelf(shelf)
-            self.course = {s: marks.standing(marks.course_of(self.seats, s, seed, mode, self.world.rules), tapes)
+            self.course = {s: marks.standing(marks.course_of(self.seats, s, seed, mode, self.world.rules), tapes,
+                                             ghost=self.ghost)
                            for s, k in self.seats.items() if k == "mind"}
         self.rouse = 0
         self.replies = []  # {"rouse","seat","orders","raw"}
@@ -56,19 +58,27 @@ class Match:
         if seat not in self.seats:  # an answer, not an exception: the door never throws on a look
             return f"&refused|no seat {seat}|this table seats {', '.join(sorted(self.seats))}|"
         text = report(self.world, seat, self.notes.get(seat), self.last_refusals.get(seat),
-                      end_t=self.rouses * cfg.ROUSE_H * cfg.HOUR, snap=self.snap)
+                      end_t=self.rouses * cfg.ROUSE_H * cfg.HOUR, snap=self.snap,
+                      psnap=getattr(self, "psnap", None))
         if not self.hooks:
             return text
         if self.done:
             return "\n".join(self.close(seat)) + "\n" + text
+        from .marks import course_line, ghost_line
+        st = (self.course or {}).get(seat)
         if self.rouse == 0:
-            from .marks import course_line
-            line = course_line((self.course or {}).get(seat))
-            if line:
-                lines = text.split("\n")
-                at = next((i + 1 for i, x in enumerate(lines) if x.startswith("&status:goal|")), 1)
-                lines.insert(at, line)
-                text = "\n".join(lines)
+            line = course_line(st)
+        else:
+            w = self.world
+            mine = tonnes(w.stock["ni"] if seat == "P" else w.hive.bank)
+            rec = (st or {}).get("record")
+            target = tonnes(w.k("TARGET_NI")) if seat == "P" else tonnes(cfg.HIVE["target_bank"])
+            line = ghost_line(st, self.rouse, mine, rec["h"] if rec else 0.0, target)
+        if line:
+            lines = text.split("\n")
+            at = next((i + 1 for i, x in enumerate(lines) if x.startswith("&status:goal|")), 1)
+            lines.insert(at, line)
+            text = "\n".join(lines)
         return text
 
     def close(self, seat):
@@ -165,6 +175,10 @@ class Match:
         if self.world.hive:
             from .hive_dialect import snapshot
             self.snap = snapshot(self.world)
+        if self.world.probe and "d" in self.world.stock:  # 5.4 on; round 8: the D forecast reads the rouse just run, not the match average
+            w = self.world
+            self.psnap = {"t": w.t, "d_burned": sum(s.d_burned for s in list(w.ships.values()) + w.lost),
+                          "d_stock": w.stock["d"], "cols": len(w.columns), "ships": sorted(w.ships)}
 
     # -- tapes
     def to_tape(self):
@@ -172,7 +186,7 @@ class Match:
                 "rouses": self.rouses, "seats": self.seats, "replies": self.replies,
                 "summaries": self.summaries, "hash": state_hash(self.world),
                 "events": len(self.world.events)} | (
-                    {"hooks": True, "course": self.course} if self.hooks else {})
+                    {"hooks": True, "ghost": self.ghost, "course": self.course} if self.hooks else {})
 
     @classmethod
     def replay(cls, tape, observer=None, on_rouse=None):
@@ -192,6 +206,7 @@ class Match:
         m.pending, m.notes, m.last_refusals, m.done = {}, {}, {}, False
         m.snap = None
         m.hooks, m.course = bool(tape.get("hooks")), tape.get("course")
+        m.ghost = bool(tape.get("ghost"))  # tapes from before step 2 had none
         by_rouse = {}
         for r in tape["replies"]:
             by_rouse.setdefault(r["rouse"], []).append(r)
