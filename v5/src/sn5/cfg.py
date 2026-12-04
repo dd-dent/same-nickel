@@ -237,3 +237,21 @@ BY_RULES["5.7"] = {
 }
 HIVE_ZERO_MIN = 10 * G_PER_T  # 5.7: a share-0 site moves out once its caste reaches this, in any split ⚑
 SPARE_HULLS = 1  # 5.7: a mothballed drone hull at RING that rolls out if the fleet is lost ⚑
+
+# -- 5.8: the slag tug (docs/v5-campaign-projects.md, TUG and KIN). A mass driver
+#    mounted on a rock throws the rock's own slag to spiral it between rails, on
+#    one furnace mirror's worth of power, in sunlight only. It sheds waste heat
+#    and no plume, so to the hive it reads as a big spitter cohort. GUESS.
+TUG = {
+    "jet_w": 40e6,  # W of jet, from a film mirror the size of a furnace's ⚑
+    "ve": 3_000.0,  # m/s, the same class of driver as an ant's spitter
+    "eff": 0.9,  # ⚑ the share of electric power the bucket line puts into the jet
+    "dry_fe": 90 * G_PER_T, "dry_ni": 20 * G_PER_T,  # hull, coils, mirror; flies on a drone's torch
+}
+TUG_G_PER_STEP = 88_889  # g of slag thrown per DT: 2 * jet / ve^2 = 8.889 kg/s ⚑
+TUG_R_TOL = 1_000.0  # m: a tug is done when its rock's rail is this close to the order
+BY_RULES["5.8"] = {
+    "BUILDS": BY_RULES["5.4"]["BUILDS"] | {
+        "tug": {"ni": 30 * G_PER_T, "fe": 120 * G_PER_T, "cast_h": 12.0, "assemble_h": 24.0},
+    },
+}

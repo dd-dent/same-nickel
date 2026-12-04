@@ -321,7 +321,11 @@ def reply_shape(world):
     ] + ([
         "legend: the ring is not only yours. Your sites feel heat on the ring: a burn far brighter than any "
         "spitter, from a bearing, faint or bright or blinding, never how many. Ants at a rock feel touch when "
-        "something hard settles among them."] if world.fog is not None else [])
+        "something hard settles among them."] if world.fog is not None else []) + ([
+        "legend: sometimes the ring holds a big spitter that is not one of yours: radiator heat and no "
+        "plume, felt to about 19 Mm. It reads as kin from afar (kin? 0.8). Ants burn and coast; the longer "
+        "it burns without resting, the less it reads as kin. Felt up close on a rock you hold, it is no ant."]
+        if world.fog is not None and world.since("5.8") else [])
 
 
 def _eta(world, k, horizon_h=240):

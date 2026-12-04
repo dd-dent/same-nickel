@@ -86,6 +86,8 @@ def trip_estimate(world, rid):
 
 def order_words(task):
     """A standing order as the seat would write it."""
+    if task["do"] == "tug":  # 5.8
+        return f"tug {task['rock']} r[{task['r'] / 1000:.0f}]"
     if task["do"] != "haul":
         return task["do"]
     bits = [f"haul {task['rock']}"] + [f"then {r}" for r in task.get("then", ())]
@@ -120,6 +122,8 @@ def ship_line(world, s):
             nxt = _backup(world, task)
             doing += (f"|{task['rock']} is spent, on to {nxt}" if nxt
                       else f"|idle: {task['rock']} is spent")
+        if s.kind == "tug" and s.at in world.rocks:
+            doing += "|" + _tug_words(world, s)
         if s.cutting:
             doing += f"|cutting {_t(sum(s.cutting[k] for k in ('slag', 'fe', 'ni')))} so far"
             if s.at in world.rocks:  # the rock under the saw, even after a mid-cut re-task
@@ -143,6 +147,28 @@ def ship_line(world, s):
             fuel += f", waits for {cfg.D_RESERVE / 1000:,.0f} kg to leave"
     return (f"&status:{s.id}|{doing}|prop {_t(s.prop)}/{_t(s.tank)}{fuel}{cargo}|"
             f"standing: {order}|")
+
+
+def _tug_words(world, s):
+    """5.8: where a tug has its rock, where it is taking it, and what that costs."""
+    rock = world.rocks[s.at]
+    r = rock.rail.radius
+    bits = [f"{s.at} at r {_km(r)}", f"slag left {_t(rock.pool['slag'])}"]
+    if s.task["do"] == "tug" and s.task["rock"] == s.at:
+        want = s.task["r"]
+        m = (rock.mass + s.dry + s.prop + (s.fuel or 0)) / 1000.0
+        thrust = cfg.TUG_G_PER_STEP / 1000.0 / cfg.DT * cfg.TUG["ve"]
+        rate = 2.0 * thrust / m / rock.rail.n  # m/s of radius while driving
+        need = abs(want - r)
+        burn_h = need / rate / cfg.HOUR
+        slag = burn_h * cfg.HOUR / cfg.DT * cfg.TUG_G_PER_STEP
+        bits.append(f"to r {_km(want)}: about {burn_h:,.0f} h of sunlit driving, "
+                    f"{_t(slag)} of slag" + (" (more than it has: it stops when the slag does; "
+                                             "a tug never throws metal)" if slag > rock.pool["slag"] else ""))
+    if s.phase in ("shadow", "no slag", "done"):
+        bits.append({"shadow": "driver idle in shadow", "no slag": "stopped: no slag left",
+                     "done": "there"}[s.phase])
+    return "|".join(bits)
 
 
 def _d_line(world):
@@ -594,6 +620,15 @@ def reply_shape(world):
                    "knows its brightness, not its power, so range comes as a band. A contact keeps its X number "
                    f"only while it is tracked; unseen for {senses.TRACK_GAP_H} h, the next sighting is new. "
                    "A drone docked at a rock where something warm lives says so.")
+    if world.since("5.8"):
+        spec = world.k("BUILDS")["tug"]
+        out.append(f"legend: build → tug (Ni {_t(spec['ni'])} Fe {_t(spec['fe'])}) makes a slag tug, T1 and on. "
+                   "T1 → tug M-07 r[105000] flies it to M-07 on a drone's torch, then a mass driver on a film "
+                   f"mirror throws the rock's own slag ({cfg.TUG_G_PER_STEP / cfg.DT * 3.6:,.0f} kg an hour, "
+                   "sunlit hours only) to spiral its orbit to r 105,000 km, about 2,400 km a day for a 10 kt "
+                   "rock. A rock's phase drifts against RING by its radius, so time the last stretch to park "
+                   "it close. A tug never cuts and never throws metal: it stops when the slag does. A driver "
+                   "sheds heat and no plume, like a spitter, only louder.")
     return out
 
 
@@ -711,13 +746,50 @@ def parse(world, text, seat="P"):
                 refusals.append(f"&refused|{line}|fix: no unit {','.join(bad)}; units are "
                                 f"{','.join(sorted(world.ships, key=lambda k: int(k[1:])))}|")
                 continue
-            task = _task(world, what, line, refusals)
+            tugs = [x for x in ids if world.ships[x].kind == "tug"]
+            if what.lower().startswith("tug"):
+                task = _tug_task(world, what, line, refusals, ids, tugs)
+            elif tugs and what.lower().startswith("haul"):
+                refusals.append(f"&refused|{line}|fix: a tug moves rocks, it doesn't cut them: "
+                                f"{tugs[0]} → tug M-03 r[100000] (km), or home, or hold|")
+                continue
+            else:
+                task = _task(world, what, line, refusals)
             if task:
                 for sid in ids:
                     orders["tasks"][sid] = task
     if fb:
         orders["feedback"] = "\n".join(fb).strip()
     return orders, refusals
+
+
+_TUG = re.compile(r"^tug\s+(M-\d+)\s+r\[\s*([\d,_.]+)\s*\]\s*$", re.I)
+
+
+def _tug_task(world, what, line, refusals, ids, tugs):
+    """5.8: `T1 → tug M-07 r[105000]` drives M-07's orbit to that radius in km."""
+    drones = [x for x in ids if x not in tugs]
+    if drones:
+        refusals.append(f"&refused|{line}|fix: only a tug can tug; {', '.join(drones)} "
+                        f"{'is a drone' if len(drones) == 1 else 'are drones'} (build → tug)|")
+        return None
+    m = _TUG.match(what)
+    if not m:
+        refusals.append(f"&refused|{line}|fix: tug ROCK r[km], e.g. {ids[0]} → tug M-07 r[105000]|")
+        return None
+    rid, km = m.group(1).upper(), m.group(2).replace(",", "").replace("_", "")
+    if rid not in world.rocks:
+        refusals.append(f"&refused|{line}|fix: no rock {rid}|")
+        return None
+    try:
+        r = float(km) * 1000.0
+    except ValueError:
+        r = -1.0
+    lo, hi = cfg.SAFE_R * 1.2, cfg.FIELD_R[1] * 1.2
+    if not lo <= r <= hi:
+        refusals.append(f"&refused|{line}|fix: r between {lo / 1e3:,.0f} and {hi / 1e3:,.0f} km|")
+        return None
+    return {"do": "tug", "rock": rid, "r": r}
 
 
 def _build_item(world, item, pending, refusals):

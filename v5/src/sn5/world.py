@@ -249,6 +249,8 @@ class World:
                 ship.dest = HOME
             elif task["do"] == "haul" and ship.cargo is None and ship.dest != HOME:
                 ship.dest = task["rock"]
+            elif task["do"] == "tug":
+                ship.dest = task["rock"]
 
     def cancel_build(self, kind):
         """5.1: drop the newest build of `kind` (or every one, for 'all') that is
@@ -323,7 +325,7 @@ class World:
             return
         for sid in sorted(self.ships):
             self._ship(self.ships[sid], t, dt)
-        if self.spare and not self.ships:
+        if self.spare and not any(sh.kind == "drone" for sh in self.ships.values()):
             self._roll_spare()
         lit = sunlit(*self.station.pos(t))
         if lit != self.lit:
@@ -427,7 +429,7 @@ class World:
                 ship.dry_fuel = False
                 if ship.fuel < cfg.D_TANK and self.stock["d"] > 0:
                     return
-            if task["do"] == "haul":
+            if task["do"] in ("haul", "tug"):
                 rock = self.rocks[task["rock"]]
                 if rock.mass <= 0:
                     return
@@ -441,8 +443,11 @@ class World:
         if task["do"] == "home" or ship.cargo:
             self._depart(ship, HOME, t)
             return
-        if task["do"] == "haul" and task["rock"] != ship.at:
+        if task["do"] in ("haul", "tug") and task["rock"] != ship.at:
             self._depart(ship, task["rock"], t)
+            return
+        if task["do"] == "tug":
+            self._tug(ship, self.rocks[ship.at], t, dt)
             return
         rock = self.rocks[ship.at]
         want = int(task.get("chunk", cfg.DEFAULT_CHUNK))
@@ -467,6 +472,50 @@ class World:
             if rock.mass <= 0:
                 self.emit("rock_spent", rock=rock.id)
             self._depart(ship, HOME, t)
+
+    def _tug(self, ship, rock, t, dt):
+        """5.8: drive the rock along its orbit on its own slag until its rail
+        reaches the ordered radius. Tangential thrust on a near-circular orbit
+        spirals it at dr/dt = 2 a / n; the rail is rebuilt each step with the
+        same angle, so the rock never jumps. Sunlight only (the driver runs on
+        a film mirror). The thrown slag is the tug's exhaust, booked to the gram."""
+        rail = rock.rail
+        want = ship.task["r"]
+        gap = want - rail.radius
+        why = None
+        if -cfg.TUG_R_TOL < gap < cfg.TUG_R_TOL:
+            why = "done"
+        elif rock.pool["slag"] <= 0:
+            why = "no slag"
+        elif not sunlit(*rail.pos(t)):
+            why = "shadow"
+        if why:
+            if ship.phase != why:
+                ship.phase = why
+                self.emit("tug_idle", ship=ship.id, rock=rock.id, why=why, r_km=rail.radius / 1000.0)
+            if why in ("done", "no slag"):
+                ship.task = {"do": "hold"}
+            return
+        if ship.phase != "drive":
+            ship.phase = "drive"
+            self.emit("tug_drive", ship=ship.id, rock=rock.id, r_km=rail.radius / 1000.0,
+                      to_km=want / 1000.0)
+        g = cfg.TUG_G_PER_STEP if rock.pool["slag"] >= cfg.TUG_G_PER_STEP else rock.pool["slag"]
+        m = (rock.mass + ship.dry + ship.prop + (ship.fuel or 0)) / 1000.0
+        thrust = g / 1000.0 / dt * cfg.TUG["ve"]
+        dr = 2.0 * thrust / m / rail.n * dt
+        if dr > abs(gap):
+            dr = abs(gap)
+        rock.pool["slag"] -= g
+        ship.exhaust += g
+        r = rail.radius + (dr if gap > 0.0 else -dr)
+        if r < cfg.SAFE_R:
+            r = cfg.SAFE_R
+        t1 = t + dt
+        ang = rail.angle(t1)
+        new = Rail(r, 0.0)
+        new.phase0 = ang - new.n * t1
+        rock.rail = new
 
     # -- the station's industry
     def _refine(self, dt):
@@ -653,8 +702,13 @@ class World:
             self.coupled.append({"id": lid, "furnace": fid, "batch": None, "cold": True})
             self.emit("assembled", item="coupled", loop=lid, furnace=fid, moves=moves)
             return
-        s = Ship(f"D{self.next_ship}", b["kind"])
-        self.next_ship += 1
+        if b["kind"] == "tug":  # 5.8: its own numbering, T1.., and a heavier hull
+            n = sum(1 for x in list(self.ships.values()) + self.lost if x.kind == "tug")
+            s = Ship(f"T{n + 1}", "tug")
+            s.dry_fe, s.dry_ni = cfg.TUG["dry_fe"], cfg.TUG["dry_ni"]
+        else:
+            s = Ship(f"D{self.next_ship}", b["kind"])
+            self.next_ship += 1
         self.ships[s.id] = s
         moves = [["foundry", s.id, s.dry]]
         # 5.1: a drone costs more than its hull; the rest stands as its berth
