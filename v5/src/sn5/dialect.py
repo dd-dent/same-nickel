@@ -217,11 +217,11 @@ def _d_line(world):
     hours = world.t / cfg.HOUR
     burned = sum(s.d_burned for s in list(world.ships.values()) + world.lost)
     floor = cfg.D_RESERVE / 1000
-    bits = [f"{aboard / 1000:,.0f} kg more aboard drones"]
+    bits = [f"{aboard / 1000:,.0f} kg more aboard ships"]
     if hours >= 12 and burned:
         bits.append(f"burned {burned / 1000 / hours:,.1f} kg/h on average so far, columns make {made:,.2f}")
     if made:
-        bits.append(f"a drone leaves RING with {floor:,.0f} kg aboard; the columns make that in {floor / made:,.0f} h")
+        bits.append(f"a drone leaves RING with {floor:,.0f} kg aboard; from dry, the columns make that in {floor / made:,.0f} h")
     line += "|".join(bits) + "|"
     return line
 

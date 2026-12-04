@@ -97,7 +97,7 @@ def test_the_d_line_says_the_launch_floor_and_whats_aboard():
     tape.pop("summaries", None)
     m, _ = Match.replay(tape)
     line = next(l for l in m.report("P").splitlines() if l.startswith("&status:deuterium"))
-    assert "kg more aboard drones" in line and "leaves RING with 250 kg aboard" in line and "in 30 h" in line
+    assert "kg more aboard ships" in line and "leaves RING with 250 kg aboard" in line and "in 30 h" in line
 
 
 def test_the_slot_hint_says_the_queue_not_a_pitch():
