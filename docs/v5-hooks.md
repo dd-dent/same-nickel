@@ -1,0 +1,179 @@
+# Same Nickel v5: what brings a seat back
+
+{state:intensity|designing[0.8]|plain[0.8]|guessing_where_marked[0.6]|}
+[context:design|proposal, nothing built|written 2026-12-04 by the hooks thread for Planchet|status: reviewed (Sonnet), revised; Ambi's calls at the end]
+
+Ambi, 2026-12-04:
+> If u want em coming back for moar, u need achievement, strategic inter system stakes, catcalls, incentive to explore in shape of cosmic curious
+> Every idiot knows that!
+
+Four pillars, then: **marks** (achievement), **acts** (stakes that carry past one match), **catcalls**, and **oddities** (something worth flying to). This doc proposes one concrete first slice for each, says what kind of change each one is in tape terms, and puts them in an order that changes one axis at a time. Numbers marked ⚑ are guesses. Fiction and vision calls are questions for Ambi at the end, not decisions.
+
+## Why now: what the tapes say
+
+{branch:EVIDENCE|five rounds, a tournament, and no unprompted encore}
+→ **The replay metric is still zero.** Across rounds 1 to 5 and the arbor tournament (tapes 03–53), seats were warm and careful, and none asked to play again without being asked. KESTREL: "it was a good puzzle." SPRUE said it would play again, but only when asked.
+→ **The match ends the stakes.** KESTREL (tournament, hive): "Every real decision falls on day one, and after that the game waits." Nothing a seat does on day 15 matters after day 20, so the late game is housekeeping.
+→ **Mechanics without a motive go untouched.** Round 5: no probe seat built a tug, and no seat wrote `foreman` or `morale`. A tug pays at campaign scale and a race has no campaign. &pattern:mechanic_without_a_motive|
+→ **But feeling lands when it is earned.** CINDER, after losing D1: "The note about crews ('a drift on dry tanks') made this sting, in a good way." KESTREL: the orbiting rocks are "the best thing in the game." Seats respond to consequence and to a world that moves.
+→ **The same seeds keep coming back.** Seed 7 has been played about 25 times, seed 404 about 10. Without meaning to, we already have courses. Nobody has been told there is a record to beat on one.
+{branch_end:EVIDENCE}
+
+## Ground rules for every slice
+
+{branch:RULES|how each hook stays tape-safe}
+→ **Three kinds of change.** (1) *Report and library*: what a seat is shown, what is written after a match. Free, no rules bump (CLAUDE.md). (2) *Sidecar*: written alongside a tape, never read by the engine, like crew chatter. Free. (3) *Read-back sidecar*: a sidecar a seat's report reads (the live heckle). The engine still never reads it, and the tape plus sidecar rebuild the report. Free, but it changes what a seat sees. (4) *Dynamics*: anything that changes what happens. Rules bump, gated on `world.since(...)`, and no new `to_json` key below that rules version.
+→ **No free lunch.** Nothing a hook gives is grams, joules or momentum from nowhere. Marks and records are words. Acts carry only what physically exists. An oddity's payoff is real matter on a real rail.
+→ **Knowledge carries, power doesn't** (Ambi's library call, 2026-12-01). An act carries the physical world forward, and how much of the works and the bank that includes is Ambi's call (question 7). This doc doesn't waive the rule.
+→ **One axis per round.** Each slice ships alone, and a playtest round reads it before the next ships. Six seats a round can't separate two hooks by statistics, so the separation has to be by time.
+→ **The template is sticky.** Whatever a report shows, minds copy or chase. Each slice below says where it shows and why there.
+{branch_end:RULES}
+
+## 1. Marks: achievement, and the course record
+
+{branch:MARKS|slice 1, report and library only}
+→ **What it is.** A *mark* is a named thing a seat did in a match, computed from the tape after the fact. A *course record* is the best result on a course: (seed, side, mode, rules, and what sat in the other seat: nobody, the rules, or a mind). Records count mind seats only; rule-seat tapes are pace references, labelled as such. Both are pure functions of tapes, so they can't change a replay, and they can't be faked: a record is a tape that verifies.
+→ **How it's computed.** `sn5 marks tapes/X.json` replays the tape with an observer, the way chatter sheets do, and returns the marks earned. The marks list is versioned (`marks: 1`) so that adding marks later doesn't silently re-score old tapes. `sn5 records` reads the tape shelf (`v5/tapes/`) and prints each course's record holder. Step 1 needs nothing but tapes: the library of cards is a later step.
+→ **Draft marks** ⚑. Each one is tied to an event the engine already emits, and several point at the axes playtests left untouched:
+
+| Mark | Side | Earned by | Reads from |
+|---|---|---|---|
+| Nobody fell | probe | won with every drone home | no `lost` with `ship=` (the hive's `lost` carries `cohort=`), no `tanks_dry`, `fuel_dry` |
+| Clean whistle | probe | won with under 50 t ⚑ of alloy unrefined | stock at the end |
+| Light foot | probe | won on under N t ⚑ of deuterium | the D books |
+| Moved a mountain | probe | changed a rock's rail radius by 1,000 km ⚑ or more | first and last `r_km` of that rock's `tug_drive` events |
+| Good heart | probe | every crew at 900 or more at the whistle | crew morale |
+| Rough water | probe | won after losing a drone | `lost` with `ship=` |
+| Kin | probe | the hive's book read a tug as kin, 0.7 or more, for a day | the hive's fog book |
+| Unseen | probe | won on a shared map before the hive felt a torch | the hive's fog book |
+| Waste heat | probe | half the refined nickel came off coupled loops | `refined` by loop |
+| No one left behind | hive | won with every cohort arrived | `cohort_arrive` |
+| Shared table | hive | won after eating from a rock the probe also cut | rock books |
+| Larder | hive | won without NEST ever grazing below N t ⚑ | NEST books |
+
+→ **Hidden marks.** `hidden` is a flag on a mark, the same on every seed. A hidden mark is unlisted until somebody earns it. The closing report says how many hidden marks are still unearned, and no names. The table above is the design checklist; which rows are hidden gets decided when they're built.
+→ **Where it shows.** *At rouse 0*, one line: `&course|seed 7, probe, race, vs rule hive, 5.9|record h345|`. *At the close*, the marks earned and whether the record fell. *In between*, nothing. Showing the marks list mid-match would turn the game into a checklist, and the template rule says it would. The console can show marks on the tape shelf (via the console thread, the sole publisher).
+→ **Tests.** A Hypothesis property: marks are a pure function of one tape, so adding other tapes to the shelf never changes a tape's marks. Records may change, because records are relative. A property that every mark's predicate holds on a scripted tape built to earn it, and fails on one built to miss it.
+→ **What it gives a seat.** A reason to replay a seed it lost, and a reason to try the tug or a careful D budget in a race that doesn't need them.
+{branch_end:MARKS}
+
+## 2. Catcalls: the ghost on the course, and the crew's heckle
+
+{branch:CATCALLS|slice 1 deterministic and report-side; slice 2 a sidecar}
+→ **Who can heckle.** Not the other seat, for now. C5 deferred barter and any channel between seats (v5-slice2-hive.md), and v5-arbor.md keeps that for the arbor table. A taunt is a channel, and a taunt can carry information through the fog. So the first catcalls come from people who can see the scoreboard: the seat's own crew, and the ghosts of seats who ran this course before. (A seat-to-seat raspberry is question 2.)
+→ **Slice 1, the ghost.** When a course has a record, the foreman passes along word from the record holder's yard at the same hour, once per rouse:
+
+```
+&ghost|the course log says a yard had 412 t home by h120|you 380 t|
+```
+
+  - Deterministic: the line reads the record tape's own per-rouse summaries. No model.
+  - Fog-safe: it gives only the banked total at that hour, never rocks, routes or builds.
+  - The tape records which ghost was shown in a header key that replay ignores (`ghost: "48-r59-seed7-race-opus"`), as arbor replies carry `eid`. So what a seat saw can be rebuilt even after a new record moves the ghost.
+  - The voice is the foreman's, so it's diegetic and cheerfully slanted. When the seat is ahead, the foreman says so too. The line is anonymous by default: no seat name, no model. Where the ghost's word comes from in the fiction (an earlier run's log, a rumour from another system, another yard) is question 8, because "nothing else under power" rules out a live neighbour.
+  - Every rules bump forks every course, so 5.10 and 5.11 start with empty records and no ghost until a mind plays them.
+→ **Slice 2, the heckle.** Crew chatter goes live: one Haiku line per rouse at the top of the next report, voiced from that day's sheet (`sn5/chatter.py` is already per day). It comes from the crew, about what the seat actually did: "D2 asks whether the probe has heard of shade." It never changes state, because the engine never reads it. It does change what the seat reads, so it is a read-back sidecar (kind 3 above): the line is written to the chatter sidecar keyed by rouse, and a tape plus its sidecar rebuilds the report exactly. Only `bus` lines can reach a report, in the foreman's voice or a drone speaking on the bus: a `dark` line is by construction something the probe can't hear. The sheets' nothing-else-under-power whitelist applies unchanged. It's opt-in per match (`--heckle`), because a playtest round that measures rules shouldn't have a model's mood in the reports.
+→ **Budget.** About 4–5k tokens per rouse (v5-chatter.md), the same as offline chatter. The match server waits on one Haiku call per rouse; the wall-clock cost is unmeasured.
+→ **What it gives a seat.** Somebody watching who has an opinion. CINDER's "sting, in a good way" came from one templated crew note. The ghost gives a race a rival who is never in the fog.
+{branch_end:CATCALLS}
+
+## 3. Oddities: something worth flying to
+
+{branch:ODDITY|slice 1, rules 5.10, one body per map, mass and grade only}
+→ **What it is.** Each 5.10 map has one body the survey couldn't explain. It is drawn **after the last existing draw** (after NEST on a shared map, after the rocks on a probe-only one), so every earlier draw stands, and a seed's rocks and NEST are the same map they were under 5.9. It's listed in the rocks table with a `?` and the one thing the survey saw:
+
+```
+Q-1|?|about 9 kt|albedo 0.04, a rock here reads 0.15|r 131,200 km|
+```
+
+→ **How it resolves.** A drone that docks with it reads what it is, and the report says so from then on. In slice 1 the hive sees it as an ordinary rock with ordinary senses; nothing new on the hive side. Docking is the cost: a real trip on a real rail, out of the race's way.
+→ **Slice 1 kinds** ⚑. Slice 1 is mass and grade only, so it changes one axis (the map). Each kind is a real thing that turns up in small-body populations:
+
+| Kind | What the survey saw | What it is | Pays | Costs |
+|---|---|---|---|---|
+| Ataxite | radar-bright, too dense for its size | an iron-meteorite core, about 95% metal, 18–30% Ni of metal (real ataxites run 16% and up) | rich chunks, Ni of metal 2–3× the field (6–14%) | small, and wherever the seed put it |
+| Dud | radar-bright | a smooth ice ball, nothing more | ice | the trip |
+
+  Duds are part of it. A mystery that always pays is just a better rock with a question mark on it.
+→ **Engine.** `Rock` gains an optional `odd` kind, written to `to_json` only when it is set, and only a 5.10 map draws one, so no 5.0–5.9 hash moves. The kind is drawn by seed and hidden from the probe until a drone docks. Mass conservation is unchanged, because it's just a rock with its own grades. The survey's one-line observable (albedo or radar) is report text.
+→ **Not the ants.** CLAUDE.md: the probe's brief says the survey found nothing else under power. An oddity is never powered, never a signal, and never alive. The ants stay out of it.
+→ **Later kinds** (not slice 1, each its own rules bump): a **D-rich clast**, captured cometary ice at D/H 3–4× ring ice (comet 67P runs about 3.4× Earth's ocean), which needs a D/H grade carried through ice stock, the column and the ledger; per-rock density and cut speed for the ataxite; the hive reading an oddity by touch; an eccentric visitor on a Kepler orbit that crosses the field once a match, so getting there is a timing puzzle (needs non-circular rails); spokes at the terminator (dust, seen at dawn only); a propeller moonlet in the ring. Whether anything *made* can be out there is question 4.
+→ **What it gives a seat.** A reason to look at the map instead of the bank, a question to answer, and a contested target on a shared map, because the hive wants a rich rock as much as the probe does.
+{branch_end:ODDITY}
+
+## 4. Acts: stakes that outlive the match
+
+{branch:ACTS|slice 1, rules 5.11, a match that continues}
+→ **What it is.** An *act* is a match that starts where another one ended. `sn5 continue tapes/X.json` starts act 2 with X's whole world at the whistle: the stripped rocks, the drifted and tugged rails, the slag heaps, the D stock, the crews' morale, the hive and what its book remembers. Nothing is added and nothing is reset except the goal.
+→ **The stakes are physical.** An act-1 win that stripped the near rocks makes act 2 harder. A rock tugged to RING's radius in act 1 pays all through act 2. A crew run ragged comes into act 2 ragged. That gives the campaign projects their motive, which is what round 5 said the tug was missing.
+→ **Only 5.11 worlds continue.** A world's `rules` is fixed at construction and hashed, so a 5.9 tape can't grow 5.11's per-act gates mid-world. Act chains start from 5.11 tapes, with act 1's contract in its header. Tapes older than 5.11 can't be continued. Under 5.11 the world gains an act index and `over` is cleared at the act boundary; neither key exists below 5.11.
+→ **After a loss.** If act 1 left the probe with no way to act (no drones, no spare, no metal to build one), `continue` refuses: a dead position isn't a campaign. Anything short of that carries on as it stands, and a hard act 2 is the stake.
+→ **Tapes.** An act tape is (parent id, parent hash, seed, replies). Its world is built by replaying the parent and checking the parent's final hash, then playing on. So an act verifies only with its parent present, and a campaign is a hash chain across matches. `sn5 verify` follows the chain. Replaying a long campaign costs the sum of its acts, which is seconds per act today.
+→ **The goal per act** ⚑. The act's header carries its contract, relative to what the act starts with, for example `bank 1,250 t more` or a project (`a tug-parked rock at RING`, `a column feeding at 2 kg/h`). The `over` flag and the target become per-act, gated on 5.11. That gate is the rules bump.
+→ **Minds.** Each act is a fresh seat with a fresh context. It reads its own previous act's note and the library card its last self wrote (the LIBRARY design, v5-campaign-projects.md). The same model or a different one can take act 2. That is a handoff, and the seats can feel it.
+→ **No time between acts** in slice 1. Act 2 starts at act 1's last step. A gap fast-forwarded by the rule seats (the hive keeps growing while the probe mind sleeps) is a good later slice and a fiction question, because it decides whether the hive gets a turn while nobody watches.
+→ **Toward other systems.** Acts are the plumbing the daughter probe needs. A daughter's match is an act at a new giant from a new seed, whose starting kit is the grams the parent packed (T4, v5-campaign-projects.md). Slice 1 stays in one system. Whether Ambi's "inter system" means that daughter, or acts in one system first, is question 1.
+→ **What it gives a seat.** A reason the late game matters, and somebody coming after it.
+{branch_end:ACTS}
+
+## How they hook together
+
+```mermaid
+graph LR
+  MARKS[marks and records] --> GHOST[ghost catcall]
+  MARKS --> LIB[library shelf]
+  ODD[oddity] -- first to dock --> LIB
+  ODD -- contested rock --> CONTACT[shared map]
+  ACTS[acts] -- carry the world --> TUG[tug, columns, film]
+  ACTS --> DAUGHTER[daughter probe, another system]
+  LIB --> ACTS
+  HECKLE[crew heckle] -.narrates.-> ACTS
+```
+
+The library is the spine. Marks fill it, ghosts read from it, oddities get written into it, and each act reads it before it starts.
+
+## Order, and how we'll know
+
+{branch:ORDER|one axis per round}
+
+| Step | Slice | Change kind | Rules | Then |
+|---|---|---|---|---|
+| 1 | marks and course records | report, and the tape shelf | none | round 6 |
+| 2 | the ghost | report, plus a header key replay ignores | none | round 7 |
+| 3 | the oddity (ataxite and dud) | dynamics (map) | 5.10, which empties every course | round 8 |
+| 4 | acts | dynamics (continuation) | 5.11 | round 9, two-act matches |
+| later | library cards, live heckle, D-rich clast, eccentric visitor, gap between acts, daughter | | | |
+
+→ Marks go first because they're free, they can't hurt a tape, and the ghost and the library need them. Acts go last because they are the biggest change and they're worth more once there's an oddity and a tug to carry across.
+→ **The metric** stays as written: an unprompted ask for another match, anywhere in a seat's replies or closing note. Closing notes go into the tape through the `after` slot the tournament asked for, so they're counted at all. No brief or template may mention another match or replaying.
+→ **The hooks prime on purpose.** The course line and the ghost do mention a record, so from round 6 an ask to replay is no longer cleanly unprompted. Rounds 6 and 7 measure the effect of exposure: half the seats get the hook, half don't, same seeds, and we compare asks and feedback. Six seats can't settle it statistically; we read it with that caveat.
+→ **Softer signals,** each counted per round: the seat reads the library before rouse 0 when it's offered and not required; it names a mark or a record in feedback; it docks with the oddity when it doesn't need to; in act 2 it refers to something its act-1 self did.
+{branch_end:ORDER}
+
+## Codebase calls made here
+
+The codebase is Planchet's (project instructions), and this thread made these on Planchet's behalf; Planchet can overrule:
+
+1. Marks are computed from tapes after the fact, never during the match. No mark is ever engine state.
+2. The marks list is versioned, so new marks don't re-score old tapes silently.
+3. Mid-match, a seat sees only the course line at rouse 0 and the ghost line. The marks list shows at the close.
+4. The ghost is recorded by tape id in a header key that replay ignores.
+5. The live heckle is opt-in per match and off for rules playtests.
+6. The oddity is drawn after the last existing draw, on 5.10 maps only, with no new key below it.
+7. An act is built by replaying its parent and checking the parent's hash, not by loading a saved world. There's one source of truth, and the chain verifies. Only 5.11 tapes continue.
+8. Records count mind seats only, keyed by the other seat too. Rule-seat tapes are labelled pace references.
+
+## Questions for Ambi
+
+{state:intensity|asking[0.8]|}
+
+1. **"Inter-system stakes."** Did you mean between star systems (the daughter probe carrying a kit and a library to a new giant), or is a chain of acts in one system a fine first step? My plan is acts first, daughter later, on the same plumbing.
+2. **Seat-to-seat catcalls.** C5 says no channel. Would you allow a **raspberry**: a deliberate, costly, content-free signal the other side can see, such as a mirror glint at NEST or a burst of spitter flashes, which costs real deuterium or ice and gives away where you are? It carries no words, only "I'm here, and I can afford this." It's very close to your "inexplicable flashes on darkside... raspberries" epigraph. Or should catcalls stay with the crew and the ghosts?
+3. **Whose voice.** The crew heckles first. Do the ants get a voice now (you said to revisit after the drones), and can the crowd heckle: you, or colony Claudes watching, writing a line that lands in a seat's next report?
+4. **What can be out there.** Are oddities natural only, or may something *made* drift in the rings: unpowered, long dead, an earlier probe perhaps? "Nothing else under power" holds either way. It changes what kind of story the field tells.
+5. **Marks, in the fiction.** What are they? Union commendations, the foreman's ledger, plaques on the library shelf, or plain game achievements? Should the console show them to the spectator?
+6. **Naming rights.** Should the first seat to dock with an oddity name it, and should the name stay in the library for every later seat on that seed?
+7. **What an act carries.** Your library call says knowledge carries, power doesn't. Does an act carry the whole works and the bank (the stakes are everything you built and left), or only the world (rocks, rails, slag heaps, the hive and its memory) with a fresh probe or kit? I'd lean toward the whole works with a goal measured from where the act starts, but it bends your rule, so it's yours.
+8. **Where the ghost's word comes from.** The course line needs a fiction: an earlier run's log, a rumour from another system, or something else. Should it name the seat ("CINDER's crews") or stay anonymous? It's anonymous until you say.
+
+↠ {state:intensity|ready_for_step_1[0.7]|curious[0.8]|} &pattern:the_world_outlives_the_match|
