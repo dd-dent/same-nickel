@@ -255,3 +255,20 @@ BY_RULES["5.8"] = {
         "tug": {"ni": 30 * G_PER_T, "fe": 120 * G_PER_T, "cast_h": 12.0, "assemble_h": 24.0},
     },
 }
+
+
+# -- 5.9: the drone crews, first slice (docs/v5-design.md, "drone union"). Each drone's crew
+#    keeps a morale, per mille, moved only by things that happened to it: a drift on dry tanks,
+#    a leg that crawled past a day, a rock cut down to nothing under it. Rest at RING and a
+#    chunk brought home lift it. Below SLOW_AT the saw runs at half pace, below half that at a
+#    quarter. The foreman at RING sees a crew only when it docks, and rounds up. All GUESS.
+MORALE = {
+    "max": 1000,
+    "dry": 250,  # tanks or fuel ran dry in flight: a drift nobody chose ⚑
+    "crawl_h": 24.0, "crawl_per_h": 10, "crawl_cap": 200,  # per hour a leg runs past a day ⚑
+    "strip": 150,  # the rock under the saw is spent ⚑
+    "rest_per_h": 40,  # each hour docked at RING ⚑
+    "home": 30,  # a chunk delivered
+    "slow_at": 600,  # half pace below this, quarter pace below half of it ⚑
+    "shade": 200,  # what the foreman adds, saying how a crew is ⚑
+}

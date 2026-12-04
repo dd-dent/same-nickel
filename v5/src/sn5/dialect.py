@@ -16,6 +16,7 @@ from .system import sunlit
 
 G = 9.80665
 FLIGHT = {"burn", "coast", "turnover", "depart", "arrive", "cutting"}
+CREW = {"grievance", "slowdown", "back_to_work"}  # 5.9: the crews' truth; the probe hears the foreman
 # never trimmed from the since branch, however busy the day was
 # one word per build stage in the since log (seats read "cast" and "casting" as the same thing)
 STAGE_WORD = {"casting": "build_paid_casting", "cast": "build_cast_assembling", "assembled": "build_done"}
@@ -145,8 +146,25 @@ def ship_line(world, s):
             fuel += ", dry: ballistic"
         elif s.at == "RING" and s.fuel < cfg.D_RESERVE and task["do"] == "haul":
             fuel += f", waits for {cfg.D_RESERVE / 1000:,.0f} kg to leave"
-    return (f"&status:{s.id}|{doing}|prop {_t(s.prop)}/{_t(s.tank)}{fuel}{cargo}|"
+    crew = f"|foreman: {foreman_words(world, s)}" if s.heard is not None else ""
+    return (f"&status:{s.id}|{doing}|prop {_t(s.prop)}/{_t(s.tank)}{fuel}{cargo}{crew}|"
             f"standing: {order}|")
+
+
+def foreman_words(world, s):
+    """5.9: what the foreman at RING says of a crew: their mood when last docked,
+    rounded up. Never the crew's own number, and never fresher than that dock."""
+    m, h = s.heard
+    if m >= 900:
+        mood = "crew in good heart"
+    elif m >= 700:
+        mood = "crew grumbling, nothing in it"
+    elif m >= 500:
+        mood = "crew sore, still working"
+    else:
+        mood = "crew slow on the saw"
+    ago = int(world.t / cfg.HOUR) - h
+    return mood + (f", as of {ago} h ago" if ago > 1 else "")
 
 
 def _tug_words(world, s):
@@ -368,7 +386,8 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None):
         lines.append("{branch_end:refused}")
 
     # fog: the probe never reads the hive's own events, only what its instruments could see
-    since = [e for e in world.events if e["t"] >= rouse_start(world) and not hive_event(e)]
+    since = [e for e in world.events if e["t"] >= rouse_start(world) and not hive_event(e)
+             and e["kind"] not in CREW]
     lines.append("{branch:attention|act on these first}")
     att = _attention(world, end_t, to_dusk, shade, since)
     lines.extend(att or ["&status:attention|nothing needs you|"])
@@ -629,6 +648,11 @@ def reply_shape(world):
                    "rock. A rock's phase drifts against RING by its radius, so time the last stretch to park "
                    "it close. A tug never cuts and never throws metal: it stops when the slag does. A driver "
                    "sheds heat but shows no plume.")
+    if world.since("5.9"):
+        out.append("legend: every drone has a crew, and crews keep score: a drift on dry tanks, a leg that "
+                   "crawls past a day, a rock cut down to nothing under them. Rest at RING and a chunk brought "
+                   "home make up for some of it. A sore enough crew cuts slower. You hear of them through the "
+                   "foreman at RING, who sees a crew only when it docks and likes to say it's fine.")
     return out
 
 
