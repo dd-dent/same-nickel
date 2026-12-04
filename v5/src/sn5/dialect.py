@@ -226,7 +226,7 @@ def _d_line(world):
         bits.append(f"burned {avg:,.1f} kg/h on average so far, columns make {made:,.2f}")
         # round 7b: seven of eight seats asked for a forecast, not a postmortem
         if stock > 0 and avg > made:
-            bits.append(f"at that rate the stock runs dry in about {stock / (avg - made):,.0f} h")
+            bits.append(f"at the average burn the stock runs dry in about {stock / (avg - made):,.0f} h")
     elif stock > 0:
         bits.append(f"the stock is {stock / burn:,.0f} full-thrust hours")
     if made:
@@ -285,7 +285,7 @@ def _attention(world, end_t, to_dusk, shade, since=()):
             mo = world.k("MORALE")
             on = (world.t - s.shift) / cfg.HOUR
             if on > mo["shift_h"] * 0.75:
-                out.append(f"&status:attention|{sid} on shift {on:.0f} h|past {mo['shift_h']} h every hour wears "
+                out.append(f"&status:attention|{sid} on shift {on:.0f} h|from {mo['shift_h']} h every hour wears "
                            f"the crew; {sid} → rest stands it down {mo['stand_h']} h at RING, then it takes up its order|")
     for rid, (n, who) in sorted(low.items()):
         # 5.3: a drone with a backup rock moves on; only the rest go idle
@@ -324,17 +324,22 @@ def _attention(world, end_t, to_dusk, shade, since=()):
     stranded = world.since("5.4") and any(  # a drone waiting on D: the fix is deuterium, not drones
         x.kind == "drone" and x.at == "RING" and x.fuel is not None and x.fuel < cfg.D_RESERVE
         and x.task["do"] == "haul" for x in world.ships.values())
-    if idle and not world.yard and world.t >= 24 * cfg.HOUR and world.ships and not stranded:
+    hauling = [x for x in world.ships.values() if x.kind == "drone" and x.task["do"] == "haul"]
+    inbound = any(x.cargo and x.at is None for x in world.ships.values())  # a chunk on its way feeds them
+    if idle and not world.yard and world.t >= 24 * cfg.HOUR and hauling and not stranded and not inbound:
         # rounds 7 and 7b: idle furnaces and an empty yard read as "nothing needs you"
         out.append(f"&status:attention|hauling binds: {', '.join(idle)} idle, nothing in the yard|"
                    f"nearer rocks, full chunks or build → drone feed them|")
-    if world.since("5.4") and world.ships and world.t >= 12 * cfg.HOUR and world.stock["d"] >= cfg.D_RESERVE:
+    coming = world.columns or any(b["kind"] == "column" for b in world.builds)
+    if world.since("5.4") and world.ships and coming and world.t >= 12 * cfg.HOUR \
+            and world.stock["d"] >= cfg.D_RESERVE:  # with no column, the "no column" line speaks
         hours = world.t / cfg.HOUR
         avg = sum(s.d_burned for s in list(world.ships.values()) + world.lost) / hours
         net = avg - len(world.columns) * cfg.COLUMN_G_PER_H
-        if net > 0 and world.stock["d"] / net < 48:
-            out.append(f"&status:attention|deuterium dry in about {world.stock['d'] / net:,.0f} h at the burn so far|"
-                       f"a drone at RING then waits for {cfg.D_RESERVE / 1000:,.0f} kg; "
+        wall = (world.stock["d"] - cfg.D_RESERVE) / net if net > 0 else None  # drones strand under the floor
+        if wall is not None and wall < 48:
+            out.append(f"&status:attention|deuterium under {cfg.D_RESERVE / 1000:,.0f} kg at RING in about "
+                       f"{wall:,.0f} h at the average burn|then a drone that docks waits for the columns; "
                        f"build → column adds {cfg.COLUMN_G_PER_H / 1000:g} kg/h|")
     alloy = world.stock["alloy_fe"] + world.stock["alloy_ni"]
     warm = sum(1 for c in getattr(world, "coupled", ()) if not c["cold"])  # review: cold loops refine nothing
