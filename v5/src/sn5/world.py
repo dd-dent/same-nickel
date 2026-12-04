@@ -69,6 +69,7 @@ class Ship:
         self.dry_fuel = False
         self.morale = None  # 5.9: the crew's, per mille; None for a hull with no crew
         self.heard = None  # 5.9: what the foreman last said of them: (per mille, hour)
+        self.rest = 0  # 5.9: steps docked at RING toward the next hour's rest
 
     @property
     def pace(self):
@@ -95,7 +96,7 @@ class Ship:
             {"fuel": self.fuel, "d_burned": self.d_burned, "ice_torched": self.ice_torched,
              "dry_fuel": self.dry_fuel}
             if self.fuel is not None else {}) | (
-            {"morale": self.morale, "heard": self.heard} if self.morale is not None else {})
+            {"morale": self.morale, "heard": self.heard, "rest": self.rest} if self.morale is not None else {})
 
     @property
     def defect(self):
@@ -404,11 +405,13 @@ class World:
             if ship.prop <= 0 and not ship.dry_tanks:
                 ship.dry_tanks = True
                 self.emit("tanks_dry", ship=ship.id, d_km=d / 1000.0, v_kms=v / 1000.0)
-                self._gripe(ship, "dry drift", cfg.MORALE["dry"])
+                if not ship.dry_fuel:  # one drift, one grievance, whichever ran out first
+                    self._gripe(ship, "dry drift", cfg.MORALE["dry"])
             if ship.fuel is not None and ship.fuel <= 0 and not ship.dry_fuel:
                 ship.dry_fuel = True
                 self.emit("fuel_dry", ship=ship.id, d_km=d / 1000.0, v_kms=v / 1000.0)
-                self._gripe(ship, "dry drift", cfg.MORALE["dry"])
+                if not ship.dry_tanks:
+                    self._gripe(ship, "dry drift", cfg.MORALE["dry"])
             x, y = ship.x, ship.y
             if x * x + y * y < cfg.R_GIANT * cfg.R_GIANT:
                 self.emit("lost", ship=ship.id, cause="fell into the giant",
@@ -435,8 +438,11 @@ class World:
                 self.emit("chunk_delivered", ship=ship.id, chunk=c["id"],
                           moves=[[ship.id, "yard", chunk_mass(c)]])
                 self._gripe(ship, "home with a chunk", -cfg.MORALE["home"])
-            if ship.morale is not None and self.t % cfg.HOUR == 0:  # an hour at RING
-                self._gripe(ship, None, -cfg.MORALE["rest_per_h"])
+            if ship.morale is not None:  # 5.9: rest by time docked; the foreman is here to see them
+                ship.rest += 1
+                if ship.rest * dt >= cfg.HOUR:
+                    ship.rest = 0
+                    self._gripe(ship, None, -cfg.MORALE["rest_per_h"])
                 ship.heard = [min(cfg.MORALE["max"], ship.morale + cfg.MORALE["shade"]), int(self.t / cfg.HOUR)]
             if ship.prop < ship.tank and self.stock["ice"] > 0:
                 g = min(cfg.REFUEL_STEP, ship.tank - ship.prop, self.stock["ice"])

@@ -89,7 +89,42 @@ def test_rest_at_ring_lifts_a_crew_and_the_foreman_hears_it_rounded_up():
     d1.morale = 300
     w.run_hours(2)
     assert d1.morale == 300 + 2 * MO["rest_per_h"]
-    assert d1.heard == [d1.morale + MO["shade"], 1]  # the hour that began it
+    assert d1.heard == [d1.morale + MO["shade"], 1]  # the last step began in hour 1
+
+
+def test_a_short_dock_still_meets_the_foreman_and_rest_counts_dwell():
+    w = crews()
+    d1 = w.ships["D1"]
+    w.t = 10 * cfg.HOUR + 300.0  # docked mid-hour, for forty minutes
+    d1.morale, d1.heard = 550, [1000, 0]
+    for _ in range(240):
+        w._ship(d1, w.t, cfg.DT)
+        w.t += cfg.DT
+    assert d1.heard == [550 + MO["shade"], 10] and d1.morale == 550
+    for _ in range(120):
+        w._ship(d1, w.t, cfg.DT)
+        w.t += cfg.DT
+    assert d1.morale == 550 + MO["rest_per_h"]  # a full hour docked, across the boundary
+
+
+def test_running_out_of_ice_and_d_on_one_leg_is_one_drift():
+    w = crews()
+    d1 = w.ships["D1"]
+    w.set_task("D1", {"do": "haul", "rock": "M-03"})
+    while d1.at is not None:
+        w.step()
+    d1.prop, d1.fuel = 0, 0  # a crew-only check; the books are not asked
+    w.step()
+    assert [e["why"] for e in w.events if e["kind"] == "grievance"] == ["dry drift"]
+    assert d1.morale == MO["max"] - MO["dry"]
+
+
+def test_a_tug_has_no_crew():
+    from sn5.world import Ship
+    w = crews()
+    t1 = Ship("T1", "tug")
+    w._crew(t1)
+    assert t1.morale is None and t1.pace == 4 and "morale" not in t1.to_json()
 
 
 # -- slowdowns
