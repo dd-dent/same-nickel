@@ -107,7 +107,7 @@ def test_rematch_seats_the_same_course(tmp_path, monkeypatch, capsys):
     assert main(["new", str(old), "--seed", "11", "--hive", "--vs-rules", "--rouses", "2"]) == 0
     assert main(["rematch", str(old), str(new), "--seat", "H"]) == 0
     a, b = json.loads(old.read_text()), json.loads(new.read_text())
-    for k in ("seed", "mode", "seats", "rouses", "rules", "hooks"):
+    for k in ("seed", "mode", "seats", "rouses", "rules", "hooks", "ghost"):
         assert a[k] == b[k], k
     assert main(["rematch", str(old), str(new)]) == 1  # never overwrites a match
     assert main(["rematch", str(tmp_path / "nope.json"), str(tmp_path / "c.json")]) == 1
@@ -180,3 +180,14 @@ def test_no_ghost_and_no_record_mean_no_line(tmp_path):
     m2 = Match(7, "race", {"P": "mind"}, rouses=3, hooks=True, shelf=empty)
     m2.submit("P", rules_reply(m2.world, "P"))
     assert "&ghost" not in m2.report("P")
+
+
+def test_rematch_keeps_the_ghost_setting_without_a_record(tmp_path, monkeypatch):
+    from sn5.cli import main
+    monkeypatch.setenv("SN5_SHELF", str(tmp_path / "shelf"))
+    (tmp_path / "shelf").mkdir()
+    for flag, want in (([], True), (["--no-ghost"], False)):
+        old, new = tmp_path / f"a{want}.json", tmp_path / f"b{want}.json"
+        assert main(["new", str(old), "--seed", "7", "--rouses", "2"] + flag) == 0
+        assert main(["rematch", str(old), str(new)]) == 0
+        assert json.loads(new.read_text())["ghost"] is want

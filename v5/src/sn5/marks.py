@@ -128,8 +128,9 @@ def standing(c, tapes=None, ghost=False):
     out = {"course": c, "record": rec and rec["record"], "pace": rec and rec["pace"],
            "runs": rec["runs"] if rec else 0}
     if ghost and out["record"]:
-        tape = dict(tapes)[out["record"]["tape"]]
-        out["ghost"] = ghost_of(tape, c["side"])
+        g = ghost_of(dict(tapes)[out["record"]["tape"]], c["side"])
+        if g:
+            out["ghost"] = g
     return out
 
 
@@ -137,7 +138,9 @@ def ghost_of(tape, side):
     """[[hour, banked t], ...] at the end of each rouse of a tape, for one side. Banked only:
     never rocks, routes or builds, and never the other side's numbers."""
     key = "ni_t" if side == "P" else "hive_bank_t"
-    return [[s["h"], round(s.get(key, 0.0), 1)] for s in tape["summaries"]]
+    if any(key not in s for s in tape["summaries"]):
+        return None  # a missing number is not a zero
+    return [[s["h"], round(s[key], 1)] for s in tape["summaries"]]
 
 
 def ghost_line(st, rouse, banked_t, record_h):
@@ -148,7 +151,7 @@ def ghost_line(st, rouse, banked_t, record_h):
         return None
     if rouse - 1 < len(g) - 1:  # the record run's last rouse is the one it won in
         h, t = g[rouse - 1]
-        gap = banked_t - t
+        gap = round(banked_t, 1) - t  # compare what the seat reads
         where = ("level with it" if abs(gap) < 0.05 else
                  f"{abs(gap):,.1f} t {'ahead of' if gap > 0 else 'behind'} it")
         return f"&ghost|the record run had {t:,.1f} t banked by h{h:.0f}|you have {banked_t:,.1f} t, {where}|"

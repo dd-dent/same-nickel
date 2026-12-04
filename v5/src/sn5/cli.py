@@ -56,8 +56,7 @@ def cmd_rematch(a):
     if nsrv._path(mid).exists():
         print(f"{a.new} exists; pick a new file", file=sys.stderr)
         return 1
-    ghost = any("ghost" in (st or {}) for st in (m0.course or {}).values()) or not m0.course
-    m = Match(m0.seed, m0.mode, m0.seats, m0.rouses, rules=m0.world.rules, hooks=m0.hooks, ghost=ghost)
+    m = Match(m0.seed, m0.mode, m0.seats, m0.rouses, rules=m0.world.rules, hooks=m0.hooks, ghost=m0.ghost)
     nsrv._live[mid] = m
     nsrv._save(mid, m)
     seat = a.seat

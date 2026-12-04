@@ -36,12 +36,12 @@ class Match:
         # hooks step 1: the course and its record, frozen at the start and kept in the
         # tape header (replay ignores it), so what a seat was shown can be rebuilt
         self.hooks, self.course = bool(hooks), None
+        self.ghost = bool(hooks) and (True if ghost is None else bool(ghost))  # step 2 rides with hooks
         if self.hooks:
             from . import marks
             tapes = marks.shelf(shelf)
-            ghost = True if ghost is None else ghost  # hooks step 2 rides with hooks unless turned off
             self.course = {s: marks.standing(marks.course_of(self.seats, s, seed, mode, self.world.rules), tapes,
-                                             ghost=ghost)
+                                             ghost=self.ghost)
                            for s, k in self.seats.items() if k == "mind"}
         self.rouse = 0
         self.replies = []  # {"rouse","seat","orders","raw"}
@@ -180,7 +180,7 @@ class Match:
                 "rouses": self.rouses, "seats": self.seats, "replies": self.replies,
                 "summaries": self.summaries, "hash": state_hash(self.world),
                 "events": len(self.world.events)} | (
-                    {"hooks": True, "course": self.course} if self.hooks else {})
+                    {"hooks": True, "ghost": self.ghost, "course": self.course} if self.hooks else {})
 
     @classmethod
     def replay(cls, tape, observer=None, on_rouse=None):
@@ -200,6 +200,7 @@ class Match:
         m.pending, m.notes, m.last_refusals, m.done = {}, {}, {}, False
         m.snap = None
         m.hooks, m.course = bool(tape.get("hooks")), tape.get("course")
+        m.ghost = bool(tape.get("ghost"))  # tapes from before step 2 had none
         by_rouse = {}
         for r in tape["replies"]:
             by_rouse.setdefault(r["rouse"], []).append(r)
