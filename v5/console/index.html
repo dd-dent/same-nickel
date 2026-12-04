@@ -155,7 +155,7 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:now
  <header>
   <h1>Same Nickel works console<small id="sub">loading the stream…</small></h1>
   <select id="pick" aria-label="Tape"></select>
-  <label><button id="loadBtn" type="button">Load a stream…</button><input id="file" type="file" accept=".jsonl,.json" multiple hidden></label>
+  <label><button id="loadBtn" type="button">Load a stream…</button><input id="file" type="file" accept=".jsonl,.gz,.json" multiple hidden></label>
   <button id="install" type="button" hidden>Install as app</button>
   <div class="seal" id="seal"></div>
   <div class="clock" id="clock">T+000:00<small>&nbsp;</small></div>
@@ -273,9 +273,13 @@ function ingest(text,tape,label){
  if(!FR.length)throw new Error('the stream has no frames');
  return{HV,COH,BURN,falls,sys,FR,EV,END,rail,ships,fids,spans,lit,tmax,tape:replies?tape:null,replies:replies||[],label,mismatch,plans,LED,report,hashAt,PR,inStream:!!fromStream};
 }
+// bundled streams ship gzipped (index entry gz); a host that already undid the gzip hands back plain text, so sniff the magic bytes
+async function unpack(buf){const b=new Uint8Array(buf);if(b[0]===0x1f&&b[1]===0x8b){if(typeof DecompressionStream!=='function')throw new Error('this browser cannot unzip streams (DecompressionStream is missing); a current Chrome, Safari or Firefox can');return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}return new TextDecoder().decode(b)}
+// the gzipped stream first, the plain one if a host or an older bundle only has that
+const fetchStream=id=>fetch(`data/${id}.jsonl.gz`).then(r=>r.ok?r:fetch(`data/${id}.jsonl`)).then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()}).then(unpack);
 async function loadBundled(id){
  $('#sub').textContent='loading the stream…';
- const ix=(IDX||[]).find(x=>x.id===id),[s,t,c]=await Promise.all([fetch(`data/${id}.jsonl`).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}),fetch(`data/${id}.json`).then(r=>r.ok?r.json():null).catch(()=>null),
+ const ix=(IDX||[]).find(x=>x.id===id),[s,t,c]=await Promise.all([fetchStream(id),fetch(`data/${id}.json`).then(r=>r.ok?r.json():null).catch(()=>null),
   ix&&ix.chatter?fetch(`data/${id}.chatter.json`).then(r=>r.ok?r.json():null).catch(()=>null):null]);
  const d=ingest(s,t,id);d.CH=c&&Array.isArray(c.lines)?{lines:c.lines.filter(l=>typeof l.t==='number'&&Number.isFinite(l.t)&&l.text).map(l=>({...l,t:+l.t})).sort((a,b)=>a.t-b.t),cast:c.cast||[],truncated:c.truncated||null}:null;
  start(d);
@@ -774,7 +778,7 @@ $('#nextD').addEventListener('click',()=>{const r=D.replies.find(x=>x.rouse*ROUS
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;if(e.code==='Space'){e.preventDefault();$('#play').click()}if(e.key==='ArrowRight')T=Math.min(D.tmax,T+600);if(e.key==='ArrowLeft')T=Math.max(0,T-600)});
 $('#pick').addEventListener('change',e=>{loop.err=0;return loadBundled(e.target.value).catch(err=>$('#sub').textContent='could not load: '+err.message)});
 $('#loadBtn').addEventListener('click',()=>$('#file').click());
-async function loadFiles(files){let s=null,t=null,name='';for(const f of files){const txt=await f.text();if(f.name.endsWith('.jsonl')){s=txt;name=f.name}else{try{const j=JSON.parse(txt);if(j.replies)t=j}catch(_){}}}
+async function loadFiles(files){let s=null,t=null,name='';for(const f of files){let txt;try{txt=f.name.endsWith('.gz')?await unpack(await f.arrayBuffer()):await f.text()}catch(err){$('#sub').textContent='Could not read '+f.name+': '+err.message;return}if(/\.jsonl(\.gz)?$/.test(f.name)){s=txt;name=f.name.replace(/\.gz$/,'')}else{try{const j=JSON.parse(txt);if(j.replies)t=j}catch(_){}}}
  if(!s){$('#sub').textContent='That was not a stream. Pick the .jsonl that sn5 stream printed.';return}try{start(ingest(s,t,name))}catch(err){$('#sub').textContent='Could not read it: '+err.message}}
 $('#file').addEventListener('change',e=>loadFiles([...e.target.files]));
 let dragN=0;document.addEventListener('dragenter',e=>{e.preventDefault();dragN++;$('#drop').hidden=false});document.addEventListener('dragleave',()=>{if(--dragN<=0){dragN=0;$('#drop').hidden=true}});document.addEventListener('dragover',e=>e.preventDefault());document.addEventListener('drop',e=>{e.preventDefault();dragN=0;$('#drop').hidden=true;loadFiles([...e.dataTransfer.files])});

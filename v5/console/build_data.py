@@ -2,13 +2,15 @@
 
     cd v5 && uv run python console/build_data.py
 
-Writes console/data/<tape id>.jsonl (exactly what `sn5 stream` prints) and
+Writes console/data/<tape id>.jsonl.gz (exactly what `sn5 stream` prints, gzipped
+with no timestamp so a rebuild is byte-identical; the page unzips it) and
 console/data/<tape id>.json (the tape, for the seat's replies), and
 console/data/index.json listing them. A tape with crew chatter (chatter/<tape id>.json,
 see docs/v5-chatter.md) also gets console/data/<tape id>.chatter.json. The console
 reads only these files.
 """
 
+import gzip
 import json
 import pathlib
 
@@ -39,7 +41,9 @@ def main():
         # long matches get coarser frames, or the bundle outgrows a page (plans and events are kept whole)
         n = len(tape.get("summaries", ()))
         lines = stream(tape, 3600.0 if n > LONGER_ROUSES else 1800.0 if n > LONG_ROUSES else 600.0)
-        (OUT / f"{path.stem}.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lines))
+        text = "".join(json.dumps(x) + "\n" for x in lines).encode()
+        (OUT / f"{path.stem}.jsonl.gz").write_bytes(gzip.compress(text, 9, mtime=0))
+        (OUT / f"{path.stem}.jsonl").unlink(missing_ok=True)  # the plain stream, from before the gzip
         (OUT / path.name).write_text(path.read_text())
         end = lines[-1]
         talk = CHATTER / path.name
@@ -48,7 +52,7 @@ def main():
         print(path.stem, len(lines), "lines, verified" if end["verified"] else end["problems"])
         index.append({"id": path.stem, "seed": tape["seed"], "mode": tape["mode"],
                       "seats": tape["seats"], "verified": end["verified"],
-                      "seat_label": SEAT_LABEL.get(path.stem.rsplit("-", 1)[-1]),
+                      "seat_label": SEAT_LABEL.get(path.stem.rsplit("-", 1)[-1]), "gz": True,
                       **({"chatter": True} if talk.exists() else {})})
     (OUT / "index.json").write_text(json.dumps(index, indent=1) + "\n")
 
