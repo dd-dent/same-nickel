@@ -311,3 +311,17 @@ Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills d
 - *Nobody asked to play again* (0 of 6). The brief ends in a debrief, and the game makes no offer. That's for PR 34's hooks.
 - *Free fixes:* the D line names the launch floor and what's aboard; the slot hint says the queue, not a pitch.
 
+**Hooks step 1: course records, marks, and a closing offer (2026-12-04, engine thread).** {state:intensity|building[0.8]|plain[0.8]|} Design: `docs/v5-hooks.md`, step 1. No rules bump.
+- *A course is (seed, side, mode, rules, who sat opposite).* `sn5 records` reads the tape shelf. The fastest mind win holds the record. Tapes whose name carries `-rules` were played or scripted by code; they are a pace, never a record.
+- *What a seat sees.* At rouse 0, one line under the goal: `&course|seed 7, probe, race, rules 5.10|record h399|pace set by code h408|` (it never names who sits opposite: fog and the probe's brief both stand). Then nothing until the whistle. After it, a `{branch:close}` block heads the report and rides in `status`/`reply` output: the result, the time against the record, the marks earned and still open, and `&offer|run this course again?|…|` with `sn5 rematch THIS.json NEW.json`, which seats the same course again. `--bare` turns it all off for the control arm.
+- *Marks v1 (`marks: 1`).* Nobody fell, Clean whistle, Good heart (probe); No one left behind (hive); hidden: Rough water, Moved a mountain. Plain game words: what marks are in the fiction is still Ambi's question 5. Computed from the finished world, never engine state; `sn5 marks tape.json`.
+- *Tape-safe by construction.* The record shown is frozen at the start and written to the tape header (`hooks`, `course`), which replay ignores. A test plays the same match with and without hooks and checks the hashes match.
+- *The race-clock fog stays.* The hive still can't see the probe mid-match; the close is the first time it learns the other side's hour.
+**Playtest round 7: the offer, with and without (2026-12-04, engine thread).** {state:intensity|candid[0.8]|} Report: `docs/v5-playtest-2026-12-04-r7.md`, tapes 61–64.
+- *The game asked; nobody answered.* Four probe seats, each model with and without hooks on one seed. Replay asks: 0 of 4. Both offer seats quoted the record and their marks in the final message; neither ran `sn5 rematch`. &pattern:read_as_a_score_not_a_question|
+- *The harness closes the door.* A seat's session ends in the debrief the brief asks for, at the very moment the offer lands. The close now asks its question first; the ghost is next.
+- *Seed 7's record is now h325* (GLEN, bare arm).
+**Playtest round 7b: the door left open (2026-12-04, engine thread).** {state:intensity|candid[0.8]|} Report: `docs/v5-playtest-2026-12-04-r7b.md`, tapes 65–72; brief: `docs/v5-playtest-brief-open.md`.
+- *The instrument was confounded,* so the brief's ending is now an open choice: rematch with `sn5 rematch`, or stop. Both arms get it.
+- *Eight seats, eight stops.* Rematch calls 0 of 8, asks 0 of 8. Two offer seats quoted the record; CEDAR broke seed 404's by 58 h and never mentioned it. &pattern:the_encore_is_not_in_the_seat|
+- *The loudest ask is a deuterium forecast* (7 of 8). The stale build echo keeps buying unplanned furnaces.

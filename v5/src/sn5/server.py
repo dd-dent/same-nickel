@@ -64,7 +64,7 @@ class MatchServer:
         return m
 
     # -- verbs
-    def match_new(self, seed=None, mode="race", seats=None, rouses=cfg.ROUSES):
+    def match_new(self, seed=None, mode="race", seats=None, rouses=cfg.ROUSES, hooks=True):
         if seed is None:
             seed = secrets.randbits(32)
         if isinstance(seed, bool) or not isinstance(seed, int) or not 0 <= seed < 2**32:
@@ -77,7 +77,7 @@ class MatchServer:
             raise ValueError("mode must be race or sandbox")
         with self._lock:
             mid = f"sn5-{seed}-{secrets.token_hex(3)}"
-            m = Match(seed, mode, seats, rouses)
+            m = Match(seed, mode, seats, rouses, hooks=hooks)
             self._save(mid, m)
             self._live[mid] = m
         minds = [s for s, k in seats.items() if k == "mind"]
