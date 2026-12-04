@@ -126,6 +126,8 @@ def frame(world, since=None):
             ships[-1]["kind"] = s.kind
         if s.morale is not None:  # 5.9: crew truth for the spectator; the probe seat never reads it
             ships[-1] |= {"morale": s.morale, "pace": s.pace, "heard": s.heard}
+        if getattr(s, "shift", None) is not None:  # 5.10: the shift clock, stand-downs and refusals
+            ships[-1] |= {"shift": s.shift, "stood": s.stood, "out": s.out}
     furn = []
     for f in world.furnaces:
         temp, fs, fm = f.state()

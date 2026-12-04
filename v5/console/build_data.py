@@ -28,7 +28,7 @@ SEAT_LABEL = {"rules": "the rule seat", "claude": "a mind", "opus": "an Opus min
               "sonnet": "a Sonnet mind", "haiku": "a Haiku mind", "5.1": "the rule seat", "5.2": "the rule seat",
               "5.3": "the rule seat", "5.4": "the rule seat",
               "5.5": "the rule seat", "5.6": "the rule seat", "5.7": "the rule seat",
-              "5.8": "the rule seat", "5.9": "the rule seat"}
+              "5.8": "the rule seat", "5.9": "the rule seat", "5.10": "the rule seat"}
 
 
 def main():
