@@ -321,3 +321,7 @@ Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills d
 - *The game asked; nobody answered.* Four probe seats, each model with and without hooks on one seed. Replay asks: 0 of 4. Both offer seats quoted the record and their marks in the final message; neither ran `sn5 rematch`. &pattern:read_as_a_score_not_a_question|
 - *The harness closes the door.* A seat's session ends in the debrief the brief asks for, at the very moment the offer lands. The close now asks its question first; the ghost is next.
 - *Seed 7's record is now h325* (GLEN, bare arm).
+**Playtest round 7b: the door left open (2026-12-04, engine thread).** {state:intensity|candid[0.8]|} Report: `docs/v5-playtest-2026-12-04-r7b.md`, tapes 65–72; brief: `docs/v5-playtest-brief-open.md`.
+- *The instrument was confounded,* so the brief's ending is now an open choice: rematch with `sn5 rematch`, or stop. Both arms get it.
+- *Eight seats, eight stops.* Rematch calls 0 of 8, asks 0 of 8. Two offer seats quoted the record; CEDAR broke seed 404's by 58 h and never mentioned it. &pattern:the_encore_is_not_in_the_seat|
+- *The loudest ask is a deuterium forecast* (7 of 8). The stale build echo keeps buying unplanned furnaces.
