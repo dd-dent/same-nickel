@@ -156,8 +156,7 @@ def _shelf_with(tmp_path, summaries, name="01-x"):
 def test_ghost_speaks_from_rouse_1_and_only_banked_tonnes(tmp_path):
     _shelf_with(tmp_path, [{"h": 24.0, "ni_t": 30.0, "hive_bank_t": 9.0}, {"h": 48.0, "ni_t": 90.0},
                            {"h": 72.0, "ni_t": 1250.0, "over": {"winner": "P", "by": "target", "t": 60 * 3600}}])
-    m = _short(True, shelf=tmp_path)
-    m.rouses = 5
+    m = Match(7, "race", {"P": "mind"}, rouses=5, hooks=True, shelf=tmp_path, ghost=True)
     assert "&ghost" not in m.report("P")  # rouse 0 is the course line's
     m.submit("P", rules_reply(m.world, "P"))
     line = next(x for x in m.report("P").split("\n") if x.startswith("&ghost"))
@@ -178,7 +177,7 @@ def test_no_ghost_and_no_record_mean_no_line(tmp_path):
     assert "&ghost" not in m.report("P") and "ghost" not in m.course["P"]
     empty = tmp_path / "empty"
     empty.mkdir()
-    m2 = Match(7, "race", {"P": "mind"}, rouses=3, hooks=True, shelf=empty)
+    m2 = Match(7, "race", {"P": "mind"}, rouses=3, hooks=True, shelf=empty, ghost=True)
     m2.submit("P", rules_reply(m2.world, "P"))
     assert "&ghost" not in m2.report("P")
 
@@ -187,7 +186,7 @@ def test_rematch_keeps_the_ghost_setting_without_a_record(tmp_path, monkeypatch)
     from sn5.cli import main
     monkeypatch.setenv("SN5_SHELF", str(tmp_path / "shelf"))
     (tmp_path / "shelf").mkdir()
-    for flag, want in (([], True), (["--no-ghost"], False)):
+    for flag, want in ((["--ghost"], True), ([], False)):
         old, new = tmp_path / f"a{want}.json", tmp_path / f"b{want}.json"
         assert main(["new", str(old), "--seed", "7", "--rouses", "2"] + flag) == 0
         assert main(["rematch", str(old), str(new)]) == 0

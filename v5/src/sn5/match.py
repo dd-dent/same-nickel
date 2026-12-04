@@ -36,7 +36,7 @@ class Match:
         # hooks step 1: the course and its record, frozen at the start and kept in the
         # tape header (replay ignores it), so what a seat was shown can be rebuilt
         self.hooks, self.course = bool(hooks), None
-        self.ghost = bool(hooks) and (True if ghost is None else bool(ghost))  # step 2 rides with hooks
+        self.ghost = bool(hooks) and bool(ghost)  # step 2: off unless asked for (coordinator, after round 8)
         if self.hooks:
             from . import marks
             tapes = marks.shelf(shelf)
