@@ -1,0 +1,248 @@
+"""Marks and course records: what a seat did, and the best anyone did on a course.
+
+{state:intensity|plain[0.8]|} [context:hooks step 1, docs/v5-hooks.md|report and library only, no rules]
+
+Everything here is a pure function of tapes. Nothing is engine state, nothing
+is read by the engine, and nothing here can change a replay.
+
+- A *course* is (seed, side, mode, rules, who sat in the other seat: nobody,
+  the rules, or a mind). Every rules version forks every course.
+- A *record* is the fastest win on a course by a mind seat. Tapes whose name
+  carries `-rules` were played or scripted by code: they are pace references,
+  listed as such, never records. The shelf is trusted to verify (selftest
+  replays every tape on it).
+- A *mark* is a named thing a seat did, read off the replayed world after the
+  whistle. The list is versioned (MARKS_V) so new marks never re-score old
+  tapes silently. Hidden marks are unlisted until earned. The names are plain
+  game words on purpose: what marks are in the fiction is still Ambi's call.
+"""
+
+import json
+import os
+from pathlib import Path
+
+from . import cfg
+from .mass import tonnes
+
+MARKS_V = 1
+SIDE = {"P": "probe", "H": "hive"}
+WHO = {"nobody": "alone", "rules": "vs rule {other}", "mind": "vs a {other} mind"}
+
+
+def shelf_dir():
+    return Path(os.environ.get("SN5_SHELF") or Path(__file__).resolve().parents[2] / "tapes")
+
+
+# -- courses
+def course(seed, side, mode, rules, opp):
+    return {"seed": seed, "side": side, "mode": mode, "rules": rules, "opp": opp}
+
+
+def course_key(c):
+    return (c["seed"], c["side"], c["mode"], c["rules"], c["opp"])
+
+
+def course_of(seats, seat, seed, mode, rules):
+    other = [k for s, k in seats.items() if s != seat]
+    return course(seed, seat, mode, rules, other[0] if other else "nobody")
+
+
+def seat_words(c):
+    """The course as a seat reads it: never who sits opposite. The probe's brief keeps the
+    ants out, and the hive's fog is deliberate, so the line names only the seat's own side."""
+    return f"seed {c['seed']}, {SIDE[c['side']]}, {c['mode']}, rules {c['rules']}"
+
+
+def course_words(c):
+    """The course as the shelf reads it, for spectators and `sn5 records`."""
+    other = SIDE["H" if c["side"] == "P" else "P"]
+    who = WHO[c["opp"]].format(other=other)
+    return f"seed {c['seed']}, {SIDE[c['side']]}, {c['mode']}, {who}, rules {c['rules']}"
+
+
+def result(summaries, seat):
+    """(won, hour) for one seat from a tape's per-rouse summaries; hour is the whistle or the last hour."""
+    if not summaries:
+        return False, 0.0
+    last = summaries[-1]
+    over = last.get("over")
+    if over:
+        return over.get("winner") == seat, over["t"] / cfg.HOUR
+    return False, last["h"]
+
+
+# -- the shelf
+def shelf(root=None):
+    """Every tape on the shelf, as (name, tape). Unreadable files are skipped, not fatal."""
+    out = []
+    for p in sorted(Path(root or shelf_dir()).glob("*.json")):
+        try:
+            t = json.loads(p.read_text())
+        except (OSError, ValueError):
+            continue
+        if t.get("game") == "same-nickel" and t.get("summaries") is not None:
+            out.append((p.stem, t))
+    return out
+
+
+def runs(tapes):
+    """One row per seat per tape: who ran which course, and how it ended."""
+    rows = []
+    for name, t in tapes:
+        seats = t.get("seats") or {"P": "mind"}
+        for seat, kind in seats.items():
+            won, h = result(t["summaries"], seat)
+            pace = kind != "mind" or "-rules" in name
+            rows.append({"tape": name, "seat": seat, "pace": pace, "won": won, "h": h,
+                         "course": course_of(seats, seat, t["seed"], t["mode"], t["rules"])})
+    return rows
+
+
+def records(tapes=None):
+    """{course key: {"record": best mind win or None, "pace": best rule win or None, "runs": n}}."""
+    tapes = shelf() if tapes is None else tapes
+    out = {}
+    for r in runs(tapes):
+        if r["course"]["mode"] != "race":
+            continue
+        k = course_key(r["course"])
+        slot = out.setdefault(k, {"course": r["course"], "record": None, "pace": None, "runs": 0})
+        if not r["pace"]:
+            slot["runs"] += 1
+        if not r["won"]:
+            continue
+        which = "pace" if r["pace"] else "record"
+        best = slot[which]
+        if best is None or (r["h"], r["tape"]) < (best["h"], best["tape"]):
+            slot[which] = {"h": r["h"], "tape": r["tape"]}
+    return out
+
+
+def standing(c, tapes=None):
+    """What the course line shows before a match: the record and pace on this course, if any."""
+    if c["mode"] != "race":
+        return None
+    rec = records(tapes).get(course_key(c))
+    return {"course": c, "record": rec and rec["record"], "pace": rec and rec["pace"],
+            "runs": rec["runs"] if rec else 0}
+
+
+# -- marks
+def _lost_drones(world):
+    return [e for e in world.events if e["kind"] == "lost" and "ship" in e]
+
+
+def _won(world, side):
+    return bool(world.over) and world.over.get("winner") == side
+
+
+def _drones_end(world):
+    return [s for s in world.ships.values() if s.kind == "drone"]
+
+
+def _moved(world):
+    first, last = {}, {}
+    for e in world.events:
+        if e["kind"] == "tug_drive":
+            first.setdefault(e["rock"], e["r_km"])
+            last[e["rock"]] = e["r_km"]
+    return max((abs(last[r] - first[r]) for r in first), default=0.0)
+
+
+# (name, side, hidden, test(world) -> bool, what it asks, for the list at the close)
+MARKS = [
+    ("Nobody fell", "P", False,
+     lambda w: _won(w, "P") and not _lost_drones(w)
+     and not any(e["kind"] in ("tanks_dry", "fuel_dry") for e in w.events),
+     "win with every drone home and no tank run dry"),
+    ("Rough water", "P", True,
+     lambda w: _won(w, "P") and bool(_lost_drones(w)), None),
+    ("Clean whistle", "P", False,
+     lambda w: _won(w, "P") and tonnes(w.stock["alloy_fe"] + w.stock["alloy_ni"]) < 50.0,
+     "win with under 50 t of alloy left unrefined"),
+    ("Good heart", "P", False,
+     lambda w: _won(w, "P") and w.since("5.9") and bool(_drones_end(w))
+     and all(s.morale is not None and s.morale >= 900 for s in _drones_end(w)),
+     "win with every crew at 900 or better"),
+    ("Moved a mountain", "P", True,
+     lambda w: _moved(w) >= 1000.0, None),
+    ("No one left behind", "H", False,
+     lambda w: _won(w, "H") and not any(e["kind"] == "lost" and "cohort" in e for e in w.events),
+     "win with every cohort arrived"),
+]
+
+
+def marks_of(world, side):
+    """The marks one side earned in a finished world. Pure: reads the world, changes nothing."""
+    earned = [name for name, s, _, test, _ in MARKS if s == side and test(world)]
+    left = [(name, ask) for name, s, hidden, _, ask in MARKS
+            if s == side and not hidden and name not in earned]
+    hidden_left = sum(1 for name, s, hidden, *_ in MARKS if s == side and hidden and name not in earned)
+    return {"marks": MARKS_V, "earned": earned, "listed_left": left, "hidden_left": hidden_left}
+
+
+def marks(tape):
+    """Replay a tape and read every seat's marks. Returns ({seat: marks}, problems)."""
+    from .match import Match
+    m, problems = Match.replay(tape)
+    if m is None:
+        return {}, problems
+    return {seat: marks_of(m.world, seat) for seat in m.seats}, problems
+
+
+# -- the words a seat sees
+def course_line(st):
+    """Rouse 0: one line, the course and the time to beat. Nothing else until the whistle."""
+    if not st:
+        return None
+    rec = st["record"]
+    bits = [f"&course|{seat_words(st['course'])}|"]
+    if rec:
+        bits.append(f"record h{rec['h']:.0f}|")
+    else:
+        bits.append("no record yet: no mind has won this course|")
+    if st["pace"]:
+        bits.append(f"pace set by code h{st['pace']['h']:.0f}|")
+    return "".join(bits)
+
+
+def close_lines(world, seat, st, offer):
+    """After the whistle: the result, the time against the record, the marks, and an offer."""
+    side = SIDE[seat]
+    won = _won(world, seat)
+    h = (world.over["t"] if world.over else world.t) / cfg.HOUR
+    lines = ["{branch:close|the match is over}"]
+    if won:
+        lines.append(f"&close|you won|{side} reached its target at h{h:.0f}|")
+    elif world.over:
+        lines.append(f"&close|you lost|the race was decided at h{h:.0f}, not in your favour|")
+    elif world.mode == "race":
+        lines.append(f"&close|time ran out at h{h:.0f}|nobody reached the target|")
+    else:
+        lines.append(f"&close|the sandbox closed at h{h:.0f}|")
+    if st:
+        lines.append(f"&course|{seat_words(st['course'])}|")
+        rec = st["record"]
+        hr, rr = round(h), rec and round(rec["h"])  # compare what the seat reads, whole hours
+        if rec and won and hr < rr:
+            lines.append(f"&record|record broken|you h{hr}, the old record h{rr}|")
+        elif rec and won:
+            lines.append(f"&record|record h{rr} stands|you h{hr}, "
+                         + ("level with it|" if hr == rr else f"{hr - rr} h behind it|"))
+        elif rec:
+            lines.append(f"&record|record h{rr}|")
+        elif won:
+            lines.append(f"&record|first record on this course|h{hr}|")
+        else:
+            lines.append("&record|this course has no record yet|")
+    mk = marks_of(world, seat)
+    lines.append("&marks|earned: " + (", ".join(mk["earned"]) if mk["earned"] else "none") + "|")
+    if world.mode == "race" and (mk["listed_left"] or mk["hidden_left"]):  # the listed marks all ask for a win
+        left = [f"{n} ({ask})" for n, ask in mk["listed_left"]]
+        if mk["hidden_left"]:
+            left.append(f"{mk['hidden_left']} hidden")
+        lines.append("&marks|still open: " + "; ".join(left) + "|")
+    if offer:
+        lines.append(f"&offer|run this course again?|{offer}|")
+    lines.append("{branch_end:close}")
+    return lines
