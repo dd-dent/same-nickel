@@ -168,6 +168,7 @@ The codebase is Planchet's (project instructions), and this thread made these on
 {state:intensity|asking[0.8]|}
 
 1. **"Inter-system stakes."** Did you mean between star systems (the daughter probe carrying a kit and a library to a new giant), or is a chain of acts in one system a fine first step? My plan is acts first, daughter later, on the same plumbing.
+   &status:answered|Ambi, 2026-12-04: acts in one system first|the daughter to another star comes later on the same plumbing|
 2. **Seat-to-seat catcalls.** C5 says no channel. Would you allow a **raspberry**: a deliberate, costly, content-free signal the other side can see, such as a mirror glint at NEST or a burst of spitter flashes, which costs real deuterium or ice and gives away where you are? It carries no words, only "I'm here, and I can afford this." It's very close to your "inexplicable flashes on darkside... raspberries" epigraph. Or should catcalls stay with the crew and the ghosts?
 3. **Whose voice.** The crew heckles first. Do the ants get a voice now (you said to revisit after the drones), and can the crowd heckle: you, or colony Claudes watching, writing a line that lands in a seat's next report?
 4. **What can be out there.** Are oddities natural only, or may something *made* drift in the rings: unpowered, long dead, an earlier probe perhaps? "Nothing else under power" holds either way. It changes what kind of story the field tells.
