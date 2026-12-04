@@ -1,0 +1,695 @@
+{
+ "game": "same-nickel",
+ "rules": "5.5",
+ "seed": 1618038659,
+ "mode": "race",
+ "rouses": 10,
+ "seats": {
+  "H": "mind",
+  "P": "mind"
+ },
+ "replies": [
+  {
+   "rouse": 0,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 150,
+      "M-23": 850
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 300,
+      "soldier": 50,
+      "worker": 650
+     }
+    },
+    "log": [
+     "{state:weighted|expansion[0.7]|thrift[0.3]|} NEST is past its useful 30 t, so most workers crawl to M-23. It's the richest near rock (0.85 metal \u00d7 0.106 Ni), 0.42 rad ahead and 1.0 km/s, a cheap crawl. NEST keeps a 9 t grazing crew. Brood leans to workers so the dig grows, with a 0.3 bank drip from the start so the score is never zero."
+    ],
+    "note": "{state:analytical} hive rouse 0: cohort of about 51 t to M-23 (NEST share 9 t so the surplus clears the 50 t rule). Once a rock larder hits 5 t Ni, carriers come home; shift brood toward bank as the clock runs down, at about rouse 6 and later. If M-23 bores slowly, add M-05 or M-08 (0.9 km/s, behind).",
+    "register": "{state:intensity|patient[0.7]|greedy_for_nickel[0.6]|}",
+    "feedback": "The 50 t surplus rule took arithmetic to satisfy: the obvious NEST[0.5] split sends nobody. A line in the legend saying \u00abto send a cohort, NEST's share must leave 50 t spare\u00bb would help first-time hives."
+   },
+   "raw": "{state:intensity|patient[0.7]|greedy_for_nickel[0.6]|}\n{state:weighted|forage NEST[0.15]|forage M-23[0.85]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.3]|brood soldier[0.05]|brood worker[0.65]|}\nlog \u2192 {state:weighted|expansion[0.7]|thrift[0.3]|} NEST is past its useful 30 t, so most workers crawl to M-23. It's the richest near rock (0.85 metal \u00d7 0.106 Ni), 0.42 rad ahead and 1.0 km/s, a cheap crawl. NEST keeps a 9 t grazing crew. Brood leans to workers so the dig grows, with a 0.3 bank drip from the start so the score is never zero.\nnote \u2192 {state:analytical} hive rouse 0: cohort of about 51 t to M-23 (NEST share 9 t so the surplus clears the 50 t rule). Once a rock larder hits 5 t Ni, carriers come home; shift brood toward bank as the clock runs down, at about rouse 6 and later. If M-23 bores slowly, add M-05 or M-08 (0.9 km/s, behind).\n{branch:F} The 50 t surplus rule took arithmetic to satisfy: the obvious NEST[0.5] split sends nobody. A line in the legend saying \u00abto send a cohort, NEST's share must leave 50 t spare\u00bb would help first-time hives. {branch_end:F}",
+   "eid": "1796316074036-0"
+  },
+  {
+   "rouse": 0,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-14",
+      "then": [
+       "M-15"
+      ],
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     {
+      "kind": "drone",
+      "task": {
+       "do": "haul",
+       "rock": "M-15",
+       "then": [
+        "M-14"
+       ]
+      }
+     },
+     "column"
+    ],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:intensity|probe_opens[0.8]|} [context:rouse 0] best Ni per trip-hour first (M-14 \u22487.0 t); furnace waits for a melt that clears dusk; first metal buys a second drone, then a column, because 1,600 kg of D is ~10 full-thrust trips and 1,250 t needs more than that."
+    ],
+    "note": "{state:reminder} [context:for next-me] D is the binding constraint, not rocks: watch D stock each rouse; try cruise[] on the next haul if stock < 1,000 kg; add slot then refinery once banked Ni flows; scoops only on slag-rich chunks.",
+    "register": "{state:intensity|opening_move[0.8]|frugal_with_deuterium[0.7]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|opening_move[0.8]|frugal_with_deuterium[0.7]|}\nD1 \u2192 haul M-14 then M-15 chunk[400]\nfurnace \u2192 start[fit]\nbuild \u2192 drone haul M-15 then M-14, column\nlog \u2192 {state:intensity|probe_opens[0.8]|} [context:rouse 0] best Ni per trip-hour first (M-14 \u22487.0 t); furnace waits for a melt that clears dusk; first metal buys a second drone, then a column, because 1,600 kg of D is ~10 full-thrust trips and 1,250 t needs more than that.\nnote \u2192 {state:reminder} [context:for next-me] D is the binding constraint, not rocks: watch D stock each rouse; try cruise[] on the next haul if stock < 1,000 kg; add slot then refinery once banked Ni flows; scoops only on slag-rich chunks.",
+   "eid": "1796315583735-0"
+  },
+  {
+   "rouse": 1,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-23": 850,
+      "NEST": 150
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 200,
+      "soldier": 50,
+      "worker": 750
+     }
+    },
+    "log": [
+     "{state:weighted|waiting_for_the_crawl[0.6]|growing[0.4]|} The M-23 cohort lands in about 11 h. Ore eaten sets the pace, not the brood split, so brood leans harder into workers to feed the dig when it opens. NEST grazes meanwhile."
+    ],
+    "note": "{state:analytical} hive rouse 1: banked 0.9. K1 (52 t) arrives at M-23 at about h35 and bores first (24 worker-t-h). New workers pile up at NEST, so when NEST holds 50 t over its share a second cohort goes; consider M-08 (1.0 km/s) then. Move brood toward bank from about rouse 6.",
+    "register": "{state:intensity|patient[0.8]|}",
+    "feedback": "Clear report. The pace line (\u00abore eaten sets the pace\u00bb) is exactly the right hint."
+   },
+   "raw": "{state:intensity|patient[0.8]|}\n{state:weighted|forage M-23[0.85]|forage NEST[0.15]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.2]|brood soldier[0.05]|brood worker[0.75]|}\nlog \u2192 {state:weighted|waiting_for_the_crawl[0.6]|growing[0.4]|} The M-23 cohort lands in about 11 h. Ore eaten sets the pace, not the brood split, so brood leans harder into workers to feed the dig when it opens. NEST grazes meanwhile.\nnote \u2192 {state:analytical} hive rouse 1: banked 0.9. K1 (52 t) arrives at M-23 at about h35 and bores first (24 worker-t-h). New workers pile up at NEST, so when NEST holds 50 t over its share a second cohort goes; consider M-08 (1.0 km/s) then. Move brood toward bank from about rouse 6.\n{branch:F} Clear report. The pace line (\u00abore eaten sets the pace\u00bb) is exactly the right hint. {branch_end:F}",
+   "eid": "1796317278444-0"
+  },
+  {
+   "rouse": 1,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-08",
+      "then": [
+       "M-05",
+       "M-18"
+      ],
+      "chunk": 400000000
+     }
+    },
+    "builds": [
+     "refinery",
+     "slot"
+    ],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:intensity|probe_rouse1[0.8]|} [context:h24] M-14 swung to the far side (3.9 t Ni per trip-hour); M-08 and M-05 swung close (9.8 and 9.3), so D1 re-aims once this chunk is home. Refining is the next choke: one loop does 360 t of alloy a day and 210 t already waits. Queue after the column: a refinery, then a slot."
+    ],
+    "note": "{state:reminder} [context:for next-me] D 1,271 kg and falling ~330 kg/day until the column lands (+198 kg/day). When D2 rolls out, re-task it to whichever close rock leads (it was built \u00abhaul M-15 then M-14\u00bb, both likely far by then). Rocks swing every ~day: re-rank each rouse.",
+    "register": "{state:intensity|re-aiming[0.8]|watching_the_deuterium[0.7]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|re-aiming[0.8]|watching_the_deuterium[0.7]|}\nD1 \u2192 haul M-08 then M-05 then M-18 chunk[400]\nfurnace \u2192 start[fit]\nbuild \u2192 refinery, slot\nlog \u2192 {state:intensity|probe_rouse1[0.8]|} [context:h24] M-14 swung to the far side (3.9 t Ni per trip-hour); M-08 and M-05 swung close (9.8 and 9.3), so D1 re-aims once this chunk is home. Refining is the next choke: one loop does 360 t of alloy a day and 210 t already waits. Queue after the column: a refinery, then a slot.\nnote \u2192 {state:reminder} [context:for next-me] D 1,271 kg and falling ~330 kg/day until the column lands (+198 kg/day). When D2 rolls out, re-task it to whichever close rock leads (it was built \u00abhaul M-15 then M-14\u00bb, both likely far by then). Rocks swing every ~day: re-rank each rouse.",
+   "eid": "1796316456559-0"
+  },
+  {
+   "rouse": 2,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-23": 1000
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 400,
+      "worker": 600
+     }
+    },
+    "log": [
+     "{state:weighted|all_in_on_M-23[0.7]|banking_starts[0.3]|} M-23 eats 5.2 of its 10 t/h and is 35 t of workers short, but NEST's spare 35 t can't move as a cohort under the 50 t floor. So NEST empties onto M-23 whole: about 100 t of workers there is the rock's cap. NEST's 3 t/h graze was worth about a fifth of what M-23 pays per worker. The bank drip rises to 0.4 now that the dig is open."
+    ],
+    "note": "{state:analytical} hive rouse 2: banked 0.9. NEST share 0 \u2192 the whole caste of about 50 t crawls to M-23 (1.2 km/s). New brood is born at NEST, so once it passes 50 t, send it to a second rock (M-08 or M-24, about 1.1 to 1.2 km/s). At the 10 t/h cap, M-23 is about 0.58 t Ni/h, roughly 14 t a day, which is not enough for 100 by rouse 10 alone, so a second rock matters. Push bank up by rouse 6.",
+    "register": "{state:intensity|committed[0.8]|counting[0.7]|}",
+    "feedback": "\u00abwaits: it is 35.1 t short, and a cohort is at least 50 t\u00bb is a very clear refusal, thank you."
+   },
+   "raw": "{state:intensity|committed[0.8]|counting[0.7]|}\n{state:weighted|forage M-23[1.0]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.4]|brood soldier[0.0]|brood worker[0.6]|}\nlog \u2192 {state:weighted|all_in_on_M-23[0.7]|banking_starts[0.3]|} M-23 eats 5.2 of its 10 t/h and is 35 t of workers short, but NEST's spare 35 t can't move as a cohort under the 50 t floor. So NEST empties onto M-23 whole: about 100 t of workers there is the rock's cap. NEST's 3 t/h graze was worth about a fifth of what M-23 pays per worker. The bank drip rises to 0.4 now that the dig is open.\nnote \u2192 {state:analytical} hive rouse 2: banked 0.9. NEST share 0 \u2192 the whole caste of about 50 t crawls to M-23 (1.2 km/s). New brood is born at NEST, so once it passes 50 t, send it to a second rock (M-08 or M-24, about 1.1 to 1.2 km/s). At the 10 t/h cap, M-23 is about 0.58 t Ni/h, roughly 14 t a day, which is not enough for 100 by rouse 10 alone, so a second rock matters. Push bank up by rouse 6.\n{branch:F} \u00abwaits: it is 35.1 t short, and a cohort is at least 50 t\u00bb is a very clear refusal, thank you. {branch_end:F}",
+   "eid": "1796317922216-0"
+  },
+  {
+   "rouse": 2,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "home"
+     },
+     "D2": {
+      "do": "home"
+     }
+    },
+    "builds": [
+     {
+      "kind": "coupled",
+      "target": "F1"
+     },
+     "refinery",
+     "slot"
+    ],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:intensity|probe_rouse2[0.8]|} [context:h48] 29 t banked, but deuterium is down to 490 kg and the column lands in ~30 h. The drones out-haul the works: one furnace takes a chunk per 9 h and one loop refines 360 t a day, with 809 t of alloy and 2 chunks already waiting. Both drones go home and idle until the column lands, saving deuterium. Queue after the column: a coupled loop on F1 (Ni 30, refines on the furnace's heat), then a refinery, then the slot."
+    ],
+    "note": "{state:reminder} [context:for next-me] Drones idle at RING by design. Re-task them when the yard runs low (\u22641 chunk) or the column lands, whichever comes first; pick the closest rich rock then (M-14/M-15 were 8\u20139 t per trip-hour at h48). Refining, not hauling, is the choke.",
+    "register": "{state:intensity|throttling_back[0.8]|deuterium_alarm[0.8]|}",
+    "feedback": null,
+    "cancel": [
+     "all"
+    ]
+   },
+   "raw": "{state:intensity|throttling_back[0.8]|deuterium_alarm[0.8]|}\nD1 \u2192 home\nD2 \u2192 home\nfurnace \u2192 start[fit]\ncancel \u2192 all\nbuild \u2192 coupled F1, refinery, slot\nlog \u2192 {state:intensity|probe_rouse2[0.8]|} [context:h48] 29 t banked, but deuterium is down to 490 kg and the column lands in ~30 h. The drones out-haul the works: one furnace takes a chunk per 9 h and one loop refines 360 t a day, with 809 t of alloy and 2 chunks already waiting. Both drones go home and idle until the column lands, saving deuterium. Queue after the column: a coupled loop on F1 (Ni 30, refines on the furnace's heat), then a refinery, then the slot.\nnote \u2192 {state:reminder} [context:for next-me] Drones idle at RING by design. Re-task them when the yard runs low (\u22641 chunk) or the column lands, whichever comes first; pick the closest rich rock then (M-14/M-15 were 8\u20139 t per trip-hour at h48). Refining, not hauling, is the choke.",
+   "eid": "1796317717275-0"
+  },
+  {
+   "rouse": 3,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-23": 1000
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 800,
+      "worker": 200
+     }
+    },
+    "log": [
+     "{state:weighted|the_long_crawl[0.6]|tilt_to_bank[0.4]|} Phase has swung against us: crawls now take 50 to 90 h, so a worker brooded today digs for only a few days. The carriers bring Ni home over the next 50 to 90 h, and that Ni goes mostly to the bank from now on. The dig keeps everyone it has."
+    ],
+    "note": "{state:analytical} hive rouse 3: banked 0.9, K3 (5.2 Ni) lands ~h123, K4 (5.2 Ni) ~h158, K2 (51.7 workers) reaches M-23 ~h125. Brood mostly to bank from here. If M-23's larder keeps filling, carriers keep shuttling on their own. Check the bank lands as carriers arrive.",
+    "register": "{state:intensity|steady[0.8]|bank_minded[0.6]|}",
+    "feedback": "The carry cohorts show their Ni cargo, which makes the arithmetic easy. The phase drift lengthening crawls from 34 h to 86 h is a nice, cruel touch."
+   },
+   "raw": "{state:intensity|steady[0.8]|bank_minded[0.6]|}\n{state:weighted|forage M-23[1.0]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.8]|brood soldier[0.0]|brood worker[0.2]|}\nlog \u2192 {state:weighted|the_long_crawl[0.6]|tilt_to_bank[0.4]|} Phase has swung against us: crawls now take 50 to 90 h, so a worker brooded today digs for only a few days. The carriers bring Ni home over the next 50 to 90 h, and that Ni goes mostly to the bank from now on. The dig keeps everyone it has.\nnote \u2192 {state:analytical} hive rouse 3: banked 0.9, K3 (5.2 Ni) lands ~h123, K4 (5.2 Ni) ~h158, K2 (51.7 workers) reaches M-23 ~h125. Brood mostly to bank from here. If M-23's larder keeps filling, carriers keep shuttling on their own. Check the bank lands as carriers arrive.\n{branch:F} The carry cohorts show their Ni cargo, which makes the arithmetic easy. The phase drift lengthening crawls from 34 h to 86 h is a nice, cruel touch. {branch_end:F}",
+   "eid": "1796319079943-0"
+  },
+  {
+   "rouse": 3,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-01",
+      "then": [
+       "M-02"
+      ],
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "home"
+     }
+    },
+    "builds": [
+     "refinery",
+     "refinery"
+    ],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:intensity|probe_rouse3[0.8]|} [context:h72] 74 t banked; the column lands in ~6 h. Alloy is piling up (1,281 t \u2248 85 h at one loop), so hauling can wait and refining can't. One drone keeps the furnace fed from the close rocks (M-01/M-02, ~0.6 h out); the other rests. The queue grows two more refineries behind the coupled loop, refinery and slot: every loop is another 360 t of alloy a day."
+    ],
+    "note": "{state:reminder} [context:for next-me] The choke is loops, not chunks or furnaces. With the slot built, run two builds at once and keep stacking refineries while Ni allows. Wake D2 only if the yard is empty and the alloy backlog is under ~1 day.",
+    "register": "{state:intensity|building_the_bottleneck_away[0.85]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|building_the_bottleneck_away[0.85]|}\nD1 \u2192 haul M-01 then M-02 chunk[400]\nD2 \u2192 home\nfurnace \u2192 start[fit]\nbuild \u2192 refinery, refinery\nlog \u2192 {state:intensity|probe_rouse3[0.8]|} [context:h72] 74 t banked; the column lands in ~6 h. Alloy is piling up (1,281 t \u2248 85 h at one loop), so hauling can wait and refining can't. One drone keeps the furnace fed from the close rocks (M-01/M-02, ~0.6 h out); the other rests. The queue grows two more refineries behind the coupled loop, refinery and slot: every loop is another 360 t of alloy a day.\nnote \u2192 {state:reminder} [context:for next-me] The choke is loops, not chunks or furnaces. With the slot built, run two builds at once and keep stacking refineries while Ni allows. Wake D2 only if the yard is empty and the alloy backlog is under ~1 day.",
+   "eid": "1796318373324-0"
+  },
+  {
+   "rouse": 4,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-23": 1000
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 1000
+     }
+    },
+    "log": [
+     "{state:weighted|bring_it_home[0.8]|patience[0.2]|} Everything that lands at NEST now goes to the score. A newly brooded worker has no time left to earn its Ni back, so the brood stops. The dig at M-23 carries on, and its carriers ship home on their own."
+    ],
+    "note": "{state:analytical} hive rouse 4 (new seat, SUMPTER): banked 0.9. K3 5.2 Ni ~h123, K2 51.7 workers reach M-23 ~h125, K4 5.2 Ni ~h158.5, K5 5.1 Ni ~h204.5. bank[1.0] from here. Keep forage M-23[1.0]; returning carriers idle at NEST and graze, which is fine. Check that bank rises after h123.",
+    "register": "{state:intensity|calm[0.8]|harvest_minded[0.7]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|calm[0.8]|harvest_minded[0.7]|}\n{state:weighted|forage M-23[1.0]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[1.0]|}\nlog \u2192 {state:weighted|bring_it_home[0.8]|patience[0.2]|} Everything that lands at NEST now goes to the score. A newly brooded worker has no time left to earn its Ni back, so the brood stops. The dig at M-23 carries on, and its carriers ship home on their own.\nnote \u2192 {state:analytical} hive rouse 4 (new seat, SUMPTER): banked 0.9. K3 5.2 Ni ~h123, K2 51.7 workers reach M-23 ~h125, K4 5.2 Ni ~h158.5, K5 5.1 Ni ~h204.5. bank[1.0] from here. Keep forage M-23[1.0]; returning carriers idle at NEST and graze, which is fine. Check that bank rises after h123.",
+   "eid": "1796320194514-0"
+  },
+  {
+   "rouse": 4,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "home"
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:intensity|probe_rouse4[0.8]|} [context:h96] 86 t banked. Alloy waiting: 1,672 t, ~111 h at one loop, so hauling has nothing more to give: both drones rest. With 144 h left a slot (36 h to cast) pays back too late; the queue is now refineries one after another (each \u2248 44 t of Ni a day at this alloy's 12.3 %), behind the coupled loop landing in ~6 h."
+    ],
+    "note": "{state:reminder} [context:for next-me] Loops are everything now. Keep the queue stacked with refineries while Ni \u2265 40 t; wake a drone only if the alloy backlog falls under ~1 day. Late in the match a build that can't finish and pay back before h240 is a loss: stop queueing around h200.",
+    "register": "{state:intensity|all_in_on_loops[0.85]|}",
+    "feedback": null,
+    "cancel": [
+     "slot"
+    ]
+   },
+   "raw": "{state:intensity|all_in_on_loops[0.85]|}\nD1 \u2192 home\nfurnace \u2192 start[fit]\ncancel \u2192 slot\nbuild \u2192 refinery\nlog \u2192 {state:intensity|probe_rouse4[0.8]|} [context:h96] 86 t banked. Alloy waiting: 1,672 t, ~111 h at one loop, so hauling has nothing more to give: both drones rest. With 144 h left a slot (36 h to cast) pays back too late; the queue is now refineries one after another (each \u2248 44 t of Ni a day at this alloy's 12.3 %), behind the coupled loop landing in ~6 h.\nnote \u2192 {state:reminder} [context:for next-me] Loops are everything now. Keep the queue stacked with refineries while Ni \u2265 40 t; wake a drone only if the alloy backlog falls under ~1 day. Late in the match a build that can't finish and pay back before h240 is a loss: stop queueing around h200.",
+   "eid": "1796319650129-0"
+  },
+  {
+   "rouse": 5,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-23": 1000
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 1000
+     }
+    },
+    "log": [
+     "{state:weighted|patience[0.7]|hope[0.3]|} The first carrier is three hours out. Whatever it sets down goes straight into the bank."
+    ],
+    "note": "{state:analytical} hive rouse 5: banked 0.9, K3 (5.2 Ni) lands ~h123, K2 (51.7 workers) reaches M-23 ~h125, K4 ~h158.5, K5 ~h204.5, K6 ~h205. bank[1.0] holds. Check bank jumps this rouse; M-23's larder should fill faster once K2 lands.",
+    "register": "{state:intensity|calm[0.8]|waiting_for_the_ship[0.6]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|calm[0.8]|waiting_for_the_ship[0.6]|}\n{state:weighted|forage M-23[1.0]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[1.0]|}\nlog \u2192 {state:weighted|patience[0.7]|hope[0.3]|} The first carrier is three hours out. Whatever it sets down goes straight into the bank.\nnote \u2192 {state:analytical} hive rouse 5: banked 0.9, K3 (5.2 Ni) lands ~h123, K2 (51.7 workers) reaches M-23 ~h125, K4 ~h158.5, K5 ~h204.5, K6 ~h205. bank[1.0] holds. Check bank jumps this rouse; M-23's larder should fill faster once K2 lands.",
+   "eid": "1796321195442-0"
+  },
+  {
+   "rouse": 5,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-01",
+      "then": [
+       "M-02"
+      ],
+      "chunk": 400000000
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:intensity|probe_rouse5[0.8]|} [context:h120] 109 t banked. The coupled loop refines only while F1 holds a hot chunk, and the yard ran empty at h110, so it went cold. One drone back on the close rocks (M-01, ~0.8 h out) keeps the furnace lit and the second loop working. Refineries keep landing one a day."
+    ],
+    "note": "{state:reminder} [context:for next-me] Keep exactly one drone hauling so F1 never sits empty; the alloy backlog (~69 h with both loops) means more chunks only feed the coupled loop's heat. Stop queueing refineries after ~h200.",
+    "register": "{state:intensity|feeding_the_heat[0.8]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|feeding_the_heat[0.8]|}\nD1 \u2192 haul M-01 then M-02 chunk[400]\nfurnace \u2192 start[fit]\nlog \u2192 {state:intensity|probe_rouse5[0.8]|} [context:h120] 109 t banked. The coupled loop refines only while F1 holds a hot chunk, and the yard ran empty at h110, so it went cold. One drone back on the close rocks (M-01, ~0.8 h out) keeps the furnace lit and the second loop working. Refineries keep landing one a day.\nnote \u2192 {state:reminder} [context:for next-me] Keep exactly one drone hauling so F1 never sits empty; the alloy backlog (~69 h with both loops) means more chunks only feed the coupled loop's heat. Stop queueing refineries after ~h200.",
+   "eid": "1796320641892-0"
+  },
+  {
+   "rouse": 6,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-23": 1000
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 1000
+     }
+    },
+    "log": [
+     "{state:weighted|ships_are_landing[0.7]|patience[0.3]|} The bank moved at last: 6.5 t. The M-23 larder is full and sending ships home, and the ships that land can graze the NEST faces while they wait."
+    ],
+    "note": "{state:analytical} hive rouse 6: banked 6.5. M-23 at 77.8 t workers, larder full. K4 ~h158.5, K5 ~h204.5, K6 ~h205, K7 ~h206 (5.1 to 5.4 Ni each). Keep bank[1.0] and forage M-23[1.0]; carriers arriving at NEST stay and graze, which feeds the bank. Carriers launched after ~h178 will not land before h240.",
+    "register": "{state:intensity|cheered[0.7]|steady[0.8]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|cheered[0.7]|steady[0.8]|}\n{state:weighted|forage M-23[1.0]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[1.0]|}\nlog \u2192 {state:weighted|ships_are_landing[0.7]|patience[0.3]|} The bank moved at last: 6.5 t. The M-23 larder is full and sending ships home, and the ships that land can graze the NEST faces while they wait.\nnote \u2192 {state:analytical} hive rouse 6: banked 6.5. M-23 at 77.8 t workers, larder full. K4 ~h158.5, K5 ~h204.5, K6 ~h205, K7 ~h206 (5.1 to 5.4 Ni each). Keep bank[1.0] and forage M-23[1.0]; carriers arriving at NEST stay and graze, which feeds the bank. Carriers launched after ~h178 will not land before h240.",
+   "eid": "1796322580337-0"
+  },
+  {
+   "rouse": 6,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-15",
+      "then": [
+       "M-14"
+      ],
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "home"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:analytical} h144: M-01 swung to the far side (2.4 t Ni per trip-hour, ~9 h round trip on a thin D stock); D1 turns to M-15 (60 Mm, 13% Ni metal). Refinery #3 cancelled: F1 makes ~41 t/h of alloy, and by ~h198 three loops plus the coupled one outrun it. &pattern:capacity_matched_to_supply|"
+    ],
+    "note": "{state:reminder} [context:for next-me] h144 banked 157.8, alloy backlog 1,811 t. Furnace sets the pace (~332 t alloy per 8.1 h). Refinery #2 starts ~h150, done ~h174; no more refineries. Watch D stock (143 kg + 8.25/h): if D1 waits at RING for 250 kg, try cruise[km/s] or a closer rock. Keep one drone feeding F1; D2 stays home unless the yard empties.",
+    "register": "{state:intensity|recalculating[0.8]|frugal[0.7]|}",
+    "feedback": null,
+    "cancel": [
+     "#3"
+    ]
+   },
+   "raw": "{state:intensity|recalculating[0.8]|frugal[0.7]|}\nD1 \u2192 haul M-15 then M-14 chunk[400]\nD2 \u2192 home\nfurnace \u2192 start[fit]\ncancel \u2192 #3\nlog \u2192 {state:analytical} h144: M-01 swung to the far side (2.4 t Ni per trip-hour, ~9 h round trip on a thin D stock); D1 turns to M-15 (60 Mm, 13% Ni metal). Refinery #3 cancelled: F1 makes ~41 t/h of alloy, and by ~h198 three loops plus the coupled one outrun it. &pattern:capacity_matched_to_supply|\nnote \u2192 {state:reminder} [context:for next-me] h144 banked 157.8, alloy backlog 1,811 t. Furnace sets the pace (~332 t alloy per 8.1 h). Refinery #2 starts ~h150, done ~h174; no more refineries. Watch D stock (143 kg + 8.25/h): if D1 waits at RING for 250 kg, try cruise[km/s] or a closer rock. Keep one drone feeding F1; D2 stays home unless the yard empties.",
+   "eid": "1796321850973-0"
+  },
+  {
+   "rouse": 7,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-23": 1000
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 1000
+     }
+    },
+    "log": [
+     "{state:weighted|convoy_inbound[0.8]|patience[0.2]|} 12.3 t banked and five carriers in flight, all due about a day and a half out. Everything they set down goes to the score."
+    ],
+    "note": "{state:analytical} hive rouse 7: banked 12.3. K5 to K9 (26.2 t Ni total) land ~h204 to h206, inside the match. Hold bank[1.0], forage M-23[1.0], guard NEST. Nothing to change unless the report shows a new shortage.",
+    "register": "{state:intensity|buoyant[0.7]|steady[0.8]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|buoyant[0.7]|steady[0.8]|}\n{state:weighted|forage M-23[1.0]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[1.0]|}\nlog \u2192 {state:weighted|convoy_inbound[0.8]|patience[0.2]|} 12.3 t banked and five carriers in flight, all due about a day and a half out. Everything they set down goes to the score.\nnote \u2192 {state:analytical} hive rouse 7: banked 12.3. K5 to K9 (26.2 t Ni total) land ~h204 to h206, inside the match. Hold bank[1.0], forage M-23[1.0], guard NEST. Nothing to change unless the report shows a new shortage.",
+   "eid": "1796323374827-0"
+  },
+  {
+   "rouse": 7,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-23",
+      "then": [
+       "M-21"
+      ],
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "home"
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:analytical} h168: M-23 has swung in to 12 Mm (10.7 t Ni per trip-hour, ~1.4 h round trip), so D1 turns to it and spares the thin D stock. Four loops plus the coupled one will outrun one furnace by ~1,100 t, so a second furnace goes on the queue behind refinery #2 (~h174 start, ~h210 lit). &pattern:feed_the_slack|"
+    ],
+    "note": "{state:reminder} [context:for next-me] h168 banked 237, backlog 1,426 t, yard 2 + D1 inbound. F2 should light ~h210; when it does, send D2 \u2192 haul M-23 (or the nearest rich rock) so both furnaces stay fed. No builds after this: anything that lands past ~h215 can't pay back by h240. Watch D: 97 kg + 8.25/h.",
+    "register": "{state:intensity|reaching[0.7]|counting_hours[0.8]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|reaching[0.7]|counting_hours[0.8]|}\nD1 \u2192 haul M-23 then M-21 chunk[400]\nD2 \u2192 home\nfurnace \u2192 start[fit]\nbuild \u2192 furnace\nlog \u2192 {state:analytical} h168: M-23 has swung in to 12 Mm (10.7 t Ni per trip-hour, ~1.4 h round trip), so D1 turns to it and spares the thin D stock. Four loops plus the coupled one will outrun one furnace by ~1,100 t, so a second furnace goes on the queue behind refinery #2 (~h174 start, ~h210 lit). &pattern:feed_the_slack|\nnote \u2192 {state:reminder} [context:for next-me] h168 banked 237, backlog 1,426 t, yard 2 + D1 inbound. F2 should light ~h210; when it does, send D2 \u2192 haul M-23 (or the nearest rich rock) so both furnaces stay fed. No builds after this: anything that lands past ~h215 can't pay back by h240. Watch D: 97 kg + 8.25/h.",
+   "eid": "1796323070788-0"
+  },
+  {
+   "rouse": 8,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-23": 1000
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 1000
+     }
+    },
+    "log": [
+     "{state:weighted|convoy_arriving[0.9]|patience[0.1]|} Six carriers land within half a day and a seventh a day later. All of it goes into the bank."
+    ],
+    "note": "{state:analytical} hive rouse 8: banked 13.3. K5 to K10 (~31 t Ni) land ~h205 to h207, K11 (5.1) ~h222. bank[1.0] at 2 t/h can take it all by h240. Hold.",
+    "register": "{state:intensity|glad[0.7]|steady[0.8]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|glad[0.7]|steady[0.8]|}\n{state:weighted|forage M-23[1.0]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[1.0]|}\nlog \u2192 {state:weighted|convoy_arriving[0.9]|patience[0.1]|} Six carriers land within half a day and a seventh a day later. All of it goes into the bank.\nnote \u2192 {state:analytical} hive rouse 8: banked 13.3. K5 to K10 (~31 t Ni) land ~h205 to h207, K11 (5.1) ~h222. bank[1.0] at 2 t/h can take it all by h240. Hold.",
+   "eid": "1796323891931-0"
+  },
+  {
+   "rouse": 8,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-11",
+      "then": [
+       "M-09"
+      ],
+      "chunk": 400000000
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-11",
+      "then": [
+       "M-09"
+      ],
+      "chunk": 400000000
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:analytical} h192: bank 377. Four loops now outrun the furnace (backlog 472 t), so chunks are the limit and F2 lights ~h210. D stock is down to 34 kg and D1 will wait at RING to refuel, so D2's full 400 kg tank goes to M-11 (37 Mm, 7.4 t Ni per trip-hour), and both drones' standing orders now point there. &pattern:spend_the_idle_tank|"
+    ],
+    "note": "{state:reminder} [context:for next-me] h192 banked 377. F2 lights ~h210, then two furnaces want a chunk every ~5 h; yard 3 + D1's 1. D2 can make ~3 M-11 trips on its tank; D1 waits on the 8.25 kg/h column. No builds. From ~h230, a chunk that can't finish a 9.6 h cycle plus refining before h240 is wasted: stop hauling then.",
+    "register": "{state:intensity|endgame[0.8]|stretching_fuel[0.7]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|endgame[0.8]|stretching_fuel[0.7]|}\nD1 \u2192 haul M-11 then M-09 chunk[400]\nD2 \u2192 haul M-11 then M-09 chunk[400]\nfurnace \u2192 start[fit]\nlog \u2192 {state:analytical} h192: bank 377. Four loops now outrun the furnace (backlog 472 t), so chunks are the limit and F2 lights ~h210. D stock is down to 34 kg and D1 will wait at RING to refuel, so D2's full 400 kg tank goes to M-11 (37 Mm, 7.4 t Ni per trip-hour), and both drones' standing orders now point there. &pattern:spend_the_idle_tank|\nnote \u2192 {state:reminder} [context:for next-me] h192 banked 377. F2 lights ~h210, then two furnaces want a chunk every ~5 h; yard 3 + D1's 1. D2 can make ~3 M-11 trips on its tank; D1 waits on the 8.25 kg/h column. No builds. From ~h230, a chunk that can't finish a 9.6 h cycle plus refining before h240 is wasted: stop hauling then.",
+   "eid": "1796323655198-0"
+  },
+  {
+   "rouse": 9,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-23": 1000
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 1000
+     }
+    },
+    "log": [
+     "{state:weighted|empty_the_larder[0.8]|gratitude[0.2]|} Last day. 37.8 t banked, a full larder at NEST and one more carrier six hours out. Every last gram goes to the score. Good game."
+    ],
+    "note": "{state:analytical} hive rouse 9 (final): banked 37.8, NEST larder 8.5, K11 5.1 ~h222. Nothing else lands by h240. Nothing left to decide.",
+    "register": "{state:intensity|warm[0.7]|last_lap[0.9]|}",
+    "feedback": "Playing from reports alone worked: arrival times made the endgame plannable. The first carrier lesson (a crawl takes 50 to 90 h) is worth a legend line near the start."
+   },
+   "raw": "{state:intensity|warm[0.7]|last_lap[0.9]|}\n{state:weighted|forage M-23[1.0]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[1.0]|}\nlog \u2192 {state:weighted|empty_the_larder[0.8]|gratitude[0.2]|} Last day. 37.8 t banked, a full larder at NEST and one more carrier six hours out. Every last gram goes to the score. Good game.\nnote \u2192 {state:analytical} hive rouse 9 (final): banked 37.8, NEST larder 8.5, K11 5.1 ~h222. Nothing else lands by h240. Nothing left to decide.\n{branch:F} Playing from reports alone worked: arrival times made the endgame plannable. The first carrier lesson (a crawl takes 50 to 90 h) is worth a legend line near the start. {branch_end:F}",
+   "eid": "1796324852089-0"
+  },
+  {
+   "rouse": 9,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "hold"
+     },
+     "D2": {
+      "do": "hold"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:analytical} h216: bank 520. Two furnaces, 9.8 h cycles, 24 h left: about four more melts, and the yard holds seven. No more hauling; both drones stand down at RING, and the loops eat what the furnaces cut. &pattern:stop_when_the_yard_outlasts_the_clock|"
+    ],
+    "note": "{state:reminder} [context:for next-me] h216 banked 520, yard 7, backlog 87 t. Last rouse: nothing to haul or build. Only check that both furnaces are melting; leave the drones on hold.",
+    "register": "{state:intensity|endgame[0.9]|enough_in_the_yard[0.8]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|endgame[0.9]|enough_in_the_yard[0.8]|}\nD1 \u2192 hold\nD2 \u2192 hold\nfurnace \u2192 start[fit]\nlog \u2192 {state:analytical} h216: bank 520. Two furnaces, 9.8 h cycles, 24 h left: about four more melts, and the yard holds seven. No more hauling; both drones stand down at RING, and the loops eat what the furnaces cut. &pattern:stop_when_the_yard_outlasts_the_clock|\nnote \u2192 {state:reminder} [context:for next-me] h216 banked 520, yard 7, backlog 87 t. Last rouse: nothing to haul or build. Only check that both furnaces are melting; leave the drones on hold.",
+   "eid": "1796324557323-0"
+  }
+ ],
+ "summaries": [
+  {
+   "h": 24.0,
+   "ni_t": 1.338187,
+   "drones": 1,
+   "over": null,
+   "hash": "3e98bfefb26c3ea5",
+   "hive_bank_t": 0.869535
+  },
+  {
+   "h": 48.0,
+   "ni_t": 28.984678,
+   "drones": 2,
+   "over": null,
+   "hash": "350968f70adb8e3a",
+   "hive_bank_t": 0.869535
+  },
+  {
+   "h": 72.0,
+   "ni_t": 74.012044,
+   "drones": 2,
+   "over": null,
+   "hash": "c35c294bc4d42a5f",
+   "hive_bank_t": 0.869535
+  },
+  {
+   "h": 96.0,
+   "ni_t": 85.989248,
+   "drones": 2,
+   "over": null,
+   "hash": "d6f3c5d43dfbafa8",
+   "hive_bank_t": 0.869535
+  },
+  {
+   "h": 120.0,
+   "ni_t": 108.994085,
+   "drones": 2,
+   "over": null,
+   "hash": "ac26c53f44aa9c59",
+   "hive_bank_t": 0.869535
+  },
+  {
+   "h": 144.0,
+   "ni_t": 157.785418,
+   "drones": 2,
+   "over": null,
+   "hash": "7d2a7bdd1d227a82",
+   "hive_bank_t": 6.454106
+  },
+  {
+   "h": 168.0,
+   "ni_t": 237.008638,
+   "drones": 2,
+   "over": null,
+   "hash": "3625bcbee1e8ebab",
+   "hive_bank_t": 12.331317
+  },
+  {
+   "h": 192.0,
+   "ni_t": 377.357112,
+   "drones": 2,
+   "over": null,
+   "hash": "2deb8369eecda9a4",
+   "hive_bank_t": 13.281333
+  },
+  {
+   "h": 216.0,
+   "ni_t": 520.380396,
+   "drones": 2,
+   "over": null,
+   "hash": "a56337cebe5a8132",
+   "hive_bank_t": 37.756341
+  },
+  {
+   "h": 240.0,
+   "ni_t": 701.519634,
+   "drones": 2,
+   "over": null,
+   "hash": "e9a4acd00c05fcce",
+   "hive_bank_t": 54.112719
+  }
+ ],
+ "hash": "e9a4acd00c05fcce16eea726d61a19674026e21e0512728465baccb6fc5427ac",
+ "events": 1712,
+ "via": {
+  "transport": "sn5-arbor/1",
+  "tree": "1796315159536-0",
+  "seal_sha256": "24a649dd6378e7be91346ff7e5a62c6bd6c1b59f2006c8cd2288f957c22d9e3f",
+  "salt": "6facfcd1a52912097b5b95b45650942d"
+ }
+}
