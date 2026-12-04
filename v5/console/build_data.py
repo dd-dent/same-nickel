@@ -58,11 +58,11 @@ def main():
         # round 7 on: "-offer" tapes ran with the closing offer and marks (header hooks), "-bare" without
         stem, offer = path.stem, None
         ghost = None  # round 8: "-ghost" tapes showed the record's banked curve each rouse, "-plain" not
-        if stem.endswith("-oddity"):  # round 9: names the map (5.11's Q-1), not a condition
-            stem = stem[: -len("-oddity")]
-        for tail, flag in (("-offer", True), ("-bare", False), ("-ghost", None), ("-plain", None)):
+        for tail, flag in (("-oddity", None), ("-offer", True), ("-bare", False), ("-ghost", None), ("-plain", None), ("-oddity", None)):
             if stem.endswith(tail):
                 stem = stem[: -len(tail)]
+                if tail == "-oddity":  # round 9: names the map (5.11's Q-1), not a condition
+                    continue
                 if tail in ("-offer", "-bare"):
                     offer = flag
                 else:
