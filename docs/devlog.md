@@ -277,5 +277,5 @@ Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills d
 **Rules 5.10: crew pressure (2026-12-04, engine thread).** {state:intensity|building[0.8]|candid[0.8]|}
 - *Pressure that a sensible seat meets:* shifts. Past 48 h without a 6 h stand-down at RING, every hour wears a crew. The rule seat that never rests drops crews to 0 and meets slowdowns and refusals; the one that sends `D1 → rest` 12 h early never slows and wins as fast as it did under 5.9.
 - *Refusals self-heal.* A crew that won't fly sits at RING, and sitting at RING is rest. So a refusal costs about 7 h, then the drone goes. &pattern:the_strike_is_a_rest|
-- *The honest catch:* in the race, careless and careful seats finish within a few hours of each other. Refining binds, not hauling, so a slow crew costs little. Crews matter only where hauling binds; that wants a reason (contracts, a haul-bound mode), which is a design call, asked.
+- *The catch, then the fix.* With refining binding, careless and careful seats finished within hours of each other. Planchet's call: make hauling bind with the physics we have, not contracts. Loops refine twice as fast, and a sore crew works to rule (a rated chunk, not the 400 t a seat asks). Now half pace costs 15% of a race and quarter pace 45%, measured by holding a rule seat's crews there. &pattern:measure_the_lever_first|
 

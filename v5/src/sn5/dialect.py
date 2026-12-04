@@ -172,7 +172,9 @@ def foreman_words(world, s):
         if s.out:  # a crew that won't fly is no secret, whatever the foreman says
             return "crew won't fly: they sit at RING until rested"
         if s.at == "RING" and s.stood:
-            out += f"; standing down {s.stood * cfg.DT / cfg.HOUR:.1f} of {mo['stand_h']} h"
+            done = min(s.stood * cfg.DT / cfg.HOUR, mo["stand_h"])
+            out += (f"; standing down {done:.1f} of {mo['stand_h']} h" if done < mo["stand_h"]
+                    else "; stood down, fresh shift")
         else:
             on = (world.t - s.shift) / cfg.HOUR
             out += f"; on shift {on:.0f} h" + (f", past {mo['shift_h']} h it wears them" if on > mo["shift_h"] * 0.75 else "")
@@ -670,8 +672,9 @@ def reply_shape(world):
         out.append(f"legend: a crew's shift runs from its last stand-down, {mo['stand_h']} h in a row docked at RING "
                    f"(a quick refuel is not one). Past {mo['shift_h']} h on shift every hour wears them, and a leg "
                    f"past {mo['crawl_h']:g} h is a long crawl. D1 → rest flies it home, stands it down "
-                   f"{mo['stand_h']} h, then takes up the order it had; a drone on hold at RING stands down too. A crew worn "
-                   "far enough won't fly at all until rest at RING brings it round.")
+                   f"{mo['stand_h']} h, then takes up the order it had; a drone on hold at RING stands down too. A sore crew works "
+                   "to rule: it cuts slower and brings home only part of the chunk you ask. A crew worn far enough "
+                   "won't fly at all until rest at RING brings it round.")
     return out
 
 
@@ -792,6 +795,9 @@ def parse(world, text, seat="P"):
             tugs = [x for x in ids if world.ships[x].kind == "tug"]
             if what.lower().startswith("tug") and world.since("5.8"):
                 task = _tug_task(world, what, line, refusals, ids, tugs)
+            elif tugs and what.strip().lower() == "rest":  # 5.10: a tug has no crew to stand down
+                refusals.append(f"&refused|{line}|fix: a tug has no crew to rest: {tugs[0]} → hold, or home|")
+                continue
             elif tugs and what.lower().startswith("haul"):
                 refusals.append(f"&refused|{line}|fix: a tug moves rocks, it doesn't cut them: "
                                 f"{tugs[0]} → tug M-03 r[100000] (km), or home, or hold|")

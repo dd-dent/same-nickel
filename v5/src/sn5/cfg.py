@@ -278,6 +278,9 @@ MORALE = {
 #    runs from its last stand-down: STAND_H hours in a row docked at RING. Past SHIFT_H
 #    each hour on shift wears it. Stand a crew down (`D1 → rest`) or run it into a slowdown.
 BY_RULES["5.10"] = {
+    # hauling binds: loops refine twice as fast, so tonnage on the clock follows the drones
+    # (rule seat: 459 h → 378 h; a crew held at half pace costs 15%, at quarter pace 45%)
+    "REFINE_T_PER_H": 30.0,  # ⚑
     "MORALE": MORALE | {
         "shift_h": 48,  # hours a crew works before the shift wears ⚑
         "tired_per_h": 15,  # each hour past that ⚑

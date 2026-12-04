@@ -141,3 +141,47 @@ def test_a_seat_that_never_rests_meets_slowdowns_and_refusals():
         m.submit("P", "\n".join(l for l in rules_reply(m.world, "P").splitlines() if "→ rest" not in l))
     kinds = collections.Counter(e["kind"] for e in m.world.events)
     assert kinds["slowdown"] > 0 and kinds["refusal"] > 0
+
+
+# -- review (cross-tier, 5.10)
+
+def test_a_tug_cannot_be_rested_and_a_crewless_rest_ends_at_once():
+    from test_rules_58 import with_tug
+    w = with_tug()
+    w.rules = "5.10"
+    _, refusals = parse(w, "T1 → rest")
+    assert refusals and "no crew" in refusals[-1]
+    t1 = w.ships["T1"]
+    t1.task = {"do": "rest", "then": {"do": "hold"}}
+    t1.at = HOME
+    w._ship(t1, w.t, cfg.DT)
+    assert t1.task == {"do": "hold"}
+
+
+def test_a_refusal_lifts_while_resting_on_any_order():
+    w = w10()
+    d1 = w.ships["D1"]
+    w._gripe(d1, "dry drift", 900)
+    apply(w, parse(w, "D1 → haul M-03")[0])
+    w.step()
+    assert d1.out
+    apply(w, parse(w, "D1 → hold")[0])
+    w.run_hours(9)
+    assert not d1.out and "crew won't fly" not in report(w, "P")
+
+
+def test_long_shift_is_said_once_even_across_a_short_dock():
+    w = w10()
+    d1 = w.ships["D1"]
+    h = mo(w)["shift_h"]
+    d1.at = HOME
+    w.t = (h + 1) * cfg.HOUR  # docked as the shift runs long: no wear, nothing said
+    w._ship(d1, w.t, cfg.DT)
+    d1.at, d1.dest = None, "M-03"
+    w.t = (h + 2) * cfg.HOUR
+    d1.x, d1.y = 1e9, 0.0  # far out, not arriving this step
+    w._ship(d1, w.t, cfg.DT)
+    w.t = (h + 3) * cfg.HOUR
+    w._ship(d1, w.t, cfg.DT)
+    said = [e for e in w.events if e["kind"] == "grievance" and e["why"] == "long shift"]
+    assert len(said) == 1

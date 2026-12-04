@@ -29,7 +29,10 @@ def rules_reply(world, seat="P"):
         rock = s.task.get("rock")
         if s.task["do"] == "rest":  # 5.10: let the stand-down run
             continue
-        if s.shift is not None and (world.t - s.shift) / cfg.HOUR > world.k("MORALE")["shift_h"] - 12:
+        homing = s.at == "RING" or (s.at is None and s.dest == "RING")
+        on = (world.t - s.shift) / cfg.HOUR if s.shift is not None else 0.0
+        shift_h = world.k("MORALE")["shift_h"]
+        if on > shift_h - (24 if homing else 6):  # rest on the way home; turn back a leg only when late
             lines.append(f"{sid} → rest")  # stand the crew down before the shift wears it
             continue
         if s.task["do"] == "haul" and rock in live:
