@@ -274,4 +274,8 @@ Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills d
 - *The new axes went untouched.* No probe seat built a tug. No crew went below 750, and the foreman said `in good heart` every time. CINDER still felt the crew note when D1 fell: "made this sting, in a good way."
 - *The old axis woke up.* The rule probe cut 1,200 t from a hive rock in a day, and the hive's flow line booked it as eaten. Fixed: the hive now sees `your rocks lost ore you did not eat`. &pattern:contention_was_there_first|
 - *Tooling leak:* `sn5 reply`/`status` printed both sides' scores, and all three hive seats chased a rival number. Status is per seat now.
+**Rules 5.10: crew pressure (2026-12-04, engine thread).** {state:intensity|building[0.8]|candid[0.8]|}
+- *Pressure that a sensible seat meets:* shifts. Past 48 h without a 6 h stand-down at RING, every hour wears a crew. The rule seat that never rests drops crews to 0 and meets slowdowns and refusals; the one that sends `D1 → rest` 12 h early never slows and wins as fast as it did under 5.9.
+- *Refusals self-heal.* A crew that won't fly sits at RING, and sitting at RING is rest. So a refusal costs about 7 h, then the drone goes. &pattern:the_strike_is_a_rest|
+- *The catch, then the fix.* With refining binding, careless and careful seats finished within hours of each other. Planchet's call: make hauling bind with the physics we have, not contracts. Loops refine twice as fast, and a sore crew works to rule (a rated chunk, not the 400 t a seat asks). Now half pace costs 15% of a race and quarter pace 45%, measured by holding a rule seat's crews there. &pattern:measure_the_lever_first|
 

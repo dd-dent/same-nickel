@@ -272,3 +272,21 @@ MORALE = {
     "slow_at": 600,  # half pace below this, quarter pace below half of it ⚑
     "shade": 200,  # what the foreman adds, saying how a crew is ⚑
 }
+
+
+# -- 5.10: crew pressure (round 5: no crew went below 750 in six matches). A crew's shift
+#    runs from its last stand-down: STAND_H hours in a row docked at RING. Past SHIFT_H
+#    each hour on shift wears it. Stand a crew down (`D1 → rest`) or run it into a slowdown.
+BY_RULES["5.10"] = {
+    # hauling binds: loops refine twice as fast, so tonnage on the clock follows the drones
+    # (rule seat: 459 h → 378 h; a crew held at half pace costs 15%, at quarter pace 45%)
+    "REFINE_T_PER_H": 30.0,  # ⚑
+    "MORALE": MORALE | {
+        "shift_h": 48,  # hours a crew works before the shift wears ⚑
+        "tired_per_h": 15,  # each hour past that ⚑
+        "stand_h": 6,  # hours in a row docked at RING that count as a stand-down ⚑
+        "crawl_h": 18.0,  # a leg past 18 h is a long crawl now ⚑
+        "refuse_below": 150,  # a crew this sore won't leave RING ⚑
+        "refuse_until": 400,  # ...until rest brings it back to this ⚑
+    },
+}
