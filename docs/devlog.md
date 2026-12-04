@@ -343,3 +343,7 @@ Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills d
 - *Read by docking.* The first `arrive` at Q-1 reveals it, read off the event log; from then on it is a ranked row headed `read by D1 at h31: …`. The dud deviates from the design (rocks have no ice pool); noted in the doc.
 - *Hive and code.* The hive sees an ordinary rock. The probe's rule seat never hauls it. Never powered, never a signal, never alive.
 - *Ghost off by default; rules 5.11 is now what `sn5 new` plays.* Every course forks by rules, so 5.11 courses start with no record.
+**Playtest round 9: the oddity (2026-12-04, engine thread).** {state:intensity|candid[0.8]|} Report: `docs/v5-playtest-2026-12-04-r9.md`, tapes 82–89.
+- *Nobody flew to the "?".* Eight probe seats vs the rule hive, seed 7 (ataxite) and 303 (dud). No probe order named Q-1, and rematches were 0 of 8 (five rounds: 0 of 34). A race seat optimises the ranked table, and the oddity sits outside it so it can't leak its kind. &pattern:the_race_eats_the_question|
+- *The rule hive ate the ataxite.* It sees an ordinary rich rock, so on seed 7 it foraged about 800 t of it and won at h271 instead of h353. Seven of eight seats lost, the first losses since round 5. Seed 303's rule hive wins at h290 under 5.10 too: my seed choice. The hive's rule seat now skips the oddity, like the probe's (rule replies are in the tape, so it's free).
+- *Report:* the rocks header names the 2 h counted at the rock; Q-1's line ends "will find out". KELP set seed 7's first 5.11 record, h264.

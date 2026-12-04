@@ -93,3 +93,11 @@ def test_the_hive_sees_an_ordinary_rock():
     row = next(x for x in rep.split("\n") if x.startswith(f"&rock|{Q}|"))
     assert "metal" in row and "?" not in row
     assert "ataxite" not in rep and "iron-meteorite" not in rep
+
+
+def test_the_rule_hive_leaves_it_alone_too():
+    """Round 9: a rule hive that foraged seed 7's ataxite won at h271, not h353. Rule seats set the pace."""
+    from sn5.hive_dialect import rules_reply as hive_rules
+    for seed in (7, 404):
+        w = World(seed, "race", "5.11", ("P", "H"))
+        assert w.rocks[Q].odd == "ataxite" and Q not in hive_rules(w)

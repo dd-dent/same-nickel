@@ -282,7 +282,7 @@ def _odd_unread_lines(world):
         mass = f"about {round(rock.mass / G_PER_T, -2) / 1000:.1f} kt"  # the survey's guess, not the scale
         out.append(f"{rid}|?|{_km(d)}{'|far side' if far else ''}|≈{o:.1f} h out, {b:.1f} h back|{mass}|"
                    f"radar-bright, unlike any rock here: the survey can't say what it is|"
-                   f"a drone that docks with it will|")
+                   f"a drone that docks with it will find out|")
     return out
 
 
@@ -570,7 +570,8 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None, psnap=N
     tasked = {s.task["rock"] for s in world.ships.values() if s.task["do"] in ("haul", "tug")}
     shown = [r for i, r in enumerate(ranked) if i < ROCKS_SHOWN or r[2] in tasked]
     spent = sum(1 for r in world.rocks.values() if r.mass <= 0)
-    lines.append(f"{{branch:rocks|best Ni per round-trip hour first; trip out empty / back with 400 t}}")
+    lines.append(f"{{branch:rocks|best Ni per round-trip hour first; trip out empty / back with 400 t; "
+                 f"trip-hours count {CUT_H:g} h at the rock for the cut}}")
     for score, d, rid, rock, out, back, far, per in shown:
         flag = "|far side" if far else ""
         left_n = -(-rock.mass // cfg.DEFAULT_CHUNK)

@@ -1,0 +1,842 @@
+{
+ "game": "same-nickel",
+ "rules": "5.11",
+ "seed": 7,
+ "mode": "race",
+ "rouses": 20,
+ "seats": {
+  "P": "mind",
+  "H": "rules"
+ },
+ "replies": [
+  {
+   "rouse": 0,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 1000
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 700,
+      "bank": 300
+     }
+    },
+    "log": [
+     "&status:rules|workers 60 t|bank 0 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[1.0]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.7]|brood soldier[0.0]|bank[0.3]|}\nlog \u2192 &status:rules|workers 60 t|bank 0 t|"
+  },
+  {
+   "rouse": 0,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "Rouse 1: D1 holds at RING with full prop and fuel. Sending it to M-03, the best Ni per trip-hour (about 9.6 t). Furnace F1 set to start now; nothing in the yard yet, so it will wait for the first chunk."
+    ],
+    "note": "Check M-03 chunk return on the next rouse. Bank is 0 t Ni, so no builds are affordable until Ni is refined.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "The report is clear on the rock table and the trip numbers. Two things I didn't follow: \"furnace \u2192 start[now]\" with no chunk in the yard, and whether a furnace will hold a start order until a chunk arrives. Also, with banked Ni at 0.0 t, the build lines look unreachable for now; a line in the report saying so would help.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-03\nfurnace \u2192 start[now]\nbuild \u2192 \ncancel \u2192 \nlog \u2192 Rouse 1: D1 holds at RING with full prop and fuel. Sending it to M-03, the best Ni per trip-hour (about 9.6 t). Furnace F1 set to start now; nothing in the yard yet, so it will wait for the first chunk.\nnote \u2192 Check M-03 chunk return on the next rouse. Bank is 0 t Ni, so no builds are affordable until Ni is refined.\n{branch:F} The report is clear on the rock table and the trip numbers. Two things I didn't follow: \"furnace \u2192 start[now]\" with no chunk in the yard, and whether a furnace will hold a start order until a chunk arrives. Also, with banked Ni at 0.0 t, the build lines look unreachable for now; a line in the report saying so would help. {branch_end:F}\n"
+  },
+  {
+   "rouse": 1,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 1000
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 700,
+      "bank": 300
+     }
+    },
+    "log": [
+     "&status:rules|workers 84 t|bank 1 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[1.0]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.7]|brood soldier[0.0]|bank[0.3]|}\nlog \u2192 &status:rules|workers 84 t|bank 1 t|"
+  },
+  {
+   "rouse": 1,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03"
+     }
+    },
+    "builds": [
+     {
+      "kind": "drone",
+      "task": {
+       "do": "haul",
+       "rock": "M-24"
+      }
+     }
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "Rouse 2: six M-03 chunks delivered (2,400 t), first rim refined to 13% Ni. Bank 31 t Ni. D1 keeps hauling M-03 and finishes the cut in progress. A second drone is queued for M-24, now the best trip-hour rock at about 12 t Ni."
+    ],
+    "note": "D1's crew has been on shift 24 h. Past 48 h each hour wears them, so plan a rest (D1 \u2192 rest) before that. Ni bank is 31 t, so the drone build (12 t Ni) is affordable now.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "Clear: the chunk log and the rock table made the haul plan easy to follow. Confusing: \"trip-hour\" rankings jump as rocks move (M-24 went from 6.5 to 12.2 t between rouses), and I could not tell whether re-tasking D1 to M-24 would throw away the chunk it is cutting now. A line saying what a re-task does to a cut in progress would help. Nothing looked broken.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-03\nfurnace \u2192 start[now]\nbuild \u2192 drone haul M-24\ncancel \u2192 \nlog \u2192 Rouse 2: six M-03 chunks delivered (2,400 t), first rim refined to 13% Ni. Bank 31 t Ni. D1 keeps hauling M-03 and finishes the cut in progress. A second drone is queued for M-24, now the best trip-hour rock at about 12 t Ni.\nnote \u2192 D1's crew has been on shift 24 h. Past 48 h each hour wears them, so plan a rest (D1 \u2192 rest) before that. Ni bank is 31 t, so the drone build (12 t Ni) is affordable now.\n{branch:F} Clear: the chunk log and the rock table made the haul plan easy to follow. Confusing: \"trip-hour\" rankings jump as rocks move (M-24 went from 6.5 to 12.2 t between rouses), and I could not tell whether re-tasking D1 to M-24 would throw away the chunk it is cutting now. A line saying what a re-task does to a cut in progress would help. Nothing looked broken. {branch_end:F}\n"
+  },
+  {
+   "rouse": 2,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 324,
+      "Q-1": 676
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 700,
+      "bank": 300
+     }
+    },
+    "log": [
+     "&status:rules|workers 108 t|bank 1 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.324]|forage Q-1[0.676]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.7]|brood soldier[0.0]|bank[0.3]|}\nlog \u2192 &status:rules|workers 108 t|bank 1 t|"
+  },
+  {
+   "rouse": 2,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-24"
+     }
+    },
+    "builds": [
+     "column"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "Rouse 3: D1's crew reached 48 h on shift, so D1 goes home to rest and stands down 6 h before resuming M-03. D2 is on its first run to M-24. Deuterium is falling toward the 250 kg launch floor, so a column is queued to sieve ice for D. Bank is 103 t Ni, enough for the column."
+    ],
+    "note": "D1 rests at RING, then resumes haul M-03. Check whether the 363 t partial cut survived the rest order. D2 is on M-24. Column queued for deuterium.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "Two things I could not tell from the report: whether \"D1 \u2192 rest\" keeps the 363 t chunk that was mid-cut at M-03 (the legend says the order resumes, not what happens to the cut), and how far the crew is worn right now, since the foreman line only says \"in good heart, as of 3 h ago\". A crew-strain number would help. The deuterium warning was useful.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 rest\nD2 \u2192 haul M-24\nfurnace \u2192 start[now]\nbuild \u2192 column\ncancel \u2192 \nlog \u2192 Rouse 3: D1's crew reached 48 h on shift, so D1 goes home to rest and stands down 6 h before resuming M-03. D2 is on its first run to M-24. Deuterium is falling toward the 250 kg launch floor, so a column is queued to sieve ice for D. Bank is 103 t Ni, enough for the column.\nnote \u2192 D1 rests at RING, then resumes haul M-03. Check whether the 363 t partial cut survived the rest order. D2 is on M-24. Column queued for deuterium.\n{branch:F} Two things I could not tell from the report: whether \"D1 \u2192 rest\" keeps the 363 t chunk that was mid-cut at M-03 (the legend says the order resumes, not what happens to the cut), and how far the crew is worn right now, since the foreman line only says \"in good heart, as of 3 h ago\". A crew-strain number would help. The deuterium warning was useful. {branch_end:F}\n"
+  },
+  {
+   "rouse": 3,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 266,
+      "Q-1": 734
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 700,
+      "bank": 300
+     }
+    },
+    "log": [
+     "&status:rules|workers 131 t|bank 1 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.266]|forage Q-1[0.734]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.7]|brood soldier[0.0]|bank[0.3]|}\nlog \u2192 &status:rules|workers 131 t|bank 1 t|"
+  },
+  {
+   "rouse": 3,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03",
+      "then": [
+       "M-18"
+      ]
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-24"
+     }
+    },
+    "builds": [
+     "column",
+     "column"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "Rouse 4: the first M-03 chunks are in and D1 is back on shift. Deuterium stock is now zero, with 670 kg carried in the two drones. Columns are the only source left, so two more are queued alongside the one in assembly. M-03 has about three chunks left, so D1 is chained on to M-18 to avoid idling. D2 keeps hauling M-24."
+    ],
+    "note": "Deuterium is the constraint now: stock 0, column #1 done about h84, two more queued. Drones need 250 kg at RING to launch. Watch D1 and D2 fuel on the next rouse. Bank about 161 t Ni before this rouse's columns (40 t).",
+    "register": "{state:intensity|steady|}",
+    "feedback": "Confusing: the \"deuterium\" block says \"columns make 0.00\" and \"the stock reaches the 250 kg launch floor\" warning disappeared once the stock hit zero, so I could not tell how long drones at RING will wait for fuel. Also the partial-chunk question from last rouse: the 363 t cut looks completed (C15, C16), which suggests rest did not lose it, but the report does not say so. Good: the rock table and the per-rouse \"since\" log are easy to scan.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-03 then M-18\nD2 \u2192 haul M-24\nfurnace \u2192 start[now]\nbuild \u2192 column, column\ncancel \u2192 \nlog \u2192 Rouse 4: the first M-03 chunks are in and D1 is back on shift. Deuterium stock is now zero, with 670 kg carried in the two drones. Columns are the only source left, so two more are queued alongside the one in assembly. M-03 has about three chunks left, so D1 is chained on to M-18 to avoid idling. D2 keeps hauling M-24.\nnote \u2192 Deuterium is the constraint now: stock 0, column #1 done about h84, two more queued. Drones need 250 kg at RING to launch. Watch D1 and D2 fuel on the next rouse. Bank about 161 t Ni before this rouse's columns (40 t).\n{branch:F} Confusing: the \"deuterium\" block says \"columns make 0.00\" and \"the stock reaches the 250 kg launch floor\" warning disappeared once the stock hit zero, so I could not tell how long drones at RING will wait for fuel. Also the partial-chunk question from last rouse: the 363 t cut looks completed (C15, C16), which suggests rest did not lose it, but the report does not say so. Good: the rock table and the per-rouse \"since\" log are easy to scan. {branch_end:F}\n"
+  },
+  {
+   "rouse": 4,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 226,
+      "Q-1": 387,
+      "M-03": 387
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 700,
+      "bank": 300
+     }
+    },
+    "log": [
+     "&status:rules|workers 155 t|bank 1 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.226]|forage Q-1[0.387]|forage M-03[0.387]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.7]|brood soldier[0.0]|bank[0.3]|}\nlog \u2192 &status:rules|workers 155 t|bank 1 t|"
+  },
+  {
+   "rouse": 4,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03",
+      "then": [
+       "M-18"
+      ]
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-24"
+     }
+    },
+    "builds": [
+     "column"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "Rouse 5: both drones are at RING waiting for 250 kg of deuterium; the stock is zero and column DC1 makes 8.25 kg an hour. D1 is 54 kg short, D2 35 kg short. Column #2 is queued behind DC1's casting and a third column is queued to add deuterium. Four heat contacts (X1 to X4) are on the telescope log, mostly giantward. Bank about 224 t Ni, enough for the column."
+    ],
+    "note": "Both drones wait for 250 kg at RING. Column DC1 casts at about h108 (done). Columns #2 and #3 are queued. Bank 224 t Ni before builds. Watch contacts X1-X4, and whether D1 and D2 leave RING when their tanks reach 250 kg.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "Confusing: the attention line \"build \u2192 slot runs two at once\" did not say whether a slot would start the queued column sooner or only add a slot later, so I skipped it. Useful: \"a drone leaves RING with 250 kg aboard; from dry, the columns make that in 30 h\" is the clearest statement of the fuel limit so far. Missing: a sense of what cruise[km/s] costs in time versus deuterium, so I cannot yet weigh a slower coast against a fuel saving.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-03 then M-18\nD2 \u2192 haul M-24\nfurnace \u2192 start[now]\nbuild \u2192 column\ncancel \u2192 \nlog \u2192 Rouse 5: both drones are at RING waiting for 250 kg of deuterium; the stock is zero and column DC1 makes 8.25 kg an hour. D1 is 54 kg short, D2 35 kg short. Column #2 is queued behind DC1's casting and a third column is queued to add deuterium. Four heat contacts (X1 to X4) are on the telescope log, mostly giantward. Bank about 224 t Ni, enough for the column.\nnote \u2192 Both drones wait for 250 kg at RING. Column DC1 casts at about h108 (done). Columns #2 and #3 are queued. Bank 224 t Ni before builds. Watch contacts X1-X4, and whether D1 and D2 leave RING when their tanks reach 250 kg.\n{branch:F} Confusing: the attention line \"build \u2192 slot runs two at once\" did not say whether a slot would start the queued column sooner or only add a slot later, so I skipped it. Useful: \"a drone leaves RING with 250 kg aboard; from dry, the columns make that in 30 h\" is the clearest statement of the fuel limit so far. Missing: a sense of what cruise[km/s] costs in time versus deuterium, so I cannot yet weigh a slower coast against a fuel saving. {branch_end:F}\n"
+  },
+  {
+   "rouse": 5,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 196,
+      "Q-1": 402,
+      "M-05": 402
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 700,
+      "bank": 300
+     }
+    },
+    "log": [
+     "&status:rules|workers 179 t|bank 2 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.196]|forage Q-1[0.402]|forage M-05[0.402]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.7]|brood soldier[0.0]|bank[0.3]|}\nlog \u2192 &status:rules|workers 179 t|bank 2 t|"
+  },
+  {
+   "rouse": 5,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-24"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-24"
+     }
+    },
+    "builds": [
+     "refinery",
+     "column",
+     "column"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "Rouse 6: column DC1 is up, so the deuterium stock now feeds the drones, but it makes only 8.25 kg an hour. Alloy is piling up (215 t, about 7 h of the one refinery loop), so refining is now the bottleneck for banked Ni. I dropped the two waiting columns and queued a refinery first, then the two columns again. M-03 is spent. D1 is coasting back to RING with 400 t and goes to M-24 next, the best trip-hour rock at about 9 t Ni. D2 is waiting for fuel at RING and will launch to M-24."
+    ],
+    "note": "Refinery queued first (alloy backlog). Columns follow. Deuterium stock is 0; drones leave RING at 250 kg each. Bank about 308 t Ni, enough for the refinery (40) and both columns (20 each). Watch whether the refinery starts before the columns, and whether D1 and D2 launch.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "Two confusions: the \"build \u2192 slot runs two at once\" hint keeps appearing, and I still cannot tell how long a queued build sits before it starts, so I chose the order by guess. The alloy backlog line (\"about 7.2 h of refining\") is the clearest signal of the refinery bottleneck, and I would like it to say when the backlog is a problem. The heat contacts list is long; a short summary of how many are still tracked would help.",
+    "cancel": [
+     "all"
+    ]
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-24\nD2 \u2192 haul M-24\nfurnace \u2192 start[now]\nbuild \u2192 refinery, column, column\ncancel \u2192 all\nlog \u2192 Rouse 6: column DC1 is up, so the deuterium stock now feeds the drones, but it makes only 8.25 kg an hour. Alloy is piling up (215 t, about 7 h of the one refinery loop), so refining is now the bottleneck for banked Ni. I dropped the two waiting columns and queued a refinery first, then the two columns again. M-03 is spent. D1 is coasting back to RING with 400 t and goes to M-24 next, the best trip-hour rock at about 9 t Ni. D2 is waiting for fuel at RING and will launch to M-24.\nnote \u2192 Refinery queued first (alloy backlog). Columns follow. Deuterium stock is 0; drones leave RING at 250 kg each. Bank about 308 t Ni, enough for the refinery (40) and both columns (20 each). Watch whether the refinery starts before the columns, and whether D1 and D2 launch.\n{branch:F} Two confusions: the \"build \u2192 slot runs two at once\" hint keeps appearing, and I still cannot tell how long a queued build sits before it starts, so I chose the order by guess. The alloy backlog line (\"about 7.2 h of refining\") is the clearest signal of the refinery bottleneck, and I would like it to say when the backlog is a problem. The heat contacts list is long; a short summary of how many are still tracked would help. {branch_end:F}\n"
+  },
+  {
+   "rouse": 6,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 166,
+      "Q-1": 278,
+      "M-05": 278,
+      "M-07": 278
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 213 t|bank 16 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.166]|forage Q-1[0.278]|forage M-05[0.278]|forage M-07[0.278]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 213 t|bank 16 t|"
+  },
+  {
+   "rouse": 6,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-18",
+      "then": [
+       "M-20"
+      ]
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-20",
+      "then": [
+       "M-07"
+      ]
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "Rouse 7: the refinery is built and casting done, so alloy refining is no longer the sole bottleneck. Two columns now send 16.5 kg of deuterium an hour. M-24 is nearly used up, and M-18 and M-20 are now the nearest high-yield rocks (about 13 and 12 t Ni per trip-hour). D1 is at RING with 243 kg and launches at 250. D2 is inbound with 400 t and goes to M-20 then M-07 after it unloads."
+    ],
+    "note": "Refinery and columns #2 and #3 queued. Two drones: D1 on M-18 then M-20, D2 on M-20 then M-07. Deuterium: stock 0, two columns 16.5 kg/h, so drones leave at 250 kg each. Bank 360 t Ni. Next: check the refinery is running (backlog 171 t alloy) and whether D1 launched.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "The rock table moved a lot this rouse (M-24 dropped from 9 to 7 t, M-18 rose from 6.7 to 13.2 t per trip-hour), so I re-ranked by the current table rather than last rouse's. That was clear. Still unclear: whether a drone waiting at RING for fuel keeps its haul order (I assumed yes).",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-18 then M-20\nD2 \u2192 haul M-20 then M-07\nfurnace \u2192 start[now]\nbuild \u2192 \ncancel \u2192 \nlog \u2192 Rouse 7: the refinery is built and casting done, so alloy refining is no longer the sole bottleneck. Two columns now send 16.5 kg of deuterium an hour. M-24 is nearly used up, and M-18 and M-20 are now the nearest high-yield rocks (about 13 and 12 t Ni per trip-hour). D1 is at RING with 243 kg and launches at 250. D2 is inbound with 400 t and goes to M-20 then M-07 after it unloads.\nnote \u2192 Refinery and columns #2 and #3 queued. Two drones: D1 on M-18 then M-20, D2 on M-20 then M-07. Deuterium: stock 0, two columns 16.5 kg/h, so drones leave at 250 kg each. Bank 360 t Ni. Next: check the refinery is running (backlog 171 t alloy) and whether D1 launched.\n{branch:F} The rock table moved a lot this rouse (M-24 dropped from 9 to 7 t, M-18 rose from 6.7 to 13.2 t per trip-hour), so I re-ranked by the current table rather than last rouse's. That was clear. Still unclear: whether a drone waiting at RING for fuel keeps its haul order (I assumed yes). {branch_end:F}\n"
+  },
+  {
+   "rouse": 7,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 157,
+      "Q-1": 281,
+      "M-05": 281,
+      "M-07": 281
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 222 t|bank 36 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.157]|forage Q-1[0.281]|forage M-05[0.281]|forage M-07[0.281]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 222 t|bank 36 t|"
+  },
+  {
+   "rouse": 7,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-05",
+      "then": [
+       "M-07"
+      ]
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-05",
+      "then": [
+       "M-07"
+      ]
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "Rouse 8: M-18, M-20 and M-24 have all swung to the far side (3.3 h out), so I moved both drones to M-05, now the nearest good rock at 0.6 h out with 45 chunks left. The refinery is now two loops (1,440 t alloy a day) and the yard holds 16 chunks, so a second furnace is queued behind column #2. Bank 433 t Ni. Deuterium stock is still 0; two columns make 16.5 kg an hour."
+    ],
+    "note": "Yard has 16 chunks waiting; furnace is now the bottleneck for harvest. Furnace queued after column #2. Both drones on M-05 then M-07. Watch deuterium at RING and whether D2 unloads its 400 t cargo.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "Confusing: the rock table flips between near and far-side rocks every rouse, so the \"best trip-hour\" pick changes each time; I could not tell whether a far-side rock is a real option or a dead one (M-20 showed 12 t/h last rouse and 3.6 t/h now). Helpful: the yard count and the furnace bottleneck line.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-05 then M-07\nD2 \u2192 haul M-05 then M-07\nfurnace \u2192 start[now]\nbuild \u2192 furnace\ncancel \u2192 \nlog \u2192 Rouse 8: M-18, M-20 and M-24 have all swung to the far side (3.3 h out), so I moved both drones to M-05, now the nearest good rock at 0.6 h out with 45 chunks left. The refinery is now two loops (1,440 t alloy a day) and the yard holds 16 chunks, so a second furnace is queued behind column #2. Bank 433 t Ni. Deuterium stock is still 0; two columns make 16.5 kg an hour.\nnote \u2192 Yard has 16 chunks waiting; furnace is now the bottleneck for harvest. Furnace queued after column #2. Both drones on M-05 then M-07. Watch deuterium at RING and whether D2 unloads its 400 t cargo.\n{branch:F} Confusing: the rock table flips between near and far-side rocks every rouse, so the \"best trip-hour\" pick changes each time; I could not tell whether a far-side rock is a real option or a dead one (M-20 showed 12 t/h last rouse and 3.6 t/h now). Helpful: the yard count and the furnace bottleneck line. {branch_end:F}\n"
+  },
+  {
+   "rouse": 8,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 151,
+      "Q-1": 283,
+      "M-05": 283,
+      "M-07": 283
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 232 t|bank 51 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.151]|forage Q-1[0.283]|forage M-05[0.283]|forage M-07[0.283]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 232 t|bank 51 t|"
+  },
+  {
+   "rouse": 8,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-05",
+      "then": [
+       "M-07"
+      ]
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "Rouse 9: D1's crew is on shift 64 h, past the 48 h wear line, so D1 is ordered home to rest. It stands down 6 h at RING and then resumes M-05 then M-07. D2 is inbound with 400 t and keeps its order. Alloy has run out (7 t), so the second refinery loop is idle: harvest, not refining, is the limit now. Furnace #2 is queued. Deuterium stock is 18 kg, with 3 columns making 24.75 kg an hour. Bank 514 t Ni."
+    ],
+    "note": "D1 rests at RING, then M-05 then M-07. D2 inbound, M-05 then M-07. Furnace #2 is queued behind column #3. Check D1's crew after rest.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "Confusing: \"D1 \u2192 rest\" is a choice I made mid-leg, and the report does not say what happens to a leg in progress; I assumed the drone flies home and keeps its order. Also the foreman line now says \"past 48 h it wears them\" without saying how far the wear has gone. A crew-strain number would make the rest decision much easier. Good: the rest order is clearly explained in the legend, and the furnace bottleneck line is clear.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 rest\nD2 \u2192 haul M-05 then M-07\nfurnace \u2192 start[now]\nbuild \u2192 \ncancel \u2192 \nlog \u2192 Rouse 9: D1's crew is on shift 64 h, past the 48 h wear line, so D1 is ordered home to rest. It stands down 6 h at RING and then resumes M-05 then M-07. D2 is inbound with 400 t and keeps its order. Alloy has run out (7 t), so the second refinery loop is idle: harvest, not refining, is the limit now. Furnace #2 is queued. Deuterium stock is 18 kg, with 3 columns making 24.75 kg an hour. Bank 514 t Ni.\nnote \u2192 D1 rests at RING, then M-05 then M-07. D2 inbound, M-05 then M-07. Furnace #2 is queued behind column #3. Check D1's crew after rest.\n{branch:F} Confusing: \"D1 \u2192 rest\" is a choice I made mid-leg, and the report does not say what happens to a leg in progress; I assumed the drone flies home and keeps its order. Also the foreman line now says \"past 48 h it wears them\" without saying how far the wear has gone. A crew-strain number would make the rest decision much easier. Good: the rest order is clearly explained in the legend, and the furnace bottleneck line is clear. {branch_end:F}\n"
+  },
+  {
+   "rouse": 9,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 145,
+      "Q-1": 285,
+      "M-05": 285,
+      "M-07": 285
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 241 t|bank 63 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.145]|forage Q-1[0.285]|forage M-05[0.285]|forage M-07[0.285]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 241 t|bank 63 t|"
+  },
+  {
+   "rouse": 9,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-05",
+      "then": [
+       "M-07"
+      ]
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-05",
+      "then": [
+       "M-07"
+      ]
+     }
+    },
+    "builds": [
+     "slot",
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "Rouse 10: D1 came back from rest and is inbound with 400 t. D2 is cutting at M-05 (13,863 t left there). The yard holds 20 chunks, so furnace is the limit; the second loops are idle for want of alloy. Column #3 is nearly done. I queued a slot (lets two builds run at once) and a third furnace. Bank 601 t Ni. Deuterium 35 kg in stock, 24.75 kg an hour from columns."
+    ],
+    "note": "Furnace #2 is queued behind column #3, then slot and furnace #3. Watch the yard count (20 chunks) and whether the furnace starts after column #3. D1 and D2 both on M-05 then M-07. A heat contact (X41, X42) sits ahead of D1 about 0.5 to 5.5 Mm; keep an eye on it.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "Two things I'd like to see: a line that says when a queued build will actually start (the \"1 ahead\" wording is not a time), and a warning when a close heat contact is near a drone, since X41 is only 0.5 to 5.5 Mm off D1 and the report gives no hint of whether that matters. The contact list is much clearer now.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-05 then M-07\nD2 \u2192 haul M-05 then M-07\nfurnace \u2192 start[now]\nbuild \u2192 slot, furnace\ncancel \u2192 \nlog \u2192 Rouse 10: D1 came back from rest and is inbound with 400 t. D2 is cutting at M-05 (13,863 t left there). The yard holds 20 chunks, so furnace is the limit; the second loops are idle for want of alloy. Column #3 is nearly done. I queued a slot (lets two builds run at once) and a third furnace. Bank 601 t Ni. Deuterium 35 kg in stock, 24.75 kg an hour from columns.\nnote \u2192 Furnace #2 is queued behind column #3, then slot and furnace #3. Watch the yard count (20 chunks) and whether the furnace starts after column #3. D1 and D2 both on M-05 then M-07. A heat contact (X41, X42) sits ahead of D1 about 0.5 to 5.5 Mm; keep an eye on it.\n{branch:F} Two things I'd like to see: a line that says when a queued build will actually start (the \"1 ahead\" wording is not a time), and a warning when a close heat contact is near a drone, since X41 is only 0.5 to 5.5 Mm off D1 and the report gives no hint of whether that matters. The contact list is much clearer now. {branch_end:F}\n"
+  },
+  {
+   "rouse": 10,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 139,
+      "Q-1": 287,
+      "M-05": 287,
+      "M-07": 287
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 251 t|bank 75 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.139]|forage Q-1[0.287]|forage M-05[0.287]|forage M-07[0.287]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 251 t|bank 75 t|"
+  },
+  {
+   "rouse": 10,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "D2": {
+      "do": "rest"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "Rouse 11: both crews are at 41 h on shift, so both drones are ordered to rest. D2 is docking at RING and stands down there; D1 flies home from M-05 (184 t of its chunk is cut) and then resumes M-05 then M-07. Furnace #2 is assembling. Yard holds 24 chunks, so furnace is the limit. Bank 676 t Ni. Deuterium 88 kg, 33 kg an hour from four columns."
+    ],
+    "note": "Both drones on rest. Resume M-05 then M-07 after stand-down. Watch crew shift (rest keeps it under 48 h) and whether the partial M-05 cut survives the rest. Furnace #2 done about 12 h, slot and furnace #3 queued.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "Confusing: the attention line says \"D1 \u2192 rest stands it down 6 h at RING, then it takes up its order\", but D1 is mid-cut at M-05, and I cannot tell whether that cut resumes or is lost. The shift counter also runs on while a drone is in flight, so I had to choose between resting both drones now or leaving one on shift for another day. More detail on wear per hour would have helped that choice.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 rest\nD2 \u2192 rest\nfurnace \u2192 start[now]\nbuild \u2192 \ncancel \u2192 \nlog \u2192 Rouse 11: both crews are at 41 h on shift, so both drones are ordered to rest. D2 is docking at RING and stands down there; D1 flies home from M-05 (184 t of its chunk is cut) and then resumes M-05 then M-07. Furnace #2 is assembling. Yard holds 24 chunks, so furnace is the limit. Bank 676 t Ni. Deuterium 88 kg, 33 kg an hour from four columns.\nnote \u2192 Both drones on rest. Resume M-05 then M-07 after stand-down. Watch crew shift (rest keeps it under 48 h) and whether the partial M-05 cut survives the rest. Furnace #2 done about 12 h, slot and furnace #3 queued.\n{branch:F} Confusing: the attention line says \"D1 \u2192 rest stands it down 6 h at RING, then it takes up its order\", but D1 is mid-cut at M-05, and I cannot tell whether that cut resumes or is lost. The shift counter also runs on while a drone is in flight, so I had to choose between resting both drones now or leaving one on shift for another day. More detail on wear per hour would have helped that choice. {branch_end:F}\n"
+  },
+  {
+   "rouse": 11,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 133,
+      "Q-1": 289,
+      "M-05": 289,
+      "M-07": 289
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 261 t|bank 87 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.133]|forage Q-1[0.289]|forage M-05[0.289]|forage M-07[0.289]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 261 t|bank 87 t|"
+  },
+  {
+   "rouse": 11,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-15",
+      "then": [
+       "M-17"
+      ]
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-17",
+      "then": [
+       "M-15"
+      ]
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "Rouse 12: both crews are back on shift after rest (16 h and 18 h). M-05 and M-24 have swung to the far side, about 3 h out, so both drones are re-tasked to the near pair M-15 (0.5 h) and M-17 (0.9 h). Furnace F2 is running, so there are two furnaces and the yard is down to 25 chunks. The slot is casting and the next furnace queues after it. Bank 753 t Ni. Deuterium 6 kg in stock, 33 kg an hour from columns."
+    ],
+    "note": "Both drones on the near rocks M-15 and M-17. Two furnaces running. Slot casting, furnace #3 queued. Check the yard count and the deuterium stock at the next rouse.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "The rock-swing problem again: a drone left mid-leg toward M-05 was about 3 h out when the table flipped, so the table's \"best\" is only good for the next leg. A \"time to reach\" that accounts for the leg already flown would help. Good: the two furnaces are now showing in the status and the yard count is easy to track.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady|}\nD1 \u2192 haul M-15 then M-17\nD2 \u2192 haul M-17 then M-15\nfurnace \u2192 start[now]\nbuild \u2192 \ncancel \u2192 \nlog \u2192 Rouse 12: both crews are back on shift after rest (16 h and 18 h). M-05 and M-24 have swung to the far side, about 3 h out, so both drones are re-tasked to the near pair M-15 (0.5 h) and M-17 (0.9 h). Furnace F2 is running, so there are two furnaces and the yard is down to 25 chunks. The slot is casting and the next furnace queues after it. Bank 753 t Ni. Deuterium 6 kg in stock, 33 kg an hour from columns.\nnote \u2192 Both drones on the near rocks M-15 and M-17. Two furnaces running. Slot casting, furnace #3 queued. Check the yard count and the deuterium stock at the next rouse.\n{branch:F} The rock-swing problem again: a drone left mid-leg toward M-05 was about 3 h out when the table flipped, so the table's \"best\" is only good for the next leg. A \"time to reach\" that accounts for the leg already flown would help. Good: the two furnaces are now showing in the status and the yard count is easy to track. {branch_end:F}\n"
+  }
+ ],
+ "summaries": [
+  {
+   "h": 24.0,
+   "ni_t": 31.288312,
+   "drones": 1,
+   "over": null,
+   "hash": "d34f07129f1373fe",
+   "hive_bank_t": 0.916232
+  },
+  {
+   "h": 48.0,
+   "ni_t": 102.724418,
+   "drones": 2,
+   "over": null,
+   "hash": "3c0d4ea929b58924",
+   "hive_bank_t": 0.916232
+  },
+  {
+   "h": 72.0,
+   "ni_t": 160.945947,
+   "drones": 2,
+   "over": null,
+   "hash": "8ff8ce6d25bb3c8e",
+   "hive_bank_t": 0.916232
+  },
+  {
+   "h": 96.0,
+   "ni_t": 224.382232,
+   "drones": 2,
+   "over": null,
+   "hash": "34f4201cbcdc29d7",
+   "hive_bank_t": 0.916232
+  },
+  {
+   "h": 120.0,
+   "ni_t": 307.759145,
+   "drones": 2,
+   "over": null,
+   "hash": "99b32c3ed4d98a7c",
+   "hive_bank_t": 1.516232
+  },
+  {
+   "h": 144.0,
+   "ni_t": 360.080836,
+   "drones": 2,
+   "over": null,
+   "hash": "28fea3de4283cfce",
+   "hive_bank_t": 15.916232
+  },
+  {
+   "h": 168.0,
+   "ni_t": 433.242225,
+   "drones": 2,
+   "over": null,
+   "hash": "f101a86c55047c4b",
+   "hive_bank_t": 35.56964
+  },
+  {
+   "h": 192.0,
+   "ni_t": 513.924151,
+   "drones": 2,
+   "over": null,
+   "hash": "15a69dc293df2ab7",
+   "hive_bank_t": 51.334701
+  },
+  {
+   "h": 216.0,
+   "ni_t": 601.470601,
+   "drones": 2,
+   "over": null,
+   "hash": "7f2bf9cd6a8e8dcb",
+   "hive_bank_t": 63.477472
+  },
+  {
+   "h": 240.0,
+   "ni_t": 676.198196,
+   "drones": 2,
+   "over": null,
+   "hash": "25bbfe62f3a6d5d0",
+   "hive_bank_t": 75.364205
+  },
+  {
+   "h": 264.0,
+   "ni_t": 753.460615,
+   "drones": 2,
+   "over": null,
+   "hash": "3d7e211146105c47",
+   "hive_bank_t": 87.172901
+  },
+  {
+   "h": 279.0,
+   "ni_t": 869.104948,
+   "drones": 2,
+   "over": {
+    "winner": "H",
+    "by": "target",
+    "t": 1004400.0
+   },
+   "hash": "5d4f3311d61db603",
+   "hive_bank_t": 100.379713
+  }
+ ],
+ "hash": "5d4f3311d61db603bc838e949b033c53915bc37625c6c534538143739200b0a5",
+ "events": 2682,
+ "hooks": true,
+ "ghost": false,
+ "course": {
+  "P": {
+   "course": {
+    "seed": 7,
+    "side": "P",
+    "mode": "race",
+    "rules": "5.11",
+    "opp": "rules"
+   },
+   "record": null,
+   "pace": null,
+   "runs": 0
+  }
+ },
+ "id": "match",
+ "pending": {}
+}

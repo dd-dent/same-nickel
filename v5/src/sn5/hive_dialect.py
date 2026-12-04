@@ -530,8 +530,8 @@ def rules_reply(world):
     reach = []
     for rid in sorted(world.rocks):
         r = world.rocks[rid]
-        if r.mass <= 0:
-            continue
+        if r.mass <= 0 or r.odd:  # 5.11, round 9: a rule hive that ate the ataxite won seed 7 at h271, not h353
+            continue  # rule seats set the pace; they don't chase the oddity on either side
         need, full = reach_kms(world, NEST, rid)
         if need <= 0.6 * full:
             reach.append((need / max(r.metal * r.ni, 1e-6), rid))
