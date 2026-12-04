@@ -18,7 +18,7 @@ uv run python console/build_data.py     # re-cut data/ from tapes/*.json
 python3 -m http.server -d console 8000  # then open http://localhost:8000
 ```
 
-You can also drop any `sn5 stream` .jsonl, with its tape .json, onto the page.
+You can also drop any `sn5 stream` .jsonl (or .jsonl.gz), with its tape .json, onto the page. Bundled streams ship as `data/<tape>.jsonl.gz` and the page unzips them; it falls back to a plain `.jsonl` if that is all it finds.
 
 ## What the console reads
 
