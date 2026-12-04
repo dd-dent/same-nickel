@@ -205,7 +205,7 @@ def _tug_words(world, s):
     return "|".join(bits)
 
 
-def _d_line(world):
+def _d_line(world, psnap=None):
     """5.4: the torch's fuel: stock at RING, what the columns send up, what a full-thrust hour costs."""
     made = len(world.columns) * cfg.COLUMN_G_PER_H / 1000
     burn = cfg.DRONE["thrust"] / cfg.DRONE["ve"] * 3600 * cfg.D_PER_ICE_G
@@ -225,10 +225,14 @@ def _d_line(world):
         avg = burned / 1000 / hours
         bits.append(f"burned {avg:,.1f} kg/h on average so far, columns make {made:,.2f}")
         # round 7b: seven of eight seats asked for a forecast, not a postmortem
-        if stock > 0 and avg > made:
-            bits.append(f"at the average burn the stock runs dry in about {stock / (avg - made):,.0f} h")
+        rate = d_burn_rate(world, psnap) / 1000
+        if stock >= floor and rate > made:
+            bits.append(f"at the recent draw ({rate:,.1f} kg/h) the stock runs dry in about "
+                        f"{stock / (rate - made):,.0f} h")
     elif stock > 0:
         bits.append(f"the stock is {stock / burn:,.0f} full-thrust hours")
+    if any(b["kind"] == "drone" for b in world.builds):
+        bits.append(f"each new drone fills {cfg.D_TANK / 1000:,.0f} kg from the stock")
     if made:
         bits.append(f"a drone leaves RING with {floor:,.0f} kg aboard; from dry, the columns make that in {floor / made:,.0f} h")
     line += "|".join(bits) + "|"
@@ -255,7 +259,23 @@ def _rank(world):
     return rows
 
 
-def _attention(world, end_t, to_dusk, shade, since=()):
+def d_burn_rate(world, psnap=None):
+    """Grams of D an hour drawn from the stock before the columns, for forecasts: the largest of the
+    match's average burn, the rouse just run's burn, and what the stock actually lost over that rouse
+    (new drones fill their tanks from it). Round 8: the average alone read 73 h of runway with 26 left."""
+    hours = world.t / cfg.HOUR
+    if hours < 12:
+        return None
+    burned = sum(s.d_burned for s in list(world.ships.values()) + world.lost)
+    rate = burned / hours
+    if psnap and world.t - psnap["t"] >= 12 * cfg.HOUR:
+        dt = (world.t - psnap["t"]) / cfg.HOUR
+        made = len(world.columns) * cfg.COLUMN_G_PER_H
+        rate = max(rate, (burned - psnap["d_burned"]) / dt, (psnap["d_stock"] - world.stock["d"]) / dt + made)
+    return rate
+
+
+def _attention(world, end_t, to_dusk, shade, since=(), psnap=None):
     out = []
     low = {}  # rock -> (chunks left at the smallest chunk ordered on it, drones on it)
     # round 4: two drones cut 6 chunks a day from M-13, so "2 chunks left" came after it was gone;
@@ -302,7 +322,19 @@ def _attention(world, end_t, to_dusk, shade, since=()):
         out.append(f"&status:attention|{len(world.builds)} builds wait in one line, about {line_h:.0f} h of work "
                    f"end to end|build → slot runs two at once (Ni {_t(spec['ni'])} Fe {_t(spec['fe'])}, "
                    f"{spec['cast_h'] + spec['assemble_h']:.0f} h to build)|")
-    if world.since("5.4") and world.ships:
+    wall_said = False
+    if world.since("5.4") and world.ships and world.stock["d"] >= cfg.D_RESERVE:
+        rate = d_burn_rate(world, psnap)
+        net = (rate or 0) - len(world.columns) * cfg.COLUMN_G_PER_H
+        wall = (world.stock["d"] - cfg.D_RESERVE) / net if rate and net > 0 else None
+        if wall is not None and wall < 48:  # drones strand under the launch floor, not at zero
+            wall_said = True
+            coming = world.columns or any(b["kind"] == "column" for b in world.builds)
+            out.append(f"&status:attention|deuterium under {cfg.D_RESERVE / 1000:,.0f} kg at RING in about "
+                       f"{wall:,.0f} h at the recent draw|then a drone that docks waits for "
+                       + ("the columns; " if coming else "a column, and none is coming; ")
+                       + f"build → column adds {cfg.COLUMN_G_PER_H / 1000:g} kg/h|")
+    if world.since("5.4") and world.ships and not wall_said:
         aboard = sum(s.fuel for s in world.ships.values())
         coming = world.columns or any(b["kind"] == "column" for b in world.builds)
         if not coming and world.stock["d"] + aboard < 2 * cfg.D_RESERVE * len(world.ships):
@@ -330,17 +362,6 @@ def _attention(world, end_t, to_dusk, shade, since=()):
         # rounds 7 and 7b: idle furnaces and an empty yard read as "nothing needs you"
         out.append(f"&status:attention|hauling binds: {', '.join(idle)} idle, nothing in the yard|"
                    f"nearer rocks, full chunks or build → drone feed them|")
-    coming = world.columns or any(b["kind"] == "column" for b in world.builds)
-    if world.since("5.4") and world.ships and coming and world.t >= 12 * cfg.HOUR \
-            and world.stock["d"] >= cfg.D_RESERVE:  # with no column, the "no column" line speaks
-        hours = world.t / cfg.HOUR
-        avg = sum(s.d_burned for s in list(world.ships.values()) + world.lost) / hours
-        net = avg - len(world.columns) * cfg.COLUMN_G_PER_H
-        wall = (world.stock["d"] - cfg.D_RESERVE) / net if net > 0 else None  # drones strand under the floor
-        if wall is not None and wall < 48:
-            out.append(f"&status:attention|deuterium under {cfg.D_RESERVE / 1000:,.0f} kg at RING in about "
-                       f"{wall:,.0f} h at the average burn|then a drone that docks waits for the columns; "
-                       f"build → column adds {cfg.COLUMN_G_PER_H / 1000:g} kg/h|")
     alloy = world.stock["alloy_fe"] + world.stock["alloy_ni"]
     warm = sum(1 for c in getattr(world, "coupled", ()) if not c["cold"])  # review: cold loops refine nothing
     rate = world.k("REFINE_T_PER_H") * G_PER_T * (len(world.refineries) + warm)
@@ -425,7 +446,7 @@ def _flow(world, since):
     return lines
 
 
-def report(world, seat, note=None, refusals=None, end_t=None, snap=None):
+def report(world, seat, note=None, refusals=None, end_t=None, snap=None, psnap=None):
     if seat == "H":
         from . import hive_dialect
         return hive_dialect.report(world, note, refusals, snap=snap)
@@ -446,7 +467,7 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None):
     lines.append(f"&status:stock|Ni {_t(st['ni'])}|Fe {_t(st['fe'])}|alloy {_t(st['alloy_fe'] + st['alloy_ni'])}"
                  f"|slag heap {_t(st['slag'])}|ice {_t(st['ice'])}|")
     if world.since("5.4"):
-        lines.append(_d_line(world))
+        lines.append(_d_line(world, psnap))
     if refusals:
         lines.append("{branch:refused|last reply}")
         lines.extend(refusals)
@@ -456,7 +477,7 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None):
     since = [e for e in world.events if e["t"] >= rouse_start(world) and not hive_event(e)
              and e["kind"] not in CREW]
     lines.append("{branch:attention|act on these first}")
-    att = _attention(world, end_t, to_dusk, shade, since)
+    att = _attention(world, end_t, to_dusk, shade, since, psnap)
     lines.extend(att or ["&status:attention|nothing needs you|"])
     lines.append("{branch_end:attention}")
     lines.append("{branch:flow|the rouse just run, and what waits}")

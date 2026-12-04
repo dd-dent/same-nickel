@@ -143,7 +143,7 @@ def ghost_of(tape, side):
     return [[s["h"], round(s[key], 1)] for s in tape["summaries"]]
 
 
-def ghost_line(st, rouse, banked_t, record_h):
+def ghost_line(st, rouse, banked_t, record_h, target_t=None):
     """Hooks step 2, once per rouse from rouse 1: where the record run stood at this hour.
     Anonymous on purpose: who ran it, and where the word comes from, is Ambi's question 8."""
     g = (st or {}).get("ghost")
@@ -155,7 +155,8 @@ def ghost_line(st, rouse, banked_t, record_h):
         where = ("level with it" if abs(gap) < 0.05 else
                  f"{abs(gap):,.1f} t {'ahead of' if gap > 0 else 'behind'} it")
         return f"&ghost|the record run had {t:,.1f} t banked by h{h:.0f}|you have {banked_t:,.1f} t, {where}|"
-    return f"&ghost|the record run was done by h{record_h:.0f}|you have {banked_t:,.1f} t|"
+    togo = f", {target_t - banked_t:,.1f} t to go" if target_t and target_t > banked_t else ""
+    return f"&ghost|the record run was done by h{record_h:.0f}|you have {banked_t:,.1f} t{togo}|"
 
 
 # -- marks
@@ -234,6 +235,8 @@ def course_line(st):
         bits.append("no record yet: no mind has won this course|")
     if st["pace"]:
         bits.append(f"pace set by code h{st['pace']['h']:.0f}|")
+    if rec and st.get("ghost"):  # round 8: two seats asked what the ghost line was
+        bits.append("each rouse a ghost line says where the record run stood at the same hour|")
     return "".join(bits)
 
 

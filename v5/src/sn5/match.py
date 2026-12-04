@@ -58,7 +58,8 @@ class Match:
         if seat not in self.seats:  # an answer, not an exception: the door never throws on a look
             return f"&refused|no seat {seat}|this table seats {', '.join(sorted(self.seats))}|"
         text = report(self.world, seat, self.notes.get(seat), self.last_refusals.get(seat),
-                      end_t=self.rouses * cfg.ROUSE_H * cfg.HOUR, snap=self.snap)
+                      end_t=self.rouses * cfg.ROUSE_H * cfg.HOUR, snap=self.snap,
+                      psnap=getattr(self, "psnap", None))
         if not self.hooks:
             return text
         if self.done:
@@ -71,7 +72,8 @@ class Match:
             w = self.world
             mine = tonnes(w.stock["ni"] if seat == "P" else w.hive.bank)
             rec = (st or {}).get("record")
-            line = ghost_line(st, self.rouse, mine, rec["h"] if rec else 0.0)
+            target = tonnes(w.k("TARGET_NI")) if seat == "P" else tonnes(cfg.HIVE["target_bank"])
+            line = ghost_line(st, self.rouse, mine, rec["h"] if rec else 0.0, target)
         if line:
             lines = text.split("\n")
             at = next((i + 1 for i, x in enumerate(lines) if x.startswith("&status:goal|")), 1)
@@ -173,6 +175,10 @@ class Match:
         if self.world.hive:
             from .hive_dialect import snapshot
             self.snap = snapshot(self.world)
+        if self.world.probe:  # round 8: the D forecast reads the rouse just run, not the match average
+            w = self.world
+            self.psnap = {"t": w.t, "d_burned": sum(s.d_burned for s in list(w.ships.values()) + w.lost),
+                          "d_stock": w.stock["d"]}
 
     # -- tapes
     def to_tape(self):

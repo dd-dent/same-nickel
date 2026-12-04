@@ -139,7 +139,8 @@ def test_attention_names_a_long_shift_and_idle_furnaces():
         seen[m.rouse] = [x for x in m.report("P").split("\n") if x.startswith("&status:attention")]
     Match.replay(tape, on_rouse=on)
     assert any(x.startswith("&status:attention|D1 on shift 72 h|") for x in seen[3])
-    assert not any("deuterium under" in x for x in seen[4])  # no column yet: the "no column" line speaks
+    assert any(x.startswith("&status:attention|deuterium under 250 kg at RING in about") and "none is coming" in x
+               for x in seen[3] + seen[4])  # round 8: warn before the first column, not after the stock is 0
     assert not any("hauling binds" in x for x in seen[6])  # stranded on D: the fix is a column
 
 
@@ -148,7 +149,7 @@ def test_d_wall_counts_the_launch_floor():
     from sn5.dialect import _attention
     from sn5.world import World
     w = World(7, "race", "5.10")
-    w.columns.append(object()) if isinstance(w.columns, list) else None
+    w.columns.append(object())
     w.t = 24 * cfg.HOUR
     d1 = next(iter(w.ships.values()))
     d1.d_burned = int(24 * (10_000 + cfg.COLUMN_G_PER_H))  # net 10 kg/h after the column

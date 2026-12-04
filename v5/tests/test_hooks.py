@@ -165,7 +165,8 @@ def test_ghost_speaks_from_rouse_1_and_only_banked_tonnes(tmp_path):
     assert "9.0" not in line
     m.submit("P", rules_reply(m.world, "P"))
     m.submit("P", rules_reply(m.world, "P"))
-    assert "&ghost|the record run was done by h60|" in m.report("P")
+    assert "&ghost|the record run was done by h60|you have " in m.report("P")
+    assert " t to go|" in m.report("P")
     assert m.to_tape()["course"]["P"]["ghost"][0] == [24.0, 30.0]  # what the seat was shown rides in the tape
 
 
