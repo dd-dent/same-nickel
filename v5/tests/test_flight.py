@@ -6,8 +6,12 @@ from sn5.world import Ship, World
 
 @pytest.mark.parametrize("loaded", [False, True])
 @pytest.mark.parametrize("t0h", [0, 7])
-def test_every_rock_is_reachable_and_back(loaded, t0h):
-    w = World(5)
+@pytest.mark.parametrize("rules", ["5.10", "5.11"])
+def test_every_rock_is_reachable_and_back(loaded, t0h, rules):
+    """5.0 flight on seed 5's field; from 5.11 the flight the engine flies (heavy-aware, guarded),
+    because the oddity lands where the seed puts it (round 9 CI: Q-1 sat behind the giant)."""
+    w = World(5, rules=rules)
+    modern = w.since("5.11")
     for rock in w.rocks.values():
         for src, dst in ((w.station, rock.rail), (rock.rail, w.station)):
             s = Ship("X")
@@ -17,7 +21,7 @@ def test_every_rock_is_reachable_and_back(loaded, t0h):
             t = t0h * cfg.HOUR
             s.x, s.y, s.vx, s.vy = src.state(t)
             for _ in range(int(12 * cfg.HOUR / cfg.DT)):
-                arrived, *_ = flight.step(s, dst, t, cfg.DT)
+                arrived, *_ = flight.step(s, dst, t, cfg.DT, heavy_aware=modern, guard=modern)
                 t += cfg.DT
                 assert s.x * s.x + s.y * s.y > cfg.R_GIANT ** 2
                 if arrived:

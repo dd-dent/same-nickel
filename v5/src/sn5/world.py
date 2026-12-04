@@ -20,8 +20,9 @@ HOME = "RING"
 
 
 class Rock:
-    def __init__(self, rid, rail, grams, metal, ni):
+    def __init__(self, rid, rail, grams, metal, ni, odd=None):
         self.id, self.rail = rid, rail
+        self.odd = odd  # 5.11: "ataxite" or "dud" for the body the survey couldn't explain
         m = int(grams * metal)
         n = int(m * ni)
         self.pool = {"slag": grams - m, "fe": m - n, "ni": n}
@@ -33,7 +34,7 @@ class Rock:
 
     def to_json(self):
         return {"id": self.id, "rail": self.rail.to_json(), "pool": self.pool,
-                "metal": self.metal, "ni": self.ni}
+                "metal": self.metal, "ni": self.ni} | ({"odd": self.odd} if self.odd else {})
 
 
 def chunk_mass(c):
@@ -146,6 +147,16 @@ class World:
             grams = cfg.HIVE["nest_t"] * G_PER_T
             self.hive = Hive(Rock(NEST, Rail(nr, nph), grams, rng.uniform(*cfg.ROCK_METAL),
                                   rng.uniform(*cfg.ROCK_NI)))
+        # 5.11: the oddity, drawn after the last earlier draw so every rock and NEST stand.
+        # The same six draws whatever the kind, so the kind can't shift anything after it.
+        if self.since("5.11"):
+            r, ph = rng.uniform(*cfg.FIELD_R), rng.uniform(0.0, TAU)
+            kind = "ataxite" if rng.uniform(0.0, 1.0) < cfg.ODD_ATAXITE_P else "dud"
+            lo, hi = cfg.ODD_MASS_T
+            grams = rng.randint(int(lo), int(hi)) * G_PER_T
+            g = cfg.ODD[kind]
+            self.rocks[cfg.ODD_ID] = Rock(cfg.ODD_ID, Rail(r, ph), grams, rng.uniform(*g["metal"]),
+                                          rng.uniform(*g["ni"]), odd=kind)
         self.ships = {}
         self.lost = []  # the giant keeps their nickel; the ledger still counts it
         for i in range(self.k("START")["drones"] if self.probe else 0):
@@ -863,6 +874,14 @@ class World:
             if rules_key(r) <= mine and name in cfg.BY_RULES.get(r, {}):
                 return cfg.BY_RULES[r][name]
         return getattr(cfg, name)
+
+    def odd_read(self, rid):
+        """5.11: the first arrival at an odd body, {"ship","t"}, or None while the survey's
+        guess is all there is. Read off the events, so it is never state of its own."""
+        if not self.rocks[rid].odd:
+            return None
+        e = next((e for e in self.events if e["kind"] == "arrive" and e.get("at") == rid), None)
+        return e and {"ship": e["ship"], "t": e["t"]}
 
     def since(self, rules):
         """Gate for behaviour added in `rules`: `if w.since("5.1"): ...`.

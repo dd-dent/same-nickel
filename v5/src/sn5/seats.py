@@ -15,7 +15,7 @@ def rules_reply(world, seat="P"):
         from .hive_dialect import rules_reply as hive_reply
         return hive_reply(world)
     lines = ["{state:intensity|rules[1.0]|}"]
-    live = {rid: r for rid, r in world.rocks.items() if r.mass > 0}
+    live = {rid: r for rid, r in world.rocks.items() if r.mass > 0 and not r.odd}  # 5.11: code doesn't chase a "?"
     scored = []
     for rid, r in live.items():
         d, out, back, far = trip_estimate(world, rid)

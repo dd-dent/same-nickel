@@ -478,8 +478,8 @@ def _weighted(world, line, orders, refusals):
         else:
             key = target.upper()
             if key != NEST and key not in world.rocks:
-                refusals.append(f"&refused|{item}|fix: {v} NEST or a rock id (M-01 to M-"
-                                f"{len(world.rocks):02d})|")
+                ids = sorted(world.rocks)
+                refusals.append(f"&refused|{item}|fix: {v} NEST or a rock id ({ids[0]} to {ids[-1]})|")
                 return
             if v == "forage" and key != NEST and world.rocks[key].mass <= 0:
                 refusals.append(f"&refused|{item}|fix: {key} is spent; forage a rock with ore left|")
@@ -530,8 +530,8 @@ def rules_reply(world):
     reach = []
     for rid in sorted(world.rocks):
         r = world.rocks[rid]
-        if r.mass <= 0:
-            continue
+        if r.mass <= 0 or r.odd:  # 5.11, round 9: a rule hive that ate the ataxite won seed 7 at h271, not h353
+            continue  # rule seats set the pace; they don't chase the oddity on either side
         need, full = reach_kms(world, NEST, rid)
         if need <= 0.6 * full:
             reach.append((need / max(r.metal * r.ni, 1e-6), rid))

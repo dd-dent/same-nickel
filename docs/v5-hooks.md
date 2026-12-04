@@ -1,7 +1,7 @@
 # Same Nickel v5: what brings a seat back
 
 {state:intensity|designing[0.8]|plain[0.8]|guessing_where_marked[0.6]|}
-[context:design|proposal|written 2026-12-04 by the hooks thread for Planchet|status: reviewed (Sonnet), revised; steps 1 and 2 built 2026-12-04 (`sn5/marks.py`, see devlog); Ambi's calls at the end]
+[context:design|proposal|written 2026-12-04 by the hooks thread for Planchet|status: reviewed (Sonnet), revised; steps 1 and 2 built 2026-12-04 (`sn5/marks.py`, see devlog); step 3 slice 1 built as rules 5.11 (see devlog); Ambi's calls at the end]
 
 Ambi, 2026-12-04:
 > If u want em coming back for moar, u need achievement, strategic inter system stakes, catcalls, incentive to explore in shape of cosmic curious
@@ -99,6 +99,9 @@ Q-1|?|about 9 kt|albedo 0.04, a rock here reads 0.15|r 131,200 km|
 → **Not the ants.** CLAUDE.md: the probe's brief says the survey found nothing else under power. An oddity is never powered, never a signal, and never alive. The ants stay out of it.
 → **Later kinds** (not slice 1, each its own rules bump): a **D-rich clast**, captured cometary ice at D/H 3–4× ring ice (comet 67P runs about 3.4× Earth's ocean), which needs a D/H grade carried through ice stock, the column and the ledger; per-rock density and cut speed for the ataxite; the hive reading an oddity by touch; an eccentric visitor on a Kepler orbit that crosses the field once a match, so getting there is a timing puzzle (needs non-circular rails); spokes at the terminator (dust, seen at dawn only); a propeller moonlet in the ring. Whether anything *made* can be out there is question 4.
 → **What it gives a seat.** A reason to look at the map instead of the bank, a question to answer, and a contested target on a shared map, because the hive wants a rich rock as much as the probe does.
+&status:built|rules 5.11, 2026-12-04|id `Q-1`; ataxite 60%, dud 40%; both kinds draw 1.5–3 kt so mass tells nothing; one survey line for both kinds|
+&status:deviation|the dud|rocks have no ice pool, so slice 1's dud is a rubble pile of slag glass (metal 2–6%), not an ice ball. The trip is still the whole cost. An ice-paying dud needs an ice pool in rocks: its own rules bump.|
+&status:choice|who reads it|"read" is the first `arrive` event at the body, from the event log, so it is never state of its own. The rule seat never hauls it (code doesn't chase a "?"). The hive sees an ordinary rock, grades and all.|
 {branch_end:ODDITY}
 
 ## 4. Acts: stakes that outlive the match
