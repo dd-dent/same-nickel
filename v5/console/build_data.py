@@ -57,12 +57,19 @@ def main():
         print(path.stem, len(lines), "lines, verified" if end["verified"] else end["problems"])
         # round 7 on: "-offer" tapes ran with the closing offer and marks (header hooks), "-bare" without
         stem, offer = path.stem, None
-        for tail, flag in (("-offer", True), ("-bare", False)):
+        ghost = None  # round 8: "-ghost" tapes showed the record's banked curve each rouse, "-plain" not
+        for tail, flag in (("-offer", True), ("-bare", False), ("-ghost", None), ("-plain", None)):
             if stem.endswith(tail):
-                stem, offer = stem[: -len(tail)], flag
+                stem = stem[: -len(tail)]
+                if tail in ("-offer", "-bare"):
+                    offer = flag
+                else:
+                    ghost = tail == "-ghost"
         extra = {}
         if offer is not None or tape.get("hooks"):
             extra["offer"] = bool(tape.get("hooks"))
+        if ghost is not None or "ghost" in tape:
+            extra["ghost"] = bool(tape.get("ghost"))
         if tape.get("hooks"):  # what each seat earned, for the spectator once the whistle goes
             got, _ = marks(tape)
             extra["marks"] = {seat: {"marks": m["marks"], "earned": m["earned"]} for seat, m in got.items()}
