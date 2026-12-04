@@ -175,7 +175,7 @@ class Match:
         if self.world.hive:
             from .hive_dialect import snapshot
             self.snap = snapshot(self.world)
-        if self.world.probe:  # round 8: the D forecast reads the rouse just run, not the match average
+        if self.world.probe and "d" in self.world.stock:  # 5.4 on; round 8: the D forecast reads the rouse just run, not the match average
             w = self.world
             self.psnap = {"t": w.t, "d_burned": sum(s.d_burned for s in list(w.ships.values()) + w.lost),
                           "d_stock": w.stock["d"], "cols": len(w.columns), "ships": sorted(w.ships)}
