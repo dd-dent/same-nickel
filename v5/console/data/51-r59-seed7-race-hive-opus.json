@@ -1,0 +1,761 @@
+{
+ "game": "same-nickel",
+ "rules": "5.9",
+ "seed": 7,
+ "mode": "race",
+ "rouses": 20,
+ "seats": {
+  "H": "mind",
+  "P": "rules"
+ },
+ "replies": [
+  {
+   "rouse": 0,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 500,
+      "M-05": 500
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 1000
+     }
+    },
+    "log": [
+     "{state:plan|NEST saturates at 30 t workers; send the surplus 30 t to M-05 (rich Ni 0.132, 0.8 km/s, 18 kt). All brood into workers: a worker-t pays back its 0.1 t Ni in about a day at a rock.|}"
+    ],
+    "note": "{state:plan|grow workers onto M-05 toward 100 t (10 t/h cap), then M-06; switch brood to bank late. Watch felt for heat.|}",
+    "register": "{state:intensity|deliberate[0.7]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|deliberate[0.7]|}\n{state:weighted|forage NEST[0.5]|forage M-05[0.5]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[1.0]|}\nlog \u2192 {state:plan|NEST saturates at 30 t workers; send the surplus 30 t to M-05 (rich Ni 0.132, 0.8 km/s, 18 kt). All brood into workers: a worker-t pays back its 0.1 t Ni in about a day at a rock.|}\nnote \u2192 {state:plan|grow workers onto M-05 toward 100 t (10 t/h cap), then M-06; switch brood to bank late. Watch felt for heat.|}\n"
+  },
+  {
+   "rouse": 0,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03",
+      "then": [
+       "M-02"
+      ],
+      "cruise": 40000.0
+     }
+    },
+    "builds": [
+     "column"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 0 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 haul M-03 then M-02 cruise[40]\nbuild \u2192 column\nlog \u2192 &status:rules|Ni 0 t|drones 1|"
+  },
+  {
+   "rouse": 1,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 330,
+      "M-05": 670
+     }
+    },
+    "log": [
+     "{state:plan|NEST only needs 30 t of workers; push everything else to M-05. Faint heat ahead-giantward noted.|}"
+    ],
+    "note": "{state:plan|K1 lands M-05 ~h44. Keep NEST at ~30 t workers via share. Add M-06 once M-05 nears 100 t. Ni is the bottleneck, not brood rate.|}",
+    "register": "{state:intensity|deliberate[0.7]|}",
+    "feedback": "The flow line \"nickel reached them at 0.14 t an hour, so ore eaten sets the pace\" is great, exactly what I needed. Shares are fractions of total workers including those in flight, which makes \"keep NEST at exactly 30 t\" a moving target; an absolute-tonnage option would help."
+   },
+   "raw": "{state:intensity|deliberate[0.7]|}\n{state:weighted|forage NEST[0.33]|forage M-05[0.67]|}\nlog \u2192 {state:plan|NEST only needs 30 t of workers; push everything else to M-05. Faint heat ahead-giantward noted.|}\nnote \u2192 {state:plan|K1 lands M-05 ~h44. Keep NEST at ~30 t workers via share. Add M-06 once M-05 nears 100 t. Ni is the bottleneck, not brood rate.|}\n{branch:F} The flow line \"nickel reached them at 0.14 t an hour, so ore eaten sets the pace\" is great, exactly what I needed. Shares are fractions of total workers including those in flight, which makes \"keep NEST at exactly 30 t\" a moving target; an absolute-tonnage option would help. {branch_end:F}\n"
+  },
+  {
+   "rouse": 1,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 18 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 18 t|drones 1|"
+  },
+  {
+   "rouse": 2,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "brood": {
+      "bank": 1000
+     }
+    },
+    "log": [
+     "{state:pivot|the match status shows something else has banked 45 t Ni in two days; a growth curve that pays in a week won't race that. Bank every gram NEST keeps from now; M-05 crews keep mining and will carry home.|}"
+    ],
+    "note": "{state:plan|bank mode. Heat keeps coming from ahead-giantward of NEST, faint, near-continuous: that is the rival burning. Consider soldiers if a bearing resolves to a rock.|}",
+    "register": "{state:intensity|wary[0.6]|}",
+    "feedback": "My report never says this is a race or how the other side stands; I only learned from `sn5 status` (ni_banked_t 45.2 after rouse 2) that someone is far ahead. If race is the mode, the report should show the rival's progress or at least say \"race: first to 100 t\". It changed my whole plan (growth to bank). Also: \"brood served first each hour\" means any brood weight at all starves bank when Ni is short; the legend says it but the reply example (bank 0.3, brood worker 0.6) hides that bank 0.3 will get nothing."
+   },
+   "raw": "{state:intensity|wary[0.6]|}\n{state:weighted|bank[1.0]|}\nlog \u2192 {state:pivot|the match status shows something else has banked 45 t Ni in two days; a growth curve that pays in a week won't race that. Bank every gram NEST keeps from now; M-05 crews keep mining and will carry home.|}\nnote \u2192 {state:plan|bank mode. Heat keeps coming from ahead-giantward of NEST, faint, near-continuous: that is the rival burning. Consider soldiers if a bearing resolves to a rock.|}\n{branch:F} My report never says this is a race or how the other side stands; I only learned from `sn5 status` (ni_banked_t 45.2 after rouse 2) that someone is far ahead. If race is the mode, the report should show the rival's progress or at least say \"race: first to 100 t\". It changed my whole plan (growth to bank). Also: \"brood served first each hour\" means any brood weight at all starves bank when Ni is short; the legend says it but the reply example (bank 0.3, brood worker 0.6) hides that bank 0.3 will get nothing. {branch_end:F}\n"
+  },
+  {
+   "rouse": 2,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 45 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 45 t|drones 1|"
+  },
+  {
+   "rouse": 3,
+   "seat": "H",
+   "orders": {
+    "hive": {},
+    "log": [
+     "{state:watch|bright heat all round NEST now, ahead and behind: the rival is working close. The hive banks what it can.|}"
+    ],
+    "note": "{state:plan|keep banking; M-05 carriers should launch near 5 t larder Ni.|}",
+    "register": "{state:intensity|resigned[0.5]|curious[0.5]|}",
+    "feedback": "Heat is now \"bright\" from ahead, behind, outward in alternation within hours: either several burners or one close one; I can't tell which, and nothing in the report says what soldiers could do about it (guard a site? intercept?). The guard verb has no stated effect anywhere in the legend. Small inconsistency: flow says \"Ni kept 5.9 t (0.25 t/h)\" but pace says \"nickel reached them at 0.10 t an hour, so ore eaten sets the pace, not the brood split\" - the second is NEST-only, worth saying; and \"not the brood split\" reads oddly after I switched brood to bank."
+   },
+   "raw": "{state:intensity|resigned[0.5]|curious[0.5]|}\nlog \u2192 {state:watch|bright heat all round NEST now, ahead and behind: the rival is working close. The hive banks what it can.|}\nnote \u2192 {state:plan|keep banking; M-05 carriers should launch near 5 t larder Ni.|}\n{branch:F} Heat is now \"bright\" from ahead, behind, outward in alternation within hours: either several burners or one close one; I can't tell which, and nothing in the report says what soldiers could do about it (guard a site? intercept?). The guard verb has no stated effect anywhere in the legend. Small inconsistency: flow says \"Ni kept 5.9 t (0.25 t/h)\" but pace says \"nickel reached them at 0.10 t an hour, so ore eaten sets the pace, not the brood split\" - the second is NEST-only, worth saying; and \"not the brood split\" reads oddly after I switched brood to bank. {branch_end:F}\n"
+  },
+  {
+   "rouse": 3,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     "column"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 92 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 column\nlog \u2192 &status:rules|Ni 92 t|drones 1|"
+  },
+  {
+   "rouse": 4,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 240,
+      "M-05": 760
+     },
+     "brood": {
+      "worker": 1000
+     }
+    },
+    "log": [
+     "{state:pivot|the rival's tally passed 100 and the match runs on, so this is a long game after all. Back to growth: NEST's idle 24 t of workers go to M-05, and NEST's nickel goes into more workers.|}"
+    ],
+    "note": "{state:plan|M-05 to 100 t workers (10 t/h). Then M-06 (0.7 km/s) with new broods. Switch to bank around rouse 10-12 depending on carrier inflow. K3 brings 5 t Ni ~h169.|}",
+    "register": "{state:intensity|recalibrating[0.7]|}",
+    "feedback": "sn5 status said ni_banked_t 119 with mode \"race\" yet the match goes on, so I misread it as the rival's score and switched to banking two rouses ago: a costly misread. Whatever that number is, it is not labelled. Carrying is slow: 5 t of Ni takes ~91 h home and ties up 5 t of workers; fine, but the report could say the expected arrival when the larder is near 5 t."
+   },
+   "raw": "{state:intensity|recalibrating[0.7]|}\n{state:weighted|forage NEST[0.24]|forage M-05[0.76]|}\n{state:weighted|brood worker[1.0]|}\nlog \u2192 {state:pivot|the rival's tally passed 100 and the match runs on, so this is a long game after all. Back to growth: NEST's idle 24 t of workers go to M-05, and NEST's nickel goes into more workers.|}\nnote \u2192 {state:plan|M-05 to 100 t workers (10 t/h). Then M-06 (0.7 km/s) with new broods. Switch to bank around rouse 10-12 depending on carrier inflow. K3 brings 5 t Ni ~h169.|}\n{branch:F} sn5 status said ni_banked_t 119 with mode \"race\" yet the match goes on, so I misread it as the rival's score and switched to banking two rouses ago: a costly misread. Whatever that number is, it is not labelled. Carrying is slow: 5 t of Ni takes ~91 h home and ties up 5 t of workers; fine, but the report could say the expected arrival when the larder is near 5 t. {branch_end:F}\n"
+  },
+  {
+   "rouse": 4,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 119 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 119 t|drones 1|"
+  },
+  {
+   "rouse": 5,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 200,
+      "M-05": 650,
+      "M-06": 150
+     }
+    },
+    "log": [
+     "{state:grow|M-05 is filling and its first three nickel carriers are crawling home. New workers at NEST overflow toward M-05 first, then a second rock, M-06.|}"
+    ],
+    "note": "{state:plan|brood worker one more rouse or two, then bank once carriers start landing (~h169-188, 15 t Ni). M-05 cap 100 t workers.|}",
+    "register": "{state:intensity|steady[0.7]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|steady[0.7]|}\n{state:weighted|forage NEST[0.2]|forage M-05[0.65]|forage M-06[0.15]|}\nlog \u2192 {state:grow|M-05 is filling and its first three nickel carriers are crawling home. New workers at NEST overflow toward M-05 first, then a second rock, M-06.|}\nnote \u2192 {state:plan|brood worker one more rouse or two, then bank once carriers start landing (~h169-188, 15 t Ni). M-05 cap 100 t workers.|}\n"
+  },
+  {
+   "rouse": 5,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     {
+      "kind": "coupled",
+      "target": "F1"
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 166 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 coupled F1\nlog \u2192 &status:rules|Ni 166 t|drones 1|"
+  },
+  {
+   "rouse": 6,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 200,
+      "M-05": 600,
+      "M-06": 200
+     }
+    },
+    "log": [
+     "{state:grow|two forage cohorts and four nickel carriers in the dark between NEST and M-05. Bright heat now near M-05 too; the rival is working our rock's neighbourhood.|}"
+    ],
+    "note": "{state:plan|brood worker this rouse, then bank from ~h168 as carriers land. If M-05 ever reports touch, move soldiers there.|}",
+    "register": "{state:intensity|steady[0.6]|watchful[0.4]|}",
+    "feedback": "M-06 \"waits: it is 24.6 t short, and a cohort is at least 25.0 t\" - clear and helpful. I'd like to know what soldiers do: the legend never says what guard achieves, so I can't price brooding soldiers against workers."
+   },
+   "raw": "{state:intensity|steady[0.6]|watchful[0.4]|}\n{state:weighted|forage NEST[0.2]|forage M-05[0.6]|forage M-06[0.2]|}\nlog \u2192 {state:grow|two forage cohorts and four nickel carriers in the dark between NEST and M-05. Bright heat now near M-05 too; the rival is working our rock's neighbourhood.|}\nnote \u2192 {state:plan|brood worker this rouse, then bank from ~h168 as carriers land. If M-05 ever reports touch, move soldiers there.|}\n{branch:F} M-06 \"waits: it is 24.6 t short, and a cohort is at least 25.0 t\" - clear and helpful. I'd like to know what soldiers do: the legend never says what guard achieves, so I can't price brooding soldiers against workers. {branch_end:F}\n"
+  },
+  {
+   "rouse": 6,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 183 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 183 t|drones 1|"
+  },
+  {
+   "rouse": 7,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "brood": {
+      "bank": 1000
+     }
+    },
+    "log": [
+     "{state:harvest|carriers start landing at NEST this rouse, 25 t of nickel inside two days. Brood stops; every gram goes to the bank. Blinding heat outward of M-05 at h161: something big is close to our main rock.|}"
+    ],
+    "note": "{state:plan|bank mode. Need ~95 t in 312 h, ~0.3 t/h: tight. If inflow falls short, consider one rouse of worker brood early, not late. Watch M-05 for touch.|}",
+    "register": "{state:intensity|steady[0.6]|watchful[0.4]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|steady[0.6]|watchful[0.4]|}\n{state:weighted|bank[1.0]|}\nlog \u2192 {state:harvest|carriers start landing at NEST this rouse, 25 t of nickel inside two days. Brood stops; every gram goes to the bank. Blinding heat outward of M-05 at h161: something big is close to our main rock.|}\nnote \u2192 {state:plan|bank mode. Need ~95 t in 312 h, ~0.3 t/h: tight. If inflow falls short, consider one rouse of worker brood early, not late. Watch M-05 for touch.|}\n"
+  },
+  {
+   "rouse": 7,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     {
+      "kind": "coupled",
+      "target": "F1"
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 272 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 coupled F1\nlog \u2192 &status:rules|Ni 272 t|drones 1|"
+  },
+  {
+   "rouse": 8,
+   "seat": "H",
+   "orders": {
+    "hive": {},
+    "log": [
+     "{state:harvest|17.5 t banked in a day as the first carriers came home. The heat around M-05 repeats every ~9 h, ahead-bright then behind-bright: something circling close by that rock, likely parked at a neighbour.|}"
+    ],
+    "note": "{state:plan|bank mode holds. 78 t to go in 288 h, need 0.27 t/h, running 0.36. K9 lands M-06 ~h214: watch for touch there, the rival may sit in that cluster.|}",
+    "register": "{state:intensity|satisfied[0.5]|watchful[0.5]|}",
+    "feedback": "The felt list is readable and the ~9 h rhythm is a nice clue to decode. Wish: one line saying which of my sites felt it strongest, or a rough range, since \"ahead of M-05, bright\" doesn't tell me if it is at M-06 (same cluster) or 10 Mm off."
+   },
+   "raw": "{state:intensity|satisfied[0.5]|watchful[0.5]|}\nlog \u2192 {state:harvest|17.5 t banked in a day as the first carriers came home. The heat around M-05 repeats every ~9 h, ahead-bright then behind-bright: something circling close by that rock, likely parked at a neighbour.|}\nnote \u2192 {state:plan|bank mode holds. 78 t to go in 288 h, need 0.27 t/h, running 0.36. K9 lands M-06 ~h214: watch for touch there, the rival may sit in that cluster.|}\n{branch:F} The felt list is readable and the ~9 h rhythm is a nice clue to decode. Wish: one line saying which of my sites felt it strongest, or a rough range, since \"ahead of M-05, bright\" doesn't tell me if it is at M-06 (same cluster) or 10 Mm off. {branch_end:F}\n"
+  },
+  {
+   "rouse": 8,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 330 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 330 t|drones 1|"
+  },
+  {
+   "rouse": 9,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 200,
+      "M-05": 550,
+      "M-06": 250
+     }
+    },
+    "log": [
+     "{state:harvest|M-06 bored and eating; M-05 near 100 t of workers. 0.49 t/h of nickel kept across the hive. Trim M-05's share to what it can eat and give the rest to M-06.|}"
+    ],
+    "note": "{state:plan|bank mode. 65 t to go in 264 h. No touch felt anywhere yet.|}",
+    "register": "{state:intensity|steady[0.7]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|steady[0.7]|}\n{state:weighted|forage NEST[0.2]|forage M-05[0.55]|forage M-06[0.25]|}\nlog \u2192 {state:harvest|M-06 bored and eating; M-05 near 100 t of workers. 0.49 t/h of nickel kept across the hive. Trim M-05's share to what it can eat and give the rest to M-06.|}\nnote \u2192 {state:plan|bank mode. 65 t to go in 264 h. No touch felt anywhere yet.|}\n"
+  },
+  {
+   "rouse": 9,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     {
+      "kind": "coupled",
+      "target": "F1"
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 471 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 coupled F1\nlog \u2192 &status:rules|Ni 471 t|drones 1|"
+  },
+  {
+   "rouse": 10,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 160,
+      "M-05": 520,
+      "M-06": 320
+     }
+    },
+    "log": [
+     "{state:harvest|47.6 t banked, nickel kept now 0.61 t/h. NEST holds ~20 t of idle workers (returned carriers) that never quite reach the 25 t cohort threshold; dropping NEST's share to shake them loose toward M-06.|}"
+    ],
+    "note": "{state:plan|bank mode, 52 t to go in 240 h. Keep NEST near 30 t workers.|}",
+    "register": "{state:intensity|steady[0.7]|}",
+    "feedback": "Returned carriers pile up at NEST as idle workers: each brings 5 t, and NEST only ships at 25 t over share, so ~20 t can sit idle indefinitely unless I keep retuning shares. A note like \"NEST 20.7 t over its share, idle until 25\" would make this visible; right now I have to subtract myself."
+   },
+   "raw": "{state:intensity|steady[0.7]|}\n{state:weighted|forage NEST[0.16]|forage M-05[0.52]|forage M-06[0.32]|}\nlog \u2192 {state:harvest|47.6 t banked, nickel kept now 0.61 t/h. NEST holds ~20 t of idle workers (returned carriers) that never quite reach the 25 t cohort threshold; dropping NEST's share to shake them loose toward M-06.|}\nnote \u2192 {state:plan|bank mode, 52 t to go in 240 h. Keep NEST near 30 t workers.|}\n{branch:F} Returned carriers pile up at NEST as idle workers: each brings 5 t, and NEST only ships at 25 t over share, so ~20 t can sit idle indefinitely unless I keep retuning shares. A note like \"NEST 20.7 t over its share, idle until 25\" would make this visible; right now I have to subtract myself. {branch_end:F}\n"
+  },
+  {
+   "rouse": 10,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-24",
+      "then": [
+       "M-21"
+      ],
+      "cruise": 40000.0
+     }
+    },
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 566 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 haul M-24 then M-21 cruise[40]\nlog \u2192 &status:rules|Ni 566 t|drones 1|"
+  },
+  {
+   "rouse": 11,
+   "seat": "H",
+   "orders": {
+    "hive": {},
+    "log": [
+     "{state:harvest|57.1 t banked; M-06 now holds 53 t of workers and is about to send its first carrier. Nothing to change.|}"
+    ],
+    "note": "{state:plan|bank mode, 43 t to go. Watch idle workers at NEST (now 10 t over share).|}",
+    "register": "{state:intensity|steady[0.7]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|steady[0.7]|}\nlog \u2192 {state:harvest|57.1 t banked; M-06 now holds 53 t of workers and is about to send its first carrier. Nothing to change.|}\nnote \u2192 {state:plan|bank mode, 43 t to go. Watch idle workers at NEST (now 10 t over share).|}\n"
+  },
+  {
+   "rouse": 11,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     "slot"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 609 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 slot\nlog \u2192 &status:rules|Ni 609 t|drones 1|"
+  },
+  {
+   "rouse": 12,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 100,
+      "M-05": 580,
+      "M-06": 320
+     }
+    },
+    "log": [
+     "{state:harvest|68 t banked. 16 t of returned carriers idle at NEST; squeeze NEST's share so a 25+ t cohort shakes loose for M-05, accepting NEST runs a little under 30 t until more carriers land.|}"
+    ],
+    "note": "{state:plan|32 t to go. Next rouse put NEST back to ~0.16 once the cohort has left.|}",
+    "register": "{state:intensity|steady[0.7]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|steady[0.7]|}\n{state:weighted|forage NEST[0.1]|forage M-05[0.58]|forage M-06[0.32]|}\nlog \u2192 {state:harvest|68 t banked. 16 t of returned carriers idle at NEST; squeeze NEST's share so a 25+ t cohort shakes loose for M-05, accepting NEST runs a little under 30 t until more carriers land.|}\nnote \u2192 {state:plan|32 t to go. Next rouse put NEST back to ~0.16 once the cohort has left.|}\n"
+  },
+  {
+   "rouse": 12,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 599 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 599 t|drones 1|"
+  },
+  {
+   "rouse": 13,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 160,
+      "M-05": 520,
+      "M-06": 320
+     }
+    },
+    "log": [
+     "{state:harvest|80 t banked. Five carriers hold 25.8 t of nickel in flight; four of them land within ~49 h, which with NEST's own trickle should carry the bank past 100 around h360.|}"
+    ],
+    "note": "{state:plan|20 t to go. NEST share back to 0.16 so it keeps its ~30 t of miners as carriers return.|}",
+    "register": "{state:intensity|steady[0.6]|eager[0.4]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|steady[0.6]|eager[0.4]|}\n{state:weighted|forage NEST[0.16]|forage M-05[0.52]|forage M-06[0.32]|}\nlog \u2192 {state:harvest|80 t banked. Five carriers hold 25.8 t of nickel in flight; four of them land within ~49 h, which with NEST's own trickle should carry the bank past 100 around h360.|}\nnote \u2192 {state:plan|20 t to go. NEST share back to 0.16 so it keeps its ~30 t of miners as carriers return.|}\n"
+  },
+  {
+   "rouse": 13,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     {
+      "kind": "scoop",
+      "target": "F1"
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 658 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 scoop F1\nlog \u2192 &status:rules|Ni 658 t|drones 1|"
+  },
+  {
+   "rouse": 14,
+   "seat": "H",
+   "orders": {
+    "hive": {},
+    "log": [
+     "{state:harvest|87.5 t banked. K21 lands in 3 h, K23 and K24 in about 25 h: that is the hundred.|}"
+    ],
+    "note": "{state:plan|hold. 12.5 t to go.|}",
+    "register": "{state:intensity|eager[0.6]|steady[0.4]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|eager[0.6]|steady[0.4]|}\nlog \u2192 {state:harvest|87.5 t banked. K21 lands in 3 h, K23 and K24 in about 25 h: that is the hundred.|}\nnote \u2192 {state:plan|hold. 12.5 t to go.|}\n"
+  },
+  {
+   "rouse": 14,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     "furnace"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 702 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 furnace\nlog \u2192 &status:rules|Ni 702 t|drones 1|"
+  },
+  {
+   "rouse": 15,
+   "seat": "H",
+   "orders": {
+    "hive": {},
+    "log": [
+     "{state:harvest|95 t banked. K24 lands in 0.3 h and K23 in 1.4 h with 10.2 t of nickel between them: the hundred falls early this rouse.|}"
+    ],
+    "note": "{state:plan|hold; done if the match ends at 100.|}",
+    "register": "{state:intensity|eager[0.7]|}",
+    "feedback": "Overall: the economy is legible and satisfying once the carry loop is understood. Biggest gap: soldiers and guard. 15 rouses, near-constant heat around M-05, never a touch, and no line in the legend says what soldiers do, so I never brooded one. Second: I lost two rouses of growth to misreading `sn5 status` ni_banked_t (it reached 119 then dropped to 599 from 609 later, so it is clearly not a bank) as a rival race score."
+   },
+   "raw": "{state:intensity|eager[0.7]|}\nlog \u2192 {state:harvest|95 t banked. K24 lands in 0.3 h and K23 in 1.4 h with 10.2 t of nickel between them: the hundred falls early this rouse.|}\nnote \u2192 {state:plan|hold; done if the match ends at 100.|}\n{branch:F} Overall: the economy is legible and satisfying once the carry loop is understood. Biggest gap: soldiers and guard. 15 rouses, near-constant heat around M-05, never a touch, and no line in the legend says what soldiers do, so I never brooded one. Second: I lost two rouses of growth to misreading `sn5 status` ni_banked_t (it reached 119 then dropped to 599 from 609 later, so it is clearly not a bank) as a rival race score. {branch_end:F}\n"
+  },
+  {
+   "rouse": 15,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     "furnace"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 715 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 furnace\nlog \u2192 &status:rules|Ni 715 t|drones 1|"
+  }
+ ],
+ "summaries": [
+  {
+   "h": 24.0,
+   "ni_t": 18.251504,
+   "drones": 1,
+   "over": null,
+   "hash": "5db7e03cb5477d9e",
+   "hive_bank_t": 0.0
+  },
+  {
+   "h": 48.0,
+   "ni_t": 45.184233,
+   "drones": 1,
+   "over": null,
+   "hash": "ab93a1e796542315",
+   "hive_bank_t": 0.0
+  },
+  {
+   "h": 72.0,
+   "ni_t": 92.117088,
+   "drones": 1,
+   "over": null,
+   "hash": "bc475c08e86e8f8c",
+   "hive_bank_t": 2.354784
+  },
+  {
+   "h": 96.0,
+   "ni_t": 119.049978,
+   "drones": 1,
+   "over": null,
+   "hash": "86346c992c578953",
+   "hive_bank_t": 4.709568
+  },
+  {
+   "h": 120.0,
+   "ni_t": 165.982871,
+   "drones": 1,
+   "over": null,
+   "hash": "c2f8d306e4c74181",
+   "hive_bank_t": 4.709568
+  },
+  {
+   "h": 144.0,
+   "ni_t": 182.91578,
+   "drones": 1,
+   "over": null,
+   "hash": "d6adca86bc7bbe4c",
+   "hive_bank_t": 4.709568
+  },
+  {
+   "h": 168.0,
+   "ni_t": 271.566833,
+   "drones": 1,
+   "over": null,
+   "hash": "9abd598ca853932e",
+   "hive_bank_t": 4.709568
+  },
+  {
+   "h": 192.0,
+   "ni_t": 330.359554,
+   "drones": 1,
+   "over": null,
+   "hash": "8d9c425ae3969d9e",
+   "hive_bank_t": 22.222844
+  },
+  {
+   "h": 216.0,
+   "ni_t": 470.503856,
+   "drones": 1,
+   "over": null,
+   "hash": "e9c2eeb492043f5f",
+   "hive_bank_t": 34.744144
+  },
+  {
+   "h": 240.0,
+   "ni_t": 565.774155,
+   "drones": 1,
+   "over": null,
+   "hash": "9a70e2df61368085",
+   "hive_bank_t": 47.572692
+  },
+  {
+   "h": 264.0,
+   "ni_t": 609.437736,
+   "drones": 1,
+   "over": null,
+   "hash": "f3b9da78e953611b",
+   "hive_bank_t": 57.089048
+  },
+  {
+   "h": 288.0,
+   "ni_t": 598.974279,
+   "drones": 1,
+   "over": null,
+   "hash": "65a68c464cfbf248",
+   "hive_bank_t": 68.074988
+  },
+  {
+   "h": 312.0,
+   "ni_t": 657.760749,
+   "drones": 1,
+   "over": null,
+   "hash": "3394549b9e1d182f",
+   "hive_bank_t": 79.974732
+  },
+  {
+   "h": 336.0,
+   "ni_t": 701.628178,
+   "drones": 1,
+   "over": null,
+   "hash": "a7a7bfbc3e929e2a",
+   "hive_bank_t": 87.470853
+  },
+  {
+   "h": 360.0,
+   "ni_t": 715.291765,
+   "drones": 1,
+   "over": null,
+   "hash": "0081629d8ffc2265",
+   "hive_bank_t": 95.042219
+  },
+  {
+   "h": 363.0,
+   "ni_t": 691.16472,
+   "drones": 1,
+   "over": {
+    "winner": "H",
+    "by": "target",
+    "t": 1306800.0
+   },
+   "hash": "a9d7781e5ddd6361",
+   "hive_bank_t": 101.042219
+  }
+ ],
+ "hash": "a9d7781e5ddd636131d2f010d1b4f8d51d3e9b24a62dabc5625e968537a3108d",
+ "events": 2425
+}
