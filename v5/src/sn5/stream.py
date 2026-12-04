@@ -154,7 +154,8 @@ def frame(world, since=None):
                              "busy": bool(c["batch"]), "left_s": c["batch"]["left"] if c["batch"] else 0.0,
                              "alloy_g": (c["batch"]["fe"] + c["batch"]["ni"]) if c["batch"] else 0}
                             for c in world.coupled]
-    return frame
+    # a frame is a snapshot: copy it, or books, builds and tasks the engine mutates later leak back into it
+    return copy.deepcopy(frame)
 
 
 def plan(world, ship, t0):
