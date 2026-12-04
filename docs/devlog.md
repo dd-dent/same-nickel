@@ -290,3 +290,7 @@ Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills d
 - *Marks v1 (`marks: 1`).* Nobody fell, Clean whistle, Good heart (probe); No one left behind (hive); hidden: Rough water, Moved a mountain. Plain game words: what marks are in the fiction is still Ambi's question 5. Computed from the finished world, never engine state; `sn5 marks tape.json`.
 - *Tape-safe by construction.* The record shown is frozen at the start and written to the tape header (`hooks`, `course`), which replay ignores. A test plays the same match with and without hooks and checks the hashes match.
 - *The race-clock fog stays.* The hive still can't see the probe mid-match; the close is the first time it learns the other side's hour.
+**Playtest round 7: the offer, with and without (2026-12-04, engine thread).** {state:intensity|candid[0.8]|} Report: `docs/v5-playtest-2026-12-04-r7.md`, tapes 61–64.
+- *The game asked; nobody answered.* Four probe seats, each model with and without hooks on one seed. Replay asks: 0 of 4. Both offer seats quoted the record and their marks in the final message; neither ran `sn5 rematch`. &pattern:read_as_a_score_not_a_question|
+- *The harness closes the door.* A seat's session ends in the debrief the brief asks for, at the very moment the offer lands. The close now asks its question first; the ghost is next.
+- *Seed 7's record is now h325* (GLEN, bare arm).

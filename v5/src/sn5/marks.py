@@ -212,6 +212,8 @@ def close_lines(world, seat, st, offer):
     won = _won(world, seat)
     h = (world.over["t"] if world.over else world.t) / cfg.HOUR
     lines = ["{branch:close|the match is over}"]
+    if offer:  # round 7: an offer after the score was read as part of the score; ask first
+        lines.append(f"&offer|run this course again?|{offer}|")
     if won:
         lines.append(f"&close|you won|{side} reached its target at h{h:.0f}|")
     elif world.over:
@@ -242,7 +244,5 @@ def close_lines(world, seat, st, offer):
         if mk["hidden_left"]:
             left.append(f"{mk['hidden_left']} hidden")
         lines.append("&marks|still open: " + "; ".join(left) + "|")
-    if offer:
-        lines.append(f"&offer|run this course again?|{offer}|")
     lines.append("{branch_end:close}")
     return lines
