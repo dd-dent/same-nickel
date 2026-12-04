@@ -211,6 +211,10 @@ def _touch(world, book, h, sid, rock):
 
 # -- what each seat is shown
 
+def _mm(x):
+    return f"{x:,.1f}" if x >= 0.1 else "under 0.1"
+
+
 def probe_lines(world, since_h):
     book = world.fog["P"]
     out = []
@@ -220,7 +224,7 @@ def probe_lines(world, since_h):
         if c["kind"] == "burn":
             frm = "RING" if c["frm"] == "telescope" else c["frm"]
             out.append(f"&contact|{c['label']}|a burn too dim for a torch|{c['bearing']} of {frm}"
-                       f"|range {c['lo_mm']:,.1f}–{c['hi_mm']:,.1f} Mm if 0.1–10 MW|{when}"
+                       f"|range {_mm(c['lo_mm'])}–{_mm(c['hi_mm'])} Mm if 0.1–10 MW|{when}"
                        f"|seen by {', '.join(c['by'])}|")
         else:
             out.append(f"&contact|{c['label']}|warm bodies on {c['at']}, {c['warm']}"

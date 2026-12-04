@@ -131,19 +131,24 @@ def _forage(world):
                 bit += f" (+{_t(coming)} crawling in)"
             short = want.get(tgt, 0) - have - coming
             if short > 0:
-                bit += _why_waits(hv, caste, tgt, short, spare, coming)
+                bit += _why_waits(world, caste, tgt, short, spare, coming, want)
             bits.append(bit)
         lines.append(f"&status:{kind}|{caste}s|" + "|".join(bits) + "|")
     return lines
 
 
-def _why_waits(hv, caste, tgt, short, spare, coming):
+def _why_waits(world, caste, tgt, short, spare, coming, want):
     """Mirror Hive._allocate: a donor sends min(its spare, the shortfall), and only
-    if that is a cohort's worth or the donor's whole; a launch can still be out of reach."""
-    floor = cfg.HIVE["cohort_g"]
+    if that is a cohort's worth or the donor's whole (never NEST's since 5.4; 5.7: or
+    the donor's share is 0 and it holds HIVE_ZERO_MIN); a launch can still be out of reach."""
+    hv = world.hive
+    floor = world.k("HIVE")["cohort_g"]
     donors = [sid for sid, d in spare.items() if sid != tgt and d > 0]
     movers = [sid for sid in donors if min(spare[sid], short) >= floor
-              or min(spare[sid], short) >= hv.sites[sid].grams(caste)]
+              or (min(spare[sid], short) >= hv.sites[sid].grams(caste)
+                  and not (sid == NEST and world.since("5.4")))
+              or (world.since("5.7") and want.get(sid, 0) == 0
+                  and hv.sites[sid].grams(caste) >= cfg.HIVE_ZERO_MIN)]
     if not movers:
         if coming:
             return ""  # the rest is rounding behind a cohort already on its way
@@ -285,11 +290,15 @@ def reply_shape(world):
         f"larder Ni: a new body costs {cfg.HIVE['body_ni'] / 1000:g} t of Ni per t, bank moves Ni into the bank "
         "one for one, with brood served first each hour and bank from what Ni is left. The bank is the score. "
         "Iron goes only into bodies, and the hive has more than it can use.",
-        f"legend: a site holding {cfg.HIVE['cohort_g'] / G_PER_T:g} t more than its share sends a cohort "
+        f"legend: a site holding {H['cohort_g'] / G_PER_T:g} t more than its share sends a cohort "
         "where it is wanted. Cohorts crawl at 0.01 g on pellets (up to 1.5 times their mass) and phase like "
         "moons: a rock far round the giant takes days. A crawl the pellets cannot make waits, and says so. "
-        "A site whose share drops to 0 moves its whole caste out, whatever its size; otherwise an outbound cohort is at least "
-        f"{cfg.HIVE['cohort_g'] / G_PER_T:g} t. Short targets are served in id order. A crawler is spitting "
+        + ("A site whose share drops to 0 moves its whole caste out once it holds "
+           f"{cfg.HIVE_ZERO_MIN / G_PER_T:g} t, in any split, NEST too" if world.since("5.7") else
+           "A site whose share drops to 0 moves its whole caste out, whatever its size" + (
+               " (NEST waits for a whole cohort)" if world.since("5.4") else ""))
+        + "; otherwise an outbound cohort is at least "
+        f"{H['cohort_g'] / G_PER_T:g} t. Short targets are served in id order. A crawler is spitting "
         "while its drivers fire (only at an apsis) and drifting between; "
         + ("a crawler in flight shows its arrival time, flown ahead on its own guidance, and "
            if world.since("5.5") else "no arrival time is known in advance, and ")
@@ -335,6 +344,7 @@ def _eta(world, k, horizon_h=240):
 
 
 def parse(world, text):
+    from .dialect import signoff
     orders = {"hive": {}, "log": [], "note": None, "register": None, "feedback": None}
     refusals = []
     in_fb, fb = False, []
@@ -347,7 +357,7 @@ def parse(world, text):
             else:
                 fb.append(line)
             continue
-        if not line or line.startswith("#") or line.startswith("legend:"):
+        if not line or line.startswith("#") or line.startswith("legend:") or signoff(line):
             continue
         if line.startswith("{branch:F}"):
             rest = line[len("{branch:F}"):]

@@ -140,6 +140,13 @@ class World:
                       "alloy_fe": 0, "alloy_ni": 0, "slag": 0}
         self.yard = []  # chunks waiting for the furnace
         self.stock_built = {"ni": 0, "fe": 0}  # metal standing as furnaces and loops
+        # 5.7: a mothballed hull stands at RING (booked as built metal) and rolls out on its
+        # own if the fleet is lost, so a day-one loss is not a dead position (tape 41)
+        self.spare = cfg.SPARE_HULLS if self.since("5.7") and self.probe else 0
+        if self.spare:
+            hull = Ship("spare")
+            self.stock_built["fe"] += self.spare * hull.dry_fe
+            self.stock_built["ni"] += self.spare * hull.dry_ni
         self.furnaces = [Furnace("F1", ledger=self.since("5.3"))]
         self.refineries = [None]  # Mond loops: None idle, or {"fe","ni","left"}
         self.builds = []  # queue of {"kind","stage","left"} (5.3: maybe "target", "task")
@@ -316,6 +323,8 @@ class World:
             return
         for sid in sorted(self.ships):
             self._ship(self.ships[sid], t, dt)
+        if self.spare and not self.ships:
+            self._roll_spare()
         lit = sunlit(*self.station.pos(t))
         if lit != self.lit:
             self.lit = lit
@@ -366,7 +375,7 @@ class World:
         if ship.at is None:
             used0 = ship.exhaust
             arrived, phase, d, v = flight.step(ship, self.body(ship.dest), t, dt,
-                                                heavy_aware=self.since("5.1"))
+                                                heavy_aware=self.since("5.1"), guard=self.since("5.7"))
             if arrived:
                 ship.at, ship.phase = ship.dest, None
                 ship.thrust_a = (0.0, 0.0)
@@ -661,6 +670,17 @@ class World:
             self.set_task(s.id, dict(b["task"]))
         self.emit("assembled", item=b["kind"], ship=s.id, moves=moves)
 
+    def _roll_spare(self):
+        """5.7: the last drone is gone; the mothballed hull rolls out, dry, on hold."""
+        s = Ship(f"D{self.next_ship}")
+        self.next_ship += 1
+        self.spare -= 1
+        self.stock_built["fe"] -= s.dry_fe
+        self.stock_built["ni"] -= s.dry_ni
+        s.fuel = 0  # RING fills it from the D stock
+        self.ships[s.id] = s
+        self.emit("spare_rolled", ship=s.id, spares_left=self.spare, moves=[["built", s.id, s.dry]])
+
     # -- views
     def ship_pos(self, ship):
         if ship.at is None:
@@ -707,7 +727,8 @@ class World:
         } | ({"probe": self.probe, "hive": self.hive.to_json()} if self.hive else {}) | (
             {"slots": self.slots, "coupled": self.coupled} if self.since("5.3") else {}) | (
             {"columns": self.columns} if self.since("5.4") else {}) | (
-            {"fog": self.fog} if self.fog is not None else {})
+            {"fog": self.fog} if self.fog is not None else {}) | (
+            {"spare": self.spare} if self.since("5.7") else {})
 
     def summary(self):
         import hashlib

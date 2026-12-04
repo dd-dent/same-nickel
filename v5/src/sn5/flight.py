@@ -22,13 +22,18 @@ def ship_mass(ship):
     return (ship.dry + ship.prop + ship.cargo_mass) / 1000.0
 
 
-def step(ship, rail, t, dt, heavy_aware=False):
+def step(ship, rail, t, dt, heavy_aware=False, guard=False):
     """Advance one flying ship by dt toward `rail`. Returns (arrived, phase, d, v_rel).
 
     heavy_aware (rules 5.1+): the keep-out radius grows for a weak drive. A
     straight chase can only cancel differential gravity it has the thrust
     for, so a heavy hauler must stay out where the giant's extra pull is a
-    fraction of its drive; else it falls in with fuel aboard (5.0, tape 08)."""
+    fraction of its drive; else it falls in with fuel aboard (5.0, tape 08).
+
+    guard (rules 5.7): a cruise cap holds only while the coast it buys stays
+    clear. If letting go now would carry the ship inside the keep-out radius,
+    the cap lifts until it would not (the arbor tournament lost five drones to
+    slow coasts, tapes 36-42)."""
     tx, ty, tvx, tvy = rail.state(t)
     rx, ry = ship.x - tx, ship.y - ty
     rvx, rvy = ship.vx - tvx, ship.vy - tvy
@@ -130,7 +135,8 @@ def step(ship, rail, t, dt, heavy_aware=False):
         v_want = sqrt(2.0 * cfg.GUIDE_MARGIN * spare * d)
         if v_want > d / cfg.GUIDE_FINAL:
             v_want = d / cfg.GUIDE_FINAL
-        if ship.cruise > 0.0 and v_want > ship.cruise:
+        if ship.cruise > 0.0 and v_want > ship.cruise and not (
+                guard and periapsis(ship.x, ship.y, ship.vx, ship.vy) < keep):
             v_want = ship.cruise
         ux, uy = -rx / d, -ry / d
     ax = ffx + (ux * v_want - rvx) / cfg.GUIDE_TAU
@@ -346,6 +352,18 @@ def crawl_dv(rs, rt, gap, route=0.0):
 
 def hypot2(x, y):
     return sqrt(x * x + y * y)
+
+
+def periapsis(x, y, vx, vy):
+    """Closest approach to the giant on a ballistic coast from here: h^2 / (GM (1 + e)).
+    Exact ops only. A coast already past periapsis and climbing reports where it is."""
+    r = sqrt(x * x + y * y)
+    if x * vx + y * vy >= 0.0:
+        return r
+    hh = x * vy - y * vx
+    e2 = 1.0 + (vx * vx + vy * vy - 2.0 * cfg.GM / r) * hh * hh / (cfg.GM * cfg.GM)
+    e = sqrt(e2) if e2 > 0.0 else 0.0
+    return hh * hh / (cfg.GM * (1.0 + e))
 
 
 def keep_out(a_max, tx, ty):

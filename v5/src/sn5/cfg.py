@@ -226,3 +226,14 @@ BY_RULES["5.5"] = {
     },
 }
 FIT_PAD = 1.3  # 5.5 start[fit]: heat time over the mirror-only ideal (radiation on the way) ⚑
+
+# -- 5.7: the arbor tournament's findings (docs/devlog.md, 2026-12-04).
+#    A smaller cohort floor so carriers home at NEST go back out to a site that
+#    is short less than 50 t (KESTREL, tape 37); a site whose share is 0 moves
+#    all its caste out once it holds HIVE_ZERO_MIN, NEST included (tape 37,
+#    rouses 2-4: 41 t sat at NEST for a day). GUESS.
+BY_RULES["5.7"] = {
+    "HIVE": BY_RULES["5.5"]["HIVE"] | {"cohort_g": 25 * G_PER_T},
+}
+HIVE_ZERO_MIN = 10 * G_PER_T  # 5.7: a share-0 site moves out once its caste reaches this, in any split ⚑
+SPARE_HULLS = 1  # 5.7: a mothballed drone hull at RING that rolls out if the fleet is lost ⚑
