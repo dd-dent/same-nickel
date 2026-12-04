@@ -1,6 +1,6 @@
 """sn5: the game without a page.
 
-    sn5 new match.json [--seed N] [--mode race|sandbox] [--rules] [--hive] [--vs-rules]
+    sn5 new match.json [--seed N] [--mode race|sandbox] [--rules] [--hive] [--vs-rules] [--bare]
     sn5 report match.json              # the probe's report and reply shape
     sn5 reply match.json reply.txt     # a CHOFF reply ("-" reads stdin)
     sn5 rules match.json               # let the rules answer this rouse
@@ -8,6 +8,9 @@
     sn5 verify tapes/*.json            # replay and compare
     sn5 stream tape.json [--every 600] # spectator JSON lines on stdout
     sn5 selftest                       # determinism, parser, every tape
+    sn5 rematch old.json new.json      # the same course again: seed, mode, seats, rules
+    sn5 records [--rules R]            # each course's record and pace, from the tape shelf
+    sn5 marks tapes/X.json             # the marks each seat earned on a tape
     sn5 arbor plant --seed N --seat P=OFFICE:SIGN --referee OFFICE:SIGN   # plant params
     sn5 arbor tick log.json --tree ID --referee OFFICE:SIGN [--tape out.json]  # owed replies
     sn5 chatter tape.json [--backend cli|api|dry] [--check]
@@ -35,10 +38,32 @@ def cmd_new(a):
     seats = {seat: "rules" if a.rules else "mind"}
     if a.vs_rules:  # both animals on one map; the rules play the other side
         seats["P" if seat == "H" else "H"] = "rules"
-    m = Match(a.seed if a.seed is not None else 7, a.mode, seats, a.rouses)
+    m = Match(a.seed if a.seed is not None else 7, a.mode, seats, a.rouses, hooks=not a.bare)
     srv._live[mid] = m
     srv._save(mid, m)
     print(json.dumps(m.status(None if a.rules else seat), indent=1))
+
+
+def cmd_rematch(a):
+    """The closing offer's door: a fresh match on the same course (seed, mode, seats, rules)."""
+    srv, old = _open(a.old)
+    try:
+        m0 = srv._get(old)
+    except KeyError as e:
+        print(e.args[0], file=sys.stderr)
+        return 1
+    nsrv, mid = _open(a.new)
+    if nsrv._path(mid).exists():
+        print(f"{a.new} exists; pick a new file", file=sys.stderr)
+        return 1
+    m = Match(m0.seed, m0.mode, m0.seats, m0.rouses, rules=m0.world.rules, hooks=m0.hooks)
+    nsrv._live[mid] = m
+    nsrv._save(mid, m)
+    seat = a.seat
+    if seat is None:
+        minds = [s for s, k in m.seats.items() if k == "mind"]
+        seat = minds[0] if len(minds) == 1 else None
+    print(json.dumps(m.status(seat), indent=1))
 
 
 def cmd_report(a):
@@ -127,6 +152,28 @@ def cmd_chatter(a):
     return 0
 
 
+def cmd_records(a):
+    from . import marks
+    rows = marks.records()
+    for k in sorted(rows, key=lambda k: (k[3].split("."), k[0], k[1], k[4])):
+        r = rows[k]
+        if a.rules and k[3] != a.rules:
+            continue
+        rec = f"record h{r['record']['h']:.0f} ({r['record']['tape']})" if r["record"] else "no record"
+        pace = f"; pace h{r['pace']['h']:.0f} ({r['pace']['tape']})" if r["pace"] else ""
+        print(f"{marks.course_words(r['course'])}: {rec}{pace}; {r['runs']} mind run(s)")
+
+
+def cmd_marks(a):
+    from . import marks
+    bad = 0
+    for f in a.tapes:
+        got, problems = marks.marks(json.loads(Path(f).read_text()))
+        bad += bool(problems)
+        print(json.dumps({"tape": Path(f).stem, "problems": problems, "marks": got}, ensure_ascii=False))
+    return 1 if bad else 0
+
+
 def cmd_selftest(a):
     from . import selftest
     return selftest.run(Path(__file__).resolve().parents[2] / "tapes")
@@ -190,6 +237,7 @@ def main(argv=None):
     p.add_argument("--rules", action="store_true", help="rules play the seat")
     p.add_argument("--hive", action="store_true", help="seat H, the hive, alone (rules 5.2)")
     p.add_argument("--vs-rules", action="store_true", help="add the other side, played by the rules")
+    p.add_argument("--bare", action="store_true", help="no course line, no closing debrief (hooks off)")
     p.set_defaults(fn=cmd_new)
     for name, fn in (("report", cmd_report), ("status", cmd_status), ("rules", cmd_rules)):
         p = sub.add_parser(name)
@@ -236,6 +284,17 @@ def main(argv=None):
     p.add_argument("--check", action="store_true", help="check the existing sidecar instead")
     p.add_argument("--sheets", action="store_true", help="print the sheets the voice would get")
     p.set_defaults(fn=cmd_chatter)
+    p = sub.add_parser("rematch")
+    p.add_argument("old")
+    p.add_argument("new")
+    p.add_argument("--seat", default=None)
+    p.set_defaults(fn=cmd_rematch)
+    p = sub.add_parser("records")
+    p.add_argument("--rules")
+    p.set_defaults(fn=cmd_records)
+    p = sub.add_parser("marks")
+    p.add_argument("tapes", nargs="+")
+    p.set_defaults(fn=cmd_marks)
     p = sub.add_parser("selftest")
     p.set_defaults(fn=cmd_selftest)
     a = ap.parse_args(argv)

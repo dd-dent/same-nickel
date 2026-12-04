@@ -1,0 +1,146 @@
+"""Hooks step 1: course records, marks, and the closing offer (docs/v5-hooks.md).
+
+{state:intensity|plain[0.8]|} Report and library only: none of this may move a replay.
+"""
+
+import json
+
+from hypothesis import given, settings
+from hypothesis import strategies as st
+
+from sn5 import marks
+from sn5.match import Match, state_hash
+from sn5.seats import rules_reply
+
+
+def _tape(name, seed=7, side="P", other="rules", won=True, h=300.0, rules="5.10"):
+    seats = {side: "mind"} | ({("H" if side == "P" else "P"): other} if other != "nobody" else {})
+    over = {"winner": side if won else ("H" if side == "P" else "P"), "by": "target", "t": h * 3600}
+    return name, {"game": "same-nickel", "rules": rules, "seed": seed, "mode": "race", "seats": seats,
+                  "summaries": [{"h": h, "over": over}]}
+
+
+def _short(hooks, seats=None, shelf=None):
+    m = Match(7, "race", seats or {"P": "mind"}, rouses=1, hooks=hooks, shelf=shelf)
+    return m
+
+
+def test_records_take_the_fastest_mind_win_and_skip_code(tmp_path):
+    tapes = [_tape("a", h=350), _tape("b", h=320), _tape("c", won=False, h=200),
+             _tape("d-rules", h=100), _tape("e", h=300, rules="5.9")]
+    rec = marks.records(tapes)[(7, "P", "race", "5.10", "rules")]
+    assert rec["record"] == {"h": 320, "tape": "b"}
+    assert rec["pace"] == {"h": 100, "tape": "d-rules"}
+    assert rec["runs"] == 3  # a, b, c; the scripted tape is not a run
+
+
+def test_course_is_keyed_by_the_other_seat():
+    tapes = [_tape("a", other="rules", h=300), _tape("b", other="nobody", h=200)]
+    r = marks.records(tapes)
+    assert r[(7, "P", "race", "5.10", "rules")]["record"]["h"] == 300
+    assert r[(7, "P", "race", "5.10", "nobody")]["record"]["h"] == 200
+
+
+@settings(max_examples=60, deadline=None)
+@given(st.lists(st.tuples(st.booleans(), st.floats(50, 500), st.booleans()), min_size=1, max_size=8),
+       st.floats(50, 500))
+def test_a_slower_run_never_moves_a_record(rows, slow_extra):
+    tapes = [_tape(f"t{i}{'-rules' if code else ''}", won=won, h=h) for i, (won, h, code) in enumerate(rows)]
+    before = marks.records(tapes)
+    k = (7, "P", "race", "5.10", "rules")
+    best = before.get(k, {}).get("record")
+    if best is None:
+        return
+    after = marks.records(tapes + [_tape("zz", h=best["h"] + slow_extra)])
+    assert after[k]["record"] == best
+
+
+def test_course_line_shows_at_rouse_0_only_with_hooks(tmp_path):
+    name, t = _tape("01-x", h=345)
+    (tmp_path / f"{name}.json").write_text(json.dumps(t))
+    m = _short(True, {"P": "mind", "H": "rules"}, shelf=tmp_path)
+    rep = m.report("P").split("\n")
+    line = [x for x in rep if x.startswith("&course|")]
+    assert line == ["&course|seed 7, probe, race, rules 5.10|record h345|"]
+    assert rep.index(line[0]) == next(i for i, x in enumerate(rep) if x.startswith("&status:goal|")) + 1
+    assert not any(x.startswith("&course|") for x in _short(False, {"P": "mind", "H": "rules"}).report("P").split("\n"))
+
+
+def test_an_empty_course_says_so(tmp_path):
+    m = _short(True, shelf=tmp_path)
+    assert "&course|seed 7, probe, race, rules 5.10|no record yet: no mind has won this course|" in m.report("P")
+
+
+def test_hooks_never_move_a_replay(tmp_path):
+    a, b = _short(True, shelf=tmp_path), _short(False)
+    for m in (a, b):
+        m.submit("P", rules_reply(m.world, "P"))
+    assert a.done and b.done
+    assert state_hash(a.world) == state_hash(b.world) and a.summaries == b.summaries
+    tape = a.to_tape()
+    assert tape["hooks"] is True and "course" in tape
+    r, problems = Match.replay(json.loads(json.dumps(tape)))
+    assert not problems and r.hooks and r.course == a.course
+    assert "hooks" not in b.to_tape()
+
+
+def test_close_and_offer_after_the_whistle(tmp_path):
+    m = _short(True, {"P": "mind", "H": "rules"}, shelf=tmp_path)
+    m.submit("P", rules_reply(m.world, "P"))
+    rep = m.report("P").split("\n")
+    assert rep[0] == "{branch:close|the match is over}"
+    assert "&close|time ran out at h24|nobody reached the target|" in rep
+    assert "&offer|run this course again?|same seed, same side, same table: `sn5 rematch <this match file> <a new file> --seat P`|" in rep
+    assert not any("hive" in x for x in rep if x.startswith(("&course", "&close", "&record", "&offer")))
+    st_ = m.status("P")
+    assert st_["close"] and st_["close"][0] == "{branch:close|the match is over}"
+    bare = _short(False)
+    bare.submit("P", rules_reply(bare.world, "P"))
+    assert "close" not in bare.status("P") and "{branch:close" not in bare.report("P")
+
+
+def test_rematch_seats_the_same_course(tmp_path, monkeypatch, capsys):
+    from sn5.cli import main
+    monkeypatch.setenv("SN5_SHELF", str(tmp_path / "shelf"))
+    (tmp_path / "shelf").mkdir()
+    old, new = tmp_path / "a.json", tmp_path / "b.json"
+    assert main(["new", str(old), "--seed", "11", "--hive", "--vs-rules", "--rouses", "2"]) == 0
+    assert main(["rematch", str(old), str(new), "--seat", "H"]) == 0
+    a, b = json.loads(old.read_text()), json.loads(new.read_text())
+    for k in ("seed", "mode", "seats", "rouses", "rules", "hooks"):
+        assert a[k] == b[k], k
+    assert main(["rematch", str(old), str(new)]) == 1  # never overwrites a match
+    assert main(["rematch", str(tmp_path / "nope.json"), str(tmp_path / "c.json")]) == 1
+
+
+def test_a_sandbox_close_lists_no_win_marks(tmp_path):
+    m = Match(31, "sandbox", {"P": "mind"}, rouses=1, hooks=True, shelf=tmp_path)
+    m.submit("P", rules_reply(m.world, "P"))
+    rep = m.report("P")
+    assert "&close|the sandbox closed at h24|" in rep and "still open" not in rep
+
+
+def test_record_words(tmp_path):
+    m = _short(True, shelf=tmp_path)
+    m.submit("P", rules_reply(m.world, "P"))
+    w = m.world
+    w.over = {"winner": "P", "by": "target", "t": 300 * 3600}
+    c = marks.course(7, "P", "race", "5.10", "nobody")
+    for rec, want in ((None, "&record|first record on this course|h300|"),
+                      ({"h": 320, "tape": "x"}, "&record|record broken|you h300, the old record h320|"),
+                      ({"h": 280, "tape": "x"}, "&record|record h280 stands|you h300, 20 h behind it|"),
+                      ({"h": 300, "tape": "x"}, "&record|record h300 stands|you h300, level with it|"),
+                      ({"h": 300.3, "tape": "x"}, "&record|record h300 stands|you h300, level with it|")):
+        lines = marks.close_lines(w, "P", {"course": c, "record": rec, "pace": None, "runs": 1}, None)
+        assert want in lines, lines
+        assert not any(x.startswith("&offer") for x in lines)
+
+
+def test_marks_on_a_shelf_tape_are_pure():
+    path = marks.shelf_dir() / "56-r510-seed7-race-sonnet.json"
+    tape = json.loads(path.read_text())
+    got, problems = marks.marks(tape)
+    assert not problems
+    assert got["P"]["marks"] == marks.MARKS_V
+    assert got["P"]["earned"] == ["Nobody fell", "Good heart"]
+    assert got == marks.marks(tape)[0]  # the same tape, the same marks, whatever else is on the shelf
