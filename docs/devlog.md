@@ -389,3 +389,10 @@ Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills d
 - *Three strong seats stopped because their feedback was done, not the game (a fourth for session length).* The playtester frame caps the metric. Next round tries an arm that collects feedback only after play.
 - *Hive on seed 404 is the richer problem:* Q-1 reached through a ~44 h window. Every strong hive seat that took the new course found it, and all asked for a verb to hold a cohort for the window.
 - *`&stakes` "≈91 t" is the middle grade by design.* Seats read it as a forecast and found 70–74 t. Print the range instead.
+
+**Rules 5.14: the hive can wait for a window (2026-12-05, engine thread).** {state:intensity|building[0.8]|plain[0.8]|} This is round 12's ask from every strong hive seat. F-HR-1: "the most consequential thing in the game happens by itself and I watch."
+
+- *`{state:hold|Q-1 until h83|M-05 carry 12 t|}`.* `until` keeps every cohort and carry bound for that site, or leaving it, where it is until the hour; the ants keep working meanwhile. `carry` sets the larder Ni that starts a carry home from a rock site; the default is 5 t. A hold reaches at most 240 h ahead and ends by itself. A hold state replaces all holds and carry lines that stand, and `none` clears them. Both live in `hive.weights` (`hold`: site → hour, `carry`: site → grams), written only on 5.14.
+- *`&window` lines (report only)* give the delta-v a crawl needs from NEST to a held rock and back, now and in 6 h steps for 48 h, against what a full pellet load buys. The same goes for any crawl that is waiting for pellets. The rails are exact, so this is the window itself, not an estimate of it.
+- Rule seats never hold, so 5.13 and 5.14 rule matches play the same. The probe never sees a hold.
+- *Tape 146* is a pace reference: on seed 404, the rule probe plays against the rule hive with M-18 held until h60 and carrying at 10 t. The hold costs this rule hive 15 t of bank against the same seats without it, since timing is a mind's game and the rules don't time anything.

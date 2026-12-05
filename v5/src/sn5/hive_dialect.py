@@ -15,6 +15,8 @@ from .mass import G_PER_T, total
 VERBS = {"forage": "worker", "guard": "soldier"}
 BROOD = ("worker", "soldier", "bank")
 _W = re.compile(r"^(forage|guard|raid|brood|bank|hollow|stow)(?:\s+([A-Za-z][\w-]*))?\s*\[\s*([^\]]*)\]$", re.I)
+_HOLD = re.compile(r"^([A-Za-z][\w-]*)\s+until\s+h?\s*(\d+)$", re.I)
+_CARRY = re.compile(r"^([A-Za-z][\w-]*)\s+carry\s+(\d+(?:\.\d+)?)\s*t?$", re.I)
 _ORDER = re.compile(r"^(log|note)\s*(?:→|->)\s*(.*)$", re.I)
 
 
@@ -249,12 +251,16 @@ def report(world, note=None, refusals=None, snap=None):
         if sid != NEST:
             bits.append(f"rock left {_t(world.rocks[sid].mass)}")
             H = world.k("HIVE")
-            if s.grams("worker") > 0 and "carry_ni" in H:  # 5.5
-                bits.append(f"larder Ni {_t(s.larder['ni'])} of {_t(H['carry_ni'])}: then up to "
+            if s.grams("worker") > 0 and "carry_ni" in H:  # 5.5; 5.14 sets it per site
+                at = hv.weights.get("carry", {}).get(sid, H["carry_ni"])
+                bits.append(f"larder Ni {_t(s.larder['ni'])} of {_t(at)}: then up to "
                             f"{H['carry_keep_pct']}% of its workers carry it home and the rest keep mining")
             elif s.grams("worker") > 0:
                 bits.append(f"at {_t(cfg.HIVE['cohort_g'])} of larder its workers carry it home, "
                             f"up to their own mass, and whatever is left waits for the next carry")
+        until = _held_until(world, sid)
+        if until:
+            bits.append(f"held: nothing leaves for here or from here before h{until}")
         lines.append(f"&status:{sid}|" + "|".join(bits) + "|")
     lines.extend(_forage(world))
     for k in hv.cohorts:
@@ -281,7 +287,9 @@ def report(world, note=None, refusals=None, snap=None):
                      + (f"stowed {total(r.cache) / G_PER_T:,.1f} t, room for {r.room / G_PER_T:,.1f} t|"
                         if r.cache is not None and (r.hollow or total(r.cache)) else "")
                      + ("workers here|" if rid in hv.sites and total(hv.sites[rid].castes["worker"], BODY) > 0
-                        else ""))
+                        else "")
+                     + (f"held until h{_held_until(world, rid)}|" if _held_until(world, rid) else ""))
+    lines.extend(_windows(world))
     lines.append("{branch_end:rocks}")
     if world.fog is not None:  # 5.6: first contact, from the hive's own book of what it felt
         lines.append("{branch:felt|what the ring told your sites since the last rouse}")
@@ -313,6 +321,39 @@ def report(world, note=None, refusals=None, snap=None):
     return "\n".join(lines)
 
 
+def _held_until(world, sid):
+    """5.14: the hour a standing hold on this site ends, or None."""
+    until = (world.hive.weights.get("hold") or {}).get(sid)
+    return until if until and until * cfg.HOUR > world.t else None
+
+
+WINDOW_STEP_H, WINDOW_H = 6, 48
+
+
+def _windows(world):
+    """5.14 (report only): for each held rock and each crawl that waits for pellets, the
+    delta-v the crawl needs now and at 6 h steps ahead, against what a full load buys.
+    Positions on the rails are exact, so this is the window, not a guess at it."""
+    hv = world.hive
+    if hv.weights.get("hold") is None:
+        return []
+    pairs = []
+    for rid in sorted(world.rocks):
+        if _held_until(world, rid) and world.rocks[rid].mass > 0:
+            pairs += [(NEST, rid), (rid, NEST)]
+    for frm, to in hv.stuck:
+        if (frm, to) not in pairs and to in (NEST, *world.rocks) and (to == NEST or world.rocks[to].mass > 0):
+            pairs.append((frm, to))
+    out = []
+    for frm, to in pairs:
+        now, full = reach_kms(world, frm, to)
+        ahead = [f"+{dh} h {reach_kms(world, frm, to, world.t + dh * cfg.HOUR)[0]:.1f}"
+                 for dh in range(WINDOW_STEP_H, WINDOW_H + 1, WINDOW_STEP_H)]
+        out.append(f"&window|{frm} to {to}|needs km/s now {now:.1f}|" + "|".join(ahead)
+                   + f"|a full pellet load buys {full:.1f}|")
+    return out
+
+
 def _fmt(v):
     return f"{v:,.1f}" if isinstance(v, float) else str(v)
 
@@ -333,7 +374,8 @@ def reply_shape(world):
         f"{{state:weighted|{_echo('guard', w['guard'])}|}}",
         f"{{state:weighted|{brood}|}}",
     ] + ([f"{{state:weighted|{_echo('hollow', w['hollow'])}|}}"] if w.get("hollow") else []) + (
-        [f"{{state:weighted|{_echo('stow', w['stow'])}|}}"] if w.get("stow") else []) + [
+        [f"{{state:weighted|{_echo('stow', w['stow'])}|}}"] if w.get("stow") else []) + (
+        [_hold_echo(world)] if _hold_echo(world) else []) + [
         "log → <CHOFF for the spectator>",
         "note → <CHOFF for your next waking self>",
         "{branch:F} <optional playtester feedback, plain words ok> {branch_end:F}",
@@ -392,7 +434,24 @@ def reply_shape(world):
         "was eaten out of it). What doesn't fit, and the ice, stays in that site's larder. Ants foraging a "
         "rock eat its stowed metal first. Weights sum to 1; omit the state to keep what stands, and "
         "stow NEST[1] sends everything home as before."]
-        if hv.weights.get("stow") is not None else [])
+        if hv.weights.get("stow") is not None else []) + ([
+        "legend: hold waits for a window. {state:hold|Q-1 until h83|M-05 carry 12 t|} keeps every cohort "
+        "and carry bound for Q-1 or leaving it where it is until hour 83 (those ants keep working), and has "
+        f"M-05 carry home once its larder holds 12 t of Ni instead of {world.k('HIVE')['carry_ni'] / G_PER_T:g} t. "
+        f"A hold reaches at most {HOLD_MAX_H} h ahead and ends by itself. Each item is its own site's; a hold "
+        "state replaces every hold and carry line that stands, and none clears them. &window lines give the "
+        "delta-v a crawl needs now and in 6 h steps, for each held rock and each crawl that waits."]
+        if hv.weights.get("hold") is not None else [])
+
+
+def _hold_echo(world):
+    """5.14: the holds and carry lines that stand, as a state to send back unchanged."""
+    w = world.hive.weights
+    if w.get("hold") is None:
+        return None
+    items = [f"{k} until h{_held_until(world, k)}" for k in sorted(w["hold"]) if _held_until(world, k)]
+    items += [f"{k} carry {v / G_PER_T:g} t" for k, v in sorted(w["carry"].items())]
+    return f"{{state:hold|{'|'.join(items)}|}}" if items else None
 
 
 def _eta(world, k, horizon_h=240):
@@ -441,6 +500,9 @@ def parse(world, text):
         if line.startswith("{state:weighted|"):
             _weighted(world, line, orders, refusals)
             continue
+        if line.startswith("{state:hold|"):
+            _hold(world, line, orders, refusals)
+            continue
         if line.startswith("{state:"):
             orders["register"] = line
             continue
@@ -458,6 +520,65 @@ def parse(world, text):
     if fb:
         orders["feedback"] = "\n".join(fb).strip()
     return orders, refusals
+
+
+HOLD_MAX_H = 240  # 5.14: a hold reaches at most ten rouses ahead
+
+
+def _hold(world, line, orders, refusals):
+    """5.14: {state:hold|Q-1 until h83|M-05 carry 12 t|}. Not weights: each item is its own
+    site's. A hold state replaces every hold and carry line that stands; `none` clears them."""
+    hv = world.hive
+    if hv.weights.get("hold") is None:
+        refusals.append(f"&refused|{line}|fix: hold arrives in rules 5.14; this match is {world.rules}|")
+        return
+    body = line[len("{state:hold|"):]
+    if not body.endswith("}"):
+        refusals.append(f"&refused|{line}|fix: close the state with |}}|")
+        return
+    items = [x.strip() for x in body[:-1].split("|") if x.strip()]
+    now_h = int(world.t / cfg.HOUR + 0.5)
+    hold, carry = {}, {}
+    for item in items:
+        if item.lower() == "none":
+            continue
+        m, c = _HOLD.match(item), _CARRY.match(item)
+        if not (m or c):
+            refusals.append(f"&refused|{item}|fix: SITE until hHOUR or SITE carry N t, e.g. "
+                            f"Q-1 until h{now_h + 12} or M-05 carry 12 t; none clears them all|")
+            return
+        key = (m or c).group(1).upper()
+        if key != NEST and key not in world.rocks:
+            ids = sorted(world.rocks)
+            refusals.append(f"&refused|{item}|fix: NEST or a rock id ({ids[0]} to {ids[-1]})|")
+            return
+        if m:
+            until = int(m.group(2))
+            if until <= now_h:
+                refusals.append(f"&refused|{item}|fix: it is already h{now_h}; hold until a later hour|")
+                return
+            if until > now_h + HOLD_MAX_H:
+                refusals.append(f"&refused|{item}|fix: a hold reaches at most {HOLD_MAX_H} h ahead "
+                                f"(h{now_h + HOLD_MAX_H}); set it again later|")
+                return
+            if key in hold:
+                refusals.append(f"&refused|{item}|fix: {key} is held twice in one state|")
+                return
+            hold[key] = until
+        else:
+            if key == NEST:
+                refusals.append(f"&refused|{item}|fix: NEST banks its own Ni; carry is for rock sites|")
+                return
+            t_ = float(c.group(2))
+            if not 1.0 <= t_ <= 100.0:
+                refusals.append(f"&refused|{item}|fix: a carry starts at 1 to 100 t of larder Ni|")
+                return
+            if key in carry:
+                refusals.append(f"&refused|{item}|fix: {key} has two carry lines in one state|")
+                return
+            carry[key] = int(round(t_ * G_PER_T))
+    orders["hive"]["hold"] = hold
+    orders["hive"]["carry"] = carry
 
 
 def _weighted(world, line, orders, refusals):
@@ -549,7 +670,7 @@ def _weighted(world, line, orders, refusals):
 
 
 def apply(world, orders):
-    for verb in ("forage", "guard", "brood", "hollow", "stow"):
+    for verb in ("forage", "guard", "brood", "hollow", "stow", "hold", "carry"):
         if verb in orders["hive"]:
             world.hive.set_weights(verb, orders["hive"][verb])
 
