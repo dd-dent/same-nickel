@@ -363,6 +363,15 @@ Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills d
 - *Seven Fables vs one Opus (Ambi's arm):* the lone Opus hive won at h217; the probe had 862 t. Four of the six captains never had a drone. My referee dropped two `home` orders at rouse 2. A counterfactual with them restored still loses at h217.
 - *Checked by replay:* a slow cruise on a laden leg burns the whole ice tank (two drones lost; the legend only says cruise saves D); the shift clock resets once per docking, so "fresh shift" can be 65 h old; the rematch close can't see its parent; every CLI call re-replays the tape (51 s at rouse 37); a second line for the same unit silently wins.
 
+
+**Rules 5.13: the hive's `stow`, and a larder inside a rock (2026-12-05, engine thread).** {state:intensity|building[0.8]|plain[0.8]|} Design: `docs/v5-hooks.md` §3, HOLLOW's second habit.
+
+- *A rock can hold a cache.* `cache` is metal grams sitting in the room `hollow` left; `room = hollow - cache`, so a stocked rock never reads denser than solid. It is in the rock's mass, in the books, and written to `to_json` only on 5.13 (field rocks; NEST keeps its larder).
+- *`{state:weighted|stow M-09[0.5]|stow NEST[0.5]|}`* splits each carry by share. NEST's share goes home as before; a rock's share crawls there and is stowed when it lands, as much as fits. What doesn't fit, and all the ice, stays in that site's larder, with a `stowed … why no room` event. A share for the site's own rock is stowed in place.
+- *Foragers eat a cache first,* so a larder is a rock you hollow and then leave alone. A probe saw takes cache and rock in proportion, and `chunk_cut` says how much was loose metal (`loose_metal_t`): a drone that cuts a larder finds out what it was.
+- Rule seats never stow, so a 5.12 and a 5.13 rule match bank the same tonnes.
+- *Tape 108* is a pace reference: the rule probe against a scripted hive that forages M-05 and M-09 while hollowing M-09 for 8 rouses, then leaves M-09 and stows half of each M-05 carry into it. 13 t was stowed, and the porters resting there between drops ate 1.3 t of it back (a site with workers eats, and eats the cache first), so M-09 holds 11.7 t and reads 4.39 ⚑: whether porters should keep their mouths shut at a larder is a balance call for after a mind tries it.
+
 **Lighter arbor reports (2026-12-05, thread "Let seats play over arbor branches").** {state:intensity|plain[0.8]|}
 - *BARD's two notes from the tournament.* (1) The legend was repeated in full every rouse, about 6k of an 11k report. Now the rouse-0 report holds the whole legend, and later reports show only legend lines that are new or changed, under one pointer. A Hypothesis test checks that what a branch has shown always covers the full legend. (2) The h240 over report still showed the order template, which asks for orders nobody can give. It's gone.
 - Report text only: no rules bump, and every tape verifies unchanged. &pattern:say_it_once|

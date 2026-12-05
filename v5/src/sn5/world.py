@@ -24,6 +24,7 @@ class Rock:
         self.id, self.rail = rid, rail
         self.odd = odd  # 5.11: "ataxite" or "dud" for the body the survey couldn't explain
         self.hollow = None  # 5.12: grams eaten from inside, so the outline keeps their room
+        self.cache = None  # 5.13: metal stowed in that room, {"slag": 0, "fe", "ni"} grams
         m = int(grams * metal)
         n = int(m * ni)
         self.pool = {"slag": grams - m, "fe": m - n, "ni": n}
@@ -31,7 +32,26 @@ class Rock:
 
     @property
     def mass(self):
-        return total(self.pool)
+        """Everything in the rock: its own pools, and from 5.13 what was stowed inside it."""
+        return total(self.pool) + (total(self.cache) if self.cache else 0)
+
+    @property
+    def room(self):
+        """5.13: grams of metal the hollow can still hold, so a stocked rock never reads denser than solid."""
+        return max(0, self.hollow - total(self.cache)) if self.cache is not None else 0
+
+    def cut(self, g):
+        """Take g grams from the rock as a saw would: own pools and cache in proportion.
+        Returns (share, grams of it that were cache)."""
+        c = total(self.cache) if self.cache else 0
+        if not c:
+            return take(self.pool, g), 0
+        whole = total(self.pool) + c
+        from_cache = g * c // whole if g < whole else c
+        got = take(self.pool, g - from_cache)
+        for k, v in take(self.cache, from_cache).items():
+            got[k] += v
+        return got, from_cache
 
     @property
     def solid(self):
@@ -41,7 +61,7 @@ class Rock:
     @property
     def outline_l(self):
         """5.12: the rock's outline in litres: its own solid, plus the room eaten from inside."""
-        return -(-(self.mass + self.hollow) // self.solid)
+        return -(-(total(self.pool) + self.hollow) // self.solid)  # the cache sits inside, in the hollow
 
     @property
     def density(self):
@@ -57,7 +77,8 @@ class Rock:
     def to_json(self):
         return {"id": self.id, "rail": self.rail.to_json(), "pool": self.pool,
                 "metal": self.metal, "ni": self.ni} | ({"odd": self.odd} if self.odd else {}) | (
-            {"hollow": self.hollow} if self.hollow is not None else {})
+            {"hollow": self.hollow} if self.hollow is not None else {}) | (
+            {"cache": self.cache} if self.cache is not None else {})
 
 
 def chunk_mass(c):
@@ -186,6 +207,11 @@ class World:
                 r.hollow = 0
             if self.hive:
                 self.hive.weights["hollow"] = {}  # site: permille of its eating done from inside
+        if self.since("5.13"):  # rocks can hold a cache; NEST's larder is its own
+            for r in self.rocks.values():
+                r.cache = {"slag": 0, "fe": 0, "ni": 0}
+            if self.hive:
+                self.hive.weights["stow"] = {}  # where carries go; empty means all to NEST
         self.ships = {}
         self.lost = []  # the giant keeps their nickel; the ledger still counts it
         for i in range(self.k("START")["drones"] if self.probe else 0):
@@ -247,6 +273,8 @@ class World:
         """Every pool of matter in the world, as (where, {component: grams})."""
         for r in self.rocks.values():
             yield r.id, r.pool
+            if r.cache is not None:
+                yield f"{r.id}:cache", r.cache
         for c in self.yard:
             yield "yard", c
         for s in list(self.ships.values()) + self.lost:
@@ -286,7 +314,7 @@ class World:
             for k, v in p.items():
                 if k in self.MASS_KEYS:
                     n += v
-                elif k not in ("left", "id", "rock"):
+                elif k not in ("left", "id", "rock", "packed"):  # 5.13: packed counts cache grams already counted
                     raise KeyError(f"unclassified key {k!r} in {where}")
         n -= self.ledger["ice_skimmed"] + self.ledger.get("ice_grazed", 0)
         if "d_sieved" in self.ledger:  # 5.4: D up from the columns in; D turned to energy out
@@ -562,18 +590,26 @@ class World:
             self.emit("cutting", ship=ship.id, rock=rock.id, chunk_t=tonnes(want))
         so_far = chunk_mass(ship.cutting)
         g = min(ship.cut_step * ship.pace // 4, want - so_far)
-        for k, v in take(rock.pool, g).items():
+        if rock.cache is not None:  # 5.13: a saw takes what was stowed in the rock too
+            got, packed = rock.cut(g)
+            if packed:
+                ship.cutting["packed"] = ship.cutting.get("packed", 0) + packed
+        else:
+            got = take(rock.pool, g)
+        for k, v in got.items():
             ship.cutting[k] += v
         rock.emptied()  # 5.12: cutting is from outside, so the outline shrinks with the mass
         if chunk_mass(ship.cutting) >= want or rock.mass <= 0:
             self.chunks_cut += 1
             chunk = ship.cutting
+            packed = chunk.pop("packed", 0)  # 5.13: metal that was stowed in the rock, not grown in it
             chunk["id"] = f"C{self.chunks_cut}"
             chunk["rock"] = rock.id
             ship.cargo, ship.cutting = chunk, None
             self.emit("chunk_cut", ship=ship.id, rock=rock.id, chunk=chunk["id"],
                       moves=[[rock.id, ship.id, chunk_mass(chunk)]],
-                      t_=tonnes(chunk_mass(chunk)), ni_t=tonnes(chunk["ni"]))
+                      t_=tonnes(chunk_mass(chunk)), ni_t=tonnes(chunk["ni"]),
+                      **({"loose_metal_t": tonnes(packed)} if packed else {}))
             if rock.mass <= 0:
                 self.emit("rock_spent", rock=rock.id)
                 self._gripe(ship, "stripped rock", self.k("MORALE")["strip"])
