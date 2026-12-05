@@ -356,3 +356,11 @@ Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills d
 - *The probe reads density* in the rocks table (mass over outline). Field rocks read 4.5 until something eats them from inside. The report never says who did it.
 - *`{state:weighted|hollow M-05[0.7]|}`* sets the share of a site's eating done from inside. Shares are per site and need not sum to 1. Tunnelling goes at half pace ⚑. The hive sees `hollowed N t inside` on its own rocks. Rule seats never hollow, so a 5.11 and a 5.12 rule match bank the same tonnes.
 - *Tape 90* is a pace reference: the rule probe against a scripted hive that hollows NEST half from inside (279 t hollowed, NEST reads 4.47).
+
+**Rules 5.13: the hive's `stow`, and a larder inside a rock (2026-12-05, engine thread).** {state:intensity|building[0.8]|plain[0.8]|} Design: `docs/v5-hooks.md` §3, HOLLOW's second habit.
+
+- *A rock can hold a cache.* `cache` is metal grams sitting in the room `hollow` left; `room = hollow - cache`, so a stocked rock never reads denser than solid. It is in the rock's mass, in the books, and written to `to_json` only on 5.13 (field rocks; NEST keeps its larder).
+- *`{state:weighted|stow M-09[0.5]|stow NEST[0.5]|}`* splits each carry by share. NEST's share goes home as before; a rock's share crawls there and is stowed when it lands, as much as fits. What doesn't fit, and all the ice, stays in that site's larder, with a `stowed … why no room` event. A share for the site's own rock is stowed in place.
+- *Foragers eat a cache first,* so a larder is a rock you hollow and then leave alone. A probe saw takes cache and rock in proportion, and `chunk_cut` says how much was loose metal (`loose_metal_t`): a drone that cuts a larder finds out what it was.
+- Rule seats never stow, so a 5.12 and a 5.13 rule match bank the same tonnes.
+- *Tape 91* is a pace reference: the rule probe against a scripted hive that forages M-05 and M-09 while hollowing M-09 for 8 rouses, then leaves M-09 and stows half of each M-05 carry into it. 13 t was stowed, and the porters resting there between drops ate 1.3 t of it back (a site with workers eats, and eats the cache first), so M-09 holds 11.7 t and reads 4.39 ⚑: whether porters should keep their mouths shut at a larder is a balance call for after a mind tries it.

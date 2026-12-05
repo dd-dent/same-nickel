@@ -14,7 +14,7 @@ from .mass import G_PER_T, total
 
 VERBS = {"forage": "worker", "guard": "soldier"}
 BROOD = ("worker", "soldier", "bank")
-_W = re.compile(r"^(forage|guard|raid|brood|bank|hollow)(?:\s+([A-Za-z][\w-]*))?\s*\[\s*([^\]]*)\]$", re.I)
+_W = re.compile(r"^(forage|guard|raid|brood|bank|hollow|stow)(?:\s+([A-Za-z][\w-]*))?\s*\[\s*([^\]]*)\]$", re.I)
 _ORDER = re.compile(r"^(log|note)\s*(?:→|->)\s*(.*)$", re.I)
 
 
@@ -278,6 +278,8 @@ def report(world, note=None, refusals=None, snap=None):
                      f"|needs {need:.1f} of {full:.1f} km/s{'' if need <= full else ' (out of reach)'}"
                      f"|metal {r.metal:.2f} of ore, Ni {r.ni:.3f} of metal|{r.mass / G_PER_T:,.0f} t|"
                      + (f"hollowed {r.hollow / G_PER_T:,.0f} t inside|" if r.hollow else "")
+                     + (f"stowed {total(r.cache) / G_PER_T:,.1f} t, room for {r.room / G_PER_T:,.1f} t|"
+                        if r.cache is not None and (r.hollow or total(r.cache)) else "")
                      + ("workers here|" if rid in hv.sites and total(hv.sites[rid].castes["worker"], BODY) > 0
                         else ""))
     lines.append("{branch_end:rocks}")
@@ -330,7 +332,8 @@ def reply_shape(world):
         f"{{state:weighted|{_echo('forage', w['forage'])}|}}",
         f"{{state:weighted|{_echo('guard', w['guard'])}|}}",
         f"{{state:weighted|{brood}|}}",
-    ] + ([f"{{state:weighted|{_echo('hollow', w['hollow'])}|}}"] if w.get("hollow") else []) + [
+    ] + ([f"{{state:weighted|{_echo('hollow', w['hollow'])}|}}"] if w.get("hollow") else []) + (
+        [f"{{state:weighted|{_echo('stow', w['stow'])}|}}"] if w.get("stow") else []) + [
         "log → <CHOFF for the spectator>",
         "note → <CHOFF for your next waking self>",
         "{branch:F} <optional playtester feedback, plain words ok> {branch_end:F}",
@@ -383,7 +386,13 @@ def reply_shape(world):
         "Eaten from outside a rock shrinks; eaten from inside it keeps its shape and its crust, and weighs "
         "less for its size. Each site's share is its own and the shares need not sum to 1; a state replaces "
         "what stands, and a site left out eats from outside."]
-        if hv.weights.get("hollow") is not None else [])
+        if hv.weights.get("hollow") is not None else []) + ([
+        "legend: stow splits every carry: stow M-05[0.5]|stow NEST[0.5] sends half of each carry home and "
+        "half to M-05, where the metal goes into the room its hollow leaves (a rock never holds more than "
+        "was eaten out of it). What doesn't fit, and the ice, stays in that site's larder. Ants foraging a "
+        "rock eat its stowed metal first. Weights sum to 1; omit the state to keep what stands, and "
+        "stow NEST[1] sends everything home as before."]
+        if hv.weights.get("stow") is not None else [])
 
 
 def _eta(world, k, horizon_h=240):
@@ -473,11 +482,15 @@ def _weighted(world, line, orders, refusals):
         if v == "hollow" and world.hive.weights.get("hollow") is None:
             refusals.append(f"&refused|{item}|fix: hollow arrives in rules 5.12; this match is {world.rules}|")
             return
+        if v == "stow" and world.hive.weights.get("stow") is None:
+            refusals.append(f"&refused|{item}|fix: stow arrives in rules 5.13; this match is {world.rules}|")
+            return
         kind = "brood" if v in ("brood", "bank") else v
         if verb and kind != verb:
             refusals.append(f"&refused|{line}|fix: one verb per state; forage, guard and brood/bank "
                             f"each get their own {{state:weighted|...|}}"
-                            + (", and so does hollow" if world.hive.weights.get("hollow") is not None else "") + "|")
+                            + (", and so does hollow" if world.hive.weights.get("hollow") is not None else "")
+                            + (" and stow" if world.hive.weights.get("stow") is not None else "") + "|")
             return
         verb = kind
         if kind == "brood":
@@ -496,6 +509,9 @@ def _weighted(world, line, orders, refusals):
                 return
             if v == "forage" and key != NEST and world.rocks[key].mass <= 0:
                 refusals.append(f"&refused|{item}|fix: {key} is spent; forage a rock with ore left|")
+                return
+            if v == "stow" and key != NEST and world.rocks[key].mass <= 0:  # review, 5.13: it can hold nothing
+                refusals.append(f"&refused|{item}|fix: {key} is spent and holds nothing; stow in a rock you hollowed|")
                 return
         try:
             x = float(w)
@@ -533,7 +549,7 @@ def _weighted(world, line, orders, refusals):
 
 
 def apply(world, orders):
-    for verb in ("forage", "guard", "brood", "hollow"):
+    for verb in ("forage", "guard", "brood", "hollow", "stow"):
         if verb in orders["hive"]:
             world.hive.set_weights(verb, orders["hive"][verb])
 
