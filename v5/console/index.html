@@ -225,6 +225,11 @@ let ROUSE_S=24*3600;  // replaced by the header's rouse_h when the stream carrie
 // 5.11: has the current eye learned what the oddity is by time t? Everything follows the probe's read, so the reveal plays
 const oddKnown=(id,t)=>{const o=D.ODD&&D.ODD[id];if(!o)return true;const k=EYES==='H'?o.ants:o.read;return !!k&&t>=k.t}
 const ODD_WORDS={ataxite:'an iron-meteorite core, nearly all metal and rich in nickel',dud:'a rubble pile of slag glass, almost no metal'};
+// 5.12: a rock as it stands at t (mass, hollow, outline), or null on earlier rules
+const rockAt=(id,t)=>{const f=D&&D.FR[fi(t)];return f&&f.rk?f.rk[id]||null:null};
+// 5.12: what was eaten from inside, drawn as a dark core. The probe can't see inside a rock, so its eyes don't show it
+// px is drawn from the rock's starting mass, so the core is sized against that too (a saw shrinks the outline, not the drawing)
+const hollowCore=(S,px,k,m0)=>{if(!k||!k.hollow_g||EYES==='P')return;const own=k.mass_g-(k.cache_g||0),rc=px*Math.cbrt(Math.min(1,k.hollow_g/Math.max(m0||0,own+k.hollow_g)));if(rc<1.2)return;ctx.save();ctx.fillStyle='rgba(20,16,12,.85)';ctx.beginPath();ctx.arc(S[0],S[1],rc,0,TAU);ctx.fill();ctx.setLineDash([2,2]);ctx.strokeStyle='rgba(95,212,232,.6)';ctx.lineWidth=1;ctx.stroke();if(k.cache_g){const rm=Math.max(1,rc*Math.cbrt(Math.min(1,k.cache_g/k.hollow_g)));ctx.setLineDash([]);ctx.fillStyle='#d9c07a';ctx.beginPath();ctx.arc(S[0],S[1],rm,0,TAU);ctx.fill()}ctx.restore()};  // 5.13: a stowed cache glints in the hollow
 const RHO=4500;          // cfg.ROCK_DENSITY, kg/m3, for sizing rocks and chunks
 let D=null,T=0,playing=false,warp=1800,sel=null,fsel='F1',dsel=null,rawTTY=false;
 let EYES='all';  // whose eyes the plot shows: 'all' (the spectator, default), 'P' the probe's, 'H' the hive's
@@ -245,6 +250,7 @@ function ingest(text,tape,label){
   const BL=L.filter(l=>l.type==='burn');
   if(BL.length){for(const b of BL){const q=BURN[b.cohort]=BURN[b.cohort]||[];if(b.on)q.push({t0:+b.t,t1:null,ax:+b.ax||0,ay:+b.ay||0});else if(q.length&&q[q.length-1].t1==null)q[q.length-1].t1=+b.t}}
   else for(const e of EV)if(e.kind==='spit')(BURN[e.cohort]=BURN[e.cohort]||[]).push({t0:+e.t,t1:+e.t+1200,ax:0,ay:0})}
+ for(const f of FR)if(f.rocks)f.rk=Object.fromEntries(f.rocks.map(r=>[r.id,r]));  // 5.12: each rock's mass, hollow and outline now
  const ships=[...new Set(FR.flatMap(f=>f.ships.map(s=>s.id)))];
  const fids=[...new Set(FR.flatMap(f=>f.furnaces.map(x=>x.id)))];
  // stage spans per furnace, so every stage has a progress
@@ -359,7 +365,7 @@ function hexPath(x,y,r){ctx.beginPath();for(let i=0;i<6;i++){const a=i/6*TAU+Mat
 function drawHive(t){const hv=hiveAt(t),sites=hv?hv.sites:[],col=a=>rgb(HVC,a);
  // NEST: the hive's own moonlet, ringed in chitin
  {const P=rpos('NEST',t),S=W2S(P),r=D.rail.NEST.info,mass=(r.pool.slag+r.pool.fe+r.pool.ni)/1e3,px=Math.max(4,Math.cbrt(3*mass/RHO/(4*Math.PI))/cam.scale);
-  ctx.fillStyle='#9c8f78';ctx.beginPath();ctx.arc(S[0],S[1],px,0,TAU);ctx.fill();ctx.strokeStyle=col(.9);ctx.lineWidth=1.5;hexPath(S[0],S[1],px+6);ctx.stroke();
+  ctx.fillStyle='#9c8f78';ctx.beginPath();ctx.arc(S[0],S[1],px,0,TAU);ctx.fill();hollowCore(S,px,rockAt('NEST',t),mass*1e3);ctx.strokeStyle=col(.9);ctx.lineWidth=1.5;hexPath(S[0],S[1],px+6);ctx.stroke();
   const home=sites.find(s=>s.id==='NEST'),ants=home?home.workers_g+home.soldiers_g:0;
   text(`NEST${ants?` · ${t1(ants/1e6)} t of ants`:''}`,S[0]-px-10,S[1]+4,col(1),'right',12.5);pickAdd('NEST',S[0],S[1],px+6)}
  // rocks the ants hold
@@ -453,7 +459,7 @@ function draw(){
   if(S[0]<-50||S[0]>W+50||S[1]<-50||S[1]>H+50)return;
   const odd=D.ODD&&D.ODD[r.id],known=odd&&oddKnown(r.id,t),metal=odd&&!known?.5:r.metal;  // an unread oddity keeps its colour to itself, in Everything too, so the reveal plays (the card tells all)
   ctx.fillStyle=`rgb(${Math.round(lerp(120,200,metal))},${Math.round(lerp(110,175,metal))},${Math.round(lerp(100,150,metal))})`;ctx.beginPath();if(px>6){let q=(r.id.charCodeAt(3)||r.id.charCodeAt(2))*977;/* "Q-1" is a character short of "M-01" */const rq=()=>(q=q*16807%2147483647)/2147483647;for(let k=0;k<12;k++){const a=k/12*TAU,m=.8+rq()*.35;ctx.lineTo(S[0]+Math.cos(a)*px*m,S[1]+Math.sin(a)*px*m)}}else{ctx.moveTo(S[0],S[1]-px);ctx.lineTo(S[0]+px,S[1]);ctx.lineTo(S[0],S[1]+px);ctx.lineTo(S[0]-px,S[1])}ctx.fill();
-  pickAdd(r.id,S[0],S[1],px);
+  hollowCore(S,px,rockAt(r.id,t),mass*1e3);pickAdd(r.id,S[0],S[1],px);
   if(odd&&EYES!=='H'){ctx.save();ctx.setLineDash([3,3]);ctx.strokeStyle=known?'rgba(255,209,102,.8)':'rgba(255,209,102,.55)';ctx.lineWidth=1.2;ctx.beginPath();ctx.arc(S[0],S[1],px+6,0,TAU);ctx.stroke();ctx.restore();
    text(`${r.id} ${known?'· '+odd.kind:'?'}`,S[0]+px+9,S[1]-px-16,'#ffd166','left',12);return}
   (clusters[Math.floor(i/4)]=clusters[Math.floor(i/4)]||[]).push([r.id,S])});
@@ -619,7 +625,7 @@ function renderInspect(force){const el=$('#inspect');if(sel&&/^fog-/.test(sel)&&
   h=`<h3>${esc(sel)}</h3><p class="k">hive cohort · ${esc(C.frm)} ▸ ${esc(C.to)} · ${esc(C.why)}</p><table class="drum">${row('Workers',tt(k.workers_g/1e6))}${k.soldiers_g?row('Soldiers',tt(k.soldiers_g/1e6)):''}${k.cargo_g?row('Carrying',tt(k.cargo_g/1e6)):''}${row('Pellets left',tt(k.pellets_g/1e6))}${row('Spitters',b?'burning':'quiet')}${P?row('Closing speed on '+C.to,t1(Math.hypot(c.v[0]-V[0],c.v[1]-V[1])/1e3)+' km/s')+row('Distance to '+C.to,fmtL(Math.hypot(P[0]-c.p[0],P[1]-c.p[1]))):''}${row('Crawling since','T+'+fmtT(C.t0))}</table><p class="note">Its spitters throw pellets of its own rock at 3 km/s for 0.01 g: a crawl takes days. Double-click to ride along.</p>`}
  else if(D.rail[sel]&&D.rail[sel].kind==='rock'){const r=D.rail[sel].info,m=r.pool.slag+r.pool.fe+r.pool.ni,P=rpos(sel,t),RP=rpos(D.sys.station.id,t);
   const o=D.ODD&&D.ODD[sel],hid=o&&EYES!=='all'&&!oddKnown(sel,t),who=o&&(o.read?(oddKnown(sel,t)?`the probe has known since ${o.read.ship} docked at T+${fmtT(o.read.t)}`:`the probe learns when ${o.read.ship} docks at T+${fmtT(o.read.t)}`):'no probe drone ever docks here');
-  h=`<h3>${esc(sel)}</h3><p class="k">${D.rail[sel].nest?"the hive's home moonlet, on a circular rail":o?(EYES==='H'?"a moonlet on a circular rail":"the body the survey couldn't explain, on a circular rail"):"M-type moonlet on a circular rail"}</p><table class="drum">${row('Mass at the start',G(m)+' g')}${o?row('What it is',hid?'unknown until '+(EYES==='H'?'a cohort reaches it':'a drone docks'):esc(ODD_WORDS[o.kind]||o.kind)+(EYES==='all'?' · '+esc(who):'')):''}${hid?'':row('Metal fraction',Math.round(r.metal*1000)/10+' %')+row('Nickel in the metal',Math.round(r.ni*1000)/10+' %')+row('Nickel at the start',G(r.pool.ni)+' g')}${row('Orbit radius',fmtL(D.rail[sel].radius))}${row('Period',t1(TAU/D.rail[sel].n/3600)+' h')}${EYES==='H'?'':row('Range from RING',fmtL(Math.hypot(P[0]-RP[0],P[1]-RP[1])))}</table><p class="note">The stream gives each rock's pool at the start only; what has been cut since is in the teleprinter.</p>`}
+  h=`<h3>${esc(sel)}</h3><p class="k">${D.rail[sel].nest?"the hive's home moonlet, on a circular rail":o?(EYES==='H'?"a moonlet on a circular rail":"the body the survey couldn't explain, on a circular rail"):"M-type moonlet on a circular rail"}</p><table class="drum">${row('Mass at the start',G(m)+' g')}${(k=>k?row('Mass now',G(k.mass_g)+' g')+(EYES==='H'?'':row('Density (mass over outline)',k.outline_l?(k.mass_g/k.outline_l/1000).toFixed(2)+' g/cm³':'spent'))+(k.hollow_g&&EYES!=='P'?row('Eaten from inside',G(k.hollow_g)+' g'):'')+(k.cache_g&&EYES!=='P'?row('Metal the hive stowed inside',G(k.cache_g)+' g'):''):'')(rockAt(sel,t))}${o?row('What it is',hid?'unknown until '+(EYES==='H'?'a cohort reaches it':'a drone docks'):esc(ODD_WORDS[o.kind]||o.kind)+(EYES==='all'?' · '+esc(who):'')):''}${hid?'':row('Metal fraction',Math.round(r.metal*1000)/10+' %')+row('Nickel in the metal',Math.round(r.ni*1000)/10+' %')+row('Nickel at the start',G(r.pool.ni)+' g')}${row('Orbit radius',fmtL(D.rail[sel].radius))}${row('Period',t1(TAU/D.rail[sel].n/3600)+' h')}${EYES==='H'?'':row('Range from RING',fmtL(Math.hypot(P[0]-RP[0],P[1]-RP[1])))}</table><p class="note">${rockAt(sel,t)?'Mass now and density follow the stream hour by hour; the grades are the survey\'s, as drawn.':'The stream gives each rock\'s pool at the start only; what has been cut since is in the teleprinter.'}</p>`}
  else if(sel===D.sys.station.id){const f0=D.FR[fi(t)];h=`<h3>RING</h3><p class="k">the probe's station · ${f0.lit?'in sunlight':"in the giant's shadow"}</p><table class="drum">${row('Orbit radius',fmtL(D.rail[sel].radius))}${row('Period',t1(TAU/D.rail[sel].n/3600)+' h')}${row('Spin furnaces',f0.furnaces.length)}${f0.coupled&&f0.coupled.length?row('Coupled loops',f0.coupled.length):''}${row('Yard chunks',Number(f0.yard))}${f0.slots?row('Foundry slots',f0.slots):''}${(f0.builds||[]).map(b=>row('Foundry: '+b.kind,b.stage+(b.left?' · '+t1(b.left/3600)+' h left':''))).join('')}</table><p class="note">Double-click to go down to the works.</p>`}
  else if(sel==='GIANT'){const g=D.sys.giant;h=`<h3>The giant</h3><p class="k">seen from above its pole</p><table class="drum">${row('Radius',fmtL(g.radius))}${row('GM',g.GM.toExponential(4)+' m³/s²')}</table><p class="note">The dark band behind it is its shadow, the same cylinder the engine uses: anything inside is unlit, mirrors included.</p>`}
  else if(D.fids.includes(sel)||sel.startsWith('dish-')){const id=sel.replace('dish-','');h=`<h3>${esc(id)} and its dish</h3><p class="k">vacuum spin furnace at RING</p><table class="drum">${row('Dish','4 km film, radius '+G(D.sys.furnace.mirror_r)+' m')}${row('Disc thickness',D.sys.furnace.disc_thick+' m')}</table><p class="note">${WK().guess?'Layout here is a guess: this stream does not place the works. ':'Placed where the stream\'s works layout puts it; the dish turns to face the sun. '}The foundry camera follows this furnace.</p>`}
@@ -738,7 +744,8 @@ const SAY={cohort_launch:e=>`${e.cohort} crawls from ${e.frm} for ${e.to} (${e.w
 depart:e=>`${e.ship} departs ${e.frm} for ${e.to} · ${tt(e.prop_t)} ice aboard${e.cargo_t?' · '+tt(e.cargo_t)+' cargo':''}`,
  burn:e=>`${e.ship} torch lit for ${e.to} · ${km(e.d_km)} to go`,turnover:e=>`${e.ship} turns over at ${e.v_kms.toFixed(2)} km/s · ${km(e.d_km)} to go`,
  coast:e=>`${e.ship} torch out, closing ${e.to} at ${e.v_kms.toFixed(2)} km/s`,arrive:e=>`${e.ship} docks at ${e.at} after ${e.hours.toFixed(2)} h · ${tt(e.prop_t)} ice left`+(D.ODD&&D.ODD[e.at]&&D.ODD[e.at].read&&D.ODD[e.at].read.t===+e.t&&D.ODD[e.at].read.ship===String(e.ship)?` · reads it: ${ODD_WORDS[D.ODD[e.at].kind]||D.ODD[e.at].kind}`:''),
- cutting:e=>`${e.ship} starts cutting a ${tt(e.chunk_t)} chunk from ${e.rock}`,chunk_cut:e=>`${e.ship} cuts ${e.chunk} free of ${e.rock}: ${tt(e.t_)}, ${tt(e.ni_t)} of it nickel`,
+ cutting:e=>`${e.ship} starts cutting a ${tt(e.chunk_t)} chunk from ${e.rock}`,chunk_cut:e=>`${e.ship} cuts ${e.chunk} free of ${e.rock}: ${tt(e.t_)}, ${tt(e.ni_t)} of it nickel`+(e.loose_metal_t&&EYES!=='P'?` · the saw broke into a cache: ${tt(e.loose_metal_t)} of loose metal`:''),
+ stowed:e=>`ants stow ${tt(e.t_)} of metal inside ${e.rock}`+(e.why==='no room'?` · no room for the other ${tt(e.left_t)}`:''),
  chunk_delivered:e=>`${e.ship} sets ${e.chunk} down in the yard`,chunk_loaded:e=>`${e.furnace} takes ${e.chunk} into its cradle`,
  spun_up:e=>`${e.furnace} spins ${e.chunk} to ${e.rpm.toFixed(1)} rpm · disc will be ${e.disc_r.toFixed(2)} m`,
  dusk:e=>`${e.at} passes into the giant's shadow`,dawn:e=>`sunrise at ${e.at}`,melted:e=>`${e.furnace} ${e.chunk} fully molten at ${Math.round(e.T)} K`,
@@ -762,7 +769,7 @@ depart:e=>`${e.ship} departs ${e.frm} for ${e.to} · ${tt(e.prop_t)} ice aboard$
 let lastTTY=-2;
 function pi(t){const E=D.PR;let lo=-1,hi=E.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(E[m].t<=t)lo=m;else hi=m-1}return lo}
 // whose side a teleprinter line belongs to, for the eyes toggle: hive events as engine/hive.py's HIVE_KINDS, plus anything a cohort or site does
-const HIVE_KINDS=new Set(['spit','cohort_arrive','cohort_launch','bored','hive_target','out_of_reach']);
+const HIVE_KINDS=new Set(['stowed','spit','cohort_arrive','cohort_launch','bored','hive_target','out_of_reach']);
 const sideOf=e=>e.type==='rouse'?null:e.type==='reply'?(e.seat==='H'?'H':'P'):e.type==='event'&&(HIVE_KINDS.has(e.kind)||e.by==='hive'||e.cohort||e.site)?'H':'P';
 function renderTTY(){const i=pi(T);if(i===lastTTY)return;lastTTY=i;const el=$('#tty'),seen=e=>EYES==='all'||sideOf(e)!==(EYES==='P'?'H':'P');
  el.innerHTML=D.PR.slice(Math.max(0,i-400),i+1).filter(seen).slice(-60).map(e=>{if(rawTTY)return`<div>${esc(JSON.stringify(e.type==='plan'?{...e,path:`[${e.path.length} points]`}:e))}</div>`;if(e.type!=='event')e={...e,kind:e.type};const f=SAY[e.kind],s=f?f(e):`${e.kind} ${JSON.stringify(e)}`;const mv=e.moves?' · '+e.moves.map(m=>`${m[0]}→${m[1]} ${G(m[2])} g`).join(', '):'';return`<div class="k-${esc(e.kind)}"><i>T+${fmtT(e.t)}</i> ${esc(s)}<i>${esc(mv)}</i></div>`}).join('');el.scrollTop=el.scrollHeight}
@@ -819,7 +826,8 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.1,(now-last)/1
   paint(false)}}catch(err){if(!loop.err){loop.err=1;$('#sub').textContent='The console hit a problem drawing this stream: '+err.message}}}
 let IDX=null;
 // one seat: "seat P is an Opus mind"; both animals on the map: "probe: an Opus mind · hive: rule seat"
-function pickSeats(x){if(x.ghost!=null)return pickSeats({...x,ghost:undefined})+(x.ghost?' · with the ghost':' · no ghost');if(x.offer!=null)return pickSeats({...x,offer:undefined})+(x.offer?' · with the offer':' · no offer');const S=x.seats||{P:'rules'},K=Object.keys(S),who=k=>S[k]==='mind'?(x.seat_label&&!/rule/.test(x.seat_label)?x.seat_label:'a mind'):'the rule seat';
+function pickSeats(x){if(x.ghost!=null)return pickSeats({...x,ghost:undefined})+(x.ghost?' · with the ghost':' · no ghost');if(x.offer!=null)return pickSeats({...x,offer:undefined})+(x.offer?' · with the offer':' · no offer');if(x.arm||x.match>1)return pickSeats({...x,arm:undefined,match:undefined})+(x.arm?' · '+esc(x.arm):'')+(x.match>1?' · a rematch the seat called':'');
+ const S=x.seats||{P:'rules'},K=Object.keys(S),who=k=>S[k]==='mind'?(x.seat_labels&&x.seat_labels[k]?x.seat_labels[k]:x.seat_label&&!/rule/.test(x.seat_label)?x.seat_label:'a mind'):'the rule seat';
  if(K.length<2)return`seat ${esc(K[0])}${K[0]==='H'?' (the hive)':''} is ${esc(x.seat_label||who(K[0]))}`;return`probe: ${esc(who('P'))} · hive: ${esc(who('H'))}`}
 (async()=>{try{const idx=IDX=await fetch('data/index.json').then(r=>r.json());$('#pick').innerHTML=idx.slice().reverse().map(x=>`<option value="${esc(x.id)}">Seed ${esc(x.seed)} · ${esc(x.mode)} · ${pickSeats(x)}${x.chatter?' · crew talk':''}</option>`).join('');await loadBundled($('#pick').value);T=0}catch(err){$('#sub').textContent='Could not load the bundled streams ('+err.message+'). Load one with the button.'}requestAnimationFrame(loop)})();
 // The Claude desktop app can install this page as an app of its own. In that window: an icon, a sensible size,
