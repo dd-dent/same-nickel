@@ -44,11 +44,11 @@
 - They light together because a crawler spits only at an apsis, and cohorts on similar orbits reach their apsis together. The burst is the hive's orbital rhythm, not a duplicated sighting.
 - The seats' wish stands. Range bands are 10× wide (e.g. 54–540 Mm), and nothing groups the X numbers. "nine burns, one bearing, one hour" is the readable line.
 
-## 8. The crew referee's dropped lines (rouse 2 of tape 106)
+## 8. The crew referee's dropped lines (rouse 2 of tape 107)
 
 - `the crew harness dir/r/02/merged-P.txt` (the reply the referee meant to send) holds `D1 → home`, `D2 → home`, CHIEF's note and the crew's feedback block. The tape's rouse-2 probe reply has none of them, and `result.json` says `"dropped": []`.
 - Cause: `build → coupled F2` was refused (F2 not yet standing). The referee's retry matched refusal text to lines by prefix, missed (`build coupled F2` against `build → coupled F2`), and fell back to dropping order lines from the end until the reply parsed.
-- Counterfactual: replay tape 106, and at rouse 2 replace the probe's orders with `parse(world, merged-P minus "build → coupled F2")`. All later replies stay as recorded. The hive still wins at h217, and the probe ends at 889.4 t instead of 861.8 t. Caveat: the later probe replies were written for the world that really happened, and one drone is lost in the counterfactual.
+- Counterfactual: replay tape 107, and at rouse 2 replace the probe's orders with `parse(world, merged-P minus "build → coupled F2")`. All later replies stay as recorded. The hive still wins at h217, and the probe ends at 889.4 t instead of 861.8 t. Caveat: the later probe replies were written for the world that really happened, and one drone is lost in the counterfactual.
 
 ```python
 from sn5.match import Match
@@ -59,5 +59,5 @@ def hook(m, reps):
         for r in reps:
             if r["seat"] == "P":
                 r["orders"], _ = parse(m.world, intended, "P"); r["raw"] = intended
-m, _ = Match.replay(tape106, on_rouse=hook)   # h217, H wins, P 889.4 t
+m, _ = Match.replay(tape107, on_rouse=hook)   # h217, H wins, P 889.4 t
 ```
