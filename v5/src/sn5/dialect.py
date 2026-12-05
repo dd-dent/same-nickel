@@ -789,8 +789,8 @@ def reply_shape(world):
                    "won't fly at all until rest at RING brings it round.")
     if world.since("5.12"):
         out.append(f"legend: density is a rock's mass over its outline, in g/cm3; solid field rock reads "
-                   f"{cfg.SOLID_G_PER_L / 1000:g}. Cutting takes a rock from outside, so it shrinks and its "
-                   "density holds; a rock that reads lighter than that has lost mass from inside.")
+                   f"{cfg.SOLID_G_PER_L / 1000:g}. Cutting takes a rock's outside, so a solid rock shrinks and "
+                   "keeps its density; one that reads lighter than solid has lost mass from inside.")
     if any(r.odd and not world.odd_read(rid) for rid, r in world.rocks.items()):  # hooks §3 survey, step 1
         out.append("legend: &survey gives what RING's instruments read of a body the survey can't explain, "
                    "each as a range that holds the true value; the ranges narrow the longer you watch, down to "
