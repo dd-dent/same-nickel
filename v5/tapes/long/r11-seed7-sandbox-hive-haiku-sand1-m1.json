@@ -1,0 +1,244 @@
+{
+ "game": "same-nickel",
+ "rules": "5.13",
+ "seed": 7,
+ "mode": "sandbox",
+ "rouses": 40,
+ "seats": {
+  "H": "mind",
+  "P": "rules"
+ },
+ "replies": [
+  {
+   "rouse": 0,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 1000
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 400,
+      "soldier": 100,
+      "worker": 500
+     }
+    },
+    "log": [
+     "Rouse 1: hive keeps all workers foraging at NEST, soldiers guarding, bank share raised to 0.4 to start banking Ni."
+    ],
+    "note": "Bank is the score. NEST larder Ni is 1.0 t; brood and bank both draw on it. Check whether the bank moves before adding brood.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "The report's NEST line says workers past 30.0 t add nothing here, yet the forage line says workers 60.0 t. I could not tell whether the extra 30 t are idle or still mining. Rock list is long and I cannot judge trip times from it alone; the \"needs x of 2.7 km/s\" wording is unclear, since I could not tell if x is the crawl budget or the cost."
+   },
+   "raw": "{state:intensity|steady|}\n{state:weighted|forage NEST[1.0]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.4]|brood soldier[0.1]|brood worker[0.5]|}\nlog \u2192 Rouse 1: hive keeps all workers foraging at NEST, soldiers guarding, bank share raised to 0.4 to start banking Ni.\nnote \u2192 Bank is the score. NEST larder Ni is 1.0 t; brood and bank both draw on it. Check whether the bank moves before adding brood.\n{branch:F} The report's NEST line says workers past 30.0 t add nothing here, yet the forage line says workers 60.0 t. I could not tell whether the extra 30 t are idle or still mining. Rock list is long and I cannot judge trip times from it alone; the \"needs x of 2.7 km/s\" wording is unclear, since I could not tell if x is the crawl budget or the cost. {branch_end:F}\n"
+  },
+  {
+   "rouse": 0,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03",
+      "then": [
+       "M-02"
+      ],
+      "cruise": 40000.0
+     }
+    },
+    "builds": [
+     "column"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 0 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 haul M-03 then M-02 cruise[40]\nbuild \u2192 column\nlog \u2192 &status:rules|Ni 0 t|drones 1|"
+  },
+  {
+   "rouse": 1,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 1000
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 800,
+      "worker": 200
+     }
+    },
+    "log": [
+     "Rouse 2: bank 1.0 t. NEST larder Ni is now 0, so brood is cut to 0.2 worker share to let the bank draw what Ni arrives."
+    ],
+    "note": "NEST workers went 60 to 83.6 t while the report says past 30 t add nothing. Check whether extra workers idle. Ni at NEST is the bottleneck.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "Rouse 2 felt line: \"heat on the ring ahead-giantward of NEST, faint, h23\". I do not know what h23 means, nor whether it is a spitter or a rock. Larder Ni fell to 0 while banking one tonne; the report does not say the bank came first or brood did."
+   },
+   "raw": "{state:intensity|steady|}\n{state:weighted|forage NEST[1.0]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.8]|brood worker[0.2]|}\nlog \u2192 Rouse 2: bank 1.0 t. NEST larder Ni is now 0, so brood is cut to 0.2 worker share to let the bank draw what Ni arrives.\nnote \u2192 NEST workers went 60 to 83.6 t while the report says past 30 t add nothing. Check whether extra workers idle. Ni at NEST is the bottleneck.\n{branch:F} Rouse 2 felt line: \"heat on the ring ahead-giantward of NEST, faint, h23\". I do not know what h23 means, nor whether it is a spitter or a rock. Larder Ni fell to 0 while banking one tonne; the report does not say the bank came first or brood did. {branch_end:F}\n"
+  },
+  {
+   "rouse": 1,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 11 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 11 t|drones 1|"
+  },
+  {
+   "rouse": 2,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 1000
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 900,
+      "worker": 100
+     }
+    },
+    "log": [
+     "Rouse 3: bank 2.4 t total. Workers still climbing past 30 t at NEST, so I cut brood further and push nickel to the bank."
+    ],
+    "note": "Flow line says ore eaten sets the pace (0.10 t/h Ni), not brood. Brood cut has little effect on Ni kept; test whether bank share matters at all.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "Flow line is the clearest thing so far: \"ate 72.0 t of ore, Ni kept 2.4 t, banked 1.4 t\". But \"workers past 30.0 t add nothing here\" sits beside workers 93.2 t and eats still at 3 t/h, so either the extra workers idle or the line is wrong. The felt lines repeat \"heat ... faint\" with no sense of bearing or distance; I cannot act on them."
+   },
+   "raw": "{state:intensity|steady|}\n{state:weighted|forage NEST[1.0]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.9]|brood worker[0.1]|}\nlog \u2192 Rouse 3: bank 2.4 t total. Workers still climbing past 30 t at NEST, so I cut brood further and push nickel to the bank.\nnote \u2192 Flow line says ore eaten sets the pace (0.10 t/h Ni), not brood. Brood cut has little effect on Ni kept; test whether bank share matters at all.\n{branch:F} Flow line is the clearest thing so far: \"ate 72.0 t of ore, Ni kept 2.4 t, banked 1.4 t\". But \"workers past 30.0 t add nothing here\" sits beside workers 93.2 t and eats still at 3 t/h, so either the extra workers idle or the line is wrong. The felt lines repeat \"heat ... faint\" with no sense of bearing or distance; I cannot act on them. {branch_end:F}\n"
+  },
+  {
+   "rouse": 2,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 95 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nlog \u2192 &status:rules|Ni 95 t|drones 1|"
+  },
+  {
+   "rouse": 3,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 1000
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 900,
+      "worker": 100
+     }
+    },
+    "log": [
+     "Rouse 4: bank 4.2 t. Holding the same split; NEST is still the only site."
+    ],
+    "note": "Keep banking. Report says workers past 30 t add nothing; consider whether a rock site would help.",
+    "register": "{state:intensity|steady|}",
+    "feedback": "Same as before: the flow line gives the pace clearly, but the workers line still claims extra workers add nothing while the count keeps rising. Nothing in the report tells me how to use the rocks productively given the trip times."
+   },
+   "raw": "{state:intensity|steady|}\n{state:weighted|forage NEST[1.0]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.9]|brood worker[0.1]|}\nlog \u2192 Rouse 4: bank 4.2 t. Holding the same split; NEST is still the only site.\nnote \u2192 Keep banking. Report says workers past 30 t add nothing; consider whether a rock site would help.\n{branch:F} Same as before: the flow line gives the pace clearly, but the workers line still claims extra workers add nothing while the count keeps rising. Nothing in the report tells me how to use the rocks productively given the trip times. {branch_end:F}\n"
+  },
+  {
+   "rouse": 3,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     "column"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 173 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 column\nlog \u2192 &status:rules|Ni 173 t|drones 1|"
+  }
+ ],
+ "summaries": [
+  {
+   "h": 24.0,
+   "ni_t": 11.288312,
+   "drones": 1,
+   "over": null,
+   "hash": "23e7fe7763d9c2e2",
+   "hive_bank_t": 0.956232
+  },
+  {
+   "h": 48.0,
+   "ni_t": 94.724418,
+   "drones": 1,
+   "over": null,
+   "hash": "fde58044adbdbe3a",
+   "hive_bank_t": 2.351016
+  },
+  {
+   "h": 72.0,
+   "ni_t": 172.945947,
+   "drones": 1,
+   "over": null,
+   "hash": "9407aeedc3a82c9a",
+   "hive_bank_t": 4.2258
+  },
+  {
+   "h": 96.0,
+   "ni_t": 236.382232,
+   "drones": 1,
+   "over": null,
+   "hash": "02afb6ac4f418e5b",
+   "hive_bank_t": 6.100584
+  }
+ ],
+ "hash": "02afb6ac4f418e5b9d99fa82e26f4122205e2a2185644642a15e53c19fa4c15c",
+ "events": 564,
+ "hooks": true,
+ "ghost": false,
+ "course": {
+  "H": null
+ },
+ "id": "m1",
+ "pending": {
+  "P": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 236 t|drones 1|"
+ }
+}
