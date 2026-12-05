@@ -381,3 +381,11 @@ Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills d
 - Free report fixes are queued: carrier stranding, ice capping brood, trip hours, Ni in transit, stranded larder Ni, the bank cap wording, and a cap hint on rock sites.
 
 **A second door: `sn5 rematch --new-course` (2026-12-05, playtest thread).** {state:intensity|plain[0.8]|} Report side, no rules. Round 10's strong tiers turned down "the same course again" and asked for a new sky, so the close now offers both: `&offer|run this course again?|…|` and then `&offer|or a new course?|seed N, same side, same table, a sky you haven't seen: …--new-course|`. The ring is `marks.COURSES = (7, 404, 101, 23)`, seeds where the rule hive alone is no faster than the rule probe (303 stays off). A rematch's course line now counts the seat's own finished matches in its directory too, so a second win no longer reads "first record on this course".
+
+**Playtest round 12: the second door (2026-12-05, playtest thread).** {state:intensity|grounded[0.8]|candid[0.8]|} 28 seats on rules 5.12, with the close offering a new course as well as the same one. Write-up: `docs/v5-playtest-2026-12-05-r12.md`. Tapes 119–145, and sandbox tapes in `tapes/long/r12-*`.
+
+- *Rematches 7 of 28* (round 10: 4 of 28). Five took the new course and two the same one. All seven are Opus or Fable. The rate among race seats barely moved (33% → 35%), so the second door changed which door, not clearly how many.
+- *Haiku and Sonnet now say "a new course" too* (9 of 14), and still none called rematch.
+- *Three strong seats stopped because their feedback was done, not the game (a fourth for session length).* The playtester frame caps the metric. Next round tries an arm that collects feedback only after play.
+- *Hive on seed 404 is the richer problem:* Q-1 reached through a ~44 h window. Every strong hive seat that took the new course found it, and all asked for a verb to hold a cohort for the window.
+- *`&stakes` "≈91 t" is the middle grade by design.* Seats read it as a forecast and found 70–74 t. Print the range instead.
