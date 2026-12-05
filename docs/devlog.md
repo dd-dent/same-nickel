@@ -394,4 +394,5 @@ Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills d
 
 - *`&look|ROCK|orbit r …|in 24 h: … km, closing|nearest in 96 h: … km at hNN|`* under every rock row on the probe's table, and under an unread odd body. Rails are circular, so this is a view of t from the orbits, not a simulation. A towed rock's forecast says "if the tow stops".
 - *`&stakes` is now a range:* "67–116 t Ni per 400 t chunk (≈91 at the middle grade)". The middle was read as a forecast and found 70–74 t.
-- *`sn5 new --no-feedback-line`* leaves the `{branch:F}` line out of the reply template, for round 13's player arm. It's kept in the tape header (`"feedback": false`) and carried by rematch. A seat can still write feedback; the parser reads it as before.
+- *`sn5 new --no-feedback-line`* leaves the `{branch:F}` line out of the reply template, for round 13's player arm. It's kept in the tape header (`"feedback": false`) and carried by rematch. A seat can still write feedback; the parser reads it as before. It's CLI-only (the server and MCP `new` don't take it).
+- *The hive's table has no `&look` yet.* Hive seats asked for trip hours before launch, which means flying a cohort forward. That's a separate, heavier forecast, deferred.

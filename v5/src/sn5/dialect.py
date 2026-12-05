@@ -760,8 +760,8 @@ def reply_shape(world):
                            f"{v['cast_h'] + v['assemble_h']:g} h" for k, v in world.k('BUILDS').items()) + ".")
     out.append("legend: rocks ride their own orbits, so distances change by the hour; "
                "&look gives a rock's orbit radius (RING's is "
-               f"{_km(world.station.radius)}), its distance from RING 24 h on, and its nearest pass "
-               f"in the next {LOOK_H} h, all from the orbits as they stand. "
+               f"{_km(world.station.radius)}), its distance from RING 24 h on (closing or opening against now), "
+               f"and its nearest pass in the next {LOOK_H} h by match hour, all from the orbits as they stand. "
                "Drones refuel ice at RING; a dry tank in flight is a drift. "
                f"A skimmer adds ice at RING, up to {cfg.ICE_CAP / G_PER_T:g} t.")
     out.append("legend: a furnace melts, holds the melt 0.5 h so metal settles to the rim, then "

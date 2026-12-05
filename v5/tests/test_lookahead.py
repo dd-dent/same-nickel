@@ -37,6 +37,11 @@ def test_look_is_the_orbits_own_answer(seed, hours):
         m = re.search(r"nearest in \d+ h: ([\d,]+ km) at h(\d+)", f[2])
         best = _km(m.group(1)) if m else dists[0]
         assert abs(best - min(dists)) <= 500.0
+        k = min(range(LOOK_H + 1), key=lambda i: (dists[i], i))  # the earliest hour of the closest pass
+        if m:
+            assert int(m.group(2)) == round(hours + k) and k > 0
+        else:
+            assert k == 0 and "now" in f[2]
         assert ("closing" in f[1]) == (dists[24] < dists[0])
 
 
@@ -90,3 +95,35 @@ def test_a_quiet_table_hides_only_the_feedback_line_and_never_moves_a_replay(see
     again, problems = Match.replay(tape)
     assert not problems and again.feedback is False
     assert not any(x.startswith("{branch:F}") for x in again.report(seat).split("\n"))
+
+
+def test_a_rock_under_tow_reads_if_the_tow_stops_on_the_table():
+    w = World(404, "race", "5.12")
+    ship = next(iter(w.ships.values()))
+    rid = next(r for r in w.rocks if not w.rocks[r].odd)
+    ship.task = {"do": "tug", "rock": rid, "r": cfg.STATION_R}
+    looks = {x.split("|")[1]: x for x in report(w, "P").split("\n") if x.startswith("&look|")}
+    assert "if the tow stops" in looks[rid]
+    assert not any("if the tow stops" in v for r, v in looks.items() if r != rid)
+
+
+def test_an_old_header_replays_loud_and_a_rematch_keeps_a_quiet_table(tmp_path):
+    import json
+    import subprocess
+    import sys
+    m = Match(404, "race", {"P": "mind"}, rouses=2, hooks=True, feedback=False)
+    m.submit("P", rules_reply(m.world, "P"))
+    tape = m.to_tape()
+    old = {k: v for k, v in tape.items() if k != "feedback"}  # a tape from before round 13
+    again, problems = Match.replay(old)
+    assert not problems and again.feedback is True
+    assert any(x.startswith("{branch:F}") for x in again.report("P").split("\n"))
+    src = tmp_path / "m1.json"
+    src.write_text(json.dumps(tape))
+    for i, extra in enumerate(([], ["--new-course"])):
+        dst = tmp_path / f"m{i + 2}.json"
+        r = subprocess.run([sys.executable, "-m", "sn5.cli", "rematch", str(src), str(dst), "--seat", "P", *extra],
+                           capture_output=True, text=True)
+        assert r.returncode == 0, r.stderr
+        t2 = json.loads(dst.read_text())
+        assert t2.get("feedback") is False
