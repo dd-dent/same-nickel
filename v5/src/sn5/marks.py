@@ -42,6 +42,20 @@ def course_key(c):
     return (c["seed"], c["side"], c["mode"], c["rules"], c["opp"])
 
 
+# Round 10: the strong tiers turned down "the same course again" and asked for a new sky.
+# A short ring of seeds whose rule seats were pace-checked (docs/v5-playtest-2026-12-05-r10.md):
+# on each, the rule hive alone is no faster than the rule probe, so a probe race is a race.
+# Seed 303 is left out (its rule hive wins at h290). Report side: a seed is only a starting point.
+COURSES = (7, 404, 101, 23)
+
+
+def next_course(seed):
+    """The course after this one on the ring; a seed off the ring starts it."""
+    if seed in COURSES:
+        return COURSES[(COURSES.index(seed) + 1) % len(COURSES)]
+    return COURSES[0] if COURSES[0] != seed else COURSES[1]
+
+
 def course_of(seats, seat, seed, mode, rules):
     other = [k for s, k in seats.items() if s != seat]
     return course(seed, seat, mode, rules, other[0] if other else "nobody")
@@ -240,14 +254,17 @@ def course_line(st):
     return "".join(bits)
 
 
-def close_lines(world, seat, st, offer):
-    """After the whistle: the result, the time against the record, the marks, and an offer."""
+def close_lines(world, seat, st, offer, new_offer=None):
+    """After the whistle: the result, the time against the record, the marks, and an offer:
+    the same course again, and (round 10) a new course."""
     side = SIDE[seat]
     won = _won(world, seat)
     h = (world.over["t"] if world.over else world.t) / cfg.HOUR
     lines = ["{branch:close|the match is over}"]
     if offer:  # round 7: an offer after the score was read as part of the score; ask first
         lines.append(f"&offer|run this course again?|{offer}|")
+    if offer and new_offer:
+        lines.append(f"&offer|or a new course?|{new_offer}|")
     if won:
         lines.append(f"&close|you won|{side} reached its target at h{h:.0f}|")
     elif world.over:

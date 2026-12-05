@@ -9,6 +9,7 @@
     sn5 stream tape.json [--every 600] # spectator JSON lines on stdout
     sn5 selftest                       # determinism, parser, every tape
     sn5 rematch old.json new.json      # the same course again: seed, mode, seats, rules
+    sn5 rematch old.json new.json --new-course   # the next seed on the course ring instead
     sn5 records [--rules R]            # each course's record and pace, from the tape shelf
     sn5 marks tapes/X.json             # the marks each seat earned on a tape
     sn5 arbor plant --seed N --seat P=OFFICE:SIGN --referee OFFICE:SIGN   # plant params
@@ -56,7 +57,20 @@ def cmd_rematch(a):
     if nsrv._path(mid).exists():
         print(f"{a.new} exists; pick a new file", file=sys.stderr)
         return 1
-    m = Match(m0.seed, m0.mode, m0.seats, m0.rouses, rules=m0.world.rules, hooks=m0.hooks, ghost=m0.ghost)
+    from . import marks
+    seed = marks.next_course(m0.seed) if a.new_course else m0.seed
+    m = Match(seed, m0.mode, m0.seats, m0.rouses, rules=m0.world.rules, hooks=m0.hooks, ghost=m0.ghost)
+    if m.hooks:  # round 10: the close must see the seat's own earlier matches, not only the repo shelf
+        seen, tapes = set(), []
+        mine = [(n, t) for n, t in marks.shelf(Path(a.old).parent)  # finished matches only
+                if t["summaries"] and (t["summaries"][-1].get("over") or len(t["summaries"]) >= t["rouses"])]
+        for name, t in marks.shelf() + mine:
+            if name not in seen:
+                seen.add(name)
+                tapes.append((name, t))
+        m.course = {s: marks.standing(marks.course_of(m.seats, s, seed, m.mode, m.world.rules), tapes,
+                                      ghost=m.ghost)
+                    for s, k in m.seats.items() if k == "mind"}
     nsrv._live[mid] = m
     nsrv._save(mid, m)
     seat = a.seat
@@ -289,6 +303,7 @@ def main(argv=None):
     p.add_argument("old")
     p.add_argument("new")
     p.add_argument("--seat", default=None)
+    p.add_argument("--new-course", action="store_true", help="the next seed on the course ring, same seats and rules")
     p.set_defaults(fn=cmd_rematch)
     p = sub.add_parser("records")
     p.add_argument("--rules")
