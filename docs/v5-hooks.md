@@ -104,6 +104,50 @@ Q-1|?|about 9 kt|albedo 0.04, a rock here reads 0.15|r 131,200 km|
 &status:choice|who reads it|"read" is the first `arrive` event at the body, from the event log, so it is never state of its own. The rule seat never hauls it (code doesn't chase a "?"). The hive sees an ordinary rock, grades and all.|
 {branch_end:ODDITY}
 
+{branch:SURVEY|oddity slice 2: survey is an axis, and a "?" is a set of readings that disagree}
+{state:intensity|designing[0.8]|guessing_where_marked[0.6]|} [context:Ambi, 2026-12-05, via the coordinator: «how is survey done irl? and in wacky hard sci-fi?» and «if space ants cleverly hollow out space nuggets, would that fool some surveys?»]
+→ **Why.** Round 9: no seat flew to Q-1. A bare `?` with one line has no expected value a seat can work out, so a race never pays for it (&pattern:the_race_eats_the_question|). The fix isn't a bigger prize. It's to let survey be something a seat does, in tiers, where each read costs more and says more, and to show the oddity as **readings that don't agree** (radar says metal, the mass says stone) rather than as a blank.
+→ **How it's done for real**, from a distance inward. Each method sees one layer of the body:
+
+| Read | What it gives | Depth it sees | Real example |
+|---|---|---|---|
+| photometry, light curve | albedo, rough shape, spin period | surface | every asteroid survey |
+| visible and near-IR spectra | surface class (S, C, M…); M-class is ambiguous between metal and some stony meteorites | microns | Bus-DeMeo taxonomy |
+| thermal IR over a day | thermal inertia: dust, bare rock or bare metal | centimetres | NEATM fits, WISE |
+| radar | radar albedo (metal returns about twice what rock does), shape by delay-Doppler | centimetres to metres | Arecibo on Psyche and Kleopatra |
+| mass | from a moon's orbit, a flyby's deflection, or a known kick | whole body | Psyche's mass came from its tug on other asteroids |
+| bulk density | mass divided by shape volume; low density means voids (rubble or hollow) | whole body | Itokawa, about 1.9 g/cm³, about 40% empty |
+| gamma and neutron spectra | elements in the top metre, after weeks of counting | about 1 m | Dawn's GRaND at Vesta |
+| impact and seismic | interior structure from how it rings or how its spin changes | whole body | Hayabusa2's SCI, DART |
+| radio tomography | interior structure, from a transmitter on each side | whole body | CONSERT through comet 67P |
+| docking and cutting | ground truth | what you cut | |
+
+→ **Wacky hard SF, with no new physics**, using what the works already has:
+  - **Mirror flash (laser ablation spectroscopy at range).** Swing a furnace mirror's focus onto the body for a few seconds. The spot flashes to plasma, and RING's spectrometer reads the plume's lines: real elements, from a real crater. **Cost:** that furnace's sun for the flash plus the slew ⚑ (about an hour of melt), and it reads only the spot it hit, so it is still skin-deep.
+  - **Thumper.** A drone or a tug's driver throws a slag slug of known mass at a known speed into the body. Watching from range gives the change in rail (so the mass) and the change in spin (so how the mass is distributed). **Cost:** the slug's grams and the throw. No free lunch: the slug's momentum goes into the body, and the body's rail moves a little.
+  - **Docking** stays ground truth.
+→ **Each read is a likelihood, not a verdict.** A read gives a band (`metal 0.6–0.95`, `density 2.1–3.4`). The noise is a hash of (seed, body, read, hour), so it's deterministic and a replay shows the same band. Two reads that disagree are the clue.
+
+{branch:HOLLOW|Ambi's twist: ants hollow out a nugget}
+→ **Yes, it would fool the skin-deep reads, and not the deep ones.** If the ants eat a rock from inside and leave its crust, spectra, radar, the thermal read and a mirror flash all see the same metal skin. What gives it away is anything that weighs the whole body:
+  - density (mass against the outline's volume) comes out low;
+  - a thumper shows a spin change that's wrong for a solid body, because a shell has a larger moment of inertia for its mass;
+  - over a full rotation the thermal read can drift, because a thin shell warms through faster than a solid rock ⚑ (subtle, a long watch);
+  - docking finds the cavity.
+→ **It's already half true in the engine.** A rock has a mass and survey grades, and no shape. A rock the hive forages loses grams and nothing else changes, so in effect it keeps its outline. Giving rocks an outline volume fixed at the draw makes density a real read. Then every foraged rock reads light, and the "stripped rock" grievance gets a sensor: the probe could see from range which rocks are being eaten, without seeing a single ant.
+→ **A deliberate larder** (a rock hollowed on purpose and stocked, not just eaten) would be the probe's first evidence of *intent*. Whether the ants do that is a fiction call (question 9).
+→ The brief rule holds. The arrival survey still found nothing under power. A light rock is something a seat finds in play, by reading, and it's evidence, not a contact.
+{branch_end:HOLLOW}
+
+→ **What it does to the oddity.** Q-1 shows two passive readings that disagree (`radar-bright like metal · light curve like rubble`) and says what each next read costs. An ataxite and a dud separate on density. That can be a thumper away, or a flash plus a light curve away, so a seat can buy the answer in steps.
+→ **Tape safety, one axis at a time:**
+  1. *Passive reads* (albedo, spectral class, radar, light curve) as bands in the rocks table. These are report-only: deterministic from state plus hashed noise, so no rules bump. The oddity's readings start disagreeing here.
+  2. *Rock outline volume*: one number per rock, set at the draw, written to `to_json` only on the new rules, so density can be computed. This is a rules bump with no dynamics change, because nothing moves differently. It is the same kind of bump as 5.6's fog key.
+  3. *Mirror flash and thumper as verbs* (`survey → flash Q-1`, `F2 → thump Q-1`). They cost sun-hours or grams, so this is a dynamics bump.
+  4. *Hive hollowing on purpose.* Hive dynamics, its own bump, and only after question 9.
+→ **Ordering against acts.** Round 9 said acts may matter more than any survey line, because a race leaves no time for questions. I'd build step 1 of this before acts (it's free and changes what Q-1 says), and steps 2 to 4 after acts, when a seat has a reason to come back to answer one.
+{branch_end:SURVEY}
+
 ## 4. Acts: stakes that outlive the match
 
 {branch:ACTS|slice 1, rules 5.12, a match that continues}
@@ -179,5 +223,6 @@ The codebase is Planchet's (project instructions), and this thread made these on
 6. **Naming rights.** Should the first seat to dock with an oddity name it, and should the name stay in the library for every later seat on that seed?
 7. **What an act carries.** Your library call says knowledge carries, power doesn't. Does an act carry the whole works and the bank (the stakes are everything you built and left), or only the world (rocks, rails, slag heaps, the hive and its memory) with a fresh probe or kit? I'd lean toward the whole works with a goal measured from where the act starts, but it bends your rule, so it's yours.
 8. **Where the ghost's word comes from.** The course line needs a fiction: an earlier run's log, a rumour from another system, or something else. Should it name the seat ("CINDER's crews") or stay anonymous? It's anonymous until you say.
+9. **Do the ants hollow rocks on purpose?** Foraging already empties a rock from inside in effect, so a light rock means ants have eaten there. A deliberate larder, hollowed and stocked, would be the probe's first evidence of intent. Do the ants plan like that, and should a seat ever be able to tell "eaten" from "kept"?
 
 ↠ {state:intensity|ready_for_step_1[0.7]|curious[0.8]|} &pattern:the_world_outlives_the_match|
