@@ -304,3 +304,13 @@ ODD = {
     # design doc's ice ball: the trip is still the whole cost (deviation noted in the doc)
     "dud": {"metal": (0.02, 0.06), "ni": ROCK_NI},
 }
+
+# -- 5.12: hooks §3 survey step 2 and the hive's `hollow` (docs/v5-hooks.md §3 HOLLOW).
+#    Every rock has an outline: the solid it was drawn as plus whatever was eaten from
+#    inside it. Eating from outside shrinks the outline; eating from inside keeps it, so
+#    the rock reads light. Densities are solid g per litre, so outline litres stay integers.
+SOLID_G_PER_L = 4_500  # field rocks and NEST, the same 4.5 g/cm3 as ROCK_DENSITY
+ODD_G_PER_L = {"ataxite": 7_400, "dud": 2_000}  # an iron core; a porous rubble pile of slag glass
+BY_RULES["5.12"] = {
+    "HIVE": BY_RULES["5.7"]["HIVE"] | {"tunnel_pct": 50},  # eating from inside goes at half pace ⚑
+}

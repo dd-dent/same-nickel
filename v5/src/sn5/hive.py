@@ -243,8 +243,16 @@ class Hive:
                 ore = cap
             if ore > rock.mass:
                 ore = rock.mass
+            inside = 0
+            hollow = self.weights.get("hollow", {}).get(sid, 0)
+            if hollow and rock.hollow is not None:  # 5.12: part of the eating tunnels, slower
+                inside = ore * hollow // 1000 * h["tunnel_pct"] // 100
+                ore = ore - ore * hollow // 1000 + inside
             if ore > 0:
                 bite = take(rock.pool, ore, ORE)
+                if inside:
+                    rock.hollow += inside
+                rock.emptied()
                 keep = bite["ni"] * h["ni_keep_pct"] // 100
                 s.larder["ni"] += keep
                 s.pellets["ni"] += bite["ni"] - keep
