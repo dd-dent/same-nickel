@@ -23,6 +23,7 @@ class Rock:
     def __init__(self, rid, rail, grams, metal, ni, odd=None):
         self.id, self.rail = rid, rail
         self.odd = odd  # 5.11: "ataxite" or "dud" for the body the survey couldn't explain
+        self.hollow = None  # 5.12: grams eaten from inside, so the outline keeps their room
         m = int(grams * metal)
         n = int(m * ni)
         self.pool = {"slag": grams - m, "fe": m - n, "ni": n}
@@ -32,9 +33,31 @@ class Rock:
     def mass(self):
         return total(self.pool)
 
+    @property
+    def solid(self):
+        """5.12: what a litre of this rock weighs, solid, in grams."""
+        return cfg.ODD_G_PER_L[self.odd] if self.odd else cfg.SOLID_G_PER_L
+
+    @property
+    def outline_l(self):
+        """5.12: the rock's outline in litres: its own solid, plus the room eaten from inside."""
+        return -(-(self.mass + self.hollow) // self.solid)
+
+    @property
+    def density(self):
+        """5.12: g/cm3 as a mass read over the outline would give it. A husk reads light."""
+        v = self.outline_l
+        return self.mass / v / 1000.0 if v else 0.0
+
+    def emptied(self):
+        """5.12: a spent rock keeps no hollow; its crust is gone with the rest of it."""
+        if self.hollow is not None and self.mass <= 0:
+            self.hollow = 0
+
     def to_json(self):
         return {"id": self.id, "rail": self.rail.to_json(), "pool": self.pool,
-                "metal": self.metal, "ni": self.ni} | ({"odd": self.odd} if self.odd else {})
+                "metal": self.metal, "ni": self.ni} | ({"odd": self.odd} if self.odd else {}) | (
+            {"hollow": self.hollow} if self.hollow is not None else {})
 
 
 def chunk_mass(c):
@@ -157,6 +180,12 @@ class World:
             g = cfg.ODD[kind]
             self.rocks[cfg.ODD_ID] = Rock(cfg.ODD_ID, Rail(r, ph), grams, rng.uniform(*g["metal"]),
                                           rng.uniform(*g["ni"]), odd=kind)
+        # 5.12: every rock has an outline, derived from what was drawn: no new draw
+        if self.since("5.12"):
+            for r in list(self.rocks.values()) + ([self.hive.nest] if self.hive else []):
+                r.hollow = 0
+            if self.hive:
+                self.hive.weights["hollow"] = {}  # site: permille of its eating done from inside
         self.ships = {}
         self.lost = []  # the giant keeps their nickel; the ledger still counts it
         for i in range(self.k("START")["drones"] if self.probe else 0):
@@ -535,6 +564,7 @@ class World:
         g = min(ship.cut_step * ship.pace // 4, want - so_far)
         for k, v in take(rock.pool, g).items():
             ship.cutting[k] += v
+        rock.emptied()  # 5.12: cutting is from outside, so the outline shrinks with the mass
         if chunk_mass(ship.cutting) >= want or rock.mass <= 0:
             self.chunks_cut += 1
             chunk = ship.cutting
@@ -583,6 +613,7 @@ class World:
         if dr > abs(gap):
             dr = abs(gap)
         rock.pool["slag"] -= g
+        rock.emptied()
         ship.exhaust += g
         r = rail.radius + (dr if gap > 0.0 else -dr)
         if r < cfg.SAFE_R:
