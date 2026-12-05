@@ -87,7 +87,10 @@ class Match:
             return []
         from .marks import close_lines
         offer = f"same seed, same side, same table: `sn5 rematch <this match file> <a new file> --seat {seat}`"
-        return close_lines(self.world, seat, (self.course or {}).get(seat), offer)
+        from .marks import next_course
+        new_offer = (f"seed {next_course(self.seed)}, same side, same table, a different sky: "
+                     f"`sn5 rematch <this match file> <a new file> --seat {seat} --new-course`")
+        return close_lines(self.world, seat, (self.course or {}).get(seat), offer, new_offer)
 
     def submit(self, seat, text):
         """Record a reply. Raises Refused with the fixes if it does not parse."""
