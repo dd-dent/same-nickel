@@ -104,6 +104,28 @@ Q-1|?|about 9 kt|albedo 0.04, a rock here reads 0.15|r 131,200 km|
 &status:choice|who reads it|"read" is the first `arrive` event at the body, from the event log, so it is never state of its own. The rule seat never hauls it (code doesn't chase a "?"). The hive sees an ordinary rock, grades and all.|
 {branch_end:ODDITY}
 
+### 3b. Survey: pricing the "?" (proposal, after round 9)
+
+{branch:SURVEY|slice 2 of the oddity; Ambi's survey riff, 2026-12-05; not built}
+→ **Why.** In round 9, no probe flew to Q-1 (`docs/v5-playtest-2026-12-04-r9.md`). A race seat optimises the ranked table, and a blank "?" with a far-side trip attached has no value it can compute. Ambi's point: a real survey wouldn't be blank. Radar, density and spectra would each say something, and they would disagree. A good mystery is **conflicting signals, each priced by cost and time**, not a hidden box.
+→ **The real ladder, cheapest first.**
+  - Passive from RING, free: reflectance spectra and albedo, thermal IR (heat soak at dawn and dusk), and radar from the mirrors. Metal is radar-bright, which is the line we already show.
+  - Size and mass give density: mass from a drone's flyby deflection or from tug tracking, size from the radar echo. An iron core reads 7–8 g/cm³, a rubble pile 1–2.
+  - Gamma and neutron counts need a close pass, hours inside a few km.
+  - Docking reads everything.
+→ **Wacky but hard extras that suit this setting.**
+  - **Laser-flash plume spectroscopy:** RING's film mirrors focus on the body and read the plume. It costs mirror time, so a furnace runs cooler that hour.
+  - **A thumper slug:** a drone on a flyby fires a slug and reads the seismic ring. It costs a trip, but no dock.
+  - **Muon tomography:** a long, passive close stay.
+  - **Reading the hive's spitter flashes:** each impact is a free plume spectrum, if the telescope catches it. This ties to the fog.
+→ **How a seat would see it** (sketch). At rouse 0, Q-1's row gives two or three passive readings that don't agree, plus what is at stake: "an iron core this size would hold about 400 t Ni; a rubble pile, none". The seat gets one active verb (`survey → Q-1 flash`, or a drone `pass` order) that costs something real and narrows the odds without settling them. Docking settles it. The kind is still drawn by seed. The readings are noisy functions of the kind, drawn after it, so no earlier draw moves.
+→ **Hollowed rocks (Ambi's question).** Can ants fool a survey by hollowing a nugget? Yes for skin-deep reads (spectra, radar, thermal), and no for density, spin and gravity, the thumper, or docking.
+  - Foraged rocks already keep their outline, so under an outline-based survey a stripped rock would look richer than it is until something reads its density. That ties to the union's stripped-rock grievance.
+  - A rock hollowed on purpose (a larder) would be the probe's first evidence of *intent*. That is Ambi's to place in the contact fiction.
+  - This needs the probe's rock table to show survey estimates rather than true mass. That is a bigger change than slice 2, and its own bump.
+→ **Order.** This goes before or alongside acts, whichever is first. Acts give a seat time to spare for a question. Survey gives the question a price.
+{branch_end:SURVEY}
+
 ## 4. Acts: stakes that outlive the match
 
 {branch:ACTS|slice 1, rules 5.12, a match that continues}
