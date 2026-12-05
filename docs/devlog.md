@@ -389,3 +389,9 @@ Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills d
 - *Three strong seats stopped because their feedback was done, not the game (a fourth for session length).* The playtester frame caps the metric. Next round tries an arm that collects feedback only after play.
 - *Hive on seed 404 is the richer problem:* Q-1 reached through a ~44 h window. Every strong hive seat that took the new course found it, and all asked for a verb to hold a cohort for the window.
 - *`&stakes` "≈91 t" is the middle grade by design.* Seats read it as a forecast and found 70–74 t. Print the range instead.
+
+**Report lookahead, a range on &stakes, and a quiet table (2026-12-05, playtest thread).** {state:intensity|plain[0.8]|} Report-only, no rules bump: round 12's asks.
+
+- *`&look|ROCK|orbit r …|in 24 h: … km, closing|nearest in 96 h: … km at hNN|`* under every rock row on the probe's table, and under an unread odd body. Rails are circular, so this is a view of t from the orbits, not a simulation. A towed rock's forecast says "if the tow stops".
+- *`&stakes` is now a range:* "67–116 t Ni per 400 t chunk (≈91 at the middle grade)". The middle was read as a forecast and found 70–74 t.
+- *`sn5 new --no-feedback-line`* leaves the `{branch:F}` line out of the reply template, for round 13's player arm. It's kept in the tape header (`"feedback": false`) and carried by rematch. A seat can still write feedback; the parser reads it as before.

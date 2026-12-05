@@ -259,6 +259,29 @@ def _rank(world):
     return rows
 
 
+LOOK_H = 96  # how far a rock's &look line searches for its next close pass, in whole hours
+
+
+def look_ahead(world, rock, towed=False):
+    """Report-only (round 12 asks): where a rock will be, from its rail and the station's.
+    Rails are circular, so this is a view of t, not a simulation; a rock under tow
+    leaves its rail, so its forecast holds only if the tow stops."""
+    def at(k):
+        t = world.t + k * cfg.HOUR
+        return world.dist(world.station.pos(t), rock.rail.pos(t))
+    now, d24 = at(0), at(24)
+    best_h, best_d = 0, now
+    for k in range(1, LOOK_H + 1):
+        d = at(k)
+        if d < best_d:
+            best_h, best_d = k, d
+    trend = "closing" if d24 < now else "opening"
+    near = (f"nearest in {LOOK_H} h: now" if best_h == 0
+            else f"nearest in {LOOK_H} h: {_km(best_d)} at h{world.t / cfg.HOUR + best_h:.0f}")
+    tow = ", if the tow stops" if towed else ""
+    return f"orbit r {_km(rock.rail.radius)}|in 24 h: {_km(d24)}, {trend}{tow}|{near}{tow}|"
+
+
 ODD_WORDS = {"ataxite": "an iron-meteorite core, nearly all metal and rich in Ni",
              "dud": "a rubble pile of slag glass, almost no metal"}
 
@@ -287,6 +310,7 @@ def _odd_unread_lines(world, ranked=()):
                    f"radar-bright, unlike any rock here: the survey can't say what it is|"
                    f"a drone that docks with it will find out|")
         out.extend(survey.passive_lines(world, rid, rouse))
+        out.append(f"&look|{rid}|{look_ahead(world, rock)}")
         out.append(survey.stakes(world, rid, [r[0] for r in ranked]))
     return out
 
@@ -573,6 +597,7 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None, psnap=N
 
     ranked = _rank(world)
     tasked = {s.task["rock"] for s in world.ships.values() if s.task["do"] in ("haul", "tug")}
+    towed = {s.task["rock"] for s in world.ships.values() if s.task["do"] == "tug"}
     shown = [r for i, r in enumerate(ranked) if i < ROCKS_SHOWN or r[2] in tasked]
     spent = sum(1 for r in world.rocks.values() if r.mass <= 0)
     lines.append(f"{{branch:rocks|best Ni per round-trip hour first; trip out empty / back with 400 t; "
@@ -585,6 +610,7 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None, psnap=N
                      f"≈{left_n} chunk{'' if left_n == 1 else 's'}|{dens}metal {rock.metal:.2f}|"
                      f"Ni {rock.ni:.3f} of metal|≈{_t(per)} Ni in a {_t(cfg.DEFAULT_CHUNK * rock.metal)} "
                      f"rim per 400 t chunk|≈{score:.1f} t Ni per trip-hour|{_odd_read_words(world, rid)}")
+        lines.append(f"&look|{rid}|{look_ahead(world, rock, rid in towed)}")
     lines.extend(_odd_unread_lines(world, ranked))
     hidden = len(ranked) - len(shown)
     if hidden or spent:
@@ -732,7 +758,10 @@ def reply_shape(world):
                f"they start; {cancel}. "
                + "; ".join(f"{k} Ni {v['ni'] / G_PER_T:g} t Fe {v['fe'] / G_PER_T:g} t, "
                            f"{v['cast_h'] + v['assemble_h']:g} h" for k, v in world.k('BUILDS').items()) + ".")
-    out.append("legend: rocks ride their own orbits, so distances change by the hour. "
+    out.append("legend: rocks ride their own orbits, so distances change by the hour; "
+               "&look gives a rock's orbit radius (RING's is "
+               f"{_km(world.station.radius)}), its distance from RING 24 h on, and its nearest pass "
+               f"in the next {LOOK_H} h, all from the orbits as they stand. "
                "Drones refuel ice at RING; a dry tank in flight is a drift. "
                f"A skimmer adds ice at RING, up to {cfg.ICE_CAP / G_PER_T:g} t.")
     out.append("legend: a furnace melts, holds the melt 0.5 h so metal settles to the rim, then "

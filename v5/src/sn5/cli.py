@@ -1,6 +1,6 @@
 """sn5: the game without a page.
 
-    sn5 new match.json [--seed N] [--mode race|sandbox] [--rules] [--hive] [--vs-rules] [--bare] [--ghost]
+    sn5 new match.json [--seed N] [--mode race|sandbox] [--rules] [--hive] [--vs-rules] [--bare] [--ghost] [--no-feedback-line]
     sn5 report match.json              # the probe's report and reply shape
     sn5 reply match.json reply.txt     # a CHOFF reply ("-" reads stdin)
     sn5 rules match.json               # let the rules answer this rouse
@@ -39,7 +39,8 @@ def cmd_new(a):
     seats = {seat: "rules" if a.rules else "mind"}
     if a.vs_rules:  # both animals on one map; the rules play the other side
         seats["P" if seat == "H" else "H"] = "rules"
-    m = Match(a.seed if a.seed is not None else 7, a.mode, seats, a.rouses, hooks=not a.bare, ghost=a.ghost)
+    m = Match(a.seed if a.seed is not None else 7, a.mode, seats, a.rouses, hooks=not a.bare, ghost=a.ghost,
+              feedback=not a.no_feedback_line)
     srv._live[mid] = m
     srv._save(mid, m)
     print(json.dumps(m.status(None if a.rules else seat), indent=1))
@@ -59,7 +60,8 @@ def cmd_rematch(a):
         return 1
     from . import marks
     seed = marks.next_course(m0.seed) if a.new_course else m0.seed
-    m = Match(seed, m0.mode, m0.seats, m0.rouses, rules=m0.world.rules, hooks=m0.hooks, ghost=m0.ghost)
+    m = Match(seed, m0.mode, m0.seats, m0.rouses, rules=m0.world.rules, hooks=m0.hooks, ghost=m0.ghost,
+              feedback=m0.feedback)
     if m.hooks:  # round 10: the close must see the seat's own earlier matches, not only the repo shelf
         tapes = marks.shelf_with(Path(a.old).parent)
         m.course = {s: marks.standing(marks.course_of(m.seats, s, seed, m.mode, m.world.rules), tapes,
@@ -247,6 +249,8 @@ def main(argv=None):
     p.add_argument("--vs-rules", action="store_true", help="add the other side, played by the rules")
     p.add_argument("--bare", action="store_true", help="no course line, no closing debrief (hooks off)")
     p.add_argument("--ghost", action="store_true", help="also a per-rouse word of the record run (hooks step 2)")
+    p.add_argument("--no-feedback-line", action="store_true",
+                   help="leave the {branch:F} playtester line out of the reply template (round 13)")
     p.set_defaults(fn=cmd_new)
     for name, fn in (("report", cmd_report), ("status", cmd_status), ("rules", cmd_rules)):
         p = sub.add_parser(name)
