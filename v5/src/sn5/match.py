@@ -60,6 +60,8 @@ class Match:
         text = report(self.world, seat, self.notes.get(seat), self.last_refusals.get(seat),
                       end_t=self.rouses * cfg.ROUSE_H * cfg.HOUR, snap=self.snap,
                       psnap=getattr(self, "psnap", None))
+        if self.done:  # nothing to order once the match is over (BARD, arbor tournament)
+            text = drop_reply_shape(text)
         if not self.hooks or self.seats[seat] != "mind":  # deep run, PR 48: hooks speak to minds only
             return text
         if self.done:
@@ -245,3 +247,16 @@ class Match:
         self.summaries.append(self.world.summary())
         if self.world.over or self.rouse >= self.rouses:
             self.done = True
+
+
+def drop_reply_shape(text):
+    """A report without its {branch:reply} order template. Report text only, so no rules bump."""
+    out, skip = [], False
+    for ln in text.split("\n"):
+        if ln.startswith("{branch:reply|"):
+            skip = True
+        elif skip and ln.startswith("{branch_end:reply}"):
+            skip = False
+        elif not skip:
+            out.append(ln)
+    return "\n".join(out)

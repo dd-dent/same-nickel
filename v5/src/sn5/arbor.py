@@ -97,6 +97,10 @@ def _key_of(content):
     return None
 
 
+def legend_lines(text):
+    return [ln for ln in text.split("\n") if ln.startswith("legend:")]
+
+
 def _report(m, seat, taken=None):
     took = ""
     if taken:
@@ -197,6 +201,10 @@ class Table:
         self.expected = []  # [(key, branch, content)] in the order they fell due
         self.accepted = {}  # seat -> [eid, ...]
         self.kibitz = 0
+        # Legend once per match (BARD, arbor tournament): the rouse-0 report on each branch carries
+        # the whole legend; later reports carry only the legend lines a seat hasn't been shown.
+        self.shown = {s: set(legend_lines(_report(self.m, s)))
+                      for s, v in seal["seats"].items() if v["kind"] == "mind"}
         # ms when the current rouse opened: the start mark for rouse 0, then the landing of the
         # referee's first report or table line for that rouse. A seat's clock starts when it
         # can read, so a slow referee costs the seats nothing and a lapse never cascades.
@@ -289,14 +297,37 @@ class Table:
         for s, v in sorted(self.seal["seats"].items()):
             if v["kind"] == "mind":
                 if m.done:
-                    self._owe(f"over|{s}", s, f"{m.report(s)}\n&status:over|the match has ended|")
+                    self._owe(f"over|{s}", s, f"{self._thin(s, m.report(s))}\n&status:over|the match has ended|")
                 else:
                     key = f"report|{s}|{m.rouse}"
-                    self.expected.append((key, s, _report(m, s, (self.accepted.get(s) or [None])[-1])))
+                    self.expected.append((key, s, self._thin(s, _report(m, s, (self.accepted.get(s) or [None])[-1]))))
         if m.done:
             self._owe("end", TABLE, self._end())
         else:
             self._owe(f"table|{m.rouse}", TABLE, _table(m).split("\n", 1)[1])
+
+    def _thin(self, seat, text):
+        """Drop the legend lines this seat has already been shown, leaving one pointer line."""
+        seen = self.shown.setdefault(seat, set())
+        lines = text.split("\n")
+        legend = [i for i, ln in enumerate(lines) if ln.startswith("legend:")]
+        known = [i for i in legend if lines[i] in seen]
+        if not known:
+            seen.update(lines[i] for i in legend)
+            return text
+        seen.update(lines[i] for i in legend)
+        new = len(legend) - len(known)
+        pointer = (f"legend: {len(known)} legend lines are left out because they haven't changed; "
+                   f"your rouse 0 report on this branch has the full legend"
+                   + (f", and the {new} line{'s' if new != 1 else ''} below {'are' if new != 1 else 'is'} new or changed." if new else "."))
+        drop = set(known)
+        out = []
+        for i, ln in enumerate(lines):
+            if i == legend[0]:
+                out.append(pointer)
+            if i not in drop:
+                out.append(ln)
+        return "\n".join(out)
 
     def _end(self):
         m = self.m

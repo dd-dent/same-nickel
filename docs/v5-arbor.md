@@ -64,4 +64,5 @@ Not offered: a daemon that ticks on its own. That is the thing the law forbids.
 ## Not built yet
 
 - A channel between seats. Ambi's C5 holds: no barter, no channel. Seats have no branch they share except `TABLE`, which only the referee writes to. (Arbor would make a parlour easy; that is the reason to say so here.)
+- (Done, BARD's tournament feedback, 2026-12-05.) Legend once per match: the rouse-0 report on each branch carries the whole legend, and later reports carry only legend lines the seat hasn't been shown yet, under one pointer line back to rouse 0. A probe report after rouse 0 drops from about 9.7k to about 6k characters. The over report at h240 no longer shows the order template. Report text only, so no rules bump; tapes are unchanged.
 - (Done, Ambi 2026-12-02: «open the hands at the end».) When the match ends the referee `grow`s each seat's branch to the other seats' offices, so players can read what the other side saw and ordered. Fog holds during play.

@@ -9,11 +9,11 @@ made from the same accepted replies, and must replay to the same hash.
 
 import json
 
-from hypothesis import given
+from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from conftest import MAX_ROUSES
-from sn5 import arbor
+from sn5 import RULES, arbor
 from sn5.match import Match, state_hash
 from sn5.seats import rules_reply
 from strategies import GARBAGE, reply
@@ -330,3 +330,33 @@ def test_a_seat_bound_by_office_survives_a_new_sign():
     from sn5.cli import main
     with pytest.raises(SystemExit):
         main(["arbor", "plant", "--seat", "P=a:A/X@1", "--seat", "H=rules+office", "--referee", "o:S"])
+
+
+@settings(max_examples=10, deadline=None)
+@given(seed=st.integers(0, 2**32 - 1), hive=st.booleans())
+def test_the_legend_comes_once_and_nothing_is_lost(seed, hive):
+    """Legend once per match (BARD's note): every later report leaves out lines the seat has
+    already been shown, and what the branch has shown so far always covers the full legend."""
+    seats = {"P": P, "H": H} if hive else {"P": P}
+    seal = _seal(seed, seats, rouses=3, rules=RULES)
+    t = Tree(arbor.plant(seal, REF))
+    sizes = {s: [] for s in seats}
+    for r in range(3):
+        tb = arbor.fold(t.events, REF["sign"])
+        for s in seats:
+            t.reply(seats[s]["sign"], seats[s]["office"], s, f"[rouse:{r}]\n" + rules_reply(tb.m.world, s))
+        t.referee()
+        tb = arbor.fold(t.events, REF["sign"])
+        for s in seats:
+            shown = [c for c in t.branch(s) if c.startswith(arbor.MARK + "report|") or c.startswith(arbor.MARK + "over|")]
+            seen = set()
+            for c in shown:
+                seen.update(arbor.legend_lines(c))
+            assert set(arbor.legend_lines(tb.m.report(s))) <= seen
+            last = shown[-1]
+            sizes[s].append(len(last))
+            first = set(arbor.legend_lines(shown[0]))
+            assert not (set(arbor.legend_lines(last)) & first) or len(shown) == 1
+            assert "legend lines are left out" in last or last.startswith(arbor.MARK + "over|")
+    for s in seats:
+        assert "{branch:reply|" not in t.branch(s)[-1]  # the over report asks for no orders
