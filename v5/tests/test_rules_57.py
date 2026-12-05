@@ -6,6 +6,8 @@
 import math
 
 import pytest
+from hypothesis import given
+from hypothesis import strategies as st
 
 from sn5 import cfg, flight
 from sn5.dialect import parse, report
@@ -118,6 +120,24 @@ def test_a_potato_signoff_is_not_refused():
     assert refusals == [] and orders["tasks"]["D1"]["rock"] == "M-03"
     orders, refusals = hive_parse(w, "{state:weighted|forage NEST[1.0]|}\n🥔 ✨")
     assert refusals == []
+
+
+
+_MARKS = st.lists(st.sampled_from(["[context:sn5 rouse 0 of 10|probe]", "[context:first_light]",
+                                   "&pattern:refine_first|", "&status:ready|"]), max_size=4)
+
+
+@given(probe=_MARKS, hive=_MARKS)
+def test_a_choff_frame_line_is_not_refused(probe, hive):
+    """PROTEGE's match 8 bounced twice on one [context:...] line; framing orders nothing."""
+    w = World(7, "race", "5.7", seats=("P", "H"))
+    base, refusals = parse(w, "D1 → haul M-03 chunk[400]\nF1 → start[fit]")
+    assert refusals == []
+    orders, refusals = parse(w, "\n".join(probe + ["D1 → haul M-03 chunk[400]"] + probe + ["F1 → start[fit]"]))
+    assert refusals == [] and orders == base
+    hb, refusals = hive_parse(w, "{state:weighted|forage NEST[1.0]|}")
+    orders, refusals = hive_parse(w, "\n".join(hive + ["{state:weighted|forage NEST[1.0]|}"] + hive))
+    assert refusals == [] and orders == hb
 
 
 # -- report: say what binds
