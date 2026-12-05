@@ -1,6 +1,7 @@
 """Cross-tier review gate: passes when a PR carries a recorded review the charter accepts.
 
-The record is one line, anywhere in a PR review or comment body:
+The record is one line, anywhere in a submitted PR review body (not a plain
+comment: comments do not rerun the gate, so they are not read either):
 
     cross-tier-review: author=<tier> reviewer=<tier> verdict=<merge|fixes|block>
 
@@ -30,7 +31,7 @@ LINE = re.compile(r"^\s*cross-tier-review:\s*(.+?)\s*$", re.IGNORECASE | re.MULT
 def fields(text):
     """Yield one dict per record line in text."""
     for m in LINE.finditer(text or ""):
-        kv = dict(re.findall(r"([a-z-]+)=([A-Za-z0-9_.-]+)", m.group(1).lower()))
+        kv = dict(re.findall(r"([a-z-]+)=([A-Za-z0-9_-]+)", m.group(1).lower()))
         yield kv
 
 
@@ -85,8 +86,11 @@ def fetch(url, token):
 def main():
     token, repo, pr = os.environ["GITHUB_TOKEN"], os.environ["GITHUB_REPOSITORY"], os.environ["PR_NUMBER"]
     api = f"https://api.github.com/repos/{repo}"
-    posts = [(r.get("submitted_at") or "", r.get("body") or "") for r in fetch(f"{api}/pulls/{pr}/reviews", token)]
-    posts += [(c["created_at"], c.get("body") or "") for c in fetch(f"{api}/issues/{pr}/comments", token)]
+    posts = [
+        (r["submitted_at"], r.get("body") or "")
+        for r in fetch(f"{api}/pulls/{pr}/reviews", token)
+        if r.get("submitted_at") and r.get("state") not in ("PENDING", "DISMISSED")
+    ]
     ok, why = judge(posts)
     print(("PASS: " if ok else "WAIT: ") + why)
     return 0 if ok else 1
@@ -104,6 +108,7 @@ def selftest():
         ([("t1", "cross-tier-review: author=opus reviewer=opus verdict=merge")], False),
         ([("t1", "cross-tier-review: author=opus reviewer=gpt verdict=merge")], False),
         ([("t1", rec + "merge"), ("t2", rec + "block")], False),
+        ([("t1", rec + "merge.")], True),
         ([("t1", rec + "fixes"), ("t2", "cross-tier-review: decision=merge"), ("t3", rec + "block")], False),
     ]
     for posts, want in cases:
