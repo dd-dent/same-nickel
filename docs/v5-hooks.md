@@ -114,8 +114,8 @@ Q-1|?|about 9 kt|albedo 0.04, a rock here reads 0.15|r 131,200 km|
 | photometry, light curve | albedo, rough shape, spin period | surface | every asteroid survey |
 | visible and near-IR spectra | surface class (S, C, M…); M-class is ambiguous between metal and some stony meteorites | microns | Bus-DeMeo taxonomy |
 | thermal IR over a day | thermal inertia: dust, bare rock or bare metal | centimetres | NEATM fits, WISE |
-| radar | radar albedo (metal returns about twice what rock does), shape by delay-Doppler | centimetres to metres | Arecibo on Psyche and Kleopatra |
-| mass | from a moon's orbit, a flyby's deflection, or a known kick | whole body | Psyche's mass came from its tug on other asteroids |
+| radar | radar albedo (metal returns roughly 2–3× what rock does, though porosity confounds it), shape by delay-Doppler | centimetres to metres | Arecibo and Goldstone on Psyche and Kleopatra |
+| mass | from a moon's orbit, a flyby's deflection, or a known kick | whole body | Psyche's mass came from its tug on other asteroids (the estimates still disagree) |
 | bulk density | mass divided by shape volume; low density means voids (rubble or hollow) | whole body | Itokawa, about 1.9 g/cm³, about 40% empty |
 | gamma and neutron spectra | elements in the top metre, after weeks of counting | about 1 m | Dawn's GRaND at Vesta |
 | impact and seismic | interior structure from how it rings or how its spin changes | whole body | Hayabusa2's SCI, DART |
@@ -124,7 +124,7 @@ Q-1|?|about 9 kt|albedo 0.04, a rock here reads 0.15|r 131,200 km|
 
 → **Wacky hard SF, with no new physics**, using what the works already has:
   - **Mirror flash (laser ablation spectroscopy at range).** Swing a furnace mirror's focus onto the body for a few seconds. The spot flashes to plasma, and RING's spectrometer reads the plume's lines: real elements, from a real crater. **Cost:** that furnace's sun for the flash plus the slew ⚑ (about an hour of melt), and it reads only the spot it hit, so it is still skin-deep.
-  - **Thumper.** A drone or a tug's driver throws a slag slug of known mass at a known speed into the body. Watching from range gives the change in rail (so the mass) and the change in spin (so how the mass is distributed). **Cost:** the slug's grams and the throw. No free lunch: the slug's momentum goes into the body, and the body's rail moves a little.
+  - **Thumper.** A drone or a tug's driver throws a slag slug of known mass at a known speed into the body. Watching from range gives the change in rail (so the mass) and, from an off-centre hit, the change in spin (so the moment of inertia: how the mass is distributed). **Cost:** the slug's grams and the throw. No free lunch: the slug's momentum goes into the body, and the body's rail moves a little.
   - **Docking** stays ground truth.
 → **Each read is a likelihood, not a verdict.** A read gives a band (`metal 0.6–0.95`, `density 2.1–3.4`). The noise is a hash of (seed, body, read, hour), so it's deterministic and a replay shows the same band. Two reads that disagree are the clue.
 
@@ -134,15 +134,15 @@ Q-1|?|about 9 kt|albedo 0.04, a rock here reads 0.15|r 131,200 km|
   - a thumper shows a spin change that's wrong for a solid body, because a shell has a larger moment of inertia for its mass;
   - over a full rotation the thermal read can drift, because a thin shell warms through faster than a solid rock ⚑ (subtle, a long watch);
   - docking finds the cavity.
-→ **It's already half true in the engine.** A rock has a mass and survey grades, and no shape. A rock the hive forages loses grams and nothing else changes, so in effect it keeps its outline. Giving rocks an outline volume fixed at the draw makes density a real read. Then every foraged rock reads light, and the "stripped rock" grievance gets a sensor: the probe could see from range which rocks are being eaten, without seeing a single ant.
+→ **It's already half true in the engine.** A rock has a mass and survey grades, and no shape. A rock the hive forages loses grams and nothing else changes, so in effect it keeps its outline. Giving rocks an outline volume fixed at the draw makes density a real read. Then every rock that lost grams reads light, whoever took them. That follows from the mass books, and it is not a new contact. Whether a light rock should mean "ants ate here" to a seat, and whether the report ever says so, is part of question 9.
 → **A deliberate larder** (a rock hollowed on purpose and stocked, not just eaten) would be the probe's first evidence of *intent*. Whether the ants do that is a fiction call (question 9).
 → The brief rule holds. The arrival survey still found nothing under power. A light rock is something a seat finds in play, by reading, and it's evidence, not a contact.
 {branch_end:HOLLOW}
 
 → **What it does to the oddity.** Q-1 shows two passive readings that disagree (`radar-bright like metal · light curve like rubble`) and says what each next read costs. An ataxite and a dud separate on density. That can be a thumper away, or a flash plus a light curve away, so a seat can buy the answer in steps.
 → **Tape safety, one axis at a time:**
-  1. *Passive reads* (albedo, spectral class, radar, light curve) as bands in the rocks table. These are report-only: deterministic from state plus hashed noise, so no rules bump. The oddity's readings start disagreeing here.
-  2. *Rock outline volume*: one number per rock, set at the draw, written to `to_json` only on the new rules, so density can be computed. This is a rules bump with no dynamics change, because nothing moves differently. It is the same kind of bump as 5.6's fog key.
+  1. *Passive reads* (albedo, spectral class, radar, light curve) as bands in the rocks table. These are report-only: computed from state plus noise from a hash (never the map's `Rng` stream), and kept out of `to_json` and the state hash, so no rules bump. The oddity's readings start disagreeing here.
+  2. *Rock outline volume*: one number per rock, **derived** at the draw from the rock's drawn grams and `ROCK_DENSITY` (no new `Rng` draw, so the map is unchanged), and written to `to_json` only on the new rules, because it enters the state hash. That's a rules bump with no dynamics change while the volume is read-only. Anything that changes a volume (step 4, or a foraging rule that caves a rock in) is dynamics.
   3. *Mirror flash and thumper as verbs* (`survey → flash Q-1`, `F2 → thump Q-1`). They cost sun-hours or grams, so this is a dynamics bump.
   4. *Hive hollowing on purpose.* Hive dynamics, its own bump, and only after question 9.
 → **Ordering against acts.** Round 9 said acts may matter more than any survey line, because a race leaves no time for questions. I'd build step 1 of this before acts (it's free and changes what Q-1 says), and steps 2 to 4 after acts, when a seat has a reason to come back to answer one.
