@@ -360,3 +360,55 @@ def test_the_legend_comes_once_and_nothing_is_lost(seed, hive):
             assert "you were already shown on this branch" in last or last.startswith(arbor.MARK + "over|")
     for s in seats:
         assert "{branch:reply|" not in t.branch(s)[-1]  # the over report asks for no orders
+
+
+def test_a_slow_seat_keeps_its_own_clock():
+    """Ambi: «afford» PROTEGE's slow engine. P has 1 min, H has 10: when both go quiet,
+    P lapses at 1 min and the rouse waits on H, who can still reply in time."""
+    seal = arbor.make_seal(7, "race", 2, {"P": P, "H": H | {"deadline_min": 10}}, "5.3",
+                           salt="00" * 16, deadline_min=1)
+    t = Tree(arbor.plant(seal, REF))
+    t.referee(now=t.n + 1)
+    assert "H 10 min, P 1 min" in t.branch("TABLE")[-1]
+    t0, minute = t.n, 60_000
+    t.referee(now=t0 + minute + 1)  # P outran its clock
+    t.referee(now=t.n + 1)
+    tb = arbor.fold(t.events, REF["sign"])
+    assert tb.m.rouse == 0 and "P" in tb.m.pending and "H" not in tb.m.pending
+    assert t.branch("P")[-1].startswith(arbor.MARK + "lapse|P|0")
+    t.reply(H["sign"], H["office"], "H", "[rouse:0]\n" + rules_reply(tb.m.world, "H"))
+    t.referee(now=t0 + 5 * minute)
+    tb = arbor.fold(t.events, REF["sign"])
+    assert tb.m.rouse == 1
+    tape = json.loads(json.dumps(tb.tape("T")))
+    assert [(r["rouse"], r["seat"]) for r in tape["replies"] if r.get("stand_in")] == [(0, "P")]
+    assert Match.replay(tape)[1] == []
+
+
+@given(p=st.one_of(st.none(), st.integers(1, 30)), h=st.one_of(st.none(), st.integers(1, 30)),
+       table=st.one_of(st.none(), st.integers(1, 30)), quiet_for=st.integers(0, 40))
+def test_each_quiet_seat_lapses_on_its_own_clock(p, h, table, quiet_for):
+    """Nobody replies for `quiet_for` minutes: exactly the seats whose clock ran out stood in."""
+    seats = {"P": P | ({"deadline_min": p} if p else {}), "H": H | ({"deadline_min": h} if h else {})}
+    seal = arbor.make_seal(7, "race", 2, seats, "5.3", salt="00" * 16, deadline_min=table)
+    t = Tree(arbor.plant(seal, REF))
+    t.referee(now=t.n + 1)
+    t0 = t.n
+    t.referee(now=t0 + quiet_for * 60_000 + 1)
+    t.referee(now=t.n + 1)
+    tb = arbor.fold(t.events, REF["sign"])
+    clocks = {"P": p or table, "H": h or table}
+    ran_out = {s for s, c in clocks.items() if c is not None and quiet_for >= c}
+    if ran_out == {"P", "H"}:
+        assert tb.m.rouse >= 1
+    else:
+        assert tb.m.rouse == 0 and set(tb.m.pending) == ran_out
+
+
+def test_a_seat_clock_is_checked_at_the_seal():
+    for bad in (0, 10081, 1.5, True, "60"):
+        try:
+            arbor.make_seal(7, "race", 2, {"P": P | {"deadline_min": bad}}, "5.3")
+        except ValueError:
+            continue
+        raise AssertionError(f"deadline_min {bad!r} was let through")
