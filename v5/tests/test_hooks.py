@@ -214,7 +214,7 @@ def test_close_offers_a_new_course_too(tmp_path):
     i = rep.index("&offer|run this course again?|same seed, same side, same table: "
                   "`sn5 rematch <this match file> <a new file> --seat P`|")
     assert rep[i + 1] == (f"&offer|or a new course?|seed {marks.next_course(7)}, same side, same table, "
-                          "a sky you haven't seen: `sn5 rematch <this match file> <a new file> --seat P --new-course`|")
+                          "a different sky: `sn5 rematch <this match file> <a new file> --seat P --new-course`|")
     assert "hive" not in rep[i + 1]
 
 
@@ -247,4 +247,33 @@ def test_rematch_sees_the_seats_own_earlier_wins(tmp_path, monkeypatch):
     (play / "earlier.json").write_text(json.dumps(won | {"rouses": 20}))
     assert main(["rematch", str(old), str(new), "--seat", "P"]) == 0
     st_ = json.loads(new.read_text())["course"]["P"]
-    assert st_["record"] == {"h": 250, "tape": "earlier"} and st_["runs"] == 1
+    assert st_["record"] == {"h": 250, "tape": "play/earlier"} and st_["runs"] == 1
+
+
+_ftape = st.builds(
+    lambda seed, side, won, h, done, rouses_key: _tape("x", seed=seed, side=side, won=won, h=h)[1]
+    | ({"rouses": 20} if rouses_key else {})
+    | ({} if done else {"summaries": [{"h": h, "over": None}]}),
+    st.sampled_from([7, 404]), st.sampled_from(["P", "H"]), st.booleans(),
+    st.floats(min_value=100, max_value=480).map(round), st.booleans(), st.booleans())
+
+
+@settings(max_examples=60, deadline=None)
+@given(own=st.lists(_ftape, max_size=6), repo=st.lists(_ftape, max_size=4))
+def test_shelf_with_counts_only_finished_own_matches_and_never_hides_them(tmp_path_factory, own, repo):
+    root, play = tmp_path_factory.mktemp("shelf"), tmp_path_factory.mktemp("play")
+    for i, t in enumerate(repo):
+        (root / f"t{i}.json").write_text(json.dumps(t))
+    for i, t in enumerate(own):
+        (play / f"t{i}.json").write_text(json.dumps(t))  # same stems as the repo's: must not collide
+    got = marks.shelf_with(play, root)
+    names = [n for n, _ in got]
+    assert len(names) == len(set(names))
+    assert len(got) == len(repo) + sum(marks.finished(t) for t in own)
+    assert marks.shelf_with(root, root) == marks.shelf(root)  # the repo dir adds nothing to itself
+    key = (7, "P", "race", "5.10", "rules")
+    want = [t["summaries"][-1]["h"] for t in repo + [t for t in own if marks.finished(t)]
+            if t["seed"] == 7 and "P" in t["seats"] and t["seats"]["P"] == "mind"
+            and (t["summaries"][-1].get("over") or {}).get("winner") == "P"]
+    rec = marks.records(got).get(key)
+    assert (rec["record"]["h"] if rec and rec["record"] else None) == (min(want) if want else None)

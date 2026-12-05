@@ -50,10 +50,11 @@ COURSES = (7, 404, 101, 23)
 
 
 def next_course(seed):
-    """The course after this one on the ring; a seed off the ring starts it."""
+    """The course after this one on the ring; a seed off the ring starts it.
+    (The pace check covers the probe's side; for a hive seat the ring is simply four skies.)"""
     if seed in COURSES:
         return COURSES[(COURSES.index(seed) + 1) % len(COURSES)]
-    return COURSES[0] if COURSES[0] != seed else COURSES[1]
+    return COURSES[0]
 
 
 def course_of(seats, seat, seed, mode, rules):
@@ -97,6 +98,23 @@ def shelf(root=None):
         if t.get("game") == "same-nickel" and t.get("summaries") is not None:
             out.append((p.stem, t))
     return out
+
+
+def finished(t):
+    """A match that ended: someone won, or it ran its rouses. An abandoned one is not a run."""
+    sm = t.get("summaries") or []
+    return bool(sm) and bool(sm[-1].get("over") or len(sm) >= t.get("rouses", cfg.ROUSES))
+
+
+def shelf_with(own_dir, root=None):
+    """The shelf plus a seat's own finished matches in its play directory (round 10: a rematch's
+    close called the seat's second win "first record on this course"). Own tapes are named
+    `<dir>/<stem>`, so a same-named repo tape never hides one; the repo dir itself adds nothing."""
+    tapes = shelf(root)
+    own_dir = Path(own_dir)
+    if own_dir.resolve() == Path(root or shelf_dir()).resolve():
+        return tapes
+    return tapes + [(f"{own_dir.name}/{n}", t) for n, t in shelf(own_dir) if finished(t)]
 
 
 def runs(tapes):

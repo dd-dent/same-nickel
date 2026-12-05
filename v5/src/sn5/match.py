@@ -88,7 +88,7 @@ class Match:
         from .marks import close_lines
         offer = f"same seed, same side, same table: `sn5 rematch <this match file> <a new file> --seat {seat}`"
         from .marks import next_course
-        new_offer = (f"seed {next_course(self.seed)}, same side, same table, a sky you haven't seen: "
+        new_offer = (f"seed {next_course(self.seed)}, same side, same table, a different sky: "
                      f"`sn5 rematch <this match file> <a new file> --seat {seat} --new-course`")
         return close_lines(self.world, seat, (self.course or {}).get(seat), offer, new_offer)
 

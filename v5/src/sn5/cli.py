@@ -61,13 +61,7 @@ def cmd_rematch(a):
     seed = marks.next_course(m0.seed) if a.new_course else m0.seed
     m = Match(seed, m0.mode, m0.seats, m0.rouses, rules=m0.world.rules, hooks=m0.hooks, ghost=m0.ghost)
     if m.hooks:  # round 10: the close must see the seat's own earlier matches, not only the repo shelf
-        seen, tapes = set(), []
-        mine = [(n, t) for n, t in marks.shelf(Path(a.old).parent)  # finished matches only
-                if t["summaries"] and (t["summaries"][-1].get("over") or len(t["summaries"]) >= t["rouses"])]
-        for name, t in marks.shelf() + mine:
-            if name not in seen:
-                seen.add(name)
-                tapes.append((name, t))
+        tapes = marks.shelf_with(Path(a.old).parent)
         m.course = {s: marks.standing(marks.course_of(m.seats, s, seed, m.mode, m.world.rules), tapes,
                                       ghost=m.ghost)
                     for s, k in m.seats.items() if k == "mind"}
