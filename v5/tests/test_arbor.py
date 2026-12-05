@@ -351,12 +351,12 @@ def test_the_legend_comes_once_and_nothing_is_lost(seed, hive):
             shown = [c for c in t.branch(s) if c.startswith(arbor.MARK + "report|") or c.startswith(arbor.MARK + "over|")]
             seen = set()
             for c in shown:
-                seen.update(arbor.legend_lines(c))
+                seen.update(ln for ln in arbor.legend_lines(c) if "you were already shown on this branch" not in ln)
             assert set(arbor.legend_lines(tb.m.report(s))) <= seen
             last = shown[-1]
             sizes[s].append(len(last))
             first = set(arbor.legend_lines(shown[0]))
             assert not (set(arbor.legend_lines(last)) & first) or len(shown) == 1
-            assert "legend lines are left out" in last or last.startswith(arbor.MARK + "over|")
+            assert "you were already shown on this branch" in last or last.startswith(arbor.MARK + "over|")
     for s in seats:
         assert "{branch:reply|" not in t.branch(s)[-1]  # the over report asks for no orders

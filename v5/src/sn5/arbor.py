@@ -317,9 +317,11 @@ class Table:
             return text
         seen.update(lines[i] for i in legend)
         new = len(legend) - len(known)
-        pointer = (f"legend: {len(known)} legend lines are left out because they haven't changed; "
-                   f"your rouse 0 report on this branch has the full legend"
-                   + (f", and the {new} line{'s' if new != 1 else ''} below {'are' if new != 1 else 'is'} new or changed." if new else "."))
+        k = len(known)
+        pointer = (f"legend: {k} legend line{'s' if k != 1 else ''} you were already shown on this branch "
+                   f"{'are' if k != 1 else 'is'} left out; the earlier reports here have them, rouse 0 most of all"
+                   + (f", and the {new} line{'s' if new != 1 else ''} below {'are' if new != 1 else 'is'} new or changed."
+                      if new else "."))
         drop = set(known)
         out = []
         for i, ln in enumerate(lines):
