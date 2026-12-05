@@ -211,6 +211,8 @@ class Hive:
         for c in CASTES:
             for key in BODY:
                 site.castes[c][key] += k.castes[c][key]
+        if k.why == "stow":  # 5.13: the metal goes into the rock's hollow, as much as fits
+            self._stow(world, world.rocks[k.dest], k.cargo)
         for key in BODY:
             site.larder[key] += k.cargo[key]
         for key in ORE:
@@ -243,6 +245,12 @@ class Hive:
                 ore = cap
             if ore > rock.mass:
                 ore = rock.mass
+            if rock.cache and total(rock.cache) > 0:  # 5.13: a stocked rock is eaten from its cache first
+                got = take(rock.cache, ore if ore < total(rock.cache) else total(rock.cache))
+                s.larder["fe"] += got["fe"]
+                s.larder["ni"] += got["ni"]
+                ore -= got["fe"] + got["ni"] + got["slag"]
+                s.pellets["slag"] += got["slag"]
             inside = 0
             hollow = self.weights.get("hollow", {}).get(sid, 0)
             if hollow and rock.hollow is not None:  # 5.12: part of the eating tunnels, slower
@@ -342,6 +350,9 @@ class Hive:
             cargo_g = load if load < bearers else bearers
             if cargo_g <= 0:
                 continue
+            if self.weights.get("stow"):  # 5.13: the carry splits by the stow state
+                self._carry_split(world, s, cargo_g)
+                continue
             castes = {c: empty(BODY) for c in CASTES}
             castes["worker"] = take(s.castes["worker"], cargo_g, BODY)
             cargo = take(s.larder, cargo_g, BODY)
@@ -349,6 +360,44 @@ class Hive:
                 for key in BODY:
                     s.castes["worker"][key] += castes["worker"][key]
                     s.larder[key] += cargo[key]
+
+    def _carry_split(self, world, s, cargo_g):
+        """5.13: one carry, split by the stow state's shares: NEST's share goes home as a
+        carry, a rock's share crawls there and is stowed in its hollow. A share for the
+        site's own rock is stowed where it stands. A share that can't leave stays put."""
+        split = shares(cargo_g, self.weights["stow"])
+        for dest in sorted(split):
+            g = split[dest]
+            if g <= 0:
+                continue
+            if dest == s.id:
+                part = take(s.larder, g, BODY)
+                self._stow(world, world.rocks[dest], part)
+                for key in BODY:
+                    s.larder[key] += part[key]
+                continue
+            if dest != NEST and (dest not in world.rocks or world.rocks[dest].cache is None):
+                continue
+            castes = {c: empty(BODY) for c in CASTES}
+            castes["worker"] = take(s.castes["worker"], g, BODY)
+            cargo = take(s.larder, g, BODY)
+            if not self._launch(world, s, dest, castes, cargo, "carry" if dest == NEST else "stow"):
+                for key in BODY:
+                    s.castes["worker"][key] += castes["worker"][key]
+                    s.larder[key] += cargo[key]
+
+    def _stow(self, world, rock, cargo):
+        """5.13: move a carry's metal into a rock's cache, up to the room its hollow leaves,
+        checked when the carry lands. Ice and what doesn't fit stay in `cargo`, for the larder."""
+        metal = cargo["fe"] + cargo["ni"]
+        room = rock.room
+        put = metal if metal < room else room
+        if put > 0:
+            got = take(cargo, put, ("fe", "ni"))
+            rock.cache["fe"] += got["fe"]
+            rock.cache["ni"] += got["ni"]
+        world.emit("stowed", rock=rock.id, t_=tonnes(put), left_t=tonnes(metal - put),
+                   **({"why": "no room"} if put < metal else {}))
 
     def _allocate(self, world, caste, kind):
         h = cfg.HIVE
@@ -438,7 +487,8 @@ class Hive:
 # fog (slice 2b, first cut): which events are the hive's own. A seat's report shows its
 # own side's events only; the arbor tournament found cohort_launch lines, purpose and all,
 # in the probe's report. Report text is free under the tape rule, so this needs no gate.
-HIVE_KINDS = frozenset({"spit", "cohort_arrive", "cohort_launch", "bored", "hive_target", "out_of_reach"})
+HIVE_KINDS = frozenset({"spit", "cohort_arrive", "cohort_launch", "bored", "hive_target", "out_of_reach",
+                        "stowed"})
 
 
 def hive_event(e):
