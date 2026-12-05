@@ -118,3 +118,17 @@ def test_match_new_refuses_seeds_a_tape_id_cannot_carry(tmp_path):
     assert srv.match_list() == [] and srv._live == {}
     with pytest.raises(KeyError):
         srv.status(["a"])
+
+
+def test_a_rules_seat_that_asks_for_a_report_gets_one(tmp_path):
+    """Deep run, PR 48: a rules seat that is neither P nor H, asking during or after the
+    match, crashed the ghost line and the close. Hooks speak to minds; a rules seat gets the report."""
+    from sn5.server import MatchServer
+    s = MatchServer(tmp_path)
+    mid = s.match_new(seed=751, mode="sandbox", rouses=2, seats={"P": "mind", "Q": "rules"})["id"]
+    assert s.report(mid, "Q")
+    s.orders(mid, "P", "")
+    assert s.report(mid, "Q")
+    while not s.status(mid)["done"]:
+        s.orders(mid, "P", "")
+    assert s.report(mid, "Q") and "{branch:close" in s.report(mid, "P")
