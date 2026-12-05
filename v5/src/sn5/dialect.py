@@ -580,8 +580,9 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None, psnap=N
     for score, d, rid, rock, out, back, far, per in shown:
         flag = "|far side" if far else ""
         left_n = -(-rock.mass // cfg.DEFAULT_CHUNK)
+        dens = f"density {rock.density:.1f}|" if rock.hollow is not None else ""  # 5.12: mass over outline
         lines.append(f"{rid}|{_km(d)}{flag}|≈{out:.1f} h out, {back:.1f} h back|left {_t(rock.mass)}, "
-                     f"≈{left_n} chunk{'' if left_n == 1 else 's'}|metal {rock.metal:.2f}|"
+                     f"≈{left_n} chunk{'' if left_n == 1 else 's'}|{dens}metal {rock.metal:.2f}|"
                      f"Ni {rock.ni:.3f} of metal|≈{_t(per)} Ni in a {_t(cfg.DEFAULT_CHUNK * rock.metal)} "
                      f"rim per 400 t chunk|≈{score:.1f} t Ni per trip-hour|{_odd_read_words(world, rid)}")
     lines.extend(_odd_unread_lines(world, ranked))
@@ -786,6 +787,10 @@ def reply_shape(world):
                    f"{mo['stand_h']} h, then takes up the order it had; a drone on hold at RING stands down too. A sore crew works "
                    "to rule: it cuts slower and brings home only part of the chunk you ask. A crew worn far enough "
                    "won't fly at all until rest at RING brings it round.")
+    if world.since("5.12"):
+        out.append(f"legend: density is a rock's mass over its outline, in g/cm3; solid field rock reads "
+                   f"{cfg.SOLID_G_PER_L / 1000:g}. Cutting takes a rock from outside, so it shrinks and its "
+                   "density holds; a rock that reads lighter than that has lost mass from inside.")
     if any(r.odd and not world.odd_read(rid) for rid, r in world.rocks.items()):  # hooks §3 survey, step 1
         out.append("legend: &survey gives what RING's instruments read of a body the survey can't explain, "
                    "each as a range that holds the true value; the ranges narrow the longer you watch, down to "
