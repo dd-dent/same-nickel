@@ -34,7 +34,7 @@ READS = (
     ("spin", "spin", "{:.1f} h", "a rubble pile can't spin faster than 2.2 h",
      {"ataxite": (1.4, 11.0, "lo"), "dud": (2.3, 11.0, "hi")}, 1.0),
 )
-WATCH_FLOOR = 3.0  # a band narrows as 1/sqrt(rouses watched) down to 1/3 of its start
+WATCH_FLOOR = 3.0  # a band narrows as 1/sqrt(1 + rouses watched) down to 1/3 of its start
 
 
 def _u(*key):
@@ -56,7 +56,13 @@ def band(seed, rid, kind, read, rouse):
     key, _, _, _, _, w0 = read
     v = true_value(seed, rid, kind, read)
     w = w0 / min((1 + rouse) ** 0.5, WATCH_FLOOR)
-    c = v + (_u("survey-noise", seed, rid, key, rouse) - 0.5) * w
+    # review, PR 48: an offset fresh each rouse let a seat intersect bands down to the true value.
+    # Most of the offset is the instrument's own bias, the same every rouse, so watching converges
+    # on the biased middle, never on the truth. |offset| < floor width, so a band always holds v.
+    floor = w0 / WATCH_FLOOR
+    bias = (_u("survey-bias", seed, rid, key) - 0.5) * 1.5 * floor
+    drift = (_u("survey-noise", seed, rid, key, rouse) - 0.5) * 0.4 * floor
+    c = v + bias + drift
     return c - w, c + w
 
 
@@ -73,8 +79,8 @@ def passive_lines(world, rid, rouse):
         if fmt.endswith(" h"):
             span = fmt[:-2].format(lo) + "–" + fmt.format(hi)
         bits.append(f"{words} {span} ({ref})")
-    watched = rouse + 1
-    return [f"&survey|{rid}|from RING, {watched} rouse{'' if watched == 1 else 's'} of watching|"
+    watched = f"{rouse} rouse{'' if rouse == 1 else 's'} of watching" if rouse else "a first look"
+    return [f"&survey|{rid}|from RING, {watched}|"
             + "|".join(bits) + "|"]
 
 

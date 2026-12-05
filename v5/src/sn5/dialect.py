@@ -788,8 +788,9 @@ def reply_shape(world):
                    "won't fly at all until rest at RING brings it round.")
     if any(r.odd and not world.odd_read(rid) for rid, r in world.rocks.items()):  # hooks §3 survey, step 1
         out.append("legend: &survey gives what RING's instruments read of a body the survey can't explain, "
-                   "each as a range that holds the true value; the ranges narrow the longer you watch, but no "
-                   "one read decides it and a read can point the wrong way. &stakes says what it would hold if "
+                   "each as a range that holds the true value; the ranges narrow the longer you watch, down to "
+                   "what the instrument's own bias allows. A read seldom decides it alone, and a read can point "
+                   "the wrong way. &stakes says what it would hold if "
                    "it is the rich kind. Docking settles it.")
     return out
 

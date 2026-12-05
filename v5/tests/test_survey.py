@@ -89,3 +89,19 @@ def test_the_hive_sees_no_survey():
     from sn5.hive_dialect import report as hive_report
     w = World(404, "race", "5.11", ("P", "H"))
     assert "&survey" not in hive_report(w) and "&stakes" not in hive_report(w)
+
+
+def test_watching_never_pins_the_truth():
+    """Review, PR 48: intersecting every band a seat has seen converges on the instrument's
+    biased middle, so it stays wider than the floor's bias allows, around the truth or not."""
+    pinned = 0
+    for s in range(200):
+        for read in survey.READS:
+            v = survey.true_value(s, Q, "ataxite", read)
+            lo, hi = -1e9, 1e9
+            for r in range(40):
+                a, b = survey.band(s, Q, "ataxite", read, r)
+                lo, hi = max(lo, a), min(hi, b)
+            assert lo <= v <= hi
+            pinned += (hi - lo) < 0.5 * read[5] / survey.WATCH_FLOOR
+    assert pinned < 0.1 * 200 * len(survey.READS)
