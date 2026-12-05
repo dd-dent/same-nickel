@@ -1,0 +1,2246 @@
+{
+ "game": "same-nickel",
+ "rules": "5.12",
+ "seed": 7,
+ "mode": "sandbox",
+ "rouses": 40,
+ "seats": {
+  "H": "mind",
+  "P": "rules"
+ },
+ "replies": [
+  {
+   "rouse": 0,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 500,
+      "Q-1": 500
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 100,
+      "worker": 900
+     }
+    },
+    "log": [
+     "{state:reaching|Q-1 smells of nickel|half the workers go}"
+    ],
+    "note": "&plan|Q-1 first (0.4 km/s, Ni 0.191)|then M-05 cluster|NEST keeps 30 t workers|",
+    "register": "{state:intensity|curious[0.8]|hungry[0.6]|}",
+    "feedback": "First read: clear enough to act on. \"workers past 30.0 t add nothing here\" is a great nudge. Unclear: does a new brooded worker count toward shares automatically (I assume yes)."
+   },
+   "raw": "{state:intensity|curious[0.8]|hungry[0.6]|}\n{state:weighted|forage NEST[0.5]|forage Q-1[0.5]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.1]|brood worker[0.9]|}\nlog \u2192 {state:reaching|Q-1 smells of nickel|half the workers go}\nnote \u2192 &plan|Q-1 first (0.4 km/s, Ni 0.191)|then M-05 cluster|NEST keeps 30 t workers|\n{branch:F} First read: clear enough to act on. \"workers past 30.0 t add nothing here\" is a great nudge. Unclear: does a new brooded worker count toward shares automatically (I assume yes). {branch_end:F}\n"
+  },
+  {
+   "rouse": 0,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03",
+      "then": [
+       "M-02"
+      ],
+      "cruise": 40000.0
+     }
+    },
+    "builds": [
+     "column"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 0 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 haul M-03 then M-02 cruise[40]\nbuild \u2192 column\nlog \u2192 &status:rules|Ni 0 t|drones 1|"
+  },
+  {
+   "rouse": 1,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 350,
+      "Q-1": 650
+     },
+     "brood": {
+      "bank": 100,
+      "worker": 900
+     }
+    },
+    "log": [
+     "{state:watchful|faint heat ahead-giantward|not ours}"
+    ],
+    "note": "&plan|NEST keep ~30 t workers, rest to Q-1 till 100 t there|then M-05|felt faint heat h23 ahead-giantward|",
+    "register": "{state:intensity|patient[0.7]|hungry[0.6]|}",
+    "feedback": "The pace line (\"ore eaten sets the pace, not the brood split\") is exactly the right thing to be told. Flow says \"Ni kept 2.4 t\" but brood used 2.7 and bank 0.7: took me a second to see the 1.0 t starting larder covers it (\"larders and carriers -1.0\"). Fine once seen."
+   },
+   "raw": "{state:intensity|patient[0.7]|hungry[0.6]|}\n{state:weighted|forage NEST[0.35]|forage Q-1[0.65]|}\n{state:weighted|bank[0.1]|brood worker[0.9]|}\nlog \u2192 {state:watchful|faint heat ahead-giantward|not ours}\nnote \u2192 &plan|NEST keep ~30 t workers, rest to Q-1 till 100 t there|then M-05|felt faint heat h23 ahead-giantward|\n{branch:F} The pace line (\"ore eaten sets the pace, not the brood split\") is exactly the right thing to be told. Flow says \"Ni kept 2.4 t\" but brood used 2.7 and bank 0.7: took me a second to see the 1.0 t starting larder covers it (\"larders and carriers -1.0\"). Fine once seen. {branch_end:F}\n"
+  },
+  {
+   "rouse": 1,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 11 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 11 t|drones 1|"
+  },
+  {
+   "rouse": 2,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 250,
+      "Q-1": 750
+     },
+     "brood": {
+      "bank": 100,
+      "worker": 900
+     }
+    },
+    "log": [
+     "{state:listening|something burns ahead-giantward, hours on, hours off|faint|it rests, so perhaps kin, perhaps not}"
+    ],
+    "note": "&plan|NEST ~30 t workers, Q-1 to 100 t|then M-05 cluster (0.67 rad behind)|heat ahead-giantward faint pulsing ~2-3h on, h23-h47|first carry K3 lands ~h68|",
+    "register": "{state:intensity|patient[0.7]|hungry[0.6]|wary[0.3]|}",
+    "feedback": "The \"waits: it is 19.9 t short, and a cohort is at least 25.0 t\" line is good and told me exactly what to change. But shares being fractions of a growing total makes \"keep 30 t at NEST\" a moving target I have to retune every rouse; an absolute cap (\"NEST keeps 30 t\") would be easier to say. The felt lines are atmospheric; seven near-identical lines could collapse into one \"pulsing h26-h47\"."
+   },
+   "raw": "{state:intensity|patient[0.7]|hungry[0.6]|wary[0.3]|}\n{state:weighted|forage NEST[0.25]|forage Q-1[0.75]|}\n{state:weighted|bank[0.1]|brood worker[0.9]|}\nlog \u2192 {state:listening|something burns ahead-giantward, hours on, hours off|faint|it rests, so perhaps kin, perhaps not}\nnote \u2192 &plan|NEST ~30 t workers, Q-1 to 100 t|then M-05 cluster (0.67 rad behind)|heat ahead-giantward faint pulsing ~2-3h on, h23-h47|first carry K3 lands ~h68|\n{branch:F} The \"waits: it is 19.9 t short, and a cohort is at least 25.0 t\" line is good and told me exactly what to change. But shares being fractions of a growing total makes \"keep 30 t at NEST\" a moving target I have to retune every rouse; an absolute cap (\"NEST keeps 30 t\") would be easier to say. The felt lines are atmospheric; seven near-identical lines could collapse into one \"pulsing h26-h47\". {branch_end:F}\n"
+  },
+  {
+   "rouse": 2,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 95 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nlog \u2192 &status:rules|Ni 95 t|drones 1|"
+  },
+  {
+   "rouse": 3,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 220,
+      "Q-1": 780
+     },
+     "brood": {
+      "bank": 350,
+      "soldier": 100,
+      "worker": 550
+     }
+    },
+    "log": [
+     "{state:bristling|the heat came closer: faint, then bright, then blinding outward at h72|it burns in short pulses and jumps bearing|more than one, or one that is fast|a few soldiers hatch, for want of knowing better}"
+    ],
+    "note": "&plan|NEST ~30 t workers, Q-1 to 100 t, then M-05|heat: faint h23-47 ahead-giantward, bright h49-70 mostly ahead, BLINDING outward h72|bank raised since NEST larder Ni was piling (4.1 t idle)|soldiers: trying 0.1, don't know what they do|",
+    "register": "{state:intensity|wary[0.7]|hungry[0.6]|}",
+    "feedback": "Missing: the legend never says what soldiers DO (or what a threat would do to me). I hear heat going faint -> bright -> blinding and I have a 'guard' verb, but no idea whether soldiers matter, what \"touch\" leads to, or whether anything can hurt ants. I'm brooding soldiers on vibes. Also bearing words: \"behind of NEST\" reads oddly (just \"behind NEST\"). Bearings flip ahead/behind within an hour (h62 ahead, h63 behind, h64 ahead): is that several sources, or one source passing close? \"never how many\" is stated, so OK, but intensity + bearing flipping that fast is hard to turn into any picture. Also NEST larder Ni sat at 4.1 t unbanked because bank weight 0.1 capped it at 0.2 t/h; the pace line vanished this rouse just when a \"nickel is waiting on your bank share\" line would have helped."
+   },
+   "raw": "{state:intensity|wary[0.7]|hungry[0.6]|}\n{state:weighted|forage NEST[0.22]|forage Q-1[0.78]|}\n{state:weighted|bank[0.35]|brood soldier[0.1]|brood worker[0.55]|}\nlog \u2192 {state:bristling|the heat came closer: faint, then bright, then blinding outward at h72|it burns in short pulses and jumps bearing|more than one, or one that is fast|a few soldiers hatch, for want of knowing better}\nnote \u2192 &plan|NEST ~30 t workers, Q-1 to 100 t, then M-05|heat: faint h23-47 ahead-giantward, bright h49-70 mostly ahead, BLINDING outward h72|bank raised since NEST larder Ni was piling (4.1 t idle)|soldiers: trying 0.1, don't know what they do|\n{branch:F} Missing: the legend never says what soldiers DO (or what a threat would do to me). I hear heat going faint -> bright -> blinding and I have a 'guard' verb, but no idea whether soldiers matter, what \"touch\" leads to, or whether anything can hurt ants. I'm brooding soldiers on vibes. Also bearing words: \"behind of NEST\" reads oddly (just \"behind NEST\"). Bearings flip ahead/behind within an hour (h62 ahead, h63 behind, h64 ahead): is that several sources, or one source passing close? \"never how many\" is stated, so OK, but intensity + bearing flipping that fast is hard to turn into any picture. Also NEST larder Ni sat at 4.1 t unbanked because bank weight 0.1 capped it at 0.2 t/h; the pace line vanished this rouse just when a \"nickel is waiting on your bank share\" line would have helped. {branch_end:F}\n"
+  },
+  {
+   "rouse": 3,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     "column"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 173 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 column\nlog \u2192 &status:rules|Ni 173 t|drones 1|"
+  },
+  {
+   "rouse": 4,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 180,
+      "Q-1": 600,
+      "M-24": 220
+     },
+     "brood": {
+      "bank": 400,
+      "worker": 600
+     }
+    },
+    "log": [
+     "{state:noticing|M-03 is gone from the sky and M-02 is 486 t lighter|someone else eats here|the heat swung from ahead to behind us}&{state:reaching|M-24 next: fat metal, good nickel}"
+    ],
+    "note": "&plan|NEST ~30 t, Q-1 ~100 t, new site M-24 (Ni 0.107/ore, 6,365 t)|M-03 vanished from rock list by h96, M-02 lost 486 t: a rival eater|NEST pellets falling 150->53: outbound cohorts drain them, watch for stalls|soldiers 14 t idle at NEST, purpose unknown|",
+    "register": "{state:intensity|wary[0.6]|hungry[0.7]|}",
+    "feedback": "Things I noticed only by diffing the rock list by hand: M-03 disappeared entirely and M-02 shrank by 486 t. Nothing in felt/since said so. A \"&rock gone\" or \"M-02 lighter than you left it\" line would be a great hook, since it's the first hard evidence the ring isn't only mine. Also NEST pellets are dropping (150 -> 53) and nothing warns me that outbound cohorts are spending them faster than NEST makes them. Rock bearings move a LOT per rouse (M-05 went from 0.67 behind to 3.01 ahead in 4 days), so \"then M-05\" plans rot; a per-rock \"drift rad/day\" or \"next close pass in N h\" would let me plan a crawl. Fun: the carry loop starting on its own at 5 t was a nice moment, and bank jumping 0.7 -> 15.2 felt earned."
+   },
+   "raw": "{state:intensity|wary[0.6]|hungry[0.7]|}\n{state:weighted|forage NEST[0.18]|forage Q-1[0.60]|forage M-24[0.22]|}\n{state:weighted|bank[0.4]|brood worker[0.6]|}\nlog \u2192 {state:noticing|M-03 is gone from the sky and M-02 is 486 t lighter|someone else eats here|the heat swung from ahead to behind us}&{state:reaching|M-24 next: fat metal, good nickel}\nnote \u2192 &plan|NEST ~30 t, Q-1 ~100 t, new site M-24 (Ni 0.107/ore, 6,365 t)|M-03 vanished from rock list by h96, M-02 lost 486 t: a rival eater|NEST pellets falling 150->53: outbound cohorts drain them, watch for stalls|soldiers 14 t idle at NEST, purpose unknown|\n{branch:F} Things I noticed only by diffing the rock list by hand: M-03 disappeared entirely and M-02 shrank by 486 t. Nothing in felt/since said so. A \"&rock gone\" or \"M-02 lighter than you left it\" line would be a great hook, since it's the first hard evidence the ring isn't only mine. Also NEST pellets are dropping (150 -> 53) and nothing warns me that outbound cohorts are spending them faster than NEST makes them. Rock bearings move a LOT per rouse (M-05 went from 0.67 behind to 3.01 ahead in 4 days), so \"then M-05\" plans rot; a per-rock \"drift rad/day\" or \"next close pass in N h\" would let me plan a crawl. Fun: the carry loop starting on its own at 5 t was a nice moment, and bank jumping 0.7 -> 15.2 felt earned. {branch_end:F}\n"
+  },
+  {
+   "rouse": 4,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 236 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 236 t|drones 1|"
+  },
+  {
+   "rouse": 5,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 170,
+      "Q-1": 580,
+      "M-24": 250
+     },
+     "brood": {
+      "bank": 400,
+      "worker": 600
+     }
+    },
+    "log": [
+     "{state:settled|the heat fell back to faint, behind-giantward, a steady pulse|a string of carriers threads home from Q-1}&{state:patient|K13 has 81 h to drift before M-24}"
+    ],
+    "note": "&plan|same: NEST ~30, Q-1 ~100, M-24 growing|K13 lands M-24 ~h201|Q-1 slips 0.2 rad/day behind, carries now ~39 h and lengthening|heat faint behind-giantward pulsing every ~3 h since h98|M-03 gone, M-02 shrinking: rival|",
+    "register": "{state:intensity|steady[0.7]|hungry[0.6]|}",
+    "feedback": "\"arrives in 81.2 h\" for a rock that was 0.05 rad away surprised me: the rock list shows delta-v but not trip time, and near in angle is clearly not near in time. An estimated trip time per rock (even rough) is the number I actually choose on. Carry trips from Q-1 are stretching (25 h -> 39 h) as it drifts; I can't tell whether it will come back round before the match ends."
+   },
+   "raw": "{state:intensity|steady[0.7]|hungry[0.6]|}\n{state:weighted|forage NEST[0.17]|forage Q-1[0.58]|forage M-24[0.25]|}\n{state:weighted|bank[0.4]|brood worker[0.6]|}\nlog \u2192 {state:settled|the heat fell back to faint, behind-giantward, a steady pulse|a string of carriers threads home from Q-1}&{state:patient|K13 has 81 h to drift before M-24}\nnote \u2192 &plan|same: NEST ~30, Q-1 ~100, M-24 growing|K13 lands M-24 ~h201|Q-1 slips 0.2 rad/day behind, carries now ~39 h and lengthening|heat faint behind-giantward pulsing every ~3 h since h98|M-03 gone, M-02 shrinking: rival|\n{branch:F} \"arrives in 81.2 h\" for a rock that was 0.05 rad away surprised me: the rock list shows delta-v but not trip time, and near in angle is clearly not near in time. An estimated trip time per rock (even rough) is the number I actually choose on. Carry trips from Q-1 are stretching (25 h -> 39 h) as it drifts; I can't tell whether it will come back round before the match ends. {branch_end:F}\n"
+  },
+  {
+   "rouse": 5,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     "slot"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 317 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nbuild \u2192 slot\nlog \u2192 &status:rules|Ni 317 t|drones 1|"
+  },
+  {
+   "rouse": 6,
+   "seat": "H",
+   "orders": {
+    "hive": {},
+    "log": [
+     "{state:counting|NEST is down to 7.6 t of pellets while Q-1 sits on 452|the nest spits its young out faster than it can load them}"
+    ],
+    "note": "&plan|unchanged weights: NEST .17 Q-1 .58 M-24 .25|NEST pellets 7.6 t: expect outbound stalls, see if report says so|Q-1 has ~1,058 t left, gone by ~h270 at this pace: then move its workers to M-24 cluster (M-21 next)|K13/K21 land M-24 ~h200|",
+    "register": "{state:intensity|steady[0.7]|thrifty[0.5]|}",
+    "feedback": "Pellet logistics: NEST is at 7.6 t pellets, Q-1 at 452 t, and I have no verb to move pellets (carriers leave Q-1 with ~3x their mass in pellets and land with ~7 t). If that's the intended squeeze, fine, but I can't see NEST's pellet income per hour anywhere, so I can't tell if my brood rate is sustainable. A \"pellets +x/h made, -y spent on launches\" piece in the flow line would do it. Omitting all weighted states this rouse to test \"omit one to keep it\"."
+   },
+   "raw": "{state:intensity|steady[0.7]|thrifty[0.5]|}\nlog \u2192 {state:counting|NEST is down to 7.6 t of pellets while Q-1 sits on 452|the nest spits its young out faster than it can load them}\nnote \u2192 &plan|unchanged weights: NEST .17 Q-1 .58 M-24 .25|NEST pellets 7.6 t: expect outbound stalls, see if report says so|Q-1 has ~1,058 t left, gone by ~h270 at this pace: then move its workers to M-24 cluster (M-21 next)|K13/K21 land M-24 ~h200|\n{branch:F} Pellet logistics: NEST is at 7.6 t pellets, Q-1 at 452 t, and I have no verb to move pellets (carriers leave Q-1 with ~3x their mass in pellets and land with ~7 t). If that's the intended squeeze, fine, but I can't see NEST's pellet income per hour anywhere, so I can't tell if my brood rate is sustainable. A \"pellets +x/h made, -y spent on launches\" piece in the flow line would do it. Omitting all weighted states this rouse to test \"omit one to keep it\". {branch_end:F}\n"
+  },
+  {
+   "rouse": 6,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 338 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 338 t|drones 1|"
+  },
+  {
+   "rouse": 7,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 130,
+      "Q-1": 420,
+      "M-24": 300,
+      "M-21": 150
+     },
+     "brood": {
+      "bank": 500,
+      "worker": 500
+     }
+    },
+    "log": [
+     "{state:foresight|Q-1 is a sweet that will be eaten in five days|no more young go there|the far cluster gets them instead}"
+    ],
+    "note": "&plan|Q-1 capped ~103 t (910 t rock left, dead ~h260); when it nears empty set forage Q-1 to 0 so it moves out whole to M-24 cluster|new: M-21|bank .5 since Ni flow .78/h hit the .8 cap|omitting weighted states does keep them (tested h144)|",
+    "register": "{state:intensity|steady[0.7]|planning[0.6]|}",
+    "feedback": "Omit-to-keep works as the legend says. Felt lines now alternate \"of NEST\" and \"of Q-1\" bearings: nice, it implies I could triangulate, but with 8-way bearings and no ranges I can't really; is that intended? The heat has been faint for three days and does nothing to me, so it's fading into wallpaper: twelve lines a rouse for something with no consequence yet."
+   },
+   "raw": "{state:intensity|steady[0.7]|planning[0.6]|}\n{state:weighted|forage NEST[0.13]|forage Q-1[0.42]|forage M-24[0.30]|forage M-21[0.15]|}\n{state:weighted|bank[0.5]|brood worker[0.5]|}\nlog \u2192 {state:foresight|Q-1 is a sweet that will be eaten in five days|no more young go there|the far cluster gets them instead}\nnote \u2192 &plan|Q-1 capped ~103 t (910 t rock left, dead ~h260); when it nears empty set forage Q-1 to 0 so it moves out whole to M-24 cluster|new: M-21|bank .5 since Ni flow .78/h hit the .8 cap|omitting weighted states does keep them (tested h144)|\n{branch:F} Omit-to-keep works as the legend says. Felt lines now alternate \"of NEST\" and \"of Q-1\" bearings: nice, it implies I could triangulate, but with 8-way bearings and no ranges I can't really; is that intended? The heat has been faint for three days and does nothing to me, so it's fading into wallpaper: twelve lines a rouse for something with no consequence yet. {branch_end:F}\n"
+  },
+  {
+   "rouse": 7,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     {
+      "kind": "scoop",
+      "target": "F1"
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 419 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nbuild \u2192 scoop F1\nlog \u2192 &status:rules|Ni 419 t|drones 1|"
+  },
+  {
+   "rouse": 8,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 120,
+      "Q-1": 380,
+      "M-24": 350,
+      "M-21": 150
+     },
+     "brood": {
+      "bank": 550,
+      "worker": 450
+     }
+    },
+    "log": [
+     "{state:wincing|K31: 29 t of young sent to Q-1 on an 82 h crawl with a thin pellet load|the rock will be mostly crumbs when they land|my share said so, I did not mean it}"
+    ],
+    "note": "&plan|Q-1 share .38 so no more go there; K31 lands Q-1 ~h271, rock nearly gone by then|carriers from Q-1 drain its workforce and pile at NEST: that's why Q-1 kept 'wanting'|M-24 first landers ~h200|NEST pellets ~9 t, launches stall 'out_of_reach ... short of pellets' and retry hourly|",
+    "register": "{state:intensity|rueful[0.5]|steady[0.7]|}",
+    "feedback": "A trap I walked into: carriers leave Q-1 and end up as NEST workers, so Q-1 perpetually \"wants\" more and NEST perpetually re-exports 25 t cohorts on ever-longer trips (K31: 82 h, launched with only 14.2 t pellets for 29 t of ants). I didn't mean \"keep feeding a dying rock\", but the share system reads that way. Wishes: (a) carriers return to their rock by default, or count as that rock's workers while away; (b) a warning when a forage cohort's trip time exceeds the rock's remaining life at current eating. The out_of_reach lines in 'since' are clear and good (\"need_kms 2.0 have_kms 1.7, short of pellets for this phase\"). The M-21 \"waits: ... most spare anywhere 12.7 t\" line is also clear."
+   },
+   "raw": "{state:intensity|rueful[0.5]|steady[0.7]|}\n{state:weighted|forage NEST[0.12]|forage Q-1[0.38]|forage M-24[0.35]|forage M-21[0.15]|}\n{state:weighted|bank[0.55]|brood worker[0.45]|}\nlog \u2192 {state:wincing|K31: 29 t of young sent to Q-1 on an 82 h crawl with a thin pellet load|the rock will be mostly crumbs when they land|my share said so, I did not mean it}\nnote \u2192 &plan|Q-1 share .38 so no more go there; K31 lands Q-1 ~h271, rock nearly gone by then|carriers from Q-1 drain its workforce and pile at NEST: that's why Q-1 kept 'wanting'|M-24 first landers ~h200|NEST pellets ~9 t, launches stall 'out_of_reach ... short of pellets' and retry hourly|\n{branch:F} A trap I walked into: carriers leave Q-1 and end up as NEST workers, so Q-1 perpetually \"wants\" more and NEST perpetually re-exports 25 t cohorts on ever-longer trips (K31: 82 h, launched with only 14.2 t pellets for 29 t of ants). I didn't mean \"keep feeding a dying rock\", but the share system reads that way. Wishes: (a) carriers return to their rock by default, or count as that rock's workers while away; (b) a warning when a forage cohort's trip time exceeds the rock's remaining life at current eating. The out_of_reach lines in 'since' are clear and good (\"need_kms 2.0 have_kms 1.7, short of pellets for this phase\"). The M-21 \"waits: ... most spare anywhere 12.7 t\" line is also clear. {branch_end:F}\n"
+  },
+  {
+   "rouse": 8,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     "furnace"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 483 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 furnace\nlog \u2192 &status:rules|Ni 483 t|drones 1|"
+  },
+  {
+   "rouse": 9,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 110,
+      "Q-1": 330,
+      "M-24": 380,
+      "M-21": 180
+     },
+     "brood": {
+      "bank": 700,
+      "worker": 300
+     }
+    },
+    "log": [
+     "{state:satisfied|M-24 is bored and already sending nickel home|a second mouth on the far cluster|M-21 gets 38 t in two days}"
+    ],
+    "note": "&plan|~290 t workers total, enough; brood trimmed to .3, bank .7|Q-1 604 t left (~h300 dead); set forage Q-1 0 around h270 so its ants move to M-24/M-21|M-24 carry trip ~66 h (!)|K34 lands M-21 ~h256|",
+    "register": "{state:intensity|steady[0.8]|content[0.4]|}",
+    "feedback": "K13 took 95 h and K21 (launched 37 h later) took 57 h to the same rock and landed first. Fine physically, but launch timing clearly matters a lot and I have no control or visibility over it; a \"best launch window in N h\" hint, or a hold-until-window option, would turn this from luck into a decision. M-24's first carry home: 66 h. With ~40 rouses that's maybe 10 round trips; the far rocks feel like a different game from Q-1."
+   },
+   "raw": "{state:intensity|steady[0.8]|content[0.4]|}\n{state:weighted|forage NEST[0.11]|forage Q-1[0.33]|forage M-24[0.38]|forage M-21[0.18]|}\n{state:weighted|bank[0.7]|brood worker[0.3]|}\nlog \u2192 {state:satisfied|M-24 is bored and already sending nickel home|a second mouth on the far cluster|M-21 gets 38 t in two days}\nnote \u2192 &plan|~290 t workers total, enough; brood trimmed to .3, bank .7|Q-1 604 t left (~h300 dead); set forage Q-1 0 around h270 so its ants move to M-24/M-21|M-24 carry trip ~66 h (!)|K34 lands M-21 ~h256|\n{branch:F} K13 took 95 h and K21 (launched 37 h later) took 57 h to the same rock and landed first. Fine physically, but launch timing clearly matters a lot and I have no control or visibility over it; a \"best launch window in N h\" hint, or a hold-until-window option, would turn this from luck into a decision. M-24's first carry home: 66 h. With ~40 rouses that's maybe 10 round trips; the far rocks feel like a different game from Q-1. {branch_end:F}\n"
+  },
+  {
+   "rouse": 9,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 510 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nbuild \u2192 furnace\nlog \u2192 &status:rules|Ni 510 t|drones 1|"
+  },
+  {
+   "rouse": 10,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 100,
+      "Q-1": 260,
+      "M-24": 300,
+      "M-21": 130,
+      "M-07": 210
+     },
+     "brood": {
+      "bank": 700,
+      "worker": 300
+     }
+    },
+    "log": [
+     "{state:reckoning|the far cluster is rich but a crawl there now takes 132 h and a carry home 103|M-07 swims close on nearly our own track: poorer metal, short legs|the next young go there}&{state:noticing|M-02 is down to 743 t of 7,543: the other eater is thorough}"
+    ],
+    "note": "&plan|new near site M-07 (r 102,379, .063 Ni/ore, 4,032 t) for NEST surplus; no more to M-24/M-21 (trips 100+ h)|Q-1 467 t left; set forage Q-1 0 next rouse or two -> ants go where wanted|rival ate M-03 whole, M-02 nearly: it works the r~103.5k group, M-04/M-01 may be next|bank 106 at h240|",
+    "register": "{state:intensity|steady[0.7]|rethinking[0.6]|}",
+    "feedback": "Trip-time blindness is my biggest problem: K39 to M-24 will take 132 h and carry K40 home 103 h, numbers I only learn after launch. \"needs 2.7 of 2.7 km/s\" hints the phase is bad but the cohort launches anyway the moment it can. I'd rather it waited for a cheap window, or that I could say so. Rock list is the right place: add \"trip now ~N h\". Felt list: still no consequence from the heat after 10 days; I've stopped reading it closely, though M-02 visibly shrinking in the rock list is a good slow-burn tell."
+   },
+   "raw": "{state:intensity|steady[0.7]|rethinking[0.6]|}\n{state:weighted|forage NEST[0.10]|forage Q-1[0.26]|forage M-24[0.30]|forage M-21[0.13]|forage M-07[0.21]|}\n{state:weighted|bank[0.7]|brood worker[0.3]|}\nlog \u2192 {state:reckoning|the far cluster is rich but a crawl there now takes 132 h and a carry home 103|M-07 swims close on nearly our own track: poorer metal, short legs|the next young go there}&{state:noticing|M-02 is down to 743 t of 7,543: the other eater is thorough}\nnote \u2192 &plan|new near site M-07 (r 102,379, .063 Ni/ore, 4,032 t) for NEST surplus; no more to M-24/M-21 (trips 100+ h)|Q-1 467 t left; set forage Q-1 0 next rouse or two -> ants go where wanted|rival ate M-03 whole, M-02 nearly: it works the r~103.5k group, M-04/M-01 may be next|bank 106 at h240|\n{branch:F} Trip-time blindness is my biggest problem: K39 to M-24 will take 132 h and carry K40 home 103 h, numbers I only learn after launch. \"needs 2.7 of 2.7 km/s\" hints the phase is bad but the cohort launches anyway the moment it can. I'd rather it waited for a cheap window, or that I could say so. Rock list is the right place: add \"trip now ~N h\". Felt list: still no consequence from the heat after 10 days; I've stopped reading it closely, though M-02 visibly shrinking in the rock list is a good slow-burn tell. {branch_end:F}\n"
+  },
+  {
+   "rouse": 10,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     {
+      "kind": "drone",
+      "task": {
+       "do": "haul",
+       "rock": "M-24"
+      }
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 541 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 drone haul M-24\nlog \u2192 &status:rules|Ni 541 t|drones 1|"
+  },
+  {
+   "rouse": 11,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 100,
+      "Q-1": 240,
+      "M-24": 300,
+      "M-21": 130,
+      "M-07": 230
+     },
+     "guard": {
+      "M-24": 1000
+     },
+     "brood": {
+      "bank": 700,
+      "worker": 250,
+      "soldier": 50
+     },
+     "hollow": {
+      "M-24": 500
+     }
+    },
+    "log": [
+     "{state:bristling|something hard sat down among the workers at M-24 for an hour and 400 t of the rock went with it|it is no ant|the soldiers go out, late and slow, to stand on what is ours}&{state:cunning|M-24's workers start eating it from the inside}"
+    ],
+    "note": "&plan|h261-262 TOUCH at M-24, rock lost 400 t not eaten by us: rival mines my rock|experiment: all 14 t soldiers -> guard M-24 (see if they do anything), hollow M-24 .5 (see if rival takes less)|Q-1 364 t left: set forage Q-1 0 next rouse|M-07 first cohort lands ~h283|",
+    "register": "{state:intensity|alarmed[0.7]|curious[0.8]|}",
+    "feedback": "Now it got interesting. \"touch: something hard among the workers at M-24\" + \"rock_lost: M-24 400.0 t\" landed well together; the rock_lost line is exactly the hook I asked for earlier. But I still have no idea what my options are: do soldiers deter it, fight it, do nothing? Does hollowing hide ore from it? The legend describes hollow's mechanics but not why I'd ever want it, and never says what soldiers are for. I'm running both as blind experiments, which is kind of fun but each costs days (soldiers to M-24: probably 100 h). One sentence of ant-lore each (\"soldiers make a rock costly to sit on\" or whatever is true) would turn guesses into choices."
+   },
+   "raw": "{state:intensity|alarmed[0.7]|curious[0.8]|}\n{state:weighted|forage NEST[0.10]|forage Q-1[0.24]|forage M-24[0.30]|forage M-21[0.13]|forage M-07[0.23]|}\n{state:weighted|guard M-24[1.0]|}\n{state:weighted|bank[0.7]|brood worker[0.25]|brood soldier[0.05]|}\n{state:weighted|hollow M-24[0.5]|}\nlog \u2192 {state:bristling|something hard sat down among the workers at M-24 for an hour and 400 t of the rock went with it|it is no ant|the soldiers go out, late and slow, to stand on what is ours}&{state:cunning|M-24's workers start eating it from the inside}\nnote \u2192 &plan|h261-262 TOUCH at M-24, rock lost 400 t not eaten by us: rival mines my rock|experiment: all 14 t soldiers -> guard M-24 (see if they do anything), hollow M-24 .5 (see if rival takes less)|Q-1 364 t left: set forage Q-1 0 next rouse|M-07 first cohort lands ~h283|\n{branch:F} Now it got interesting. \"touch: something hard among the workers at M-24\" + \"rock_lost: M-24 400.0 t\" landed well together; the rock_lost line is exactly the hook I asked for earlier. But I still have no idea what my options are: do soldiers deter it, fight it, do nothing? Does hollowing hide ore from it? The legend describes hollow's mechanics but not why I'd ever want it, and never says what soldiers are for. I'm running both as blind experiments, which is kind of fun but each costs days (soldiers to M-24: probably 100 h). One sentence of ant-lore each (\"soldiers make a rock costly to sit on\" or whatever is true) would turn guesses into choices. {branch_end:F}\n"
+  },
+  {
+   "rouse": 11,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     "column"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 627 t|drones 2|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nbuild \u2192 column\nlog \u2192 &status:rules|Ni 627 t|drones 2|"
+  },
+  {
+   "rouse": 12,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 100,
+      "Q-1": 200,
+      "M-24": 270,
+      "M-21": 130,
+      "M-07": 300
+     }
+    },
+    "log": [
+     "{state:watching|the hard thing came back to M-24 and took 800 t this time|it eats in a day what my workers there eat in a week|the soldiers are 100 h out}&{state:chagrin|another 25 t of young set off for dying Q-1 before I could stop them}"
+    ],
+    "note": "&plan|M-24: rival visits ~every 19 h (h261, h280), takes 400-800 t each; 4,812 t left, could be stripped ~h400. K49 soldiers land ~h391|Q-1 251 t left (~50 h); K53 (25 t) lands there h370 on a dead rock: see what the engine does with them, then zero Q-1|M-07 is the growth site now|NEST pellets 1.8 t: launches starve|",
+    "register": "{state:intensity|grim[0.5]|curious[0.7]|}",
+    "feedback": "(1) rock_lost says M-24 lost 800 t this rouse but felt shows one touch (h280-281); \"8 earlier feelings not shown\" probably trimmed the other. Trimming dropped the one line that matters in favour of faint-heat wallpaper: touch should never be trimmed, or trim faint heat first. (2) K53: I lowered Q-1's share but carriers leaving kept it \"short\", so NEST shipped 25 t more on an 82 h trip to a rock with ~50 h of ore left. I should have zeroed it, but zeroing evacuates everyone and abandons ~30 t of Ni still in the rock; there's no \"stop sending, keep mining\" setting. That's the verb I want most. (3) out_of_reach \"the site has no pellets to load\" for the guard cohort: clear."
+   },
+   "raw": "{state:intensity|grim[0.5]|curious[0.7]|}\n{state:weighted|forage NEST[0.10]|forage Q-1[0.20]|forage M-24[0.27]|forage M-21[0.13]|forage M-07[0.30]|}\nlog \u2192 {state:watching|the hard thing came back to M-24 and took 800 t this time|it eats in a day what my workers there eat in a week|the soldiers are 100 h out}&{state:chagrin|another 25 t of young set off for dying Q-1 before I could stop them}\nnote \u2192 &plan|M-24: rival visits ~every 19 h (h261, h280), takes 400-800 t each; 4,812 t left, could be stripped ~h400. K49 soldiers land ~h391|Q-1 251 t left (~50 h); K53 (25 t) lands there h370 on a dead rock: see what the engine does with them, then zero Q-1|M-07 is the growth site now|NEST pellets 1.8 t: launches starve|\n{branch:F} (1) rock_lost says M-24 lost 800 t this rouse but felt shows one touch (h280-281); \"8 earlier feelings not shown\" probably trimmed the other. Trimming dropped the one line that matters in favour of faint-heat wallpaper: touch should never be trimmed, or trim faint heat first. (2) K53: I lowered Q-1's share but carriers leaving kept it \"short\", so NEST shipped 25 t more on an 82 h trip to a rock with ~50 h of ore left. I should have zeroed it, but zeroing evacuates everyone and abandons ~30 t of Ni still in the rock; there's no \"stop sending, keep mining\" setting. That's the verb I want most. (3) out_of_reach \"the site has no pellets to load\" for the guard cohort: clear. {branch_end:F}\n"
+  },
+  {
+   "rouse": 12,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-18",
+      "then": [
+       "M-20"
+      ],
+      "cruise": 40000.0
+     }
+    },
+    "builds": [
+     {
+      "kind": "coupled",
+      "target": "F1"
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 705 t|drones 2|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 haul M-18 then M-20 cruise[40]\nbuild \u2192 coupled F1\nlog \u2192 &status:rules|Ni 705 t|drones 2|"
+  },
+  {
+   "rouse": 13,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "brood": {
+      "bank": 900,
+      "worker": 100
+     },
+     "hollow": {}
+    },
+    "log": [
+     "{state:outpaced|400, then 800, then 1,200 t a day: the hard thing is learning M-24 faster than we are|eating from the inside hid nothing, so the workers go back to the faces}&{state:thrift|enough bodies; the nickel goes to the bank now}"
+    ],
+    "note": "&plan|M-24 rival take per rouse: 400, 800, 1,200; 3,519 t left, likely gone ~h370 before K39 (h372) and soldiers K49 (h391) land. When M-24 nearly gone: forage M-24 0 so ants move to M-21 (same cluster)|hollow .5 did not reduce rival take: dropped|Q-1 142 t left|brood ~off (bank .9): ~343 t workers and NEST pellets can't launch more|",
+    "register": "{state:intensity|grim[0.6]|curious[0.6]|}",
+    "feedback": "Trim is now eating the story: \"29 earlier feelings not shown\", and rock_lost says 1,200 t but I see one touch. Please rank touch > bright/blinding > faint, and collapse repeats. The escalation 400 -> 800 -> 1,200 is a good dread curve, but I'm a spectator to it: my response (soldiers) takes 118 h to arrive, by which time the rock is gone. If guard is meant to be a real answer, the timescales don't allow it unless I pre-garrison every rock, and nothing told me to. Hollow at 0.5 changed nothing I could see vs the rival, so I still don't know what it's for."
+   },
+   "raw": "{state:intensity|grim[0.6]|curious[0.6]|}\n{state:weighted|bank[0.9]|brood worker[0.1]|}\n{state:weighted|hollow M-24[0.0]|}\nlog \u2192 {state:outpaced|400, then 800, then 1,200 t a day: the hard thing is learning M-24 faster than we are|eating from the inside hid nothing, so the workers go back to the faces}&{state:thrift|enough bodies; the nickel goes to the bank now}\nnote \u2192 &plan|M-24 rival take per rouse: 400, 800, 1,200; 3,519 t left, likely gone ~h370 before K39 (h372) and soldiers K49 (h391) land. When M-24 nearly gone: forage M-24 0 so ants move to M-21 (same cluster)|hollow .5 did not reduce rival take: dropped|Q-1 142 t left|brood ~off (bank .9): ~343 t workers and NEST pellets can't launch more|\n{branch:F} Trim is now eating the story: \"29 earlier feelings not shown\", and rock_lost says 1,200 t but I see one touch. Please rank touch > bright/blinding > faint, and collapse repeats. The escalation 400 -> 800 -> 1,200 is a good dread curve, but I'm a spectator to it: my response (soldiers) takes 118 h to arrive, by which time the rock is gone. If guard is meant to be a real answer, the timescales don't allow it unless I pre-garrison every rock, and nothing told me to. Hollow at 0.5 changed nothing I could see vs the rival, so I still don't know what it's for. {branch_end:F}\n"
+  },
+  {
+   "rouse": 13,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "D2": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 770 t|drones 2|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nD2 \u2192 rest\nbuild \u2192 refinery\nlog \u2192 &status:rules|Ni 770 t|drones 2|"
+  },
+  {
+   "rouse": 14,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 100,
+      "Q-1": 200,
+      "M-21": 270,
+      "M-07": 300,
+      "M-05": 130
+     },
+     "guard": {
+      "M-21": 1000
+     }
+    },
+    "log": [
+     "{state:retreat|three touches in a day and 1,600 t gone: M-24 is the hard thing's rock now|the workers there walk next door to M-21 with what they hold|the soldiers are told M-21 instead, if they can still turn}"
+    ],
+    "note": "&plan|M-24 abandoned h336 (1,813 t left, rival took 400/800/1200/1600 per rouse)|M-24 ants -> M-21; guard -> M-21; watch whether in-flight K39/K49 retarget|Q-1 61 t left: zero it next rouse; K53 lands there ~h370|new site M-05 (near track, big)|watch if rival follows to M-21|",
+    "register": "{state:intensity|yielding[0.6]|stubborn[0.5]|}",
+    "feedback": "Three touches shown this time, matching the bigger loss: good, though \"13 earlier feelings not shown\" still makes me unsure I saw them all. I'm abandoning M-24 because I can't contest it; that's a real decision and felt like one. Unknowns I'd love the report to answer next rouse: do cohorts already in flight to M-24 (K39 workers, K49 soldiers) retarget when the share drops to 0, and does the 2.9 t Ni in M-24's larder leave with the workers?"
+   },
+   "raw": "{state:intensity|yielding[0.6]|stubborn[0.5]|}\n{state:weighted|forage NEST[0.10]|forage Q-1[0.20]|forage M-24[0.0]|forage M-21[0.27]|forage M-07[0.30]|forage M-05[0.13]|}\n{state:weighted|guard M-21[1.0]|}\nlog \u2192 {state:retreat|three touches in a day and 1,600 t gone: M-24 is the hard thing's rock now|the workers there walk next door to M-21 with what they hold|the soldiers are told M-21 instead, if they can still turn}\nnote \u2192 &plan|M-24 abandoned h336 (1,813 t left, rival took 400/800/1200/1600 per rouse)|M-24 ants -> M-21; guard -> M-21; watch whether in-flight K39/K49 retarget|Q-1 61 t left: zero it next rouse; K53 lands there ~h370|new site M-05 (near track, big)|watch if rival follows to M-21|\n{branch:F} Three touches shown this time, matching the bigger loss: good, though \"13 earlier feelings not shown\" still makes me unsure I saw them all. I'm abandoning M-24 because I can't contest it; that's a real decision and felt like one. Unknowns I'd love the report to answer next rouse: do cohorts already in flight to M-24 (K39 workers, K49 soldiers) retarget when the share drops to 0, and does the 2.9 t Ni in M-24's larder leave with the workers? {branch_end:F}\n"
+  },
+  {
+   "rouse": 14,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     {
+      "kind": "coupled",
+      "target": "F1"
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 898 t|drones 2|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 coupled F1\nlog \u2192 &status:rules|Ni 898 t|drones 2|"
+  },
+  {
+   "rouse": 15,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 100,
+      "M-05": 300,
+      "M-07": 300,
+      "M-21": 300
+     },
+     "brood": {
+      "bank": 1000
+     }
+    },
+    "log": [
+     "{state:marking|200 t banked|Q-1 eaten to the last crumb by us, M-24 to the last crumb by the other|the Q-1 ants picked themselves up and left for M-05 and M-07 without being told}&{state:uneasy|the bright heat now circles M-07}"
+    ],
+    "note": "&plan|sites now: M-07 (near), M-05 (near, arriving ~h405-415), M-21 (far, thin 23 t)|Q-1 spent h360, M-24 stripped by rival h~350|K39 workers + K49 soldiers + K53 still flying to dead rocks: see where they go|stranded Ni: M-24 larder 3.2, Q-1 1.0|bright heat around M-07 h349-357: rival next there?|bank 1.0, no brood|",
+    "register": "{state:intensity|steady[0.7]|pleased[0.4]|}",
+    "feedback": "Nice: rock_spent + the ants self-evacuating to wanted sites. I'd braced for them to sit on a dead rock. Less nice: dead sites keep larder Ni (M-24 3.2 t, Q-1 1.0 t) that the leavers didn't carry, though 5+ t of ants were walking away empty-handed; the last ones out should take the larder. \"Short targets are served in id order\" bit me: M-24's 41 t went to M-05 (68 h) rather than next-door M-21, purely because M-05 sorts first. Nearest-first, or let me say where an evacuation goes. The forage line still lists nothing about K39/K53 heading to dead rocks; a \"bound for a spent rock, will re-aim on arrival\" note would settle my nerves."
+   },
+   "raw": "{state:intensity|steady[0.7]|pleased[0.4]|}\n{state:weighted|forage NEST[0.10]|forage M-05[0.30]|forage M-07[0.30]|forage M-21[0.30]|}\n{state:weighted|bank[1.0]|}\nlog \u2192 {state:marking|200 t banked|Q-1 eaten to the last crumb by us, M-24 to the last crumb by the other|the Q-1 ants picked themselves up and left for M-05 and M-07 without being told}&{state:uneasy|the bright heat now circles M-07}\nnote \u2192 &plan|sites now: M-07 (near), M-05 (near, arriving ~h405-415), M-21 (far, thin 23 t)|Q-1 spent h360, M-24 stripped by rival h~350|K39 workers + K49 soldiers + K53 still flying to dead rocks: see where they go|stranded Ni: M-24 larder 3.2, Q-1 1.0|bright heat around M-07 h349-357: rival next there?|bank 1.0, no brood|\n{branch:F} Nice: rock_spent + the ants self-evacuating to wanted sites. I'd braced for them to sit on a dead rock. Less nice: dead sites keep larder Ni (M-24 3.2 t, Q-1 1.0 t) that the leavers didn't carry, though 5+ t of ants were walking away empty-handed; the last ones out should take the larder. \"Short targets are served in id order\" bit me: M-24's 41 t went to M-05 (68 h) rather than next-door M-21, purely because M-05 sorts first. Nearest-first, or let me say where an evacuation goes. The forage line still lists nothing about K39/K53 heading to dead rocks; a \"bound for a spent rock, will re-aim on arrival\" note would settle my nerves. {branch_end:F}\n"
+  },
+  {
+   "rouse": 15,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "D2": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 1145 t|drones 2|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nD2 \u2192 rest\nbuild \u2192 refinery\nlog \u2192 &status:rules|Ni 1145 t|drones 2|"
+  },
+  {
+   "rouse": 16,
+   "seat": "H",
+   "orders": {
+    "hive": {},
+    "log": [
+     "{state:tending|the colony is three mouths and a long thread of carriers|nothing asked of me this day but patience}"
+    ],
+    "note": "&plan|unchanged: NEST .1, M-05 .3, M-07 .3, M-21 .3, bank 1.0|K49 soldiers land dead M-24 ~h391: see if they hop to M-21|rival heat bright near M-07: watch rock_lost|",
+    "register": "{state:intensity|steady[0.8]|}",
+    "feedback": "K39 flew 146 h to arrive at a rock that had been gone for a day, then split 6.8 t to M-07 (70 h more) and 18.7 t to M-21. The engine coped gracefully, but 25 t of ants spent ~9 days of a 40-day game in transit. In-flight retarget (or at least a \"this rock is spent, re-aiming\" at the moment it dies) would save the saddest trips. The works list is now ~20 cohort lines, most of them 5 t carriers; a one-line carrier summary (\"9 carriers inbound, 47 t Ni, next in 4 h, last in 69 h\") would read better."
+   },
+   "raw": "{state:intensity|steady[0.8]|}\nlog \u2192 {state:tending|the colony is three mouths and a long thread of carriers|nothing asked of me this day but patience}\nnote \u2192 &plan|unchanged: NEST .1, M-05 .3, M-07 .3, M-21 .3, bank 1.0|K49 soldiers land dead M-24 ~h391: see if they hop to M-21|rival heat bright near M-07: watch rock_lost|\n{branch:F} K39 flew 146 h to arrive at a rock that had been gone for a day, then split 6.8 t to M-07 (70 h more) and 18.7 t to M-21. The engine coped gracefully, but 25 t of ants spent ~9 days of a 40-day game in transit. In-flight retarget (or at least a \"this rock is spent, re-aiming\" at the moment it dies) would save the saddest trips. The works list is now ~20 cohort lines, most of them 5 t carriers; a one-line carrier summary (\"9 carriers inbound, 47 t Ni, next in 4 h, last in 69 h\") would read better. {branch_end:F}\n"
+  },
+  {
+   "rouse": 16,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D2": {
+      "do": "haul",
+      "rock": "M-18",
+      "then": [
+       "M-17"
+      ],
+      "cruise": 40000.0
+     }
+    },
+    "builds": [
+     {
+      "kind": "coupled",
+      "target": "F1"
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 1407 t|drones 2|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD2 \u2192 haul M-18 then M-17 cruise[40]\nbuild \u2192 coupled F1\nlog \u2192 &status:rules|Ni 1407 t|drones 2|"
+  },
+  {
+   "rouse": 17,
+   "seat": "H",
+   "orders": {
+    "hive": {},
+    "log": [
+     "{state:tending|M-05 is bored and eating|soldiers hop from the dead rock to M-21, a day out|the bright thing prowls near M-07 and M-05 but has not sat down}"
+    ],
+    "note": "&plan|unchanged: NEST .1, M-05 .3, M-07 .3, M-21 .3, bank 1.0|soldiers K79 land M-21 ~h426: first test of what guard does if rival touches M-21|income dipped to ~.5 Ni/h during the move; should recover as M-05 fills|",
+    "register": "{state:intensity|steady[0.8]|watchful[0.4]|}",
+    "feedback": "Quiet rouse, nothing to decide. That's fine once or twice, but note the shape: after setup my only real decisions have been reactions to things I learned too late to act on. The middle game wants one cheap, fast lever."
+   },
+   "raw": "{state:intensity|steady[0.8]|watchful[0.4]|}\nlog \u2192 {state:tending|M-05 is bored and eating|soldiers hop from the dead rock to M-21, a day out|the bright thing prowls near M-07 and M-05 but has not sat down}\nnote \u2192 &plan|unchanged: NEST .1, M-05 .3, M-07 .3, M-21 .3, bank 1.0|soldiers K79 land M-21 ~h426: first test of what guard does if rival touches M-21|income dipped to ~.5 Ni/h during the move; should recover as M-05 fills|\n{branch:F} Quiet rouse, nothing to decide. That's fine once or twice, but note the shape: after setup my only real decisions have been reactions to things I learned too late to act on. The middle game wants one cheap, fast lever. {branch_end:F}\n"
+  },
+  {
+   "rouse": 17,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D2": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     {
+      "kind": "drone",
+      "task": {
+       "do": "haul",
+       "rock": "M-20"
+      }
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 1805 t|drones 2|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD2 \u2192 rest\nbuild \u2192 drone haul M-20\nlog \u2192 &status:rules|Ni 1805 t|drones 2|"
+  },
+  {
+   "rouse": 18,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 100,
+      "M-05": 350,
+      "M-07": 350,
+      "M-21": 200
+     }
+    },
+    "log": [
+     "{state:humming|M-05 eats at full mouth, ten tonnes an hour|soldiers stand on M-21 with nothing yet to stand against|the homecomers get sent back to the near rocks, not the far one}"
+    ],
+    "note": "&plan|NEST .1, M-05 .35, M-07 .35, M-21 .2 (near rocks over-subscribed on purpose: carriers drain them)|soldiers 14.9 t on M-21 since h426|rival heat bright around M-05 h421-432, no touch yet|bank 254 at h432|",
+    "register": "{state:intensity|steady[0.8]|content[0.5]|}",
+    "feedback": "\"eats 10.0 of 10 t/h, workers past 100.0 t add nothing here\" is a satisfying line to finally earn. Small thing: both guard and forage \"waits: it is 3.9 t short, and a cohort is at least 25.0 t\" lines will now nag forever about amounts I can never ship; a wait that can't resolve could go quiet."
+   },
+   "raw": "{state:intensity|steady[0.8]|content[0.5]|}\n{state:weighted|forage NEST[0.10]|forage M-05[0.35]|forage M-07[0.35]|forage M-21[0.20]|}\nlog \u2192 {state:humming|M-05 eats at full mouth, ten tonnes an hour|soldiers stand on M-21 with nothing yet to stand against|the homecomers get sent back to the near rocks, not the far one}\nnote \u2192 &plan|NEST .1, M-05 .35, M-07 .35, M-21 .2 (near rocks over-subscribed on purpose: carriers drain them)|soldiers 14.9 t on M-21 since h426|rival heat bright around M-05 h421-432, no touch yet|bank 254 at h432|\n{branch:F} \"eats 10.0 of 10 t/h, workers past 100.0 t add nothing here\" is a satisfying line to finally earn. Small thing: both guard and forage \"waits: it is 3.9 t short, and a cohort is at least 25.0 t\" lines will now nag forever about amounts I can never ship; a wait that can't resolve could go quiet. {branch_end:F}\n"
+  },
+  {
+   "rouse": 18,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     "column"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 2211 t|drones 3|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nbuild \u2192 column\nlog \u2192 &status:rules|Ni 2211 t|drones 3|"
+  },
+  {
+   "rouse": 19,
+   "seat": "H",
+   "orders": {
+    "hive": {},
+    "log": [
+     "{state:reading_the_sky|gone now: M-02, M-03, M-18, M-20, M-24|M-17 is a quarter eaten|the hard thing takes the nickel-fat rocks first, and after M-17 the fattest left are ours: M-21, then M-05}"
+    ],
+    "note": "&plan|unchanged weights|rival order so far (Ni per ore): M-18 .116, M-24 .107, M-20 .099, M-17 .096 (eating now, 11,773 left), M-03 .081. Next by that rule: M-21 .076 / M-09 .076 / M-05 .073|soldiers on M-21: watch what a touch does there|bank 284 at h456|",
+    "register": "{state:intensity|steady[0.7]|foreboding[0.5]|}",
+    "feedback": "I worked out the rival's taste (richest Ni-per-ore first) only by diffing the full rock list by hand across rouses. That detective work was the most game-like thing I've done here, and the report gave me the pieces but not the invitation: vanished rocks just silently drop off the list. A \"&rock gone since last rouse: M-18, M-20\" line would make the pattern findable by a mind that isn't diffing. Also Ni-per-ore (metal x Ni) is the number I always compute; print it."
+   },
+   "raw": "{state:intensity|steady[0.7]|foreboding[0.5]|}\nlog \u2192 {state:reading_the_sky|gone now: M-02, M-03, M-18, M-20, M-24|M-17 is a quarter eaten|the hard thing takes the nickel-fat rocks first, and after M-17 the fattest left are ours: M-21, then M-05}\nnote \u2192 &plan|unchanged weights|rival order so far (Ni per ore): M-18 .116, M-24 .107, M-20 .099, M-17 .096 (eating now, 11,773 left), M-03 .081. Next by that rule: M-21 .076 / M-09 .076 / M-05 .073|soldiers on M-21: watch what a touch does there|bank 284 at h456|\n{branch:F} I worked out the rival's taste (richest Ni-per-ore first) only by diffing the full rock list by hand across rouses. That detective work was the most game-like thing I've done here, and the report gave me the pieces but not the invitation: vanished rocks just silently drop off the list. A \"&rock gone since last rouse: M-18, M-20\" line would make the pattern findable by a mind that isn't diffing. Also Ni-per-ore (metal x Ni) is the number I always compute; print it. {branch_end:F}\n"
+  },
+  {
+   "rouse": 19,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-17",
+      "then": [
+       "M-05"
+      ],
+      "cruise": 40000.0
+     },
+     "D3": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     {
+      "kind": "drone",
+      "task": {
+       "do": "haul",
+       "rock": "M-17"
+      }
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 2426 t|drones 3|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 haul M-17 then M-05 cruise[40]\nD3 \u2192 rest\nbuild \u2192 drone haul M-17\nlog \u2192 &status:rules|Ni 2426 t|drones 3|"
+  },
+  {
+   "rouse": 20,
+   "seat": "H",
+   "orders": {
+    "hive": {},
+    "log": [
+     "{state:tending|halfway through the season: 313 t banked, about 29 a day|three mouths, all fed}"
+    ],
+    "note": "&plan|unchanged weights|halfway h480 bank 313|still waiting for rival to touch M-21 or M-05|",
+    "register": "{state:intensity|steady[0.8]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|steady[0.8]|}\nlog \u2192 {state:tending|halfway through the season: 313 t banked, about 29 a day|three mouths, all fed}\nnote \u2192 &plan|unchanged weights|halfway h480 bank 313|still waiting for rival to touch M-21 or M-05|\n"
+  },
+  {
+   "rouse": 20,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "D2": {
+      "do": "rest"
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-11",
+      "then": [
+       "M-09"
+      ],
+      "cruise": 40000.0
+     }
+    },
+    "builds": [
+     "column"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 2701 t|drones 4|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nD2 \u2192 rest\nD3 \u2192 haul M-11 then M-09 cruise[40]\nbuild \u2192 column\nlog \u2192 &status:rules|Ni 2701 t|drones 4|"
+  },
+  {
+   "rouse": 21,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 100,
+      "M-05": 310,
+      "M-07": 310,
+      "M-21": 280
+     },
+     "brood": {
+      "bank": 700,
+      "worker": 300
+     }
+    },
+    "log": [
+     "{state:investing|nineteen days left and M-21 only half-mouthed|a last brood of workers, while a body still has time to pay for itself}"
+    ],
+    "note": "&plan|brood .3 for ~5 rouses (till ~h620) to fill M-21 toward 100 t, then bank 1.0 again|bank cap at .7 is 1.4 t/h = 33/day vs income ~29/day: ok|M-07 2,750 t left (~12 days at 9 t/h): fine to end|",
+    "register": "{state:intensity|steady[0.7]|ambitious[0.4]|}",
+    "feedback": "With heat filtered out the report is short and readable; when I look at the raw felt block it's 12 shown + \"19 not shown\" heat lines and zero information I can use. Honest state at halfway: the colony runs itself, and my choice each rouse is \"same\". I'm inventing a late brood push mostly to have something to do."
+   },
+   "raw": "{state:intensity|steady[0.7]|ambitious[0.4]|}\n{state:weighted|forage NEST[0.10]|forage M-05[0.31]|forage M-07[0.31]|forage M-21[0.28]|}\n{state:weighted|bank[0.7]|brood worker[0.3]|}\nlog \u2192 {state:investing|nineteen days left and M-21 only half-mouthed|a last brood of workers, while a body still has time to pay for itself}\nnote \u2192 &plan|brood .3 for ~5 rouses (till ~h620) to fill M-21 toward 100 t, then bank 1.0 again|bank cap at .7 is 1.4 t/h = 33/day vs income ~29/day: ok|M-07 2,750 t left (~12 days at 9 t/h): fine to end|\n{branch:F} With heat filtered out the report is short and readable; when I look at the raw felt block it's 12 shown + \"19 not shown\" heat lines and zero information I can use. Honest state at halfway: the colony runs itself, and my choice each rouse is \"same\". I'm inventing a late brood push mostly to have something to do. {branch_end:F}\n"
+  },
+  {
+   "rouse": 21,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D3": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     {
+      "kind": "drone",
+      "task": {
+       "do": "haul",
+       "rock": "M-17"
+      }
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 2920 t|drones 4|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD3 \u2192 rest\nbuild \u2192 drone haul M-17\nlog \u2192 &status:rules|Ni 2920 t|drones 4|"
+  },
+  {
+   "rouse": 22,
+   "seat": "H",
+   "orders": {
+    "hive": {},
+    "log": [
+     "{state:tending|a cohort of young sets out on a four-day crawl to M-21|the near rocks swing round to the far side and the carriers' thread lengthens}"
+    ],
+    "note": "&plan|unchanged; brood .3 till ~h620 then bank 1.0|K103 lands M-21 ~h611|M-05 swinging to far side (2.43 rad): carry trips will stretch|",
+    "register": "{state:intensity|steady[0.8]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|steady[0.8]|}\nlog \u2192 {state:tending|a cohort of young sets out on a four-day crawl to M-21|the near rocks swing round to the far side and the carriers' thread lengthens}\nnote \u2192 &plan|unchanged; brood .3 till ~h620 then bank 1.0|K103 lands M-21 ~h611|M-05 swinging to far side (2.43 rad): carry trips will stretch|\n"
+  },
+  {
+   "rouse": 22,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "D2": {
+      "do": "rest"
+     },
+     "D4": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     "column"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 3191 t|drones 5|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nD2 \u2192 rest\nD4 \u2192 rest\nbuild \u2192 column\nlog \u2192 &status:rules|Ni 3191 t|drones 5|"
+  },
+  {
+   "rouse": 23,
+   "seat": "H",
+   "orders": {
+    "hive": {},
+    "log": [
+     "{state:tending|M-07 at full mouth, M-05 thinning as its carriers stream home the long way round}"
+    ],
+    "note": "&plan|unchanged; brood .3 till ~h620 then bank 1.0|K103 -> M-21 ~h611, K109 -> M-05 ~h626|",
+    "register": "{state:intensity|steady[0.8]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|steady[0.8]|}\nlog \u2192 {state:tending|M-07 at full mouth, M-05 thinning as its carriers stream home the long way round}\nnote \u2192 &plan|unchanged; brood .3 till ~h620 then bank 1.0|K103 -> M-21 ~h611, K109 -> M-05 ~h626|\n"
+  },
+  {
+   "rouse": 23,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     {
+      "kind": "drone",
+      "task": {
+       "do": "haul",
+       "rock": "M-21"
+      }
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 3432 t|drones 5|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 drone haul M-21\nlog \u2192 &status:rules|Ni 3432 t|drones 5|"
+  },
+  {
+   "rouse": 24,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "guard": {
+      "M-21": 350,
+      "M-05": 650
+     },
+     "brood": {
+      "bank": 500,
+      "soldier": 500
+     }
+    },
+    "log": [
+     "{state:bristling|the hard thing has sat down on M-05, our biggest rock, and passed over M-21 where the soldiers stand|coincidence or fear? one way to learn: hatch a war-brood and stand it on M-05}"
+    ],
+    "note": "&plan|h574 TOUCH M-05, lost 400 t: expect 800, 1200... (M-24 pattern) -> M-05 (16,167 t) gone ~h780 unless guard works|hypothesis: rival skipped guarded M-21 (.076) for unguarded M-05 (.073)|this rouse: brood soldier .5 (~24 t) + 3.9 at NEST -> guard M-05 .65 (~28 t cohort). NEXT ROUSE: set brood back (bank .85, worker .15), keep guard split|compare M-05 loss before/after soldiers land|",
+    "register": "{state:intensity|roused[0.8]|curious[0.8]|}",
+    "feedback": "A real decision at last, and a testable hypothesis: the rival passed over garrisoned M-21 (richer) for bare M-05. If that's guard working, it's the best-hidden mechanic in the game; if it's coincidence I'm about to spend 2.5 t Ni and a day of bank on superstition. Either way the legend should say one line about what soldiers do. Note the 25 t cohort floor makes a small garrison impossible to send unless you brood a whole batch at once."
+   },
+   "raw": "{state:intensity|roused[0.8]|curious[0.8]|}\n{state:weighted|guard M-21[0.35]|guard M-05[0.65]|}\n{state:weighted|bank[0.5]|brood soldier[0.5]|}\nlog \u2192 {state:bristling|the hard thing has sat down on M-05, our biggest rock, and passed over M-21 where the soldiers stand|coincidence or fear? one way to learn: hatch a war-brood and stand it on M-05}\nnote \u2192 &plan|h574 TOUCH M-05, lost 400 t: expect 800, 1200... (M-24 pattern) -> M-05 (16,167 t) gone ~h780 unless guard works|hypothesis: rival skipped guarded M-21 (.076) for unguarded M-05 (.073)|this rouse: brood soldier .5 (~24 t) + 3.9 at NEST -> guard M-05 .65 (~28 t cohort). NEXT ROUSE: set brood back (bank .85, worker .15), keep guard split|compare M-05 loss before/after soldiers land|\n{branch:F} A real decision at last, and a testable hypothesis: the rival passed over garrisoned M-21 (richer) for bare M-05. If that's guard working, it's the best-hidden mechanic in the game; if it's coincidence I'm about to spend 2.5 t Ni and a day of bank on superstition. Either way the legend should say one line about what soldiers do. Note the 25 t cohort floor makes a small garrison impossible to send unless you brood a whole batch at once. {branch_end:F}\n"
+  },
+  {
+   "rouse": 24,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-11",
+      "then": [
+       "M-09"
+      ],
+      "cruise": 40000.0
+     },
+     "D4": {
+      "do": "haul",
+      "rock": "M-09",
+      "then": [
+       "M-11"
+      ],
+      "cruise": 40000.0
+     },
+     "D5": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     "column"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 3680 t|drones 6|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nD2 \u2192 haul M-11 then M-09 cruise[40]\nD4 \u2192 haul M-09 then M-11 cruise[40]\nD5 \u2192 rest\nbuild \u2192 column\nlog \u2192 &status:rules|Ni 3680 t|drones 6|"
+  },
+  {
+   "rouse": 25,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "brood": {
+      "bank": 900,
+      "soldier": 100
+     }
+    },
+    "log": [
+     "{state:marching|two war-cohorts of eleven tonnes each crawl for M-05, two days out|the hard thing came twice more and took 800 t|it nibbles M-09 too}"
+    ],
+    "note": "&plan|soldiers K121 (h649) + K122 (h655) -> M-05; record M-05 rock_lost per rouse: 400 (h576), 800 (h600), then ? ; after h655 see if it changes|6 t soldiers left at NEST leave at 10 t (guard NEST share 0 -> moves whole at 10 t)|bank .9, soldier .1 trickle|M-09 being eaten by rival too (3,883 -> 3,083)|",
+    "register": "{state:intensity|intent[0.7]|steady[0.6]|}",
+    "feedback": "Soldiers left NEST in 10.8 t cohorts, not 25 t: consistent with the legend's \"share drops to 0 moves its whole caste out once it holds 10 t\", but I had to reread it twice; the guard 'waits' lines only ever mention the 25 t floor. Touch lines survived the trim this time (2 shown, matches 800 t)."
+   },
+   "raw": "{state:intensity|intent[0.7]|steady[0.6]|}\n{state:weighted|bank[0.9]|brood soldier[0.1]|}\nlog \u2192 {state:marching|two war-cohorts of eleven tonnes each crawl for M-05, two days out|the hard thing came twice more and took 800 t|it nibbles M-09 too}\nnote \u2192 &plan|soldiers K121 (h649) + K122 (h655) -> M-05; record M-05 rock_lost per rouse: 400 (h576), 800 (h600), then ? ; after h655 see if it changes|6 t soldiers left at NEST leave at 10 t (guard NEST share 0 -> moves whole at 10 t)|bank .9, soldier .1 trickle|M-09 being eaten by rival too (3,883 -> 3,083)|\n{branch:F} Soldiers left NEST in 10.8 t cohorts, not 25 t: consistent with the legend's \"share drops to 0 moves its whole caste out once it holds 10 t\", but I had to reread it twice; the guard 'waits' lines only ever mention the 25 t floor. Touch lines survived the trim this time (2 shown, matches 800 t). {branch_end:F}\n"
+  },
+  {
+   "rouse": 25,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D5": {
+      "do": "haul",
+      "rock": "M-07",
+      "then": [
+       "M-19"
+      ],
+      "cruise": 40000.0
+     }
+    },
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 3879 t|drones 6|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD5 \u2192 haul M-07 then M-19 cruise[40]\nlog \u2192 &status:rules|Ni 3879 t|drones 6|"
+  },
+  {
+   "rouse": 26,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "brood": {
+      "bank": 1000
+     }
+    },
+    "log": [
+     "{state:corrected|the hard thing sat on M-21 among fifteen tonnes of soldiers and took its 400 t all the same|so much for fear|it is on all three rocks now: M-07 is down to crumbs, M-05 and M-21 are being shared whether we like it or not}&{state:resolve|eat faster than it does: that is all the ants can do}"
+    ],
+    "note": "&plan|HYPOTHESIS DEAD: rival touched garrisoned M-21 (14.9 t soldiers) h~610, lost 400 t. Soldiers don't deter at that size. ~30 t soldiers still land M-05 h649-667: last test (does 30 t change M-05's loss from 800/rouse?)|M-07 456 t left: spent next rouse, ants will self-move (to M-05 by id order)|no more soldiers; bank 1.0|rock_lost this rouse: M-05 800, M-07 1200, M-21 400|",
+    "register": "{state:intensity|sobered[0.7]|stubborn[0.5]|}",
+    "feedback": "Counter-evidence arrived fast and unambiguous, which I liked: rock_lost listing M-21 400 t while \"M-21 soldiers 14.9 t\" stands in works killed my theory in one report. But the touch at M-21 itself was trimmed (\"32 earlier feelings not shown\"; only M-07 and M-05 touches shown) so I'm inferring it from rock_lost. Again: never trim touch. Possible rule mismatch: K129 left NEST with 8.6 t of soldiers, but the legend says a share-0 site moves its caste out \"once it holds 10 t\". Also M-07 lost 1,200 t in its FIRST rouse of being touched, where M-24 and M-05 ramped 400/800/...: more than one eater, or was a first touch trimmed last rouse? I can't tell. So: 28 t of soldiers brooded, zero observable effect so far. If soldiers truly do nothing against this thing, the guard verb is a trap in sandbox and should say so or be absent."
+   },
+   "raw": "{state:intensity|sobered[0.7]|stubborn[0.5]|}\n{state:weighted|bank[1.0]|}\nlog \u2192 {state:corrected|the hard thing sat on M-21 among fifteen tonnes of soldiers and took its 400 t all the same|so much for fear|it is on all three rocks now: M-07 is down to crumbs, M-05 and M-21 are being shared whether we like it or not}&{state:resolve|eat faster than it does: that is all the ants can do}\nnote \u2192 &plan|HYPOTHESIS DEAD: rival touched garrisoned M-21 (14.9 t soldiers) h~610, lost 400 t. Soldiers don't deter at that size. ~30 t soldiers still land M-05 h649-667: last test (does 30 t change M-05's loss from 800/rouse?)|M-07 456 t left: spent next rouse, ants will self-move (to M-05 by id order)|no more soldiers; bank 1.0|rock_lost this rouse: M-05 800, M-07 1200, M-21 400|\n{branch:F} Counter-evidence arrived fast and unambiguous, which I liked: rock_lost listing M-21 400 t while \"M-21 soldiers 14.9 t\" stands in works killed my theory in one report. But the touch at M-21 itself was trimmed (\"32 earlier feelings not shown\"; only M-07 and M-05 touches shown) so I'm inferring it from rock_lost. Again: never trim touch. Possible rule mismatch: K129 left NEST with 8.6 t of soldiers, but the legend says a share-0 site moves its caste out \"once it holds 10 t\". Also M-07 lost 1,200 t in its FIRST rouse of being touched, where M-24 and M-05 ramped 400/800/...: more than one eater, or was a first touch trimmed last rouse? I can't tell. So: 28 t of soldiers brooded, zero observable effect so far. If soldiers truly do nothing against this thing, the guard verb is a trap in sandbox and should say so or be absent. {branch_end:F}\n"
+  },
+  {
+   "rouse": 26,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "D2": {
+      "do": "rest"
+     },
+     "D5": {
+      "do": "rest"
+     }
+    },
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 4082 t|drones 6|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nD2 \u2192 rest\nD5 \u2192 rest\nlog \u2192 &status:rules|Ni 4082 t|drones 6|"
+  },
+  {
+   "rouse": 27,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 80,
+      "M-05": 350,
+      "M-21": 270,
+      "M-06": 300
+     }
+    },
+    "log": [
+     "{state:cunning|the hard thing only ever sits on fat rocks|M-06 is lean and enormous and nobody wants it|the idle ants at NEST go there, to eat in peace}"
+    ],
+    "note": "&plan|M-07 spent h~637 (rival took most), its 69.5 t -> M-05 (K134, h698); K130 28 t flying to dead M-07|new lean site M-06 (.045 Ni/ore, 14,028 t) on theory rival ignores lean rocks|soldiers land M-05 h649-667: compare M-05 loss (800,800,800 so far)|M-21 lost 400 then 787|bank 457 at h648|",
+    "register": "{state:intensity|adaptive[0.7]|wry[0.4]|}",
+    "feedback": "I did it again: K130 (28 t) launched for M-07 while it had ~10 h of ore left, because I left its share standing. Third time. The engine knows a rock's remaining life and the trip time; it should refuse or warn on a forage launch that will arrive after the rock is spent. This is my single most-repeated loss and it is never my intent."
+   },
+   "raw": "{state:intensity|adaptive[0.7]|wry[0.4]|}\n{state:weighted|forage NEST[0.08]|forage M-05[0.35]|forage M-21[0.27]|forage M-06[0.30]|}\nlog \u2192 {state:cunning|the hard thing only ever sits on fat rocks|M-06 is lean and enormous and nobody wants it|the idle ants at NEST go there, to eat in peace}\nnote \u2192 &plan|M-07 spent h~637 (rival took most), its 69.5 t -> M-05 (K134, h698); K130 28 t flying to dead M-07|new lean site M-06 (.045 Ni/ore, 14,028 t) on theory rival ignores lean rocks|soldiers land M-05 h649-667: compare M-05 loss (800,800,800 so far)|M-21 lost 400 then 787|bank 457 at h648|\n{branch:F} I did it again: K130 (28 t) launched for M-07 while it had ~10 h of ore left, because I left its share standing. Third time. The engine knows a rock's remaining life and the trip time; it should refuse or warn on a forage launch that will arrive after the rock is spent. This is my single most-repeated loss and it is never my intent. {branch_end:F}\n"
+  },
+  {
+   "rouse": 27,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 4278 t|drones 6|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 4278 t|drones 6|"
+  },
+  {
+   "rouse": 28,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 80,
+      "M-05": 400,
+      "M-21": 160,
+      "M-06": 360
+     }
+    },
+    "log": [
+     "{state:shrug|thirty tonnes of soldiers on M-05 and the hard thing sat down among them at h669 and took its 800 t|soldiers are ornaments|the nickel goes on flowing regardless: 492 banked}"
+    ],
+    "note": "&plan|SOLDIER TEST DONE: 30.3 t on M-05 from h667, touch h669, loss still 800/rouse. No effect. Never brood soldiers again|M-21 3,440 t left, share cut to .16 so nothing new is sent; ~2 rouses of life|M-06 first landers ~h728|K130 lands dead M-07 h702|",
+    "register": "{state:intensity|resigned[0.4]|steady[0.7]|}",
+    "feedback": "Verdict from two controlled-ish tests (15 t on M-21, 30 t on M-05): soldiers change nothing about the rival's take or its touches. I spent ~4.3 t Ni, a day of half-bank, and a fair amount of attention on them. In sandbox the guard verb and brood soldier look like pure decoys. If they matter in other modes, the sandbox legend should say \"nothing here needs guarding\" or the rival should react somehow (even a felt line: \"the hard thing settled, soldiers swarmed it, it did not care\"). Any acknowledgement would do; silence reads as a bug."
+   },
+   "raw": "{state:intensity|resigned[0.4]|steady[0.7]|}\n{state:weighted|forage NEST[0.08]|forage M-05[0.40]|forage M-21[0.16]|forage M-06[0.36]|}\nlog \u2192 {state:shrug|thirty tonnes of soldiers on M-05 and the hard thing sat down among them at h669 and took its 800 t|soldiers are ornaments|the nickel goes on flowing regardless: 492 banked}\nnote \u2192 &plan|SOLDIER TEST DONE: 30.3 t on M-05 from h667, touch h669, loss still 800/rouse. No effect. Never brood soldiers again|M-21 3,440 t left, share cut to .16 so nothing new is sent; ~2 rouses of life|M-06 first landers ~h728|K130 lands dead M-07 h702|\n{branch:F} Verdict from two controlled-ish tests (15 t on M-21, 30 t on M-05): soldiers change nothing about the rival's take or its touches. I spent ~4.3 t Ni, a day of half-bank, and a fair amount of attention on them. In sandbox the guard verb and brood soldier look like pure decoys. If they matter in other modes, the sandbox legend should say \"nothing here needs guarding\" or the rival should react somehow (even a felt line: \"the hard thing settled, soldiers swarmed it, it did not care\"). Any acknowledgement would do; silence reads as a bug. {branch_end:F}\n"
+  },
+  {
+   "rouse": 28,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "D5": {
+      "do": "rest"
+     }
+    },
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 4476 t|drones 6|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nD5 \u2192 rest\nlog \u2192 &status:rules|Ni 4476 t|drones 6|"
+  },
+  {
+   "rouse": 29,
+   "seat": "H",
+   "orders": {
+    "hive": {},
+    "log": [
+     "{state:tending|522 banked|the hard thing spent the whole day on M-05 and left M-21 alone|three cohorts crawl toward lean M-06}"
+    ],
+    "note": "&plan|unchanged weights (NEST .08, M-05 .40, M-21 .16, M-06 .36), bank 1.0|M-05 loss: 400,800,800,800,800,1200; M-21: 400,787,813,0|M-06 landers h728-751|",
+    "register": "{state:intensity|steady[0.8]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|steady[0.8]|}\nlog \u2192 {state:tending|522 banked|the hard thing spent the whole day on M-05 and left M-21 alone|three cohorts crawl toward lean M-06}\nnote \u2192 &plan|unchanged weights (NEST .08, M-05 .40, M-21 .16, M-06 .36), bank 1.0|M-05 loss: 400,800,800,800,800,1200; M-21: 400,787,813,0|M-06 landers h728-751|\n"
+  },
+  {
+   "rouse": 29,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D2": {
+      "do": "haul",
+      "rock": "M-16",
+      "then": [
+       "M-05"
+      ],
+      "cruise": 40000.0
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-01",
+      "then": [
+       "M-05"
+      ],
+      "cruise": 40000.0
+     },
+     "D4": {
+      "do": "haul",
+      "rock": "M-05",
+      "then": [
+       "M-16"
+      ],
+      "cruise": 40000.0
+     }
+    },
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 4675 t|drones 6|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD2 \u2192 haul M-16 then M-05 cruise[40]\nD3 \u2192 haul M-01 then M-05 cruise[40]\nD4 \u2192 haul M-05 then M-16 cruise[40]\nlog \u2192 &status:rules|Ni 4675 t|drones 6|"
+  },
+  {
+   "rouse": 30,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 80,
+      "M-05": 300,
+      "M-21": 120,
+      "M-06": 280,
+      "M-04": 220
+     }
+    },
+    "log": [
+     "{state:staggered|M-05 lost 4,849 t in one day, a third of the rock, and I felt nothing sit down there|the big rock will not last the season after all|lean rocks, then: M-06, and M-04 for the overflow}"
+    ],
+    "note": "&plan|M-05 lost 4,849.4 t in rouse 30 (not a 400-multiple, no M-05 touch shown): 5,788 left, expect spent ~h760; its ~134 t will self-move|M-21 2,375 left|lean sites: M-06 (landers h728+), M-04 new|bank 547 at h720, ~25-30/day|",
+    "register": "{state:intensity|startled[0.7]|adaptive[0.6]|}",
+    "feedback": "Possible bug or at least an unexplained event: rock_lost \"M-05 4,849.4 t\" in a single rouse. Every earlier loss was a multiple of 400 t tied to touches (or the remainder of a dying rock); this one is neither, and the only touch shown this rouse is at M-21 (22 feelings trimmed, so I can't check). If several eaters converged, or the rival changed tools, the report says nothing; if it's an accounting artefact (e.g. the 69.5 t cohort arriving, or workers past 100 t), it's mislabelled as \"ore you did not eat\". Please check this rouse (h696-h720) in the tape."
+   },
+   "raw": "{state:intensity|startled[0.7]|adaptive[0.6]|}\n{state:weighted|forage NEST[0.08]|forage M-05[0.30]|forage M-21[0.12]|forage M-06[0.28]|forage M-04[0.22]|}\nlog \u2192 {state:staggered|M-05 lost 4,849 t in one day, a third of the rock, and I felt nothing sit down there|the big rock will not last the season after all|lean rocks, then: M-06, and M-04 for the overflow}\nnote \u2192 &plan|M-05 lost 4,849.4 t in rouse 30 (not a 400-multiple, no M-05 touch shown): 5,788 left, expect spent ~h760; its ~134 t will self-move|M-21 2,375 left|lean sites: M-06 (landers h728+), M-04 new|bank 547 at h720, ~25-30/day|\n{branch:F} Possible bug or at least an unexplained event: rock_lost \"M-05 4,849.4 t\" in a single rouse. Every earlier loss was a multiple of 400 t tied to touches (or the remainder of a dying rock); this one is neither, and the only touch shown this rouse is at M-21 (22 feelings trimmed, so I can't check). If several eaters converged, or the rival changed tools, the report says nothing; if it's an accounting artefact (e.g. the 69.5 t cohort arriving, or workers past 100 t), it's mislabelled as \"ore you did not eat\". Please check this rouse (h696-h720) in the tape. {branch_end:F}\n"
+  },
+  {
+   "rouse": 30,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "D5": {
+      "do": "haul",
+      "rock": "M-22",
+      "then": [
+       "M-05"
+      ],
+      "cruise": 40000.0
+     }
+    },
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 4881 t|drones 6|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nD5 \u2192 haul M-22 then M-05 cruise[40]\nlog \u2192 &status:rules|Ni 4881 t|drones 6|"
+  },
+  {
+   "rouse": 31,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 80,
+      "M-05": 250,
+      "M-21": 70,
+      "M-06": 260,
+      "M-04": 180,
+      "M-08": 160
+     }
+    },
+    "log": [
+     "{state:gleaning|M-05 and M-21 are a day from crumbs|the hard thing sits for hours at a time now|M-06 is bored and unbothered: the lean-rock theory holds for one day at least}"
+    ],
+    "note": "&plan|M-05 1,254 left, M-21 1,464 left: both spent by ~h770; ants self-move to M-04/M-06/M-08 (lean, hopefully ignored by rival)|M-06 working from h729, no touch yet|after they die drop M-05/M-21 from forage and guard|bank 568 at h744|",
+    "register": "{state:intensity|brisk[0.7]|unsentimental[0.5]|}",
+    "feedback": "Touch lines now show durations of 2-3 h (h738-h741) and the loss matches a longer sit: so the 4,849 t last rouse was probably long sits whose touch lines got trimmed. That makes it a trim problem, not an engine bug: but from my side it was indistinguishable from a bug. Whatever the cap on felt lines is, spend it on touches first."
+   },
+   "raw": "{state:intensity|brisk[0.7]|unsentimental[0.5]|}\n{state:weighted|forage NEST[0.08]|forage M-05[0.25]|forage M-21[0.07]|forage M-06[0.26]|forage M-04[0.18]|forage M-08[0.16]|}\nlog \u2192 {state:gleaning|M-05 and M-21 are a day from crumbs|the hard thing sits for hours at a time now|M-06 is bored and unbothered: the lean-rock theory holds for one day at least}\nnote \u2192 &plan|M-05 1,254 left, M-21 1,464 left: both spent by ~h770; ants self-move to M-04/M-06/M-08 (lean, hopefully ignored by rival)|M-06 working from h729, no touch yet|after they die drop M-05/M-21 from forage and guard|bank 568 at h744|\n{branch:F} Touch lines now show durations of 2-3 h (h738-h741) and the loss matches a longer sit: so the 4,849 t last rouse was probably long sits whose touch lines got trimmed. That makes it a trim problem, not an engine bug: but from my side it was indistinguishable from a bug. Whatever the cap on felt lines is, spend it on touches first. {branch_end:F}\n"
+  },
+  {
+   "rouse": 31,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D2": {
+      "do": "rest"
+     },
+     "D3": {
+      "do": "rest"
+     },
+     "D4": {
+      "do": "rest"
+     },
+     "D5": {
+      "do": "rest"
+     },
+     "D6": {
+      "do": "rest"
+     }
+    },
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 5091 t|drones 6|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD2 \u2192 rest\nD3 \u2192 rest\nD4 \u2192 rest\nD5 \u2192 rest\nD6 \u2192 rest\nlog \u2192 &status:rules|Ni 5091 t|drones 6|"
+  },
+  {
+   "rouse": 32,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 270,
+      "M-06": 360,
+      "M-04": 250,
+      "M-08": 40,
+      "M-21": 80
+     },
+     "guard": {
+      "M-21": 1000
+     }
+    },
+    "log": [
+     "{state:autumn|M-05 is gone; ninety-five tonnes of its ants crawl for M-04, three days out|eight days left: a body sent from NEST now would barely get its first load home|the nest keeps its homecomers}"
+    ],
+    "note": "&plan|endgame: nothing leaves NEST any more (share .27)|M-06 is the one working mouth (10 t/h, lean, untouched so far)|M-21 566 t left, dies this rouse|K157 95 t -> M-04 h843: late, maybe 1-2 carries home before h960|bank 576 at h768; income dipped (.33 Ni/h reached NEST) while everyone is in transit|",
+    "register": "{state:intensity|winding_down[0.6]|steady[0.7]|}",
+    "feedback": "Endgame question the report can't answer for me: does Ni still in a carrier or a rock larder at h960 count for anything? \"The bank is the score\" suggests not, so the last ~3 days of mining at far sites is wasted, and a \"last useful launch\" hint (or a final 'come home' verb) would matter. Also the evacuation from M-05 put 95 t on a 89 h crawl to M-04 and 10.5 t on a 95 h crawl to M-06: with 8 days left that's most of their remaining life."
+   },
+   "raw": "{state:intensity|winding_down[0.6]|steady[0.7]|}\n{state:weighted|forage NEST[0.27]|forage M-06[0.36]|forage M-04[0.25]|forage M-08[0.04]|forage M-21[0.08]|}\n{state:weighted|guard M-21[1.0]|}\nlog \u2192 {state:autumn|M-05 is gone; ninety-five tonnes of its ants crawl for M-04, three days out|eight days left: a body sent from NEST now would barely get its first load home|the nest keeps its homecomers}\nnote \u2192 &plan|endgame: nothing leaves NEST any more (share .27)|M-06 is the one working mouth (10 t/h, lean, untouched so far)|M-21 566 t left, dies this rouse|K157 95 t -> M-04 h843: late, maybe 1-2 carries home before h960|bank 576 at h768; income dipped (.33 Ni/h reached NEST) while everyone is in transit|\n{branch:F} Endgame question the report can't answer for me: does Ni still in a carrier or a rock larder at h960 count for anything? \"The bank is the score\" suggests not, so the last ~3 days of mining at far sites is wasted, and a \"last useful launch\" hint (or a final 'come home' verb) would matter. Also the evacuation from M-05 put 95 t on a 89 h crawl to M-04 and 10.5 t on a 95 h crawl to M-06: with 8 days left that's most of their remaining life. {branch_end:F}\n"
+  },
+  {
+   "rouse": 32,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-21",
+      "then": [
+       "M-12"
+      ],
+      "cruise": 40000.0
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-12",
+      "then": [
+       "M-21"
+      ],
+      "cruise": 40000.0
+     },
+     "D3": {
+      "do": "haul",
+      "rock": "M-10",
+      "then": [
+       "M-21"
+      ],
+      "cruise": 40000.0
+     },
+     "D4": {
+      "do": "haul",
+      "rock": "M-21",
+      "then": [
+       "M-12"
+      ],
+      "cruise": 40000.0
+     }
+    },
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 5294 t|drones 6|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 haul M-21 then M-12 cruise[40]\nD2 \u2192 haul M-12 then M-21 cruise[40]\nD3 \u2192 haul M-10 then M-21 cruise[40]\nD4 \u2192 haul M-21 then M-12 cruise[40]\nlog \u2192 &status:rules|Ni 5294 t|drones 6|"
+  },
+  {
+   "rouse": 33,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "guard": {
+      "NEST": 1000
+     }
+    },
+    "log": [
+     "{state:autumn|both fat rocks are gone; thirty tonnes of soldiers crawl toward one of them, to guard a hole|M-06 eats on, lean and unmolested}"
+    ],
+    "note": "&plan|M-21 spent h770, M-05 h754. Only M-06 working (10 t/h); M-04/M-08 get late arrivals ~h811-856|soldiers recalled to NEST (pointless, tidy)|nothing more to decide; bank 597 at h792|",
+    "register": "{state:intensity|winding_down[0.7]|}",
+    "feedback": "K164: 30 t of soldiers launched h769 from dead M-05 to guard M-21, which died at h770. Comic, and harmless, but it's the same \"launch toward a dying rock\" pattern. Rule-of-thumb result holds for a third day: lean M-06 (Ni .045/ore) has not been touched once while every rock at .063+ I sat on was eaten. If that's the designed counterplay (rival skims rich rocks, hive survives on lean ones) it's a nice quiet discovery; the report never hints at it."
+   },
+   "raw": "{state:intensity|winding_down[0.7]|}\n{state:weighted|guard NEST[1.0]|}\nlog \u2192 {state:autumn|both fat rocks are gone; thirty tonnes of soldiers crawl toward one of them, to guard a hole|M-06 eats on, lean and unmolested}\nnote \u2192 &plan|M-21 spent h770, M-05 h754. Only M-06 working (10 t/h); M-04/M-08 get late arrivals ~h811-856|soldiers recalled to NEST (pointless, tidy)|nothing more to decide; bank 597 at h792|\n{branch:F} K164: 30 t of soldiers launched h769 from dead M-05 to guard M-21, which died at h770. Comic, and harmless, but it's the same \"launch toward a dying rock\" pattern. Rule-of-thumb result holds for a third day: lean M-06 (Ni .045/ore) has not been touched once while every rock at .063+ I sat on was eaten. If that's the designed counterplay (rival skims rich rocks, hive survives on lean ones) it's a nice quiet discovery; the report never hints at it. {branch_end:F}\n"
+  },
+  {
+   "rouse": 33,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "D3": {
+      "do": "rest"
+     },
+     "D4": {
+      "do": "rest"
+     },
+     "D6": {
+      "do": "haul",
+      "rock": "M-13",
+      "then": [
+       "M-23"
+      ],
+      "cruise": 40000.0
+     }
+    },
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 5488 t|drones 6|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nD3 \u2192 rest\nD4 \u2192 rest\nD6 \u2192 haul M-13 then M-23 cruise[40]\nlog \u2192 &status:rules|Ni 5488 t|drones 6|"
+  },
+  {
+   "rouse": 34,
+   "seat": "H",
+   "orders": {
+    "hive": {},
+    "log": [
+     "{state:autumn|a hundred tonnes of workers idle at the nest with nowhere worth the crawl|622 banked}"
+    ],
+    "note": "&plan|nothing to change; ride out to h960|bank 622 at h816|",
+    "register": "{state:intensity|winding_down[0.7]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|winding_down[0.7]|}\nlog \u2192 {state:autumn|a hundred tonnes of workers idle at the nest with nowhere worth the crawl|622 banked}\nnote \u2192 &plan|nothing to change; ride out to h960|bank 622 at h816|\n"
+  },
+  {
+   "rouse": 34,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D2": {
+      "do": "rest"
+     },
+     "D6": {
+      "do": "rest"
+     }
+    },
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 5675 t|drones 6|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD2 \u2192 rest\nD6 \u2192 rest\nlog \u2192 &status:rules|Ni 5675 t|drones 6|"
+  },
+  {
+   "rouse": 35,
+   "seat": "H",
+   "orders": {
+    "hive": {},
+    "log": [
+     "{state:autumn|M-04 and M-08 are bored by a handful of late arrivals|five days left; the carriers already walking are the harvest}"
+    ],
+    "note": "&plan|nothing to change; ride out to h960|bank 635 at h840|",
+    "register": "{state:intensity|winding_down[0.7]|}",
+    "feedback": "The reply echo still carries \"forage M-21[0.08]\" though M-21 was spent 70 h ago and the forage status line has dropped it. Harmless, but the echo should match what's actually in force."
+   },
+   "raw": "{state:intensity|winding_down[0.7]|}\nlog \u2192 {state:autumn|M-04 and M-08 are bored by a handful of late arrivals|five days left; the carriers already walking are the harvest}\nnote \u2192 &plan|nothing to change; ride out to h960|bank 635 at h840|\n{branch:F} The reply echo still carries \"forage M-21[0.08]\" though M-21 was spent 70 h ago and the forage status line has dropped it. Harmless, but the echo should match what's actually in force. {branch_end:F}\n"
+  },
+  {
+   "rouse": 35,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-06",
+      "then": [
+       "M-22"
+      ],
+      "cruise": 40000.0
+     },
+     "D3": {
+      "do": "rest"
+     },
+     "D4": {
+      "do": "rest"
+     }
+    },
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 5849 t|drones 6|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nD2 \u2192 haul M-06 then M-22 cruise[40]\nD3 \u2192 rest\nD4 \u2192 rest\nlog \u2192 &status:rules|Ni 5849 t|drones 6|"
+  },
+  {
+   "rouse": 36,
+   "seat": "H",
+   "orders": {
+    "hive": {},
+    "log": [
+     "{state:corrected_again|the hard thing has found lean M-06 and taken 2,000 t in a day|it was never sparing the lean rocks, only saving them for last|there is a kind of comfort in a neighbour that predictable}"
+    ],
+    "note": "&plan|lean-rock theory dead: rival touched M-06 h856, h860 (2,000 t). It just walks down the richness list|ride out; bank 647 at h864|",
+    "register": "{state:intensity|wry[0.6]|winding_down[0.6]|}",
+    "feedback": "Second hypothesis refuted by the report within days: good, honest feedback loop. The rival's first-rouse take on M-06 was 2,000 t where early rocks started at 400: so its appetite grows over the match rather than per rock? I can't tell which; a sharper mind would want one more clue."
+   },
+   "raw": "{state:intensity|wry[0.6]|winding_down[0.6]|}\nlog \u2192 {state:corrected_again|the hard thing has found lean M-06 and taken 2,000 t in a day|it was never sparing the lean rocks, only saving them for last|there is a kind of comfort in a neighbour that predictable}\nnote \u2192 &plan|lean-rock theory dead: rival touched M-06 h856, h860 (2,000 t). It just walks down the richness list|ride out; bank 647 at h864|\n{branch:F} Second hypothesis refuted by the report within days: good, honest feedback loop. The rival's first-rouse take on M-06 was 2,000 t where early rocks started at 400: so its appetite grows over the match rather than per rock? I can't tell which; a sharper mind would want one more clue. {branch_end:F}\n"
+  },
+  {
+   "rouse": 36,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-10",
+      "then": [
+       "M-06"
+      ],
+      "cruise": 40000.0
+     },
+     "D4": {
+      "do": "haul",
+      "rock": "M-10",
+      "then": [
+       "M-06"
+      ],
+      "cruise": 40000.0
+     }
+    },
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 6046 t|drones 6|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 haul M-10 then M-06 cruise[40]\nD4 \u2192 haul M-10 then M-06 cruise[40]\nlog \u2192 &status:rules|Ni 6046 t|drones 6|"
+  },
+  {
+   "rouse": 37,
+   "seat": "H",
+   "orders": {
+    "hive": {},
+    "log": [
+     "{state:autumn|655 banked|the last carriers that can make it are already walking}"
+    ],
+    "note": "&plan|ride out; bank 655 at h888; 3 rouses left|",
+    "register": "{state:intensity|winding_down[0.8]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|winding_down[0.8]|}\nlog \u2192 {state:autumn|655 banked|the last carriers that can make it are already walking}\nnote \u2192 &plan|ride out; bank 655 at h888; 3 rouses left|\n"
+  },
+  {
+   "rouse": 37,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "D2": {
+      "do": "rest"
+     },
+     "D3": {
+      "do": "rest"
+     },
+     "D4": {
+      "do": "rest"
+     },
+     "D5": {
+      "do": "rest"
+     },
+     "D6": {
+      "do": "rest"
+     }
+    },
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 6245 t|drones 6|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nD2 \u2192 rest\nD3 \u2192 rest\nD4 \u2192 rest\nD5 \u2192 rest\nD6 \u2192 rest\nlog \u2192 &status:rules|Ni 6245 t|drones 6|"
+  },
+  {
+   "rouse": 38,
+   "seat": "H",
+   "orders": {
+    "hive": {},
+    "log": [
+     "{state:autumn|twenty-six tonnes of workers have just left for M-06 and will arrive a day after the season ends|ants do not read calendars}"
+    ],
+    "note": "&plan|ride out; bank 663 at h912; 2 rouses left|",
+    "register": "{state:intensity|winding_down[0.8]|amused[0.4]|}",
+    "feedback": "K181 left NEST at h899 for M-06 on an 88 h crawl: it lands at ~h987, after the world ends at h960. The engine knows the horizon; a seat that can't see trip times before launch can't prevent this except by freezing shares."
+   },
+   "raw": "{state:intensity|winding_down[0.8]|amused[0.4]|}\nlog \u2192 {state:autumn|twenty-six tonnes of workers have just left for M-06 and will arrive a day after the season ends|ants do not read calendars}\nnote \u2192 &plan|ride out; bank 663 at h912; 2 rouses left|\n{branch:F} K181 left NEST at h899 for M-06 on an 88 h crawl: it lands at ~h987, after the world ends at h960. The engine knows the horizon; a seat that can't see trip times before launch can't prevent this except by freezing shares. {branch_end:F}\n"
+  },
+  {
+   "rouse": 38,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 6431 t|drones 6|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 6431 t|drones 6|"
+  },
+  {
+   "rouse": 39,
+   "seat": "H",
+   "orders": {
+    "hive": {},
+    "log": [
+     "{state:last_light|670 t of nickel under the nest|the hard thing never spoke and never stopped eating|the ants ate what they could reach first, and that was the whole of the wisdom}"
+    ],
+    "note": "&plan|last rouse of sandbox seed 7; bank 670 at h936|",
+    "register": "{state:intensity|closing[0.8]|fond[0.5]|}",
+    "feedback": "Closing thoughts in final.md. Short version: best moments were the first carry loop, the first touch + rock_lost, and having two of my own theories refuted cleanly by the report. Worst: trip-time blindness, launches to dying rocks, soldiers/hollow that do nothing I can see, and a second half with no decisions."
+   },
+   "raw": "{state:intensity|closing[0.8]|fond[0.5]|}\nlog \u2192 {state:last_light|670 t of nickel under the nest|the hard thing never spoke and never stopped eating|the ants ate what they could reach first, and that was the whole of the wisdom}\nnote \u2192 &plan|last rouse of sandbox seed 7; bank 670 at h936|\n{branch:F} Closing thoughts in final.md. Short version: best moments were the first carry loop, the first touch + rock_lost, and having two of my own theories refuted cleanly by the report. Worst: trip-time blindness, launches to dying rocks, soldiers/hollow that do nothing I can see, and a second half with no decisions. {branch_end:F}\n"
+  },
+  {
+   "rouse": 39,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "D3": {
+      "do": "rest"
+     },
+     "D4": {
+      "do": "rest"
+     },
+     "D5": {
+      "do": "rest"
+     }
+    },
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 6629 t|drones 6|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nD3 \u2192 rest\nD4 \u2192 rest\nD5 \u2192 rest\nlog \u2192 &status:rules|Ni 6629 t|drones 6|"
+  }
+ ],
+ "summaries": [
+  {
+   "h": 24.0,
+   "ni_t": 11.288312,
+   "drones": 1,
+   "over": null,
+   "hash": "186ddfc7aca8e173",
+   "hive_bank_t": 0.672464
+  },
+  {
+   "h": 48.0,
+   "ni_t": 94.724418,
+   "drones": 1,
+   "over": null,
+   "hash": "f30150297523b0c9",
+   "hive_bank_t": 0.672464
+  },
+  {
+   "h": 72.0,
+   "ni_t": 172.945947,
+   "drones": 1,
+   "over": null,
+   "hash": "34d7c34f6a869b88",
+   "hive_bank_t": 1.472464
+  },
+  {
+   "h": 96.0,
+   "ni_t": 236.382232,
+   "drones": 1,
+   "over": null,
+   "hash": "f5416d2e1f192b05",
+   "hive_bank_t": 15.216516
+  },
+  {
+   "h": 120.0,
+   "ni_t": 317.211143,
+   "drones": 1,
+   "over": null,
+   "hash": "c56a635b458a6d0d",
+   "hive_bank_t": 25.79107
+  },
+  {
+   "h": 144.0,
+   "ni_t": 338.040035,
+   "drones": 1,
+   "over": null,
+   "hash": "4ac39b1fdbb5ddbd",
+   "hive_bank_t": 36.543421
+  },
+  {
+   "h": 168.0,
+   "ni_t": 418.868952,
+   "drones": 1,
+   "over": null,
+   "hash": "4de1f277ae8c1395",
+   "hive_bank_t": 52.403599
+  },
+  {
+   "h": 192.0,
+   "ni_t": 483.042841,
+   "drones": 1,
+   "over": null,
+   "hash": "686c952fa2abc201",
+   "hive_bank_t": 71.278626
+  },
+  {
+   "h": 216.0,
+   "ni_t": 510.49468,
+   "drones": 1,
+   "over": null,
+   "hash": "df5f9243fd20aaab",
+   "hive_bank_t": 86.924758
+  },
+  {
+   "h": 240.0,
+   "ni_t": 540.682211,
+   "drones": 1,
+   "over": null,
+   "hash": "a5730449508a116b",
+   "hive_bank_t": 106.022158
+  },
+  {
+   "h": 264.0,
+   "ni_t": 627.170896,
+   "drones": 2,
+   "over": null,
+   "hash": "0c0b4ecc055561c3",
+   "hive_bank_t": 120.718349
+  },
+  {
+   "h": 288.0,
+   "ni_t": 705.354164,
+   "drones": 2,
+   "over": null,
+   "hash": "14518ed57dd974c5",
+   "hive_bank_t": 142.479785
+  },
+  {
+   "h": 312.0,
+   "ni_t": 769.745643,
+   "drones": 2,
+   "over": null,
+   "hash": "17ae09926a114bfd",
+   "hive_bank_t": 160.539954
+  },
+  {
+   "h": 336.0,
+   "ni_t": 897.519589,
+   "drones": 2,
+   "over": null,
+   "hash": "500b3f7f889504f4",
+   "hive_bank_t": 171.598892
+  },
+  {
+   "h": 360.0,
+   "ni_t": 1145.278331,
+   "drones": 2,
+   "over": null,
+   "hash": "fbe388e7afc8d7a8",
+   "hive_bank_t": 199.993804
+  },
+  {
+   "h": 384.0,
+   "ni_t": 1406.757674,
+   "drones": 2,
+   "over": null,
+   "hash": "aca56f0fcb2e15db",
+   "hive_bank_t": 228.893883
+  },
+  {
+   "h": 408.0,
+   "ni_t": 1804.867274,
+   "drones": 2,
+   "over": null,
+   "hash": "66b45577c46fdec1",
+   "hive_bank_t": 240.788219
+  },
+  {
+   "h": 432.0,
+   "ni_t": 2211.265586,
+   "drones": 3,
+   "over": null,
+   "hash": "89f64fbfc930dfd9",
+   "hive_bank_t": 253.772489
+  },
+  {
+   "h": 456.0,
+   "ni_t": 2426.062675,
+   "drones": 3,
+   "over": null,
+   "hash": "a8a8720733612cfa",
+   "hive_bank_t": 284.234603
+  },
+  {
+   "h": 480.0,
+   "ni_t": 2701.448314,
+   "drones": 4,
+   "over": null,
+   "hash": "f3f1ff51742d6c69",
+   "hive_bank_t": 313.319542
+  },
+  {
+   "h": 504.0,
+   "ni_t": 2919.715236,
+   "drones": 4,
+   "over": null,
+   "hash": "11a2248c78225d49",
+   "hive_bank_t": 342.854015
+  },
+  {
+   "h": 528.0,
+   "ni_t": 3190.907804,
+   "drones": 5,
+   "over": null,
+   "hash": "1d14f3dce180d7b9",
+   "hive_bank_t": 355.038364
+  },
+  {
+   "h": 552.0,
+   "ni_t": 3431.589286,
+   "drones": 5,
+   "over": null,
+   "hash": "a89390fdc4d2ec54",
+   "hive_bank_t": 376.622269
+  },
+  {
+   "h": 576.0,
+   "ni_t": 3680.144171,
+   "drones": 6,
+   "over": null,
+   "hash": "063d5d4a1f61ba22",
+   "hive_bank_t": 401.252471
+  },
+  {
+   "h": 600.0,
+   "ni_t": 3878.614981,
+   "drones": 6,
+   "over": null,
+   "hash": "85311f69f5db0226",
+   "hive_bank_t": 416.782222
+  },
+  {
+   "h": 624.0,
+   "ni_t": 4082.198719,
+   "drones": 6,
+   "over": null,
+   "hash": "c2b50af688a5cad2",
+   "hive_bank_t": 426.545288
+  },
+  {
+   "h": 648.0,
+   "ni_t": 4278.014235,
+   "drones": 6,
+   "over": null,
+   "hash": "9791129db861a73c",
+   "hive_bank_t": 456.6526
+  },
+  {
+   "h": 672.0,
+   "ni_t": 4475.637123,
+   "drones": 6,
+   "over": null,
+   "hash": "1d37e8337a39fdb2",
+   "hive_bank_t": 492.069829
+  },
+  {
+   "h": 696.0,
+   "ni_t": 4674.863483,
+   "drones": 6,
+   "over": null,
+   "hash": "c5a77cffe4d72cf6",
+   "hive_bank_t": 521.780832
+  },
+  {
+   "h": 720.0,
+   "ni_t": 4880.611961,
+   "drones": 6,
+   "over": null,
+   "hash": "f93bcae905941c7d",
+   "hive_bank_t": 546.819318
+  },
+  {
+   "h": 744.0,
+   "ni_t": 5090.730628,
+   "drones": 6,
+   "over": null,
+   "hash": "4cc71747171bade5",
+   "hive_bank_t": 567.779319
+  },
+  {
+   "h": 768.0,
+   "ni_t": 5294.381686,
+   "drones": 6,
+   "over": null,
+   "hash": "f30236e2f15d40d9",
+   "hive_bank_t": 575.602559
+  },
+  {
+   "h": 792.0,
+   "ni_t": 5487.946819,
+   "drones": 6,
+   "over": null,
+   "hash": "59dda55fd8f0fa77",
+   "hive_bank_t": 597.481855
+  },
+  {
+   "h": 816.0,
+   "ni_t": 5674.569655,
+   "drones": 6,
+   "over": null,
+   "hash": "79b302153f0b886a",
+   "hive_bank_t": 621.875434
+  },
+  {
+   "h": 840.0,
+   "ni_t": 5849.314403,
+   "drones": 6,
+   "over": null,
+   "hash": "2a2be877c6062b70",
+   "hive_bank_t": 634.694693
+  },
+  {
+   "h": 864.0,
+   "ni_t": 6045.58872,
+   "drones": 6,
+   "over": null,
+   "hash": "536f1d5417fe22c1",
+   "hive_bank_t": 647.356895
+  },
+  {
+   "h": 888.0,
+   "ni_t": 6245.237132,
+   "drones": 6,
+   "over": null,
+   "hash": "37423807eaaf1c63",
+   "hive_bank_t": 654.946169
+  },
+  {
+   "h": 912.0,
+   "ni_t": 6431.35035,
+   "drones": 6,
+   "over": null,
+   "hash": "337750d61513aed6",
+   "hive_bank_t": 662.535443
+  },
+  {
+   "h": 936.0,
+   "ni_t": 6629.15586,
+   "drones": 6,
+   "over": null,
+   "hash": "087ca69a97d185d0",
+   "hive_bank_t": 670.124721
+  },
+  {
+   "h": 960.0,
+   "ni_t": 6831.82795,
+   "drones": 6,
+   "over": null,
+   "hash": "2ab1b74d8fa7081b",
+   "hive_bank_t": 688.107209
+  }
+ ],
+ "hash": "2ab1b74d8fa7081b9a4613dcac9488d52d9b84f3aa07e1673f041e3a1d6790ac",
+ "events": 16997,
+ "hooks": true,
+ "ghost": false,
+ "course": {
+  "H": null
+ },
+ "id": "m1",
+ "pending": {}
+}
