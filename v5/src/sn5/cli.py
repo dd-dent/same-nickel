@@ -202,7 +202,7 @@ def cmd_arbor_plant(a):
             {"kind": "mind", **_who(who)} | ({"bind": "office"} if bind == "office" else {}))
     for spec in a.seat_deadline:
         seat, _, mins = spec.partition("=")
-        if seat not in seats or not mins.isdigit():
+        if seat not in seats or not (mins.isascii() and mins.isdigit()):
             raise SystemExit(f"--seat-deadline {spec}: want SEAT=MINUTES for a seat given by --seat")
         seats[seat]["deadline_min"] = int(mins)
     try:
