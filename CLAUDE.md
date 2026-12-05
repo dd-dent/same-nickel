@@ -10,6 +10,7 @@ If you are here to take the game further, `docs/v5-brief.md` is the handoff: wha
 
 → `node tools/sn.js selftest` ← it replays every v2–v4 tape and must stay green
 → `cd v5 && uv run pytest && uv run sn5 selftest` ← the same for v5, plus exact gram conservation
+→ PRs land through GitHub auto-merge after CI and a recorded cross-tier review ← `CONTRIBUTING.md`; never push or merge to main by hand
 → the published pages are the other copy of this source ← keep the two the same, or say which one is ahead
 
 - Current page, "Same Nickel v4": artifact slug `72b1532e-933a-4fbf-8dc0-0b9e80cc94d9`, three files, same names as `v4/`.
