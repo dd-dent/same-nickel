@@ -1,0 +1,759 @@
+{
+ "game": "same-nickel",
+ "rules": "5.11",
+ "seed": 7,
+ "mode": "sandbox",
+ "rouses": 40,
+ "seats": {
+  "H": "mind",
+  "P": "rules"
+ },
+ "replies": [
+  {
+   "rouse": 0,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 500,
+      "M-05": 500
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 300,
+      "soldier": 100,
+      "worker": 600
+     }
+    },
+    "log": [
+     "Rouse 1: half the workers stay on NEST, half are sent to M-05, the richest rock by ore. Soldiers guard NEST. Brood and bank split as shown."
+    ],
+    "note": "Check NEST larder Ni (1.0 t) and whether M-05 gets a cohort before adjusting the split.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "The report says workers past 30 t add nothing at NEST, but the forage status says NEST wants 60 t. I could not tell which figure caps the work. Sending half to M-05 as a test."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage NEST[0.5]|forage M-05[0.5]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.3]|brood soldier[0.1]|brood worker[0.6]|}\nlog \u2192 Rouse 1: half the workers stay on NEST, half are sent to M-05, the richest rock by ore. Soldiers guard NEST. Brood and bank split as shown.\nnote \u2192 Check NEST larder Ni (1.0 t) and whether M-05 gets a cohort before adjusting the split.\n{branch:F} The report says workers past 30 t add nothing at NEST, but the forage status says NEST wants 60 t. I could not tell which figure caps the work. Sending half to M-05 as a test. {branch_end:F}\n"
+  },
+  {
+   "rouse": 0,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03",
+      "then": [
+       "M-02"
+      ],
+      "cruise": 40000.0
+     }
+    },
+    "builds": [
+     "column"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 0 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 haul M-03 then M-02 cruise[40]\nbuild \u2192 column\nlog \u2192 &status:rules|Ni 0 t|drones 1|"
+  },
+  {
+   "rouse": 1,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 500,
+      "soldier": 100,
+      "worker": 400
+     }
+    },
+    "log": [
+     "Rouse 2: NEST's extra workers add nothing past 30 t, so more go out to M-05 and the bank takes a bigger share of Ni."
+    ],
+    "note": "Watch K1 arrival (about 20 h). Check whether NEST larder Ni recovers.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "The 'pace' line helped: it says ore sets the rate, not brood. The felt line ('ahead-giantward of NEST') does not say which way that is, so I could not act on it. Cohort K1 went out with 30.6 t of workers and no soldiers, which matched the forage split."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage M-05[0.6]|forage NEST[0.4]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.5]|brood soldier[0.1]|brood worker[0.4]|}\nlog \u2192 Rouse 2: NEST's extra workers add nothing past 30 t, so more go out to M-05 and the bank takes a bigger share of Ni.\nnote \u2192 Watch K1 arrival (about 20 h). Check whether NEST larder Ni recovers.\n{branch:F} The 'pace' line helped: it says ore sets the rate, not brood. The felt line ('ahead-giantward of NEST') does not say which way that is, so I could not act on it. Cohort K1 went out with 30.6 t of workers and no soldiers, which matched the forage split. {branch_end:F}\n"
+  },
+  {
+   "rouse": 1,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 11 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 11 t|drones 1|"
+  },
+  {
+   "rouse": 2,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 800,
+      "worker": 200
+     }
+    },
+    "log": [
+     "Rouse 3: bank now takes most of the Ni. Brood was taking it all first and the bank got nothing last rouse. Workers stay split between M-05 and NEST."
+    ],
+    "note": "Check banked total after this rouse, and whether M-05 larder reaches 5 t Ni.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "The header says banked 0.9 t but the flow line says banked 0.0 t this rouse. I read that as the same bank, reported two ways. Also 'bored|site M-05' in since is not explained anywhere in the legend, and I could not tell if it is a warning or just a note. The brood split did not reach the bank at all last rouse because brood is served first, which the legend says but the report's pace line does not make clear."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage M-05[0.6]|forage NEST[0.4]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.8]|brood worker[0.2]|}\nlog \u2192 Rouse 3: bank now takes most of the Ni. Brood was taking it all first and the bank got nothing last rouse. Workers stay split between M-05 and NEST.\nnote \u2192 Check banked total after this rouse, and whether M-05 larder reaches 5 t Ni.\n{branch:F} The header says banked 0.9 t but the flow line says banked 0.0 t this rouse. I read that as the same bank, reported two ways. Also 'bored|site M-05' in since is not explained anywhere in the legend, and I could not tell if it is a warning or just a note. The brood split did not reach the bank at all last rouse because brood is served first, which the legend says but the report's pace line does not make clear. {branch_end:F}\n"
+  },
+  {
+   "rouse": 2,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 95 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nlog \u2192 &status:rules|Ni 95 t|drones 1|"
+  },
+  {
+   "rouse": 3,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 800,
+      "worker": 200
+     }
+    },
+    "log": [
+     "Rouse 4: keep the split. Bank is at 2.3 t and climbing. M-05 larder is at 4.1 t Ni and should start sending workers home soon."
+    ],
+    "note": "Watch for M-05 to reach 5 t Ni, and for K2 arrival in about 25 h.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "Bank going up now (2.3 t after the 0.8 bank weight). The 'bright' burns on the ring are many this rouse; the felt lines give a bearing but no count, so I cannot tell a spitter from a rock fight. The 'quiet' line in since is clear."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage M-05[0.6]|forage NEST[0.4]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.8]|brood worker[0.2]|}\nlog \u2192 Rouse 4: keep the split. Bank is at 2.3 t and climbing. M-05 larder is at 4.1 t Ni and should start sending workers home soon.\nnote \u2192 Watch for M-05 to reach 5 t Ni, and for K2 arrival in about 25 h.\n{branch:F} Bank going up now (2.3 t after the 0.8 bank weight). The 'bright' burns on the ring are many this rouse; the felt lines give a bearing but no count, so I cannot tell a spitter from a rock fight. The 'quiet' line in since is clear. {branch_end:F}\n"
+  },
+  {
+   "rouse": 3,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     "column"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 173 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 column\nlog \u2192 &status:rules|Ni 173 t|drones 1|"
+  },
+  {
+   "rouse": 4,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 800,
+      "worker": 200
+     }
+    },
+    "log": [
+     "Rouse 5: same split. Bank at 3.7 t. K2 reaches M-05 in about 1 h. K3 is carrying 5.1 t of Ni home from M-05 and takes about 75 h."
+    ],
+    "note": "After K2 lands, check that M-05 larder Ni is being carried home and that NEST workers are not over-supplied.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "The 'K3' line says carrying 5.1 t (Ni 5.1 t) but the rock list says M-05 larder is 2.1 t. The carry seems to have been taken before the larder dropped, which I could not confirm from the report. The trip time for K3 (75 h left) is long for a short hop."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage M-05[0.6]|forage NEST[0.4]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.8]|brood worker[0.2]|}\nlog \u2192 Rouse 5: same split. Bank at 3.7 t. K2 reaches M-05 in about 1 h. K3 is carrying 5.1 t of Ni home from M-05 and takes about 75 h.\nnote \u2192 After K2 lands, check that M-05 larder Ni is being carried home and that NEST workers are not over-supplied.\n{branch:F} The 'K3' line says carrying 5.1 t (Ni 5.1 t) but the rock list says M-05 larder is 2.1 t. The carry seems to have been taken before the larder dropped, which I could not confirm from the report. The trip time for K3 (75 h left) is long for a short hop. {branch_end:F}\n"
+  },
+  {
+   "rouse": 4,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 236 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 236 t|drones 1|"
+  },
+  {
+   "rouse": 5,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 800,
+      "worker": 200
+     }
+    },
+    "log": [
+     "Rouse 6: same split. Bank at 5.1 t. K2 landed at M-05; M-05 now has 45 workers and is waiting on a 25 t spare to send more. K4 is carrying 5.1 t of Ni home."
+    ],
+    "note": "Watch whether M-05 reaches 5 t Ni again and whether a second carrier starts. NEST surplus is 23.5 t, just under the 25 t needed to launch.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "K3 and K4 both show 'carrying 5.1 t (Ni 5.1 t)' and 'pellets 13.5 t' in the works section, with different launch times. They look identical, so I cannot tell from the report whether they are two trips or one trip logged twice. A line that gives the carry's own load-by-load ledger would help."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage M-05[0.6]|forage NEST[0.4]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.8]|brood worker[0.2]|}\nlog \u2192 Rouse 6: same split. Bank at 5.1 t. K2 landed at M-05; M-05 now has 45 workers and is waiting on a 25 t spare to send more. K4 is carrying 5.1 t of Ni home.\nnote \u2192 Watch whether M-05 reaches 5 t Ni again and whether a second carrier starts. NEST surplus is 23.5 t, just under the 25 t needed to launch.\n{branch:F} K3 and K4 both show 'carrying 5.1 t (Ni 5.1 t)' and 'pellets 13.5 t' in the works section, with different launch times. They look identical, so I cannot tell from the report whether they are two trips or one trip logged twice. A line that gives the carry's own load-by-load ledger would help. {branch_end:F}\n"
+  },
+  {
+   "rouse": 5,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     "slot"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 317 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nbuild \u2192 slot\nlog \u2192 &status:rules|Ni 317 t|drones 1|"
+  },
+  {
+   "rouse": 6,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 800,
+      "worker": 200
+     }
+    },
+    "log": [
+     "Rouse 7: same split. Bank at 6.5 t. K5 is on its way to M-05 with 25 t of workers. Carriers K3, K4 and K6 are bringing Ni home."
+    ],
+    "note": "Check K5 arrival (about 46 h) and whether the bank keeps rising about 1.4 t a day.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "Correction to my last note: K3 and K4 are two different launches (h79 and h109), as the since lines show. I misread the works section as one trip listed twice. The since lines were the clear part."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage M-05[0.6]|forage NEST[0.4]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.8]|brood worker[0.2]|}\nlog \u2192 Rouse 7: same split. Bank at 6.5 t. K5 is on its way to M-05 with 25 t of workers. Carriers K3, K4 and K6 are bringing Ni home.\nnote \u2192 Check K5 arrival (about 46 h) and whether the bank keeps rising about 1.4 t a day.\n{branch:F} Correction to my last note: K3 and K4 are two different launches (h79 and h109), as the since lines show. I misread the works section as one trip listed twice. The since lines were the clear part. {branch_end:F}\n"
+  },
+  {
+   "rouse": 6,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 338 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 338 t|drones 1|"
+  },
+  {
+   "rouse": 7,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 800,
+      "worker": 200
+     }
+    },
+    "log": [
+     "Rouse 8: same split. Bank at 7.9 t. K5 reaches M-05 in about 22 h. Carriers K3 and K4 arrive soon."
+    ],
+    "note": "After K5 lands, check M-05 workers reach 60 t. Watch for a pellet pile at M-05 that nothing uses.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "M-05's pellet pile is now 405.7 t and rising every rouse, and nothing in the report says what pellets are for besides crawl fuel. The legend says a crawl takes pellets, so I assume a big pile matters only if a cohort wants it. A line saying how much pellet mass a crawl needs would help me decide whether to keep sending workers."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage M-05[0.6]|forage NEST[0.4]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.8]|brood worker[0.2]|}\nlog \u2192 Rouse 8: same split. Bank at 7.9 t. K5 reaches M-05 in about 22 h. Carriers K3 and K4 arrive soon.\nnote \u2192 After K5 lands, check M-05 workers reach 60 t. Watch for a pellet pile at M-05 that nothing uses.\n{branch:F} M-05's pellet pile is now 405.7 t and rising every rouse, and nothing in the report says what pellets are for besides crawl fuel. The legend says a crawl takes pellets, so I assume a big pile matters only if a cohort wants it. A line saying how much pellet mass a crawl needs would help me decide whether to keep sending workers. {branch_end:F}\n"
+  },
+  {
+   "rouse": 7,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     {
+      "kind": "scoop",
+      "target": "F1"
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 419 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nbuild \u2192 scoop F1\nlog \u2192 &status:rules|Ni 419 t|drones 1|"
+  },
+  {
+   "rouse": 8,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 800,
+      "worker": 200
+     }
+    },
+    "log": [
+     "Rouse 9: same split. Bank jumped to 19.4 t as carriers K3 and K4 landed with Ni. K8 is taking 25 t of workers to M-05 and K9 is carrying 5.1 t of Ni back."
+    ],
+    "note": "Check K8 arrival (about 28 h) and whether M-05 workers reach the 60 t mark.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "The bank rise is clear and welcome. The header said banked 19.4 t while the flow line said 11.6 t for the rouse; the gap is the earlier bank, and that is fine, but a running total in flow would make it easier to read."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage M-05[0.6]|forage NEST[0.4]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.8]|brood worker[0.2]|}\nlog \u2192 Rouse 9: same split. Bank jumped to 19.4 t as carriers K3 and K4 landed with Ni. K8 is taking 25 t of workers to M-05 and K9 is carrying 5.1 t of Ni back.\nnote \u2192 Check K8 arrival (about 28 h) and whether M-05 workers reach the 60 t mark.\n{branch:F} The bank rise is clear and welcome. The header said banked 19.4 t while the flow line said 11.6 t for the rouse; the gap is the earlier bank, and that is fine, but a running total in flow would make it easier to read. {branch_end:F}\n"
+  },
+  {
+   "rouse": 8,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     "furnace"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 483 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 furnace\nlog \u2192 &status:rules|Ni 483 t|drones 1|"
+  },
+  {
+   "rouse": 9,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 800,
+      "worker": 200
+     }
+    },
+    "log": [
+     "Rouse 10: same split. Bank at 31.2 t. K8 reaches M-05 in about 4 h and will bring M-05 to about 75 t of workers. K9 and K10 are carrying Ni home."
+    ],
+    "note": "Check M-05 workers after K8 lands, then decide whether to push more to M-05.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "Bank rate now about 12 t a day with carriers landing. Working well. Nothing else to report this rouse."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage M-05[0.6]|forage NEST[0.4]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.8]|brood worker[0.2]|}\nlog \u2192 Rouse 10: same split. Bank at 31.2 t. K8 reaches M-05 in about 4 h and will bring M-05 to about 75 t of workers. K9 and K10 are carrying Ni home.\nnote \u2192 Check M-05 workers after K8 lands, then decide whether to push more to M-05.\n{branch:F} Bank rate now about 12 t a day with carriers landing. Working well. Nothing else to report this rouse. {branch_end:F}\n"
+  },
+  {
+   "rouse": 9,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 510 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nbuild \u2192 furnace\nlog \u2192 &status:rules|Ni 510 t|drones 1|"
+  },
+  {
+   "rouse": 10,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 800,
+      "worker": 200
+     }
+    },
+    "log": [
+     "Rouse 11: same split. Bank at 37.7 t. M-05 now has about 70 t of workers and a Ni larder of 4.0 t, so a carry is close. K11 is carrying Ni home. K12 takes 25 t more to M-05."
+    ],
+    "note": "Watch M-05 larder reach 5 t and the next carry launch.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "Nothing new. The M-05 pellet pile is now 765 t, which is more than I expected. I still cannot tell whether it does anything for me."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage M-05[0.6]|forage NEST[0.4]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.8]|brood worker[0.2]|}\nlog \u2192 Rouse 11: same split. Bank at 37.7 t. M-05 now has about 70 t of workers and a Ni larder of 4.0 t, so a carry is close. K11 is carrying Ni home. K12 takes 25 t more to M-05.\nnote \u2192 Watch M-05 larder reach 5 t and the next carry launch.\n{branch:F} Nothing new. The M-05 pellet pile is now 765 t, which is more than I expected. I still cannot tell whether it does anything for me. {branch_end:F}\n"
+  },
+  {
+   "rouse": 10,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     {
+      "kind": "drone",
+      "task": {
+       "do": "haul",
+       "rock": "M-24"
+      }
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 541 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 drone haul M-24\nlog \u2192 &status:rules|Ni 541 t|drones 1|"
+  },
+  {
+   "rouse": 11,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 800,
+      "worker": 200
+     }
+    },
+    "log": [
+     "Rouse 12: same split. Bank at 44.4 t. K11 is nearly home with Ni. K13 and K14 are both carrying Ni back from M-05."
+    ],
+    "note": "Watch K12 arrival at M-05 and whether M-05 larder reaches 5 t.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "Nothing new this rouse. The NEST surplus (89.5 t against 75.8 wanted) is over the 25 t threshold only if the crawl count rises, so I am not sending more yet."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage M-05[0.6]|forage NEST[0.4]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.8]|brood worker[0.2]|}\nlog \u2192 Rouse 12: same split. Bank at 44.4 t. K11 is nearly home with Ni. K13 and K14 are both carrying Ni back from M-05.\nnote \u2192 Watch K12 arrival at M-05 and whether M-05 larder reaches 5 t.\n{branch:F} Nothing new this rouse. The NEST surplus (89.5 t against 75.8 wanted) is over the 25 t threshold only if the crawl count rises, so I am not sending more yet. {branch_end:F}\n"
+  },
+  {
+   "rouse": 11,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     "column"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 627 t|drones 2|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nbuild \u2192 column\nlog \u2192 &status:rules|Ni 627 t|drones 2|"
+  },
+  {
+   "rouse": 12,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 800,
+      "worker": 200
+     }
+    },
+    "log": [
+     "Rouse 13: same split. Bank at 51.0 t. K12 has landed at M-05, so M-05 is at about 79 t of workers. K15 is carrying Ni home."
+    ],
+    "note": "Watch the NEST spare: it is 24.6 t, just short of the 25 t a cohort needs.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "The line 'most spare anywhere 24.6 t' is useful: it tells me why no cohort left. Nothing else new."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage M-05[0.6]|forage NEST[0.4]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.8]|brood worker[0.2]|}\nlog \u2192 Rouse 13: same split. Bank at 51.0 t. K12 has landed at M-05, so M-05 is at about 79 t of workers. K15 is carrying Ni home.\nnote \u2192 Watch the NEST spare: it is 24.6 t, just short of the 25 t a cohort needs.\n{branch:F} The line 'most spare anywhere 24.6 t' is useful: it tells me why no cohort left. Nothing else new. {branch_end:F}\n"
+  },
+  {
+   "rouse": 12,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-18",
+      "then": [
+       "M-20"
+      ],
+      "cruise": 40000.0
+     }
+    },
+    "builds": [
+     {
+      "kind": "coupled",
+      "target": "F1"
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 705 t|drones 2|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 haul M-18 then M-20 cruise[40]\nbuild \u2192 coupled F1\nlog \u2192 &status:rules|Ni 705 t|drones 2|"
+  }
+ ],
+ "summaries": [
+  {
+   "h": 24.0,
+   "ni_t": 11.288312,
+   "drones": 1,
+   "over": null,
+   "hash": "66a6ed0798d2405f",
+   "hive_bank_t": 0.916232
+  },
+  {
+   "h": 48.0,
+   "ni_t": 94.724418,
+   "drones": 1,
+   "over": null,
+   "hash": "b87fa23d00243c82",
+   "hive_bank_t": 0.916232
+  },
+  {
+   "h": 72.0,
+   "ni_t": 172.945947,
+   "drones": 1,
+   "over": null,
+   "hash": "e5b665f5c5074200",
+   "hive_bank_t": 2.311016
+  },
+  {
+   "h": 96.0,
+   "ni_t": 236.382232,
+   "drones": 1,
+   "over": null,
+   "hash": "ecd7fa0a00a33af2",
+   "hive_bank_t": 3.7058
+  },
+  {
+   "h": 120.0,
+   "ni_t": 317.211143,
+   "drones": 1,
+   "over": null,
+   "hash": "8ff568961a3039a4",
+   "hive_bank_t": 5.100584
+  },
+  {
+   "h": 144.0,
+   "ni_t": 338.040035,
+   "drones": 1,
+   "over": null,
+   "hash": "9bd438615321630d",
+   "hive_bank_t": 6.495368
+  },
+  {
+   "h": 168.0,
+   "ni_t": 418.868952,
+   "drones": 1,
+   "over": null,
+   "hash": "e44a113851d338cb",
+   "hive_bank_t": 7.890152
+  },
+  {
+   "h": 192.0,
+   "ni_t": 483.042841,
+   "drones": 1,
+   "over": null,
+   "hash": "b3cfc0b7daa58a17",
+   "hive_bank_t": 19.44575
+  },
+  {
+   "h": 216.0,
+   "ni_t": 510.49468,
+   "drones": 1,
+   "over": null,
+   "hash": "f7346b7a65d60276",
+   "hive_bank_t": 31.209257
+  },
+  {
+   "h": 240.0,
+   "ni_t": 540.682211,
+   "drones": 1,
+   "over": null,
+   "hash": "c7a22da40a8b1f61",
+   "hive_bank_t": 37.736315
+  },
+  {
+   "h": 264.0,
+   "ni_t": 627.170896,
+   "drones": 2,
+   "over": null,
+   "hash": "12dfcf5e1a5ca7bc",
+   "hive_bank_t": 44.380979
+  },
+  {
+   "h": 288.0,
+   "ni_t": 705.354164,
+   "drones": 2,
+   "over": null,
+   "hash": "97734329f88fb7b2",
+   "hive_bank_t": 51.003831
+  },
+  {
+   "h": 312.0,
+   "ni_t": 769.745639,
+   "drones": 2,
+   "over": null,
+   "hash": "ed9ba89bbd14acfa",
+   "hive_bank_t": 57.706359
+  }
+ ],
+ "hash": "ed9ba89bbd14acfaf561c7aeb0b4e65cdee179ff0da87730c3b221fbd6689b1f",
+ "events": 1978,
+ "hooks": true,
+ "ghost": false,
+ "course": {
+  "H": null
+ },
+ "id": "m1",
+ "pending": {
+  "P": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nD2 \u2192 rest\nbuild \u2192 refinery\nlog \u2192 &status:rules|Ni 770 t|drones 2|"
+ }
+}

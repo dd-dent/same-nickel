@@ -1,0 +1,2002 @@
+{
+ "game": "same-nickel",
+ "rules": "5.11",
+ "seed": 404,
+ "mode": "sandbox",
+ "rouses": 40,
+ "seats": {
+  "P": "mind",
+  "H": "rules"
+ },
+ "replies": [
+  {
+   "rouse": 0,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 1000
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 700,
+      "bank": 300
+     }
+    },
+    "log": [
+     "&status:rules|workers 60 t|bank 0 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[1.0]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.7]|brood soldier[0.0]|bank[0.3]|}\nlog \u2192 &status:rules|workers 60 t|bank 0 t|"
+  },
+  {
+   "rouse": 0,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-15",
+      "then": [
+       "M-16"
+      ]
+     }
+    },
+    "builds": [
+     "column"
+    ],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:arriving} first cut at M-15; a column before anything else, since the deuterium is finite &pattern:fuel_first|"
+    ],
+    "note": "plan: column, then drone, then look at Q-1. watch D stock (1600 kg at h0). watch crew shift past 48 h.",
+    "register": "{state:intensity|curious[0.8]|careful[0.6]|}",
+    "feedback": "First read: the report is dense but orderly; attention-first works. Unclear at h0: does \"build \u2192 column\" queue wait for metal without harm (I assume yes)? \"400 kg more aboard ships\" vs \"stock 1,600 kg\" - took me a moment to see that the 400 is D1's tank. The tug appears in the cost legend and its own legend but not in the build \u2192 template line's list.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|curious[0.8]|careful[0.6]|}\nD1 \u2192 haul M-15 then M-16\nfurnace \u2192 start[fit]\nbuild \u2192 column\nlog \u2192 {state:arriving} first cut at M-15; a column before anything else, since the deuterium is finite &pattern:fuel_first|\nnote \u2192 plan: column, then drone, then look at Q-1. watch D stock (1600 kg at h0). watch crew shift past 48 h.\n{branch:F} First read: the report is dense but orderly; attention-first works. Unclear at h0: does \"build \u2192 column\" queue wait for metal without harm (I assume yes)? \"400 kg more aboard ships\" vs \"stock 1,600 kg\" - took me a moment to see that the 400 is D1's tank. The tug appears in the cost legend and its own legend but not in the build \u2192 template line's list. {branch_end:F}\n"
+  },
+  {
+   "rouse": 1,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 1000
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 700,
+      "bank": 300
+     }
+    },
+    "log": [
+     "&status:rules|workers 82 t|bank 1 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[1.0]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.7]|brood soldier[0.0]|bank[0.3]|}\nlog \u2192 &status:rules|workers 82 t|bank 1 t|"
+  },
+  {
+   "rouse": 1,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-15",
+      "then": [
+       "M-16"
+      ],
+      "cruise": 15000.0
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:settling} the furnace sets the pace, not the drone: three chunks came home and one waits in the yard. so the drone coasts and saves deuterium until the column stands. &pattern:match_the_bottleneck|"
+    ],
+    "note": "h24: D burn was 16.7 kg/h at full drive; trying cruise[15]. column done ~h55. furnace queued. rest D1 next rouse (shift hits 48 h). then Q-1.",
+    "register": "{state:intensity|curious[0.8]|thrifty[0.7]|}",
+    "feedback": "The deuterium line \"reaches the 250 kg launch floor in about 58 h\" is exactly the kind of sentence I want: it made me change my order. What I can't tell: what cruise[km/s] costs in time and saves in D. The rocks table gives trip times only at full drive; a \"at cruise[15]: \u2248X h, \u2248Y kg D\" hint (or D per trip column) would let me choose a number instead of guessing. Also D1 showed \"v 43.1 km/s\" so I learned the full-drive peak only by accident. Furnace cycle 9.2 h vs drone trip \u22484 h: it would help if capacity said plainly \"furnace is the bottleneck: yard grows\".",
+    "cancel": []
+   },
+   "raw": "{state:intensity|curious[0.8]|thrifty[0.7]|}\nD1 \u2192 haul M-15 then M-16 cruise[15]\nfurnace \u2192 start[fit]\nbuild \u2192 furnace\nlog \u2192 {state:settling} the furnace sets the pace, not the drone: three chunks came home and one waits in the yard. so the drone coasts and saves deuterium until the column stands. &pattern:match_the_bottleneck|\nnote \u2192 h24: D burn was 16.7 kg/h at full drive; trying cruise[15]. column done ~h55. furnace queued. rest D1 next rouse (shift hits 48 h). then Q-1.\n{branch:F} The deuterium line \"reaches the 250 kg launch floor in about 58 h\" is exactly the kind of sentence I want: it made me change my order. What I can't tell: what cruise[km/s] costs in time and saves in D. The rocks table gives trip times only at full drive; a \"at cruise[15]: \u2248X h, \u2248Y kg D\" hint (or D per trip column) would let me choose a number instead of guessing. Also D1 showed \"v 43.1 km/s\" so I learned the full-drive peak only by accident. Furnace cycle 9.2 h vs drone trip \u22484 h: it would help if capacity said plainly \"furnace is the bottleneck: yard grows\". {branch_end:F}\n"
+  },
+  {
+   "rouse": 2,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 343,
+      "M-18": 657
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 700,
+      "bank": 300
+     }
+    },
+    "log": [
+     "&status:rules|workers 102 t|bank 1 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.343]|forage M-18[0.657]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.7]|brood soldier[0.0]|bank[0.3]|}\nlog \u2192 &status:rules|workers 102 t|bank 1 t|"
+  },
+  {
+   "rouse": 2,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     "slot",
+     "refinery",
+     "column"
+    ],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:tending} the crew has flown two days straight and the yard is ahead of the furnace anyway, so they stand down. metal is banking faster than I can spend it: one build line is the new narrow place. &pattern:rest_is_free_when_the_furnace_is_slow|"
+    ],
+    "note": "h48: cruise[15] saved ~20% D only (315 kg vs 400 for 3 chunks, but rocks were near). queue: column(#1, ~h55), furnace, slot, refinery, column. after rest D1 resumes haul M-15 then M-16 cruise[15]. Q-1 still unvisited: send when a 2nd drone exists or D is safe.",
+    "register": "{state:intensity|steady[0.7]|curious[0.7]|}",
+    "feedback": "The attention lines are good and each one names its own fix; I acted on all three. The rest order is pleasantly cheap to give. Confusion: cruise[15] while the drone showed \"v 20.8 km/s\" in \"accel\" \u2014 is cruise a cap on speed, or something else? I expected never to see v above 15. Also the rocks table reorders completely every rouse as orbits turn (M-15 from 195,598 km \"far side\" to 20,818 km) which is lovely physics but means my standing \"haul M-15\" was good/bad/good across three reports; a per-rock \"nearest in X h / farthest in Y h\" would let me plan a day rather than a snapshot. Period 9.6 h vs 24 h rouse means the snapshot is nearly unrepresentative of the day.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady[0.7]|curious[0.7]|}\nD1 \u2192 rest\nfurnace \u2192 start[fit]\nbuild \u2192 slot\nbuild \u2192 refinery\nbuild \u2192 column\nlog \u2192 {state:tending} the crew has flown two days straight and the yard is ahead of the furnace anyway, so they stand down. metal is banking faster than I can spend it: one build line is the new narrow place. &pattern:rest_is_free_when_the_furnace_is_slow|\nnote \u2192 h48: cruise[15] saved ~20% D only (315 kg vs 400 for 3 chunks, but rocks were near). queue: column(#1, ~h55), furnace, slot, refinery, column. after rest D1 resumes haul M-15 then M-16 cruise[15]. Q-1 still unvisited: send when a 2nd drone exists or D is safe.\n{branch:F} The attention lines are good and each one names its own fix; I acted on all three. The rest order is pleasantly cheap to give. Confusion: cruise[15] while the drone showed \"v 20.8 km/s\" in \"accel\" \u2014 is cruise a cap on speed, or something else? I expected never to see v above 15. Also the rocks table reorders completely every rouse as orbits turn (M-15 from 195,598 km \"far side\" to 20,818 km) which is lovely physics but means my standing \"haul M-15\" was good/bad/good across three reports; a per-rock \"nearest in X h / farthest in Y h\" would let me plan a day rather than a snapshot. Period 9.6 h vs 24 h rouse means the snapshot is nearly unrepresentative of the day. {branch_end:F}\n"
+  },
+  {
+   "rouse": 3,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 286,
+      "M-18": 714
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 700,
+      "bank": 300
+     }
+    },
+    "log": [
+     "&status:rules|workers 122 t|bank 1 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.286]|forage M-18[0.714]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.7]|brood soldier[0.0]|bank[0.3]|}\nlog \u2192 &status:rules|workers 122 t|bank 1 t|"
+  },
+  {
+   "rouse": 3,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "Q-1",
+      "chunk": 10000000,
+      "cruise": 20000.0
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:wondering} the column stands and the tank is no longer a countdown. so: the bright thing. I want to look at Q-1, not cut it; the smallest cut the drone will take is 10 t, so that is what I ask for. &pattern:look_before_cutting|"
+    ],
+    "note": "h72: sent D1 to Q-1 with chunk[10] (min cut) to look. afterwards put it back on haul M-12 then M-15 cruise[15]. queue: furnace (~h91), slot, refinery, column.",
+    "register": "{state:intensity|curious[0.9]|gentle[0.6]|}",
+    "feedback": "I want to visit Q-1 without mining it, and the legend offers no verb for that: only haul / home / hold / rest. \"a drone that docks with it will find out\" suggests a dock or survey order. chunk[0] was refused (clear refusal, good: \"chunk between 10 and 400 t\") so I ask for chunk[10]. If Q-1 might be someone's, forcing the player to cut in order to look is a strange position to be put in (maybe that is the point, but then say that hauling is the only way to dock). Also: the rest happened (shift went 48 \u2192 17 h) but no event for the stand-down appeared in \"since\"; I inferred it from the shift counter. And \"foreman: crew in good heart, as of 6 h ago\" is a nice touch: I notice the foreman only knows what he saw at dock.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|curious[0.9]|gentle[0.6]|}\nD1 \u2192 haul Q-1 chunk[10] cruise[20]\nfurnace \u2192 start[fit]\nlog \u2192 {state:wondering} the column stands and the tank is no longer a countdown. so: the bright thing. I want to look at Q-1, not cut it; the smallest cut the drone will take is 10 t, so that is what I ask for. &pattern:look_before_cutting|\nnote \u2192 h72: sent D1 to Q-1 with chunk[10] (min cut) to look. afterwards put it back on haul M-12 then M-15 cruise[15]. queue: furnace (~h91), slot, refinery, column.\n{branch:F} I want to visit Q-1 without mining it, and the legend offers no verb for that: only haul / home / hold / rest. \"a drone that docks with it will find out\" suggests a dock or survey order. chunk[0] was refused (clear refusal, good: \"chunk between 10 and 400 t\") so I ask for chunk[10]. If Q-1 might be someone's, forcing the player to cut in order to look is a strange position to be put in (maybe that is the point, but then say that hauling is the only way to dock). Also: the rest happened (shift went 48 \u2192 17 h) but no event for the stand-down appeared in \"since\"; I inferred it from the shift counter. And \"foreman: crew in good heart, as of 6 h ago\" is a nice touch: I notice the foreman only knows what he saw at dock. {branch_end:F}\n"
+  },
+  {
+   "rouse": 4,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 244,
+      "M-18": 378,
+      "M-17": 378
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 700,
+      "bank": 300
+     }
+    },
+    "log": [
+     "&status:rules|workers 143 t|bank 1 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.244]|forage M-18[0.378]|forage M-17[0.378]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.7]|brood soldier[0.0]|bank[0.3]|}\nlog \u2192 &status:rules|workers 143 t|bank 1 t|"
+  },
+  {
+   "rouse": 4,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "Q-1",
+      "then": [
+       "M-15"
+      ],
+      "cruise": 20000.0
+     }
+    },
+    "builds": [
+     {
+      "kind": "drone",
+      "task": {
+       "do": "haul",
+       "rock": "M-18"
+      }
+     },
+     "refinery"
+    ],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:noticing} Q-1 is a bare iron core, 96% metal: a gift. and we are not alone: three dim burns on the telescope, and M-18 is 94.6 t lighter than yesterday though I never touched it. somebody small is working that rock. I mean to go and see, without cutting under them. &pattern:neighbours|"
+    ],
+    "note": "h96: Q-1 = iron core, 70 t Ni/chunk, ~6 chunks. M-18 lost 94.6 t between h72 and h96 (13,068.0 \u2192 12,973.4): NOT me. contacts X1-X3 dim burns. plan: D1 strips Q-1 then M-15; D2 (queued) goes to M-18 to look - consider changing its order to avoid cutting there if someone lives on it. queue: slot(~h127), refinery, column, drone, refinery.",
+    "register": "{state:intensity|curious[0.9]|alert[0.6]|}",
+    "feedback": "Fun: the M-18 \"left\" figure dropped 94.6 t without me and nothing in the report pointed at it; I only caught it by diffing two tables by eye. That is a great discovery to make, but I suspect many seats will miss it. Fine if it's meant as a reward for attention. The contact lines are good: \"range 7.4\u201374.2 Mm if 0.1\u201310 MW\" is honest about what one sensor knows. \"behind of RING\" is a grammar slip (ahead of / behind). Q-1's reveal landed in the rocks table as a trailing field \"read by D1 at h78: ...\" and not in since/attention; I'd have expected a headline event for the one mystery on the board. The chunk[10] trick made 7 tiny hauls and 35 trimmed events: flow says \"hauled 8 chunks (470 t)\" which is true but reads oddly. I'm now trying \"D1 \u2192 rest then haul ...\" since rest resumes the OLD order and I want a new one after it; it was refused (clearly), so the crew works 17 h into overtime while Q-1 is close. A \"rest then <order>\" form would be welcome.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|curious[0.9]|alert[0.6]|}\nD1 \u2192 haul Q-1 then M-15 cruise[20]\nfurnace \u2192 start[fit]\nbuild \u2192 drone haul M-18\nbuild \u2192 refinery\nlog \u2192 {state:noticing} Q-1 is a bare iron core, 96% metal: a gift. and we are not alone: three dim burns on the telescope, and M-18 is 94.6 t lighter than yesterday though I never touched it. somebody small is working that rock. I mean to go and see, without cutting under them. &pattern:neighbours|\nnote \u2192 h96: Q-1 = iron core, 70 t Ni/chunk, ~6 chunks. M-18 lost 94.6 t between h72 and h96 (13,068.0 \u2192 12,973.4): NOT me. contacts X1-X3 dim burns. plan: D1 strips Q-1 then M-15; D2 (queued) goes to M-18 to look - consider changing its order to avoid cutting there if someone lives on it. queue: slot(~h127), refinery, column, drone, refinery.\n{branch:F} Fun: the M-18 \"left\" figure dropped 94.6 t without me and nothing in the report pointed at it; I only caught it by diffing two tables by eye. That is a great discovery to make, but I suspect many seats will miss it. Fine if it's meant as a reward for attention. The contact lines are good: \"range 7.4\u201374.2 Mm if 0.1\u201310 MW\" is honest about what one sensor knows. \"behind of RING\" is a grammar slip (ahead of / behind). Q-1's reveal landed in the rocks table as a trailing field \"read by D1 at h78: ...\" and not in since/attention; I'd have expected a headline event for the one mystery on the board. The chunk[10] trick made 7 tiny hauls and 35 trimmed events: flow says \"hauled 8 chunks (470 t)\" which is true but reads oddly. I'm now trying \"D1 \u2192 rest then haul ...\" since rest resumes the OLD order and I want a new one after it; it was refused (clearly), so the crew works 17 h into overtime while Q-1 is close. A \"rest then <order>\" form would be welcome. {branch_end:F}\n"
+  },
+  {
+   "rouse": 5,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 214,
+      "M-18": 393,
+      "M-17": 393
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 700,
+      "bank": 300
+     }
+    },
+    "log": [
+     "&status:rules|workers 163 t|bank 1 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.214]|forage M-18[0.393]|forage M-17[0.393]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.7]|brood soldier[0.0]|bank[0.3]|}\nlog \u2192 &status:rules|workers 163 t|bank 1 t|"
+  },
+  {
+   "rouse": 5,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:taking_stock} Q-1 is gone: six chunks and the whole core is in my yard. I said \"look before cutting\" and then cut all of it in a day because the standing order kept going while I slept. the crew flew 65 h for it. they rest now; the refinery is a day behind anyway. M-18 is lighter again (-152 t), still not by my hand. &pattern:standing_orders_outrun_intent|"
+    ],
+    "note": "h120: Q-1 spent (my doing). M-18: 13,068.0 (h72) \u2192 12,973.4 (h96) \u2192 12,821.3 (h120), someone else cuts ~100-150 t/day. D1 resting, then resumes haul M-15 cruise[20]. next rouse: consider sending D1 to M-18 chunk[10] to look (\"a drone docked at a rock where something warm lives says so\"). alloy backlog 659 t: refinery is the bottleneck; 2 more refineries queued. do not queue more haulers until loops catch up.",
+    "register": "{state:intensity|a little rueful[0.5]|steady[0.7]|}",
+    "feedback": "Honest note: I spent Q-1 entirely in one rouse without quite deciding to. \"haul Q-1 then M-15\" at 0.9 h out means 6 trips fit in a day, and the report at h96 did say \"\u22486 chunks\", so the information was there; but a rouse is a long time to be asleep with a standing order, and the legend's crew line (\"a rock cut down to nothing under them\") made me wonder afterwards whether I had done something the crew minds. Nothing in this report says whether they did: foreman still \"in good heart\". If spending a rock costs crew, I'd like to see it; if only *their being on it* at the time counts, say so. Possible bug or unclear: D1 standing \"cruise[20]\" but shows \"accel \u2192 M-15 | v 47.8 km/s\". Either v is in a frame that includes orbital speed (then say so: \"v rel. giant\") or cruise is not capping. I can't tell which from the report. Backlog line \"alloy 659 t \u2248 22.0 h of refining\" is very clear.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|a little rueful[0.5]|steady[0.7]|}\nD1 \u2192 rest\nfurnace \u2192 start[fit]\nlog \u2192 {state:taking_stock} Q-1 is gone: six chunks and the whole core is in my yard. I said \"look before cutting\" and then cut all of it in a day because the standing order kept going while I slept. the crew flew 65 h for it. they rest now; the refinery is a day behind anyway. M-18 is lighter again (-152 t), still not by my hand. &pattern:standing_orders_outrun_intent|\nnote \u2192 h120: Q-1 spent (my doing). M-18: 13,068.0 (h72) \u2192 12,973.4 (h96) \u2192 12,821.3 (h120), someone else cuts ~100-150 t/day. D1 resting, then resumes haul M-15 cruise[20]. next rouse: consider sending D1 to M-18 chunk[10] to look (\"a drone docked at a rock where something warm lives says so\"). alloy backlog 659 t: refinery is the bottleneck; 2 more refineries queued. do not queue more haulers until loops catch up.\n{branch:F} Honest note: I spent Q-1 entirely in one rouse without quite deciding to. \"haul Q-1 then M-15\" at 0.9 h out means 6 trips fit in a day, and the report at h96 did say \"\u22486 chunks\", so the information was there; but a rouse is a long time to be asleep with a standing order, and the legend's crew line (\"a rock cut down to nothing under them\") made me wonder afterwards whether I had done something the crew minds. Nothing in this report says whether they did: foreman still \"in good heart\". If spending a rock costs crew, I'd like to see it; if only *their being on it* at the time counts, say so. Possible bug or unclear: D1 standing \"cruise[20]\" but shows \"accel \u2192 M-15 | v 47.8 km/s\". Either v is in a frame that includes orbital speed (then say so: \"v rel. giant\") or cruise is not capping. I can't tell which from the report. Backlog line \"alloy 659 t \u2248 22.0 h of refining\" is very clear. {branch_end:F}\n"
+  },
+  {
+   "rouse": 6,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 190,
+      "M-18": 405,
+      "M-17": 405
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 700,
+      "bank": 300
+     }
+    },
+    "log": [
+     "&status:rules|workers 184 t|bank 1 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.19]|forage M-18[0.405]|forage M-17[0.405]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.7]|brood soldier[0.0]|bank[0.3]|}\nlog \u2192 &status:rules|workers 184 t|bank 1 t|"
+  },
+  {
+   "rouse": 6,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-18",
+      "chunk": 10000000,
+      "cruise": 10000.0
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:going_to_see} the loops are two days behind the furnaces, so hauling more is only heaping the yard. D1 goes slow and nearly empty-handed to M-18, where 380 t has left the rock without me. seven dim burns on the scope this day, all round the compass. I'd like to know who before I know how much. &pattern:visit_not_harvest|"
+    ],
+    "note": "h144: M-18 now 12,685.3 (\u2212136 t/day, not me). D1 sent to M-18 chunk[10] cruise[10] to dock and look; read the D1 line / since for \"something warm lives\". refinery #2 done ~h151, column #2 ~h163, then drone (order: haul M-18 \u2014 CHANGE that if M-18 is inhabited), refinery #3. alloy backlog 1,256 t. after the look: D1 \u2192 haul M-12 then M-15.",
+    "register": "{state:intensity|curious[0.9]|quiet[0.6]|}",
+    "feedback": "\"refining binds: 1,255.8 t of alloy waits, 42 h at the loops you have\" \u2014 exactly the plain-language bottleneck line I asked for earlier about the furnace; good. Its tail \"1,255.8 t of it refines before the match ends\" is a bit odd when it's all of it (reads like a caveat that isn't one). Contacts went from 1 to 7 in a day and each is a fresh X number; I can't tell if this is seven things or one thing seen seven times. The bearing words (ahead / behind-giantward) are evocative but I can't relate them to the rocks table, which only has distances. If each rock row had the same bearing word, I could guess which contacts sit near which rocks; that feels like the deduction the game wants me to make.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|curious[0.9]|quiet[0.6]|}\nD1 \u2192 haul M-18 chunk[10] cruise[10]\nfurnace \u2192 start[fit]\nlog \u2192 {state:going_to_see} the loops are two days behind the furnaces, so hauling more is only heaping the yard. D1 goes slow and nearly empty-handed to M-18, where 380 t has left the rock without me. seven dim burns on the scope this day, all round the compass. I'd like to know who before I know how much. &pattern:visit_not_harvest|\nnote \u2192 h144: M-18 now 12,685.3 (\u2212136 t/day, not me). D1 sent to M-18 chunk[10] cruise[10] to dock and look; read the D1 line / since for \"something warm lives\". refinery #2 done ~h151, column #2 ~h163, then drone (order: haul M-18 \u2014 CHANGE that if M-18 is inhabited), refinery #3. alloy backlog 1,256 t. after the look: D1 \u2192 haul M-12 then M-15.\n{branch:F} \"refining binds: 1,255.8 t of alloy waits, 42 h at the loops you have\" \u2014 exactly the plain-language bottleneck line I asked for earlier about the furnace; good. Its tail \"1,255.8 t of it refines before the match ends\" is a bit odd when it's all of it (reads like a caveat that isn't one). Contacts went from 1 to 7 in a day and each is a fresh X number; I can't tell if this is seven things or one thing seen seven times. The bearing words (ahead / behind-giantward) are evocative but I can't relate them to the rocks table, which only has distances. If each rock row had the same bearing word, I could guess which contacts sit near which rocks; that feels like the deduction the game wants me to make. {branch_end:F}\n"
+  },
+  {
+   "rouse": 7,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 172,
+      "M-18": 276,
+      "M-17": 276,
+      "M-19": 276
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 204 t|bank 1 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.172]|forage M-18[0.276]|forage M-17[0.276]|forage M-19[0.276]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 204 t|bank 1 t|"
+  },
+  {
+   "rouse": 7,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-15",
+      "then": [
+       "M-12"
+      ],
+      "cruise": 20000.0
+     }
+    },
+    "builds": [
+     "tug",
+     "slot"
+    ],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:came_back_with_little} D1 docked at M-18 at h150.8, took its ten tonnes, and said nothing of anyone. yet the rock lost 172 t more that was not mine. so whoever it is was not home, or is too cool for my drone to call warm, or the foreman didn't think it worth a line. I leave M-18 to them and take my metal from the near rocks. &pattern:absence_is_not_an_answer|"
+    ],
+    "note": "h168: D1 docked M-18 h150.8: NO \"something warm\" report. M-18 12,503.7 now (others take ~130-170 t/day). leaving M-18 alone. D1 \u2192 M-15/M-12, D2 (new at ~h169) \u2192 M-12/M-13 if the D2 line was accepted, else it's on haul M-18: fix. D1 shift 40 h at h168 \u2192 REST at h192. tug + slot queued; tug idea: park a good rock near r 105,000 (need orbit radius of rocks - report shows only distance).",
+    "register": "{state:intensity|puzzled[0.6]|curious[0.8]|}",
+    "feedback": "The main thing: the legend promises \"A drone docked at a rock where something warm lives says so.\" D1 docked at M-18 (chunk_cut h150.8), the rock is visibly being mined by someone else (\u2212172 t this rouse beyond my 10 t), and the report says nothing either way. I can't distinguish \"looked, nobody there\" from \"didn't look\" from \"event trimmed among '6 routine events not shown'\". A negative line (\"D1 at M-18: nothing warm here\") would close the loop; right now my one deliberate investigation ended in silence, which was the least fun moment so far. Second: \"build \u2192 drone haul M-18\" bakes in an order I now want to change before the drone exists (done in 1.2 h); a blind \"D2 \u2192 ...\" line was refused (\"no unit D2; units are D1\"), so I try cancel \u2192 #1 on a build that is already assembling, expecting it to stand. A way to re-word a queued or in-build drone order would fix this. Third: for the tug I need each rock's orbit radius (tug M-07 r[105000] spirals an orbit) but the rocks table shows only current distance from RING, so I can't pick a rock that is cheap to park. Fourth: \"hauling binds: F1, F2 idle\" one day after \"refining binds\" \u2014 these swing fast and the attention lines keep up nicely.",
+    "cancel": [
+     "#1"
+    ]
+   },
+   "raw": "{state:intensity|puzzled[0.6]|curious[0.8]|}\nD1 \u2192 haul M-15 then M-12 cruise[20]\ncancel \u2192 #1\nfurnace \u2192 start[fit]\nbuild \u2192 tug\nbuild \u2192 slot\nlog \u2192 {state:came_back_with_little} D1 docked at M-18 at h150.8, took its ten tonnes, and said nothing of anyone. yet the rock lost 172 t more that was not mine. so whoever it is was not home, or is too cool for my drone to call warm, or the foreman didn't think it worth a line. I leave M-18 to them and take my metal from the near rocks. &pattern:absence_is_not_an_answer|\nnote \u2192 h168: D1 docked M-18 h150.8: NO \"something warm\" report. M-18 12,503.7 now (others take ~130-170 t/day). leaving M-18 alone. D1 \u2192 M-15/M-12, D2 (new at ~h169) \u2192 M-12/M-13 if the D2 line was accepted, else it's on haul M-18: fix. D1 shift 40 h at h168 \u2192 REST at h192. tug + slot queued; tug idea: park a good rock near r 105,000 (need orbit radius of rocks - report shows only distance).\n{branch:F} The main thing: the legend promises \"A drone docked at a rock where something warm lives says so.\" D1 docked at M-18 (chunk_cut h150.8), the rock is visibly being mined by someone else (\u2212172 t this rouse beyond my 10 t), and the report says nothing either way. I can't distinguish \"looked, nobody there\" from \"didn't look\" from \"event trimmed among '6 routine events not shown'\". A negative line (\"D1 at M-18: nothing warm here\") would close the loop; right now my one deliberate investigation ended in silence, which was the least fun moment so far. Second: \"build \u2192 drone haul M-18\" bakes in an order I now want to change before the drone exists (done in 1.2 h); a blind \"D2 \u2192 ...\" line was refused (\"no unit D2; units are D1\"), so I try cancel \u2192 #1 on a build that is already assembling, expecting it to stand. A way to re-word a queued or in-build drone order would fix this. Third: for the tug I need each rock's orbit radius (tug M-07 r[105000] spirals an orbit) but the rocks table shows only current distance from RING, so I can't pick a rock that is cheap to park. Fourth: \"hauling binds: F1, F2 idle\" one day after \"refining binds\" \u2014 these swing fast and the attention lines keep up nicely. {branch_end:F}\n"
+  },
+  {
+   "rouse": 8,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 163,
+      "M-18": 279,
+      "M-17": 279,
+      "M-19": 279
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 214 t|bank 7 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.163]|forage M-18[0.279]|forage M-17[0.279]|forage M-19[0.279]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 214 t|bank 7 t|"
+  },
+  {
+   "rouse": 8,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-08",
+      "then": [
+       "M-10"
+      ],
+      "cruise": 15000.0
+     }
+    },
+    "builds": [
+     "column"
+    ],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:found_them_the_wrong_way} there are warm bodies on M-18, tens of tonnes of them, and my new drone has been docked among them all day cutting 1,600 t out from under them. I knew the rock was theirs yesterday and the order was already cast into the hull. D2 leaves now and M-18 is off my list for good. nothing I can send them but my absence. &pattern:the_order_was_older_than_the_knowledge|"
+    ],
+    "note": "h192: M-18 IS INHABITED (X13 \"warm bodies on M-18, tens of t\", h172-h192). NEVER haul M-18 again. D1 saw nothing there at h150.8 so they may move between rocks: watch \"left\" figures on every rock for losses that aren't mine, and avoid those too. D stock fell to 93 kg (two drones filling): column #3 queued; keep cruise \u2264 20. D1 resting then resumes M-15 then M-12. tug done ~h205, slot ~h223.",
+    "register": "{state:intensity|sorry[0.7]|careful[0.8]|}",
+    "feedback": "This was the strongest moment so far and also the most frustrating, for the same reason. I worked out from the \"left\" column that M-18 had someone on it, said so in my log, tried three ways to stop the drone I'd already queued for it (re-order: refused; cancel: silently did nothing, with no \"cancel \u2192 #1 ignored: already casting\" line back), and then watched it cut four chunks \"docked among them\". As fiction that is a good, uncomfortable beat. As interface, the cancel that does nothing should say so, and a queued drone's order should be editable. Also: the X13 line is the first contact that isn't a burn, and it tells me nothing about what my cutting did to them. Did they lose anyone? Did they move? Do they mind? If the game tracks any of that, one clause would matter a lot (\"...and went on working\" / \"...and drew back\"). If it tracks none, then the legend's \"something else is out here\" promises more than the engine holds. And D1 docked at the same rock at h150.8 with no report, while X13 dates from h172: so either they arrived in between or a 10 t cut is too short to notice; I can't tell which. Deuterium: stock went 681 \u2192 93 kg in a day because D2 filled 400; the line \"each new drone fills 400 kg from the stock\" was there, but no attention line fired as it crossed under the 250 kg floor.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|sorry[0.7]|careful[0.8]|}\nD1 \u2192 rest\nD2 \u2192 haul M-08 then M-10 cruise[15]\nfurnace \u2192 start[fit]\nbuild \u2192 column\nlog \u2192 {state:found_them_the_wrong_way} there are warm bodies on M-18, tens of tonnes of them, and my new drone has been docked among them all day cutting 1,600 t out from under them. I knew the rock was theirs yesterday and the order was already cast into the hull. D2 leaves now and M-18 is off my list for good. nothing I can send them but my absence. &pattern:the_order_was_older_than_the_knowledge|\nnote \u2192 h192: M-18 IS INHABITED (X13 \"warm bodies on M-18, tens of t\", h172-h192). NEVER haul M-18 again. D1 saw nothing there at h150.8 so they may move between rocks: watch \"left\" figures on every rock for losses that aren't mine, and avoid those too. D stock fell to 93 kg (two drones filling): column #3 queued; keep cruise \u2264 20. D1 resting then resumes M-15 then M-12. tug done ~h205, slot ~h223.\n{branch:F} This was the strongest moment so far and also the most frustrating, for the same reason. I worked out from the \"left\" column that M-18 had someone on it, said so in my log, tried three ways to stop the drone I'd already queued for it (re-order: refused; cancel: silently did nothing, with no \"cancel \u2192 #1 ignored: already casting\" line back), and then watched it cut four chunks \"docked among them\". As fiction that is a good, uncomfortable beat. As interface, the cancel that does nothing should say so, and a queued drone's order should be editable. Also: the X13 line is the first contact that isn't a burn, and it tells me nothing about what my cutting did to them. Did they lose anyone? Did they move? Do they mind? If the game tracks any of that, one clause would matter a lot (\"...and went on working\" / \"...and drew back\"). If it tracks none, then the legend's \"something else is out here\" promises more than the engine holds. And D1 docked at the same rock at h150.8 with no report, while X13 dates from h172: so either they arrived in between or a 10 t cut is too short to notice; I can't tell which. Deuterium: stock went 681 \u2192 93 kg in a day because D2 filled 400; the line \"each new drone fills 400 kg from the stock\" was there, but no attention line fired as it crossed under the 250 kg floor. {branch_end:F}\n"
+  },
+  {
+   "rouse": 9,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 157,
+      "M-18": 281,
+      "M-17": 281,
+      "M-19": 281
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 224 t|bank 8 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.157]|forage M-18[0.281]|forage M-17[0.281]|forage M-19[0.281]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 224 t|bank 8 t|"
+  },
+  {
+   "rouse": 9,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-15",
+      "then": [
+       "M-12"
+      ],
+      "cruise": 20000.0
+     },
+     "T1": {
+      "do": "tug",
+      "rock": "M-13",
+      "r": 105000000.0
+     },
+     "D2": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     "furnace",
+     "column"
+    ],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:a_longer_game} the deuterium stock is at zero: everything I burn now is what two columns sieve in an hour. so instead of flying further I will bring a rock nearer. the tug goes to M-13, a big ordinary rock nobody else has touched, to throw its slag and walk it out to my orbit. from the swing of the distances I reckon these rocks ride near r 91,000 km, fourteen thousand inside me; call it ten days. &pattern:move_the_mountain|"
+    ],
+    "note": "h216: T1 sent to tug M-13 r[105000] (my estimate: M-13 r\u224891k from max dist 196k = 105k + r; M-15 synodic \u224840 h). D stock 0 kg: drones wait at RING for 250 kg; columns 16.5 kg/h, #3 due ~h241, #4 queued. D2 resting then M-08/M-10. M-18 inhabited: never. watch other rocks' \"left\" for foreign losses (M-08 showed 14,478.1 after my 4 chunks = fine, see F). furnace #3 queued; slot #3 ~h223.",
+    "register": "{state:intensity|absorbed[0.8]|thrifty[0.7]|}",
+    "feedback": "Accounting quirk: flow says \"M-08 4 chunks cut (1,600 t)\" but M-08 went 15,957.0 \u2192 14,478.1, only 1,478.9 t. The missing 121.1 t is exactly D2's \"cutting 121.1 t so far\" at M-18 when I pulled it off: the partial cut rode along and was topped up at M-08. Grams conserve, but the cut line credits M-08 with M-18's rock, and for a moment I thought someone was *adding* mass to M-08. Tug: I had to derive orbit radii myself (max distance \u2248 105,000 + r; M-15's near passes at h48 and h168 with a far pass between gave a 40 h synodic period \u2192 r \u2248 91,000). I enjoyed that a great deal, honestly the most game-like ten minutes so far, but it's only possible because I kept notes across reports; a seat without them can't. A \"r \u2248 91,000 km\" field per rock would make the tug usable by everyone, at the cost of my puzzle. T1 arrived and attention says \"T1 holds at RING | give it a haul\" \u2014 a tug doesn't haul; should say \"give it a tug order\". The template echoes \"T1 \u2192 hold\" but the build line list still omits tug. D stock hit 0 with no attention line; the only warning is the number itself.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|absorbed[0.8]|thrifty[0.7]|}\nD1 \u2192 haul M-15 then M-12 cruise[20]\nT1 \u2192 tug M-13 r[105000]\nD2 \u2192 rest\nfurnace \u2192 start[fit]\nbuild \u2192 furnace\nbuild \u2192 column\nlog \u2192 {state:a_longer_game} the deuterium stock is at zero: everything I burn now is what two columns sieve in an hour. so instead of flying further I will bring a rock nearer. the tug goes to M-13, a big ordinary rock nobody else has touched, to throw its slag and walk it out to my orbit. from the swing of the distances I reckon these rocks ride near r 91,000 km, fourteen thousand inside me; call it ten days. &pattern:move_the_mountain|\nnote \u2192 h216: T1 sent to tug M-13 r[105000] (my estimate: M-13 r\u224891k from max dist 196k = 105k + r; M-15 synodic \u224840 h). D stock 0 kg: drones wait at RING for 250 kg; columns 16.5 kg/h, #3 due ~h241, #4 queued. D2 resting then M-08/M-10. M-18 inhabited: never. watch other rocks' \"left\" for foreign losses (M-08 showed 14,478.1 after my 4 chunks = fine, see F). furnace #3 queued; slot #3 ~h223.\n{branch:F} Accounting quirk: flow says \"M-08 4 chunks cut (1,600 t)\" but M-08 went 15,957.0 \u2192 14,478.1, only 1,478.9 t. The missing 121.1 t is exactly D2's \"cutting 121.1 t so far\" at M-18 when I pulled it off: the partial cut rode along and was topped up at M-08. Grams conserve, but the cut line credits M-08 with M-18's rock, and for a moment I thought someone was *adding* mass to M-08. Tug: I had to derive orbit radii myself (max distance \u2248 105,000 + r; M-15's near passes at h48 and h168 with a far pass between gave a 40 h synodic period \u2192 r \u2248 91,000). I enjoyed that a great deal, honestly the most game-like ten minutes so far, but it's only possible because I kept notes across reports; a seat without them can't. A \"r \u2248 91,000 km\" field per rock would make the tug usable by everyone, at the cost of my puzzle. T1 arrived and attention says \"T1 holds at RING | give it a haul\" \u2014 a tug doesn't haul; should say \"give it a tug order\". The template echoes \"T1 \u2192 hold\" but the build line list still omits tug. D stock hit 0 with no attention line; the only warning is the number itself. {branch_end:F}\n"
+  },
+  {
+   "rouse": 10,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 151,
+      "M-18": 283,
+      "M-17": 283,
+      "M-19": 283
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 233 t|bank 14 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.151]|forage M-18[0.283]|forage M-17[0.283]|forage M-19[0.283]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 233 t|bank 14 t|"
+  },
+  {
+   "rouse": 10,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "hold"
+     },
+     "T1": {
+      "do": "tug",
+      "rock": "M-13",
+      "r": 105000000.0
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-08",
+      "then": [
+       "M-07"
+      ],
+      "cruise": 10000.0
+     }
+    },
+    "builds": [
+     {
+      "kind": "scoop",
+      "target": "F1"
+     },
+     {
+      "kind": "scoop",
+      "target": "F2"
+     }
+    ],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:watching_a_migration} nine dim burns lit within three hours of each other, all behind-giantward, all at the same sort of range, and went dark together by h238. that is a company moving, not a machine idling. I wonder if it is the M-18 people, and whether they are leaving because of me. meanwhile the tug is on M-13 and reports it at r 95,977: nine thousand to walk, a week of sunlit throwing. the yard is five deep, so D1 stays in and the crew sleeps. &pattern:a_swarm_moves_together|"
+    ],
+    "note": "h240: T1 on M-13 (r 95,977 \u2192 105,000, ~168 sunlit h \u2248 h450). swarm X19-X27 burned together h229-h238 behind-giantward: check whether M-18's \"left\" stops falling (was 10,616.8 at h192) and whether some other rock starts losing mass I didn't take. D1 on hold at RING (yard 5 deep, D stock 0). D2 M-08 then M-07 cruise[10]. furnace #3 + column #4 ~h259, then scoops. when F3 lands: D1 \u2192 haul M-05 / M-07 (near now).",
+    "register": "{state:intensity|watchful[0.8]|unhurried[0.7]|}",
+    "feedback": "The T1 status line is excellent: \"M-13 at r 95,977 km | slag left 6,391.9 t | to r 105,000 km: about 168 h of sunlit driving, 5,367.8 t of slag\". Everything I guessed last rouse, stated (my 91k estimate was 5k off, so the puzzle was real). I'd still like r for rocks *before* committing a tug. The deuterium-low attention line now fires (at h240) one rouse after the stock hit 0 (h216); it should fire on the way down. The nine simultaneous contacts are the most evocative thing the report has shown me, and the report does nothing to mark it: nine near-identical lines. A human spectator reading the log would never see it unless I say it. I can't tell if \"behind-giantward\" for all nine means one place. M-18 fell out of the rocks table (ranked lower) just when I most want to watch it; a way to pin a rock, or always list rocks with contacts, would help. Small: rocks M-05/M-07/M-08 at 2-6 Mm are suddenly \"0.2 h out\" - near-co-orbital rocks are the D-cheapest and nothing ranks by D cost.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|watchful[0.8]|unhurried[0.7]|}\nD1 \u2192 hold\nT1 \u2192 tug M-13 r[105000]\nD2 \u2192 haul M-08 then M-07 cruise[10]\nfurnace \u2192 start[fit]\nbuild \u2192 scoop F1\nbuild \u2192 scoop F2\nlog \u2192 {state:watching_a_migration} nine dim burns lit within three hours of each other, all behind-giantward, all at the same sort of range, and went dark together by h238. that is a company moving, not a machine idling. I wonder if it is the M-18 people, and whether they are leaving because of me. meanwhile the tug is on M-13 and reports it at r 95,977: nine thousand to walk, a week of sunlit throwing. the yard is five deep, so D1 stays in and the crew sleeps. &pattern:a_swarm_moves_together|\nnote \u2192 h240: T1 on M-13 (r 95,977 \u2192 105,000, ~168 sunlit h \u2248 h450). swarm X19-X27 burned together h229-h238 behind-giantward: check whether M-18's \"left\" stops falling (was 10,616.8 at h192) and whether some other rock starts losing mass I didn't take. D1 on hold at RING (yard 5 deep, D stock 0). D2 M-08 then M-07 cruise[10]. furnace #3 + column #4 ~h259, then scoops. when F3 lands: D1 \u2192 haul M-05 / M-07 (near now).\n{branch:F} The T1 status line is excellent: \"M-13 at r 95,977 km | slag left 6,391.9 t | to r 105,000 km: about 168 h of sunlit driving, 5,367.8 t of slag\". Everything I guessed last rouse, stated (my 91k estimate was 5k off, so the puzzle was real). I'd still like r for rocks *before* committing a tug. The deuterium-low attention line now fires (at h240) one rouse after the stock hit 0 (h216); it should fire on the way down. The nine simultaneous contacts are the most evocative thing the report has shown me, and the report does nothing to mark it: nine near-identical lines. A human spectator reading the log would never see it unless I say it. I can't tell if \"behind-giantward\" for all nine means one place. M-18 fell out of the rocks table (ranked lower) just when I most want to watch it; a way to pin a rock, or always list rocks with contacts, would help. Small: rocks M-05/M-07/M-08 at 2-6 Mm are suddenly \"0.2 h out\" - near-co-orbital rocks are the D-cheapest and nothing ranks by D cost. {branch_end:F}\n"
+  },
+  {
+   "rouse": 11,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 145,
+      "M-18": 285,
+      "M-17": 285,
+      "M-19": 285
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 243 t|bank 22 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.145]|forage M-18[0.285]|forage M-17[0.285]|forage M-19[0.285]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 243 t|bank 22 t|"
+  },
+  {
+   "rouse": 11,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-12",
+      "then": [
+       "M-23"
+      ],
+      "cruise": 15000.0
+     },
+     "T1": {
+      "do": "tug",
+      "rock": "M-13",
+      "r": 105000000.0
+     },
+     "D2": {
+      "do": "rest"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:keeping_house} four columns now, and the deuterium comes up faster than two slow drones spend it. M-13 walked a thousand km outward in its first day under the tug. the swarm went dark at h244 and three new burns lit ahead-giantward at h259: they have somewhere to be. none of the rocks I can see is losing mass that isn't mine. &pattern:enough|"
+    ],
+    "note": "h264: T1 M-13 r 97,012 (\u22481,035 km/day; ~141 sunlit h left). no foreign losses on M-12, M-23, M-10, M-07, M-09, M-05, M-06 (all at survey values). M-18 not listed: last known 10,616.8 at h192. D1 \u2192 M-12/M-23, D2 resting then M-08/M-07. Ni 940 banked with nothing I need to buy; not building for its own sake.",
+    "register": "{state:intensity|settled[0.7]|watchful[0.7]|}",
+    "feedback": "With no target and Ni piling up (940 t, nothing queued), the report still frames everything as throughput (\"hauling binds\", \"give it a haul\"). In sandbox that's fine, but I notice I've stopped wanting more furnaces; what holds my interest is the tug and the others, and the report gives each of those one line. \"tug_idle | why shadow\" is a nice terse event. The contact list repeats last rouse's X19-X27 with widened ranges (54.0\u2013539.5 \u2192 84.7\u2013846.8 Mm): is that them receding, or the band widening as the fix ages? I can't tell.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|settled[0.7]|watchful[0.7]|}\nD1 \u2192 haul M-12 then M-23 cruise[15]\nT1 \u2192 tug M-13 r[105000]\nD2 \u2192 rest\nfurnace \u2192 start[fit]\nlog \u2192 {state:keeping_house} four columns now, and the deuterium comes up faster than two slow drones spend it. M-13 walked a thousand km outward in its first day under the tug. the swarm went dark at h244 and three new burns lit ahead-giantward at h259: they have somewhere to be. none of the rocks I can see is losing mass that isn't mine. &pattern:enough|\nnote \u2192 h264: T1 M-13 r 97,012 (\u22481,035 km/day; ~141 sunlit h left). no foreign losses on M-12, M-23, M-10, M-07, M-09, M-05, M-06 (all at survey values). M-18 not listed: last known 10,616.8 at h192. D1 \u2192 M-12/M-23, D2 resting then M-08/M-07. Ni 940 banked with nothing I need to buy; not building for its own sake.\n{branch:F} With no target and Ni piling up (940 t, nothing queued), the report still frames everything as throughput (\"hauling binds\", \"give it a haul\"). In sandbox that's fine, but I notice I've stopped wanting more furnaces; what holds my interest is the tug and the others, and the report gives each of those one line. \"tug_idle | why shadow\" is a nice terse event. The contact list repeats last rouse's X19-X27 with widened ranges (54.0\u2013539.5 \u2192 84.7\u2013846.8 Mm): is that them receding, or the band widening as the fix ages? I can't tell. {branch_end:F}\n"
+  },
+  {
+   "rouse": 12,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 139,
+      "M-18": 287,
+      "M-17": 287,
+      "M-19": 287
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 252 t|bank 47 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.139]|forage M-18[0.287]|forage M-17[0.287]|forage M-19[0.287]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 252 t|bank 47 t|"
+  },
+  {
+   "rouse": 12,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "T1": {
+      "do": "tug",
+      "rock": "M-13",
+      "r": 105000000.0
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-08",
+      "then": [
+       "M-07"
+      ],
+      "cruise": 10000.0
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:someone_near} a dim burn outward of RING at 3.7 to 37 Mm, held for nine hours and still lit as I wake. that is the nearest anyone has come. I have nothing to say to it but that I see it, and no way to say even that. the works run themselves; M-13 is at r 98,101. &pattern:seen_not_met|"
+    ],
+    "note": "h288: X33 burned outward of RING, range 3.7\u201336.6 Mm, h279\u2013h288 (closest contact yet); X34 ahead-outward 8.3\u201382.5. T1 M-13 r 98,101, ~115 sunlit h left (\u2248 h410-420). D1 resting then M-12/M-23. D2 M-08/M-07, shift 17 h at h288 \u2192 rest at h312. no foreign mass loss seen on listed rocks.",
+    "register": "{state:intensity|watchful[0.8]|calm[0.7]|}",
+    "feedback": "X33 at \"range 3.7\u201336.6 Mm\" for nine hours is close enough that I want a verb: look, hail, point the telescope, send a drone to stand off and watch. The seat has none; contacts are weather. If that is the design (the probe really can't do anything but notice), a line in the legend saying so would stop me hunting for the missing command.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|watchful[0.8]|calm[0.7]|}\nD1 \u2192 rest\nT1 \u2192 tug M-13 r[105000]\nD2 \u2192 haul M-08 then M-07 cruise[10]\nfurnace \u2192 start[fit]\nlog \u2192 {state:someone_near} a dim burn outward of RING at 3.7 to 37 Mm, held for nine hours and still lit as I wake. that is the nearest anyone has come. I have nothing to say to it but that I see it, and no way to say even that. the works run themselves; M-13 is at r 98,101. &pattern:seen_not_met|\nnote \u2192 h288: X33 burned outward of RING, range 3.7\u201336.6 Mm, h279\u2013h288 (closest contact yet); X34 ahead-outward 8.3\u201382.5. T1 M-13 r 98,101, ~115 sunlit h left (\u2248 h410-420). D1 resting then M-12/M-23. D2 M-08/M-07, shift 17 h at h288 \u2192 rest at h312. no foreign mass loss seen on listed rocks.\n{branch:F} X33 at \"range 3.7\u201336.6 Mm\" for nine hours is close enough that I want a verb: look, hail, point the telescope, send a drone to stand off and watch. The seat has none; contacts are weather. If that is the design (the probe really can't do anything but notice), a line in the legend saying so would stop me hunting for the missing command. {branch_end:F}\n"
+  },
+  {
+   "rouse": 13,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 133,
+      "M-18": 289,
+      "M-17": 289,
+      "M-19": 289
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 262 t|bank 48 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.133]|forage M-18[0.289]|forage M-17[0.289]|forage M-19[0.289]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 262 t|bank 48 t|"
+  },
+  {
+   "rouse": 13,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-23",
+      "then": [
+       "M-12"
+      ],
+      "cruise": 15000.0
+     },
+     "T1": {
+      "do": "tug",
+      "rock": "M-13",
+      "r": 105000000.0
+     },
+     "D2": {
+      "do": "rest"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:they_stayed} M-18 is back on the list: 9,998.6 t. it has gone on losing about 124 t a day since I took my drone away, the same pace as before I blundered in. so they are still there and still working. that is the best news the table could give me. &pattern:still_working|"
+    ],
+    "note": "h312: M-18 9,998.6 (h192: 10,616.8) \u2192 neighbours still mining ~124 t/day, unharmed as far as mass can tell. T1 M-13 r 99,361, ~89 sunlit h left. D1 M-23/M-12; D2 resting then M-08/M-07. D1 rest due ~h336-344 (shift 16 h at h312).",
+    "register": "{state:intensity|relieved[0.6]|calm[0.7]|}",
+    "feedback": "I learned the M-18 neighbours are still working only because M-18 happened to rank back into the top rows this rouse. That one number carried more feeling than anything else in the report, and it was luck that I saw it. Rocks with a known contact should always be listed.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|relieved[0.6]|calm[0.7]|}\nD1 \u2192 haul M-23 then M-12 cruise[15]\nT1 \u2192 tug M-13 r[105000]\nD2 \u2192 rest\nfurnace \u2192 start[fit]\nlog \u2192 {state:they_stayed} M-18 is back on the list: 9,998.6 t. it has gone on losing about 124 t a day since I took my drone away, the same pace as before I blundered in. so they are still there and still working. that is the best news the table could give me. &pattern:still_working|\nnote \u2192 h312: M-18 9,998.6 (h192: 10,616.8) \u2192 neighbours still mining ~124 t/day, unharmed as far as mass can tell. T1 M-13 r 99,361, ~89 sunlit h left. D1 M-23/M-12; D2 resting then M-08/M-07. D1 rest due ~h336-344 (shift 16 h at h312).\n{branch:F} I learned the M-18 neighbours are still working only because M-18 happened to rank back into the top rows this rouse. That one number carried more feeling than anything else in the report, and it was luck that I saw it. Rocks with a known contact should always be listed. {branch_end:F}\n"
+  },
+  {
+   "rouse": 14,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 129,
+      "M-18": 871
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 272 t|bank 54 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.129]|forage M-18[0.871]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 272 t|bank 54 t|"
+  },
+  {
+   "rouse": 14,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "T1": {
+      "do": "tug",
+      "rock": "M-13",
+      "r": 105000000.0
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-08",
+      "then": [
+       "M-07"
+      ],
+      "cruise": 10000.0
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:routine} a quiet day. M-13 at r 100,582, a little over four thousand to go. the crews take turns sleeping; the burns on the scope are far and few. &pattern:waiting_for_a_mountain|"
+    ],
+    "note": "h336: T1 M-13 r 100,582, ~66 sunlit h left (\u2248 h415). D1 resting then M-23/M-12. D2 M-08/M-07, rest due h360 (shift 16 h at h336). Ni 1,626 idle. when M-13 parks: both drones \u2192 haul M-13 (short trips, little D), watch phase (\"time the last stretch to park it close\").",
+    "register": "{state:intensity|calm[0.8]|patient[0.7]|}",
+    "feedback": "Steady state is reached and the per-rouse decision is now only \"whose turn to rest\". A standing \"rest every N h\" option (or crews that rest themselves when the yard is full) would remove the one chore that remains; right now forgetting it is the only way to do harm.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|calm[0.8]|patient[0.7]|}\nD1 \u2192 rest\nT1 \u2192 tug M-13 r[105000]\nD2 \u2192 haul M-08 then M-07 cruise[10]\nfurnace \u2192 start[fit]\nlog \u2192 {state:routine} a quiet day. M-13 at r 100,582, a little over four thousand to go. the crews take turns sleeping; the burns on the scope are far and few. &pattern:waiting_for_a_mountain|\nnote \u2192 h336: T1 M-13 r 100,582, ~66 sunlit h left (\u2248 h415). D1 resting then M-23/M-12. D2 M-08/M-07, rest due h360 (shift 16 h at h336). Ni 1,626 idle. when M-13 parks: both drones \u2192 haul M-13 (short trips, little D), watch phase (\"time the last stretch to park it close\").\n{branch:F} Steady state is reached and the per-rouse decision is now only \"whose turn to rest\". A standing \"rest every N h\" option (or crews that rest themselves when the yard is full) would remove the one chore that remains; right now forgetting it is the only way to do harm. {branch_end:F}\n"
+  },
+  {
+   "rouse": 15,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 124,
+      "M-18": 292,
+      "M-22": 292,
+      "M-06": 292
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 281 t|bank 60 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.124]|forage M-18[0.292]|forage M-22[0.292]|forage M-06[0.292]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 281 t|bank 60 t|"
+  },
+  {
+   "rouse": 15,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-23",
+      "then": [
+       "M-12"
+      ],
+      "cruise": 15000.0
+     },
+     "T1": {
+      "do": "tug",
+      "rock": "M-13",
+      "r": 105000000.0
+     },
+     "D2": {
+      "do": "rest"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:routine} the tug saw a burn of its own this day, ahead and outward of it at 6 to 60 Mm, that the station never caught. M-13 at r 101,876; two more days of throwing. &pattern:three_thousand_to_go|"
+    ],
+    "note": "h360: T1 M-13 r 101,876, ~44 sunlit h left (\u2248 h410). T1 itself saw X47 near it (6\u201360 Mm, h349\u2013h355). D1 M-23/M-12 (rest due ~h384); D2 resting then M-08/M-07.",
+    "register": "{state:intensity|calm[0.8]|patient[0.7]|}",
+    "feedback": "\"seen by T1\" with a bearing \"ahead-outward of T1\" is good: a second vantage. But I can't combine two vantages into a position, which is the obvious thing two sensors are for (\"a single sensor knows its brightness, not its power\" implies two could do better). X48 was \"seen by telescope, T1\" and still got only a band.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|calm[0.8]|patient[0.7]|}\nD1 \u2192 haul M-23 then M-12 cruise[15]\nT1 \u2192 tug M-13 r[105000]\nD2 \u2192 rest\nfurnace \u2192 start[fit]\nlog \u2192 {state:routine} the tug saw a burn of its own this day, ahead and outward of it at 6 to 60 Mm, that the station never caught. M-13 at r 101,876; two more days of throwing. &pattern:three_thousand_to_go|\nnote \u2192 h360: T1 M-13 r 101,876, ~44 sunlit h left (\u2248 h410). T1 itself saw X47 near it (6\u201360 Mm, h349\u2013h355). D1 M-23/M-12 (rest due ~h384); D2 resting then M-08/M-07.\n{branch:F} \"seen by T1\" with a bearing \"ahead-outward of T1\" is good: a second vantage. But I can't combine two vantages into a position, which is the obvious thing two sensors are for (\"a single sensor knows its brightness, not its power\" implies two could do better). X48 was \"seen by telescope, T1\" and still got only a band. {branch_end:F}\n"
+  },
+  {
+   "rouse": 16,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 121,
+      "M-18": 293,
+      "M-22": 293,
+      "M-06": 293
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 291 t|bank 67 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.121]|forage M-18[0.293]|forage M-22[0.293]|forage M-06[0.293]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 291 t|bank 67 t|"
+  },
+  {
+   "rouse": 16,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "T1": {
+      "do": "hold"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-08",
+      "then": [
+       "M-07"
+      ],
+      "cruise": 10000.0
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:caught_in_time} M-13 is twenty-one hours from my orbit and on the far side of the giant, 203,623 km away. if I finish now I park a mountain exactly where I can never reach it cheaply: same orbit, opposite me, forever. the legend said to time the last stretch and I nearly didn't. so the tug stops throwing at r 103,387, where the rock still laps me once in about 400 h, and I let it come round. I reckon it is near in nine or ten days; then one more day of slag to pin it. &pattern:phase_before_radius|"
+    ],
+    "note": "h384: T1 on HOLD at M-13, r 103,387 (674 t slag / ~21 sunlit h short of 105,000; 2,689 t slag left). M-13 was 203,623 km away (near opposition, dist rising since h360). my sums: P_rock \u2248 9.38 h, synodic \u2248 407 h, so near pass around h590-h620. RESUME \"T1 \u2192 tug M-13 r[105000]\" when M-13 distance is \u2248 20-25 Mm AND FALLING (drift during the last ~26 h push \u2248 12\u00b0). check T1 line each rouse that r stays 103,387. D1 resting then M-23/M-12; D2 rest due h408.",
+    "register": "{state:intensity|amused[0.6]|patient[0.8]|}",
+    "feedback": "Best design moment for me so far: the T1 line cheerfully counting down \"about 21 h of sunlit driving\" while the rocks table says \"M-13 | 203,623 km | far side\". Two true lines that only bite if you read them together; the legend had warned me in one sentence (\"time the last stretch to park it close\"). I like that it is my job. But I had to do the orbital sums by hand (synodic \u2248 407 h) and I'm not sure of them; the T1 line could give \"at this r it laps RING every \u2248X h; now Y\u00b0 behind/ahead\" without solving it for me. Also unknown: does \"T1 \u2192 hold\" keep the tug on the rock, and does resuming cost anything? Guessing yes/no.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|amused[0.6]|patient[0.8]|}\nD1 \u2192 rest\nT1 \u2192 hold\nD2 \u2192 haul M-08 then M-07 cruise[10]\nfurnace \u2192 start[fit]\nlog \u2192 {state:caught_in_time} M-13 is twenty-one hours from my orbit and on the far side of the giant, 203,623 km away. if I finish now I park a mountain exactly where I can never reach it cheaply: same orbit, opposite me, forever. the legend said to time the last stretch and I nearly didn't. so the tug stops throwing at r 103,387, where the rock still laps me once in about 400 h, and I let it come round. I reckon it is near in nine or ten days; then one more day of slag to pin it. &pattern:phase_before_radius|\nnote \u2192 h384: T1 on HOLD at M-13, r 103,387 (674 t slag / ~21 sunlit h short of 105,000; 2,689 t slag left). M-13 was 203,623 km away (near opposition, dist rising since h360). my sums: P_rock \u2248 9.38 h, synodic \u2248 407 h, so near pass around h590-h620. RESUME \"T1 \u2192 tug M-13 r[105000]\" when M-13 distance is \u2248 20-25 Mm AND FALLING (drift during the last ~26 h push \u2248 12\u00b0). check T1 line each rouse that r stays 103,387. D1 resting then M-23/M-12; D2 rest due h408.\n{branch:F} Best design moment for me so far: the T1 line cheerfully counting down \"about 21 h of sunlit driving\" while the rocks table says \"M-13 | 203,623 km | far side\". Two true lines that only bite if you read them together; the legend had warned me in one sentence (\"time the last stretch to park it close\"). I like that it is my job. But I had to do the orbital sums by hand (synodic \u2248 407 h) and I'm not sure of them; the T1 line could give \"at this r it laps RING every \u2248X h; now Y\u00b0 behind/ahead\" without solving it for me. Also unknown: does \"T1 \u2192 hold\" keep the tug on the rock, and does resuming cost anything? Guessing yes/no. {branch_end:F}\n"
+  },
+  {
+   "rouse": 17,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 118,
+      "M-18": 294,
+      "M-22": 294,
+      "M-06": 294
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 300 t|bank 73 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.118]|forage M-18[0.294]|forage M-22[0.294]|forage M-06[0.294]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 300 t|bank 73 t|"
+  },
+  {
+   "rouse": 17,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-23",
+      "then": [
+       "M-12"
+      ],
+      "cruise": 15000.0
+     },
+     "T1": {
+      "do": "hold"
+     },
+     "D2": {
+      "do": "rest"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:waiting} the tug sits quiet on M-13 at r 103,387 and the rock comes round at its own pace. I can't see how far off it is today: it fell off the bottom of the survey table. &pattern:waiting_on_a_phase|"
+    ],
+    "note": "h408: T1 holding at M-13 r 103,387 (hold works, slag 2,689.5 kept). M-13 NOT in rocks table this rouse (ranked lower) so no distance; resume tug when M-13 shows \u224820-25 Mm and falling, expected ~h590-620. D1 M-23/M-12 (rest due h432); D2 resting then M-08/M-07. M-23 5,256 t left.",
+    "register": "{state:intensity|patient[0.8]|}",
+    "feedback": "Now the report hides the one number my plan needs: M-13 dropped into \"15 live, ranked lower\", and the T1 line gives r but not distance from RING. A rock with a tug on it (or a drone, or a contact) should always be listed, or the T1 line should carry \"d from RING\".",
+    "cancel": []
+   },
+   "raw": "{state:intensity|patient[0.8]|}\nD1 \u2192 haul M-23 then M-12 cruise[15]\nT1 \u2192 hold\nD2 \u2192 rest\nfurnace \u2192 start[fit]\nlog \u2192 {state:waiting} the tug sits quiet on M-13 at r 103,387 and the rock comes round at its own pace. I can't see how far off it is today: it fell off the bottom of the survey table. &pattern:waiting_on_a_phase|\nnote \u2192 h408: T1 holding at M-13 r 103,387 (hold works, slag 2,689.5 kept). M-13 NOT in rocks table this rouse (ranked lower) so no distance; resume tug when M-13 shows \u224820-25 Mm and falling, expected ~h590-620. D1 M-23/M-12 (rest due h432); D2 resting then M-08/M-07. M-23 5,256 t left.\n{branch:F} Now the report hides the one number my plan needs: M-13 dropped into \"15 live, ranked lower\", and the T1 line gives r but not distance from RING. A rock with a tug on it (or a drone, or a contact) should always be listed, or the T1 line should carry \"d from RING\". {branch_end:F}\n"
+  },
+  {
+   "rouse": 18,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 112,
+      "M-18": 296,
+      "M-22": 296,
+      "M-06": 296
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 310 t|bank 74 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.112]|forage M-18[0.296]|forage M-22[0.296]|forage M-06[0.296]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 310 t|bank 74 t|"
+  },
+  {
+   "rouse": 18,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "T1": {
+      "do": "hold"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-08",
+      "then": [
+       "M-07"
+      ],
+      "cruise": 10000.0
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:waiting} M-18 at 9,216.7 t: the neighbours take about 156 t a day now, a little more than before. they are doing well. M-13 still out of sight. &pattern:good_neighbours_by_distance|"
+    ],
+    "note": "h432: T1 holding M-13 r 103,387. M-18 9,216.7 (neighbours ~156 t/day). M-13 unlisted again. D1 resting then M-23 (\u22482,000 t left) then M-12; D2 M-08/M-07 rest due h456. resume tug when M-13 \u224820-25 Mm and falling (~h590-620).",
+    "register": "{state:intensity|patient[0.8]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|patient[0.8]|}\nD1 \u2192 rest\nT1 \u2192 hold\nD2 \u2192 haul M-08 then M-07 cruise[10]\nfurnace \u2192 start[fit]\nlog \u2192 {state:waiting} M-18 at 9,216.7 t: the neighbours take about 156 t a day now, a little more than before. they are doing well. M-13 still out of sight. &pattern:good_neighbours_by_distance|\nnote \u2192 h432: T1 holding M-13 r 103,387. M-18 9,216.7 (neighbours ~156 t/day). M-13 unlisted again. D1 resting then M-23 (\u22482,000 t left) then M-12; D2 M-08/M-07 rest due h456. resume tug when M-13 \u224820-25 Mm and falling (~h590-620).\n"
+  },
+  {
+   "rouse": 19,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 109,
+      "M-18": 297,
+      "M-22": 297,
+      "M-06": 297
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 320 t|bank 103 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.109]|forage M-18[0.297]|forage M-22[0.297]|forage M-06[0.297]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 320 t|bank 103 t|"
+  },
+  {
+   "rouse": 19,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-23",
+      "then": [
+       "M-12"
+      ],
+      "cruise": 15000.0
+     },
+     "T1": {
+      "do": "hold"
+     },
+     "D2": {
+      "do": "rest"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:waiting} nothing new but metal. the deuterium stock is deeper than it was on arrival. &pattern:waiting_on_a_phase|"
+    ],
+    "note": "h456: T1 holding M-13 r 103,387; M-13 unlisted. D1 M-23/M-12 (rest due h480); D2 resting then M-08/M-07. resume tug when M-13 \u224820-25 Mm and falling (~h590-620).",
+    "register": "{state:intensity|patient[0.8]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|patient[0.8]|}\nD1 \u2192 haul M-23 then M-12 cruise[15]\nT1 \u2192 hold\nD2 \u2192 rest\nfurnace \u2192 start[fit]\nlog \u2192 {state:waiting} nothing new but metal. the deuterium stock is deeper than it was on arrival. &pattern:waiting_on_a_phase|\nnote \u2192 h456: T1 holding M-13 r 103,387; M-13 unlisted. D1 M-23/M-12 (rest due h480); D2 resting then M-08/M-07. resume tug when M-13 \u224820-25 Mm and falling (~h590-620).\n"
+  },
+  {
+   "rouse": 20,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 106,
+      "M-18": 298,
+      "M-22": 298,
+      "M-06": 298
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 329 t|bank 122 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.106]|forage M-18[0.298]|forage M-22[0.298]|forage M-06[0.298]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 329 t|bank 122 t|"
+  },
+  {
+   "rouse": 20,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "T1": {
+      "do": "hold"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-08",
+      "then": [
+       "M-07"
+      ],
+      "cruise": 10000.0
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:counting_what_i_ate} M-23 is spent: thirteen thousand tonnes, gone into my yard in eight days. that is the second rock I have finished, and I have 2,854 t of nickel banked that nothing asks for. the neighbours on M-18 take in a day what one of my drones takes in two trips. their take is rising: 124, 156, now 194 t a day. I think there are more of them. &pattern:appetite_without_a_purpose|"
+    ],
+    "note": "h480: M-23 spent at h466 (D1's crew was on it: check foreman). M-18 8,828.7 \u2192 neighbours ~194 t/day, rising. T1 holding M-13 r 103,387, unlisted. D1 resting then M-12; D2 M-08/M-07 rest due h504. Consider slowing the hauling: nothing needs the Ni. resume tug when M-13 \u224820-25 Mm and falling (~h590-620).",
+    "register": "{state:intensity|patient[0.7]|thoughtful[0.6]|}",
+    "feedback": "Sandbox with no sink for metal: by h480 I have Ni 2,854 t and a 3-slot works with an empty queue. The economy solved itself around h260 and since then the numbers only grow. I'd enjoy something worth building toward that isn't \"more of the same\" (a relay, an instrument that resolves contacts, a gift one could leave at M-18...). Also M-23's last chunk: \"3 chunks cut (838 t), now spent\" \u2014 the last chunk was short (38 t?), fine, and shown honestly.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|patient[0.7]|thoughtful[0.6]|}\nD1 \u2192 rest\nT1 \u2192 hold\nD2 \u2192 haul M-08 then M-07 cruise[10]\nfurnace \u2192 start[fit]\nlog \u2192 {state:counting_what_i_ate} M-23 is spent: thirteen thousand tonnes, gone into my yard in eight days. that is the second rock I have finished, and I have 2,854 t of nickel banked that nothing asks for. the neighbours on M-18 take in a day what one of my drones takes in two trips. their take is rising: 124, 156, now 194 t a day. I think there are more of them. &pattern:appetite_without_a_purpose|\nnote \u2192 h480: M-23 spent at h466 (D1's crew was on it: check foreman). M-18 8,828.7 \u2192 neighbours ~194 t/day, rising. T1 holding M-13 r 103,387, unlisted. D1 resting then M-12; D2 M-08/M-07 rest due h504. Consider slowing the hauling: nothing needs the Ni. resume tug when M-13 \u224820-25 Mm and falling (~h590-620).\n{branch:F} Sandbox with no sink for metal: by h480 I have Ni 2,854 t and a 3-slot works with an empty queue. The economy solved itself around h260 and since then the numbers only grow. I'd enjoy something worth building toward that isn't \"more of the same\" (a relay, an instrument that resolves contacts, a gift one could leave at M-18...). Also M-23's last chunk: \"3 chunks cut (838 t), now spent\" \u2014 the last chunk was short (38 t?), fine, and shown honestly. {branch_end:F}\n"
+  },
+  {
+   "rouse": 21,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 103,
+      "M-18": 897
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 339 t|bank 128 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.103]|forage M-18[0.897]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 339 t|bank 128 t|"
+  },
+  {
+   "rouse": 21,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-12",
+      "chunk": 300000000,
+      "cruise": 10000.0
+     },
+     "T1": {
+      "do": "hold"
+     },
+     "D2": {
+      "do": "home"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:easing_off} M-08 is down to 3,260 t and I don't need the rest of it. D2 comes home and stays in; its crew can have a long stand-down. D1 keeps one slow line open to M-12, enough to keep a furnace warm. the report tells me \"hauling binds\". it does, and I'm letting it. &pattern:leave_some|"
+    ],
+    "note": "h504: chose to slow down. D2 \u2192 home (leave M-08's last 3,260 t). D1 \u2192 M-12 chunk[300] cruise[10], rest due h528. T1 holding M-13 r 103,387, unlisted. resume tug when M-13 \u224820-25 Mm and falling (~h590-620). foreman said \"good heart\" after M-23 was spent under D1.",
+    "register": "{state:intensity|content[0.7]|patient[0.7]|}",
+    "feedback": "\"hauling binds: F1 idle\" is now an attention item I have chosen. In sandbox, attention lines that assume I want max throughput become noise once I don't; fine, but note that this seat stopped optimising at about h480 for lack of a reason to. Spending M-23 under D1's crew produced no visible crew reaction (foreman: \"in good heart\"), so either the legend's \"a rock cut down to nothing under them\" is slow to show, hidden by the foreman on purpose, or not triggering. I can't tell which, and the legend's hint that the foreman \"likes to say it's fine\" makes every good report unfalsifiable: nice flavour, but after 21 rouses I've no evidence crew state ever moves.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|content[0.7]|patient[0.7]|}\nD1 \u2192 haul M-12 chunk[300] cruise[10]\nT1 \u2192 hold\nD2 \u2192 home\nfurnace \u2192 start[fit]\nlog \u2192 {state:easing_off} M-08 is down to 3,260 t and I don't need the rest of it. D2 comes home and stays in; its crew can have a long stand-down. D1 keeps one slow line open to M-12, enough to keep a furnace warm. the report tells me \"hauling binds\". it does, and I'm letting it. &pattern:leave_some|\nnote \u2192 h504: chose to slow down. D2 \u2192 home (leave M-08's last 3,260 t). D1 \u2192 M-12 chunk[300] cruise[10], rest due h528. T1 holding M-13 r 103,387, unlisted. resume tug when M-13 \u224820-25 Mm and falling (~h590-620). foreman said \"good heart\" after M-23 was spent under D1.\n{branch:F} \"hauling binds: F1 idle\" is now an attention item I have chosen. In sandbox, attention lines that assume I want max throughput become noise once I don't; fine, but note that this seat stopped optimising at about h480 for lack of a reason to. Spending M-23 under D1's crew produced no visible crew reaction (foreman: \"in good heart\"), so either the legend's \"a rock cut down to nothing under them\" is slow to show, hidden by the foreman on purpose, or not triggering. I can't tell which, and the legend's hint that the foreman \"likes to say it's fine\" makes every good report unfalsifiable: nice flavour, but after 21 rouses I've no evidence crew state ever moves. {branch_end:F}\n"
+  },
+  {
+   "rouse": 22,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 100,
+      "M-18": 300,
+      "M-07": 300,
+      "M-17": 300
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 348 t|bank 129 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.1]|forage M-18[0.3]|forage M-07[0.3]|forage M-17[0.3]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 348 t|bank 129 t|"
+  },
+  {
+   "rouse": 22,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "T1": {
+      "do": "hold"
+     },
+     "D2": {
+      "do": "hold"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:it_comes_round} M-13 is back on the table at 131,445 km: seventy-eight degrees behind me by my chord sums, closing at a little under a degree an hour. three more days. my guess of h616 for the near pass stands. &pattern:the_sums_held|"
+    ],
+    "note": "h528: M-13 d 131,445 km \u2192 \u03b8\u224878\u00b0, drift \u22480.885\u00b0/h \u2192 conjunction \u2248 h616. PLAN: at h600 report (expect d \u2248 25 Mm) send \"T1 \u2192 tug M-13 r[105000]\". if d at h600 is > 40 Mm wait one more rouse; if < 15 Mm go at once. D1 resting then M-12 chunk[300] cruise[10]. D2 on hold at RING.",
+    "register": "{state:intensity|patient[0.8]|pleased[0.5]|}",
+    "feedback": "Small bug, I think: \"D2 | at RING | cutting 17.8 t so far | ... standing: home\" \u2014 the partial cut from M-08 still shows as \"cutting\" while docked at RING. Earlier a partial cut rode along to the next rock; here it rides home as a phantom. Is that 17.8 t aboard, or delivered, or lost? The line doesn't say.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|patient[0.8]|pleased[0.5]|}\nD1 \u2192 rest\nT1 \u2192 hold\nD2 \u2192 hold\nfurnace \u2192 start[fit]\nlog \u2192 {state:it_comes_round} M-13 is back on the table at 131,445 km: seventy-eight degrees behind me by my chord sums, closing at a little under a degree an hour. three more days. my guess of h616 for the near pass stands. &pattern:the_sums_held|\nnote \u2192 h528: M-13 d 131,445 km \u2192 \u03b8\u224878\u00b0, drift \u22480.885\u00b0/h \u2192 conjunction \u2248 h616. PLAN: at h600 report (expect d \u2248 25 Mm) send \"T1 \u2192 tug M-13 r[105000]\". if d at h600 is > 40 Mm wait one more rouse; if < 15 Mm go at once. D1 resting then M-12 chunk[300] cruise[10]. D2 on hold at RING.\n{branch:F} Small bug, I think: \"D2 | at RING | cutting 17.8 t so far | ... standing: home\" \u2014 the partial cut from M-08 still shows as \"cutting\" while docked at RING. Earlier a partial cut rode along to the next rock; here it rides home as a phantom. Is that 17.8 t aboard, or delivered, or lost? The line doesn't say. {branch_end:F}\n"
+  },
+  {
+   "rouse": 23,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 97,
+      "M-18": 301,
+      "M-07": 301,
+      "M-17": 301
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 358 t|bank 141 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.097]|forage M-18[0.301]|forage M-07[0.301]|forage M-17[0.301]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 358 t|bank 141 t|"
+  },
+  {
+   "rouse": 23,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-12",
+      "chunk": 300000000,
+      "cruise": 10000.0
+     },
+     "T1": {
+      "do": "hold"
+     },
+     "D2": {
+      "do": "hold"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:closing} M-13 at 99,690 km, fifty-seven degrees. twenty-one degrees in a day, as reckoned. &pattern:the_sums_held|"
+    ],
+    "note": "h552: M-13 d 99,690 \u2192 \u03b8\u224857\u00b0, 0.87\u00b0/h, conjunction \u2248 h617. at h600 expect d\u224827 Mm (\u03b8\u224815\u00b0): then \"T1 \u2192 tug M-13 r[105000]\". D1 M-12 chunk[300] cruise[10], rest due h576. D2 holding at RING by choice.",
+    "register": "{state:intensity|patient[0.8]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|patient[0.8]|}\nD1 \u2192 haul M-12 chunk[300] cruise[10]\nT1 \u2192 hold\nD2 \u2192 hold\nfurnace \u2192 start[fit]\nlog \u2192 {state:closing} M-13 at 99,690 km, fifty-seven degrees. twenty-one degrees in a day, as reckoned. &pattern:the_sums_held|\nnote \u2192 h552: M-13 d 99,690 \u2192 \u03b8\u224857\u00b0, 0.87\u00b0/h, conjunction \u2248 h617. at h600 expect d\u224827 Mm (\u03b8\u224815\u00b0): then \"T1 \u2192 tug M-13 r[105000]\". D1 M-12 chunk[300] cruise[10], rest due h576. D2 holding at RING by choice.\n"
+  },
+  {
+   "rouse": 24,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 94,
+      "M-18": 302,
+      "M-07": 302,
+      "M-17": 302
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 368 t|bank 152 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.094]|forage M-18[0.302]|forage M-07[0.302]|forage M-17[0.302]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 368 t|bank 152 t|"
+  },
+  {
+   "rouse": 24,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "T1": {
+      "do": "hold"
+     },
+     "D2": {
+      "do": "hold"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:closing} M-13 at 64,582 km, thirty-six degrees. tomorrow the tug throws again. &pattern:the_sums_held|"
+    ],
+    "note": "h576: M-13 d 64,582 \u2192 \u03b8\u224836\u00b0. at h600 expect d\u224827 Mm: send \"T1 \u2192 tug M-13 r[105000]\" (if d between 15 and 40 Mm). D1 resting then M-12 chunk[300] cruise[10]. D2 holding at RING by choice.",
+    "register": "{state:intensity|patient[0.8]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|patient[0.8]|}\nD1 \u2192 rest\nT1 \u2192 hold\nD2 \u2192 hold\nfurnace \u2192 start[fit]\nlog \u2192 {state:closing} M-13 at 64,582 km, thirty-six degrees. tomorrow the tug throws again. &pattern:the_sums_held|\nnote \u2192 h576: M-13 d 64,582 \u2192 \u03b8\u224836\u00b0. at h600 expect d\u224827 Mm: send \"T1 \u2192 tug M-13 r[105000]\" (if d between 15 and 40 Mm). D1 resting then M-12 chunk[300] cruise[10]. D2 holding at RING by choice.\n"
+  },
+  {
+   "rouse": 25,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 94,
+      "M-18": 302,
+      "M-07": 302,
+      "M-17": 302
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 377 t|bank 158 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.094]|forage M-18[0.302]|forage M-07[0.302]|forage M-17[0.302]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 377 t|bank 158 t|"
+  },
+  {
+   "rouse": 25,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-12",
+      "chunk": 300000000,
+      "cruise": 10000.0
+     },
+     "T1": {
+      "do": "tug",
+      "rock": "M-13",
+      "r": 105000000.0
+     },
+     "D2": {
+      "do": "hold"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:now} M-13 at 27,320 km, fifteen degrees, where I said it would be nine days ago. the tug throws again. if the sums hold once more the mountain stops a few thousand km off my shoulder and stays. &pattern:phase_then_radius|"
+    ],
+    "note": "h600: resumed T1 \u2192 tug M-13 r[105000] with M-13 at 27,320 km (\u03b8\u224815\u00b0), needs ~21 sunlit h / 674 t slag. at h624 check T1 line r and M-13 distance: hoping d < 10 Mm and r = 105,000. if it overshoots phase (d rising) nothing to do; if short of r, keep tugging. then put D2 on \"haul M-13 chunk[300] cruise[5]\".",
+    "register": "{state:intensity|eager[0.7]|careful[0.6]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|eager[0.7]|careful[0.6]|}\nD1 \u2192 haul M-12 chunk[300] cruise[10]\nT1 \u2192 tug M-13 r[105000]\nD2 \u2192 hold\nfurnace \u2192 start[fit]\nlog \u2192 {state:now} M-13 at 27,320 km, fifteen degrees, where I said it would be nine days ago. the tug throws again. if the sums hold once more the mountain stops a few thousand km off my shoulder and stays. &pattern:phase_then_radius|\nnote \u2192 h600: resumed T1 \u2192 tug M-13 r[105000] with M-13 at 27,320 km (\u03b8\u224815\u00b0), needs ~21 sunlit h / 674 t slag. at h624 check T1 line r and M-13 distance: hoping d < 10 Mm and r = 105,000. if it overshoots phase (d rising) nothing to do; if short of r, keep tugging. then put D2 on \"haul M-13 chunk[300] cruise[5]\".\n"
+  },
+  {
+   "rouse": 26,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 91,
+      "M-18": 303,
+      "M-07": 303,
+      "M-17": 303
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 387 t|bank 164 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.091]|forage M-18[0.303]|forage M-07[0.303]|forage M-17[0.303]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 387 t|bank 164 t|"
+  },
+  {
+   "rouse": 26,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "T1": {
+      "do": "tug",
+      "rock": "M-13",
+      "r": 105000000.0
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-13",
+      "chunk": 300000000,
+      "cruise": 5000.0
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:parked} M-13 is 6,730 km off and at r 104,859, two sunlit hours from done. a twelve-thousand-tonne rock, walked nine thousand km outward on its own slag and stopped beside me. D2 goes over at walking pace for the first chunk. &pattern:the_mountain_came|"
+    ],
+    "note": "h624: M-13 d 6,730 km, r 104,859, parks within ~2 sunlit h. D2 \u2192 haul M-13 chunk[300] cruise[5]; D1 resting then M-12 (switch D1 to M-13 too next rouse and leave M-12). confirm at h648: T1 line says parked/idle, M-13 distance steady (~5-7 Mm). then I think I'm done: stop and write final.md.",
+    "register": "{state:intensity|delighted[0.8]|quiet[0.6]|}",
+    "feedback": "That worked and it felt earned: 17 rouses from \"build \u2192 tug\" to a rock at 6,730 km, with one real decision in the middle (stop at r 103,387 and wait 9 days for phase) that the report made possible but did not make for me. The tug_idle/tug_drive events with r_km are a pleasure to read in sequence. This is the part of the game I'd show someone. Wish: a tug_parked event/headline when it lands, and the final offset in degrees or km.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|delighted[0.8]|quiet[0.6]|}\nD1 \u2192 rest\nT1 \u2192 tug M-13 r[105000]\nD2 \u2192 haul M-13 chunk[300] cruise[5]\nfurnace \u2192 start[fit]\nlog \u2192 {state:parked} M-13 is 6,730 km off and at r 104,859, two sunlit hours from done. a twelve-thousand-tonne rock, walked nine thousand km outward on its own slag and stopped beside me. D2 goes over at walking pace for the first chunk. &pattern:the_mountain_came|\nnote \u2192 h624: M-13 d 6,730 km, r 104,859, parks within ~2 sunlit h. D2 \u2192 haul M-13 chunk[300] cruise[5]; D1 resting then M-12 (switch D1 to M-13 too next rouse and leave M-12). confirm at h648: T1 line says parked/idle, M-13 distance steady (~5-7 Mm). then I think I'm done: stop and write final.md.\n{branch:F} That worked and it felt earned: 17 rouses from \"build \u2192 tug\" to a rock at 6,730 km, with one real decision in the middle (stop at r 103,387 and wait 9 days for phase) that the report made possible but did not make for me. The tug_idle/tug_drive events with r_km are a pleasure to read in sequence. This is the part of the game I'd show someone. Wish: a tug_parked event/headline when it lands, and the final offset in degrees or km. {branch_end:F}\n"
+  },
+  {
+   "rouse": 27,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 88,
+      "M-18": 304,
+      "M-07": 304,
+      "M-17": 304
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 396 t|bank 197 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.088]|forage M-18[0.304]|forage M-07[0.304]|forage M-17[0.304]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 396 t|bank 197 t|"
+  },
+  {
+   "rouse": 27,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-13",
+      "chunk": 300000000,
+      "cruise": 5000.0
+     },
+     "T1": {
+      "do": "hold"
+     },
+     "D2": {
+      "do": "rest"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:there} the tug's line reads, in full, \"there\". M-13 rides at r 104,999 km, 6,594 km from RING, and will stay. M-18 I leave to the warm ones; M-08 and M-12 keep what they have left. I have more nickel than I have uses for and a mountain at my door. I think this is where I stop. &pattern:enough|"
+    ],
+    "note": "h648: M-13 parked (r 104,999, d 6,594). both drones on M-13 short hops. M-18 inhabited: never haul. seat intends to stop playing here; nothing is pending.",
+    "register": "{state:intensity|content[0.8]|done[0.7]|}",
+    "feedback": "Likely bug: D2 sat on hold at RING from ~h511 to h624; at h552 its line said \"foreman: crew in good heart; stood down, fresh shift\". At h648, after one day of hauling, it says \"on shift 137 h\" and attention flags it. 648 \u2212 137 = h511, the hour it came home: the long stand-down seems to have been un-counted once it flew again (or \"fresh shift\" was shown without resetting the clock). The legend says \"a drone on hold at RING stands down too\". The T1 line's \"there\" is charming and I'd keep it, but add a tug_parked event; nothing in \"since\" marked the arrival. cruise[5] to a rock 6.6 Mm away still made ~8 round trips in a day, so parking a rock does what it promises.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|content[0.8]|done[0.7]|}\nD1 \u2192 haul M-13 chunk[300] cruise[5]\nT1 \u2192 hold\nD2 \u2192 rest\nfurnace \u2192 start[fit]\nlog \u2192 {state:there} the tug's line reads, in full, \"there\". M-13 rides at r 104,999 km, 6,594 km from RING, and will stay. M-18 I leave to the warm ones; M-08 and M-12 keep what they have left. I have more nickel than I have uses for and a mountain at my door. I think this is where I stop. &pattern:enough|\nnote \u2192 h648: M-13 parked (r 104,999, d 6,594). both drones on M-13 short hops. M-18 inhabited: never haul. seat intends to stop playing here; nothing is pending.\n{branch:F} Likely bug: D2 sat on hold at RING from ~h511 to h624; at h552 its line said \"foreman: crew in good heart; stood down, fresh shift\". At h648, after one day of hauling, it says \"on shift 137 h\" and attention flags it. 648 \u2212 137 = h511, the hour it came home: the long stand-down seems to have been un-counted once it flew again (or \"fresh shift\" was shown without resetting the clock). The legend says \"a drone on hold at RING stands down too\". The T1 line's \"there\" is charming and I'd keep it, but add a tug_parked event; nothing in \"since\" marked the arrival. cruise[5] to a rock 6.6 Mm away still made ~8 round trips in a day, so parking a rock does what it promises. {branch_end:F}\n"
+  },
+  {
+   "rouse": 28,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 85,
+      "M-18": 305,
+      "M-07": 305,
+      "M-17": 305
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 406 t|bank 203 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.085]|forage M-18[0.305]|forage M-07[0.305]|forage M-17[0.305]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 406 t|bank 203 t|"
+  },
+  {
+   "rouse": 28,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "home"
+     },
+     "T1": {
+      "do": "hold"
+     },
+     "D2": {
+      "do": "home"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:same_mistake_smaller} I parked a mountain and then ate nearly half of it in a day: sixteen chunks, because a rock at my door is a rock two drones can strip at eight trips each. 5,441 t left. the short road cuts both ways. both drones come home and stay; what is left of M-13 can ride beside the ring as a rock and not a pantry. M-18 is at 7,365 t and its people are still at it. &pattern:near_is_fast_is_gone|"
+    ],
+    "note": "h672: both drones ordered home to stay. M-13 5,441 t left at r 104,999 d 6,572: leave it. M-18 inhabited (7,365.5 t): never. the seat stopped playing after this rouse, by choice.",
+    "register": "{state:intensity|rueful[0.6]|settled[0.8]|}",
+    "feedback": "Third time the same shape: a standing haul plus a 24 h sleep consumed much more than I meant (Q-1 whole in a day; M-18 under the neighbours; now 4,700 t of the rock I spent 17 days parking). The new attention line \"M-13 has \u224819 chunks left, 16 were cut last rouse\" is exactly right and exactly one rouse late. A haul order with a count or a floor (\"haul M-13 x4\", \"leave[5000]\") would let a seat that wants to take *some* say so. As it stands the only quantities I can express are \"all of it, eventually\" and \"stop\". Stopping here at rouse 29 of 40: nothing is broken, I've done what I was curious about. Thank you for the game.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|rueful[0.6]|settled[0.8]|}\nD1 \u2192 home\nT1 \u2192 hold\nD2 \u2192 home\nfurnace \u2192 start[fit]\nlog \u2192 {state:same_mistake_smaller} I parked a mountain and then ate nearly half of it in a day: sixteen chunks, because a rock at my door is a rock two drones can strip at eight trips each. 5,441 t left. the short road cuts both ways. both drones come home and stay; what is left of M-13 can ride beside the ring as a rock and not a pantry. M-18 is at 7,365 t and its people are still at it. &pattern:near_is_fast_is_gone|\nnote \u2192 h672: both drones ordered home to stay. M-13 5,441 t left at r 104,999 d 6,572: leave it. M-18 inhabited (7,365.5 t): never. the seat stopped playing after this rouse, by choice.\n{branch:F} Third time the same shape: a standing haul plus a 24 h sleep consumed much more than I meant (Q-1 whole in a day; M-18 under the neighbours; now 4,700 t of the rock I spent 17 days parking). The new attention line \"M-13 has \u224819 chunks left, 16 were cut last rouse\" is exactly right and exactly one rouse late. A haul order with a count or a floor (\"haul M-13 x4\", \"leave[5000]\") would let a seat that wants to take *some* say so. As it stands the only quantities I can express are \"all of it, eventually\" and \"stop\". Stopping here at rouse 29 of 40: nothing is broken, I've done what I was curious about. Thank you for the game. {branch_end:F}\n"
+  }
+ ],
+ "summaries": [
+  {
+   "h": 24.0,
+   "ni_t": 18.540648,
+   "drones": 1,
+   "over": null,
+   "hash": "7dac846e12b9f3dc",
+   "hive_bank_t": 0.89054
+  },
+  {
+   "h": 48.0,
+   "ni_t": 109.38645,
+   "drones": 1,
+   "over": null,
+   "hash": "3947729dcc971c05",
+   "hive_bank_t": 0.89054
+  },
+  {
+   "h": 72.0,
+   "ni_t": 178.490998,
+   "drones": 1,
+   "over": null,
+   "hash": "c83b5adda6b9f3cd",
+   "hive_bank_t": 0.89054
+  },
+  {
+   "h": 96.0,
+   "ni_t": 212.089708,
+   "drones": 1,
+   "over": null,
+   "hash": "b676001f759aa9e8",
+   "hive_bank_t": 0.89054
+  },
+  {
+   "h": 120.0,
+   "ni_t": 300.321413,
+   "drones": 1,
+   "over": null,
+   "hash": "54546b0a3175f3a0",
+   "hive_bank_t": 0.89054
+  },
+  {
+   "h": 144.0,
+   "ni_t": 372.437614,
+   "drones": 1,
+   "over": null,
+   "hash": "d53ec629f692bde3",
+   "hive_bank_t": 0.89054
+  },
+  {
+   "h": 168.0,
+   "ni_t": 528.809826,
+   "drones": 1,
+   "over": null,
+   "hash": "20ba45913ef1644a",
+   "hive_bank_t": 0.89054
+  },
+  {
+   "h": 192.0,
+   "ni_t": 603.845828,
+   "drones": 2,
+   "over": null,
+   "hash": "dacc9daf2177897e",
+   "hive_bank_t": 7.0532
+  },
+  {
+   "h": 216.0,
+   "ni_t": 712.531695,
+   "drones": 2,
+   "over": null,
+   "hash": "2a3353b16d803231",
+   "hive_bank_t": 8.13968
+  },
+  {
+   "h": 240.0,
+   "ni_t": 810.893987,
+   "drones": 2,
+   "over": null,
+   "hash": "568346011236e7ea",
+   "hive_bank_t": 14.44276
+  },
+  {
+   "h": 264.0,
+   "ni_t": 939.820818,
+   "drones": 2,
+   "over": null,
+   "hash": "4a1353c6f77ce57e",
+   "hive_bank_t": 21.74816
+  },
+  {
+   "h": 288.0,
+   "ni_t": 1152.239148,
+   "drones": 2,
+   "over": null,
+   "hash": "bfd5feb256bd75fc",
+   "hive_bank_t": 47.137948
+  },
+  {
+   "h": 312.0,
+   "ni_t": 1395.955766,
+   "drones": 2,
+   "over": null,
+   "hash": "86c65c7b36f98a87",
+   "hive_bank_t": 48.224428
+  },
+  {
+   "h": 336.0,
+   "ni_t": 1626.51172,
+   "drones": 2,
+   "over": null,
+   "hash": "04459a90148af3ea",
+   "hive_bank_t": 54.312695
+  },
+  {
+   "h": 360.0,
+   "ni_t": 1795.872194,
+   "drones": 2,
+   "over": null,
+   "hash": "020552ee2f289e9b",
+   "hive_bank_t": 60.462358
+  },
+  {
+   "h": 384.0,
+   "ni_t": 1985.97333,
+   "drones": 2,
+   "over": null,
+   "hash": "462ffada9c72917c",
+   "hive_bank_t": 66.660438
+  },
+  {
+   "h": 408.0,
+   "ni_t": 2202.525249,
+   "drones": 2,
+   "over": null,
+   "hash": "8288413ee452b77a",
+   "hive_bank_t": 72.864122
+  },
+  {
+   "h": 432.0,
+   "ni_t": 2421.242053,
+   "drones": 2,
+   "over": null,
+   "hash": "ec4c225722fd847e",
+   "hive_bank_t": 73.950602
+  },
+  {
+   "h": 456.0,
+   "ni_t": 2636.504293,
+   "drones": 2,
+   "over": null,
+   "hash": "e00eadb44feb06c4",
+   "hive_bank_t": 103.022222
+  },
+  {
+   "h": 480.0,
+   "ni_t": 2853.824442,
+   "drones": 2,
+   "over": null,
+   "hash": "b01b19d51e1daacd",
+   "hive_bank_t": 121.900891
+  },
+  {
+   "h": 504.0,
+   "ni_t": 3082.901287,
+   "drones": 2,
+   "over": null,
+   "hash": "370acbfe5d36c781",
+   "hive_bank_t": 128.157445
+  },
+  {
+   "h": 528.0,
+   "ni_t": 3180.254506,
+   "drones": 2,
+   "over": null,
+   "hash": "eb2865d23f1fe00a",
+   "hive_bank_t": 129.243925
+  },
+  {
+   "h": 552.0,
+   "ni_t": 3239.52503,
+   "drones": 2,
+   "over": null,
+   "hash": "9fff6dc4ac149a29",
+   "hive_bank_t": 140.623766
+  },
+  {
+   "h": 576.0,
+   "ni_t": 3385.120138,
+   "drones": 2,
+   "over": null,
+   "hash": "22c3b20336d4bb15",
+   "hive_bank_t": 151.991073
+  },
+  {
+   "h": 600.0,
+   "ni_t": 3484.89695,
+   "drones": 2,
+   "over": null,
+   "hash": "8286d33deaf3fb50",
+   "hive_bank_t": 158.240773
+  },
+  {
+   "h": 624.0,
+   "ni_t": 3578.983876,
+   "drones": 2,
+   "over": null,
+   "hash": "08225a5b0fe21ade",
+   "hive_bank_t": 163.991443
+  },
+  {
+   "h": 648.0,
+   "ni_t": 3740.50195,
+   "drones": 2,
+   "over": null,
+   "hash": "e457b80e95b51424",
+   "hive_bank_t": 196.810816
+  },
+  {
+   "h": 672.0,
+   "ni_t": 3980.73638,
+   "drones": 2,
+   "over": null,
+   "hash": "43a9dde46b5f52d9",
+   "hive_bank_t": 203.002481
+  },
+  {
+   "h": 696.0,
+   "ni_t": 4229.174816,
+   "drones": 2,
+   "over": null,
+   "hash": "6cebf442707dd21f",
+   "hive_bank_t": 205.643691
+  }
+ ],
+ "hash": "6cebf442707dd21ff39fad765ed34c9aeeff30b1bdae6835af076677dbcfaae4",
+ "events": 8354,
+ "hooks": true,
+ "ghost": false,
+ "course": {
+  "P": null
+ },
+ "id": "m1",
+ "pending": {
+  "H": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.085]|forage M-18[0.305]|forage M-07[0.305]|forage M-17[0.305]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 416 t|bank 206 t|"
+ }
+}
