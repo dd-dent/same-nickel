@@ -324,7 +324,7 @@ def report(world, note=None, refusals=None, snap=None):
 def _held_until(world, sid):
     """5.14: the hour a standing hold on this site ends, or None."""
     until = (world.hive.weights.get("hold") or {}).get(sid)
-    return until if until and until * cfg.HOUR > world.t else None
+    return until if until and until * cfg.HOUR > world.t + cfg.DT else None
 
 
 WINDOW_STEP_H, WINDOW_H = 6, 48
@@ -553,6 +553,10 @@ def _hold(world, line, orders, refusals):
             refusals.append(f"&refused|{item}|fix: NEST or a rock id ({ids[0]} to {ids[-1]})|")
             return
         if m:
+            if key == NEST:  # review, 5.14: it would stop every carry home and every cohort out
+                refusals.append(f"&refused|{item}|fix: hold a rock, not NEST; NEST's own share in forage "
+                                f"decides what leaves it|")
+                return
             until = int(m.group(2))
             if until <= now_h:
                 refusals.append(f"&refused|{item}|fix: it is already h{now_h}; hold until a later hour|")

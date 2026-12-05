@@ -165,7 +165,7 @@ class Hive:
     def held(self, world, *sids):
         """5.14: is anything leaving for or from one of these sites held until a later hour?"""
         hold = self.weights.get("hold")
-        return bool(hold) and any(hold.get(sid, 0) * cfg.HOUR > world.t for sid in sids)
+        return bool(hold) and any(hold.get(sid, 0) * cfg.HOUR > world.t + cfg.DT for sid in sids)  # the h-tick lands DT early
 
     def caste_total(self, caste):
         n = sum(s.grams(caste) for s in self.sites.values())
