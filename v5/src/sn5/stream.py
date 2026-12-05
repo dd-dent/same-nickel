@@ -148,6 +148,10 @@ def frame(world, since=None):
         frame["hive"] = hive_frame(world)
     if world.fog is not None:  # 5.6: each seat's book; the fog toggle reads these, never world state
         frame["fog"] = {"P": world.fog["P"]["contacts"][-12:], "H": world.fog["H"]["felt"][-12:]}
+    if world.since("5.12"):  # rocks wear down and hollow out; the console reads density off these
+        bodies = list(world.rocks.values()) + ([world.hive.nest] if world.hive else [])
+        frame["rocks"] = [{"id": r.id, "mass_g": r.mass, "hollow_g": r.hollow or 0, "outline_l": r.outline_l}
+                          | ({"cache_g": total(r.cache)} if getattr(r, "cache", None) else {}) for r in bodies]
     if world.since("5.4"):
         frame["columns"] = [{"id": c["id"], "made_g": c["made"]} for c in world.columns]
     if world.since("5.3"):

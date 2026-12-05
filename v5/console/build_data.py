@@ -15,6 +15,7 @@ import base64
 import gzip
 import json
 import pathlib
+import re
 
 from sn5.marks import marks
 from sn5.stream import stream
@@ -33,13 +34,48 @@ SEAT_LABEL = {"rules": "the rule seat", "claude": "a mind", "opus": "an Opus min
               "sonnet": "a Sonnet mind", "haiku": "a Haiku mind", "5.1": "the rule seat", "5.2": "the rule seat",
               "5.3": "the rule seat", "5.4": "the rule seat",
               "5.5": "the rule seat", "5.6": "the rule seat", "5.7": "the rule seat",
-              "5.8": "the rule seat", "5.9": "the rule seat", "5.10": "the rule seat", "5.11": "the rule seat"}
+              "5.8": "the rule seat", "5.9": "the rule seat", "5.10": "the rule seat", "5.11": "the rule seat",
+              "5.12": "the rule seat", "5.13": "the rule seat", "fable": "a Fable mind"}
+# round 10 on, a tape's name reads <n>-r10-seed<s>-<mode>-<side>-<tier>-<arm>-m<k>: which side the mind
+# sat, its tier, the brief it was given, and which match of the seat's run it was (m2 = a rematch it called)
+ARM = {"control": "the open brief", "rival": "a rival's record to beat",
+       "sandbox1": "sandbox, no target", "sandbox2": "sandbox, no target",
+       "sand1": "sandbox, no target", "sand2": "sandbox, no target"}  # round 11's race1/race2 are two briefs of one race
+
+
+def seat_words(stem):
+    """Round 10's names: per-seat labels, the arm and the match, or {} for older names."""
+    m = re.search(r"-(?:race|sandbox)-(.+)-m(\d+)$", stem)
+    if not m:
+        return {}
+    words, k = m.group(1).split("-"), int(m.group(2))
+    if words[0] == "probe" or words[0] == "hive":
+        side, tier, arm = ("P" if words[0] == "probe" else "H"), words[1], [w for w in words[2:] if w != "hive"]
+        labels = {side: SEAT_LABEL.get(tier, "a mind")}
+    else:  # "crew7fable-vs-opus-hive": seven Fables crew the probe, one Opus is the hive
+        if len(words) < 3 or words[1] != "vs":
+            return {"match": k}
+        crew = re.fullmatch(r"crew(\d+)(\w+?)", words[0])
+        labels = {"P": f"a crew of {crew.group(1)} {crew.group(2).title()} minds" if crew else "a crew of minds",
+                  "H": SEAT_LABEL.get(words[2], "a mind")}
+        arm = [w for w in words[3:] if w != "hive"]
+    out = {"seat_labels": labels, "match": k}
+    if arm and arm[0] in ARM:
+        out["arm"] = ARM[arm[0]]
+    return out
+
+
+def tape_order(path):
+    """The long sandbox shelf, then numbered tapes in number order (100 after 99); the picker lists newest first."""
+    n = re.match(r"(\d+)-", path.name)
+    return (1, int(n.group(1)), "") if n else (0, 0, path.name)
+
 
 
 def main():
     OUT.mkdir(exist_ok=True)
     index = []
-    for path in sorted(TAPES.glob("*.json")):
+    for path in sorted([*TAPES.glob("*.json"), *TAPES.glob("long/*.json")], key=tape_order):
         tape = json.loads(path.read_text())
         # long matches get coarser frames, or the bundle outgrows a page (plans and events are kept whole)
         n = len(tape.get("summaries", ()))
@@ -78,7 +114,7 @@ def main():
         index.append({"id": path.stem, "seed": tape["seed"], "mode": tape["mode"],
                       "seats": tape["seats"], "verified": end["verified"],
                       "seat_label": SEAT_LABEL.get(stem.rsplit("-", 1)[-1]), "gz": True, **extra,
-                      **({"chatter": True} if talk.exists() else {})})
+                      **seat_words(path.stem), **({"chatter": True} if talk.exists() else {})})
     (OUT / "index.json").write_text(json.dumps(index, indent=1) + "\n")
 
 
