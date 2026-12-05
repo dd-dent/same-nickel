@@ -478,7 +478,8 @@ function draw(){
   const pl0=flying&&!st.falling?planFor(id,t):null;
   if(pl0){// the guidance's own dry run: the path ahead, the flip, the arrival. Each point is placed with the anchor
    // at that point's time, as the trails are, so in a riding view the curve is the trip as seen from the moving anchor
-   ctx.setLineDash([2,5]);ctx.strokeStyle='rgba(195,182,255,.5)';ctx.beginPath();let first=true,flipP=null,endP=null;for(const q of pl0.path){if(q[0]<t-60)continue;const P=W2S([q[1],q[2]],q[0]);first?ctx.moveTo(P[0],P[1]):ctx.lineTo(P[0],P[1]);first=false;if(!flipP&&q[0]>=pl0.t_flip)flipP=P;endP=P}ctx.stroke();ctx.setLineDash([]);
+   ctx.setLineDash([2,5]);ctx.strokeStyle='rgba(195,182,255,.5)';ctx.beginPath();ctx.moveTo(S[0],S[1]);let first=false,flipP=null,endP=null;for(const q of pl0.path){if(q[0]<t)continue;  // from the hull itself, so a sparse path doesn't start adrift
+   const P=W2S([q[1],q[2]],q[0]);first?ctx.moveTo(P[0],P[1]):ctx.lineTo(P[0],P[1]);first=false;if(!flipP&&q[0]>=pl0.t_flip)flipP=P;endP=P}ctx.stroke();ctx.setLineDash([]);
    if(flipP&&pl0.t_flip>t){ctx.strokeStyle='#c3b6ff';ctx.strokeRect(flipP[0]-3.5,flipP[1]-3.5,7,7)}
    if(endP){ctx.strokeStyle='rgba(195,182,255,.7)';ctx.beginPath();ctx.arc(endP[0],endP[1],5,0,TAU);ctx.stroke();if(sc>800)text(`ETA T+${fmtT(pl0.t_arrive)}`,endP[0]+8,endP[1]+14,'#a99fe0','left',11.5)}}
   else if(flying){const TP=W2S(rpos(s.to,t));ctx.setLineDash([2,5]);ctx.strokeStyle='rgba(195,182,255,.35)';ctx.beginPath();ctx.moveTo(S[0],S[1]);ctx.lineTo(TP[0],TP[1]);ctx.stroke();ctx.setLineDash([])}

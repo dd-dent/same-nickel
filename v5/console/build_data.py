@@ -41,7 +41,8 @@ SEAT_LABEL = {"rules": "the rule seat", "claude": "a mind", "opus": "an Opus min
 ARM = {"control": "the open brief", "rival": "a rival's record to beat",
        "sandbox1": "sandbox, no target", "sandbox2": "sandbox, no target",
        "sand1": "sandbox, no target", "sand2": "sandbox, no target",
-       "sandbox": "sandbox, no target", "control1": "the open brief", "control2": "the open brief"}  # round 11's race1/race2 are two briefs of one race
+       "sandbox": "sandbox, no target", "control1": "the open brief", "control2": "the open brief",
+       "hive1": "the open brief, from the hive's side", "hive2": "the open brief, from the hive's side"}  # round 11's race1/race2 are two briefs of one race
 
 
 def seat_words(stem):
