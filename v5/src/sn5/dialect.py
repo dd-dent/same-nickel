@@ -271,9 +271,12 @@ def _odd_read_words(world, rid):
     return f"read by {got['ship']} at h{got['t'] / cfg.HOUR:.0f}: {ODD_WORDS[world.rocks[rid].odd]}|"
 
 
-def _odd_unread_lines(world):
+def _odd_unread_lines(world, ranked=()):
     """5.11: the body the survey couldn't explain, until a drone docks with it. Always listed,
-    whatever the ranking, and with nothing that tells one kind from another."""
+    whatever the ranking. Hooks §3 survey step 1 (round 9: nobody flies to a blank "?"):
+    passive reads that may disagree, and what it would be worth if it is the rich kind."""
+    from . import survey
+    rouse = max(0, int(world.t / cfg.HOUR + 0.5) // cfg.ROUSE_H)  # rouses watched before this one
     out = []
     for rid, rock in world.rocks.items():
         if not rock.odd or rock.mass <= 0 or world.odd_read(rid):
@@ -283,6 +286,8 @@ def _odd_unread_lines(world):
         out.append(f"{rid}|?|{_km(d)}{'|far side' if far else ''}|≈{o:.1f} h out, {b:.1f} h back|{mass}|"
                    f"radar-bright, unlike any rock here: the survey can't say what it is|"
                    f"a drone that docks with it will find out|")
+        out.extend(survey.passive_lines(world, rid, rouse))
+        out.append(survey.stakes(world, rid, [r[0] for r in ranked]))
     return out
 
 
@@ -579,7 +584,7 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None, psnap=N
                      f"≈{left_n} chunk{'' if left_n == 1 else 's'}|metal {rock.metal:.2f}|"
                      f"Ni {rock.ni:.3f} of metal|≈{_t(per)} Ni in a {_t(cfg.DEFAULT_CHUNK * rock.metal)} "
                      f"rim per 400 t chunk|≈{score:.1f} t Ni per trip-hour|{_odd_read_words(world, rid)}")
-    lines.extend(_odd_unread_lines(world))
+    lines.extend(_odd_unread_lines(world, ranked))
     hidden = len(ranked) - len(shown)
     if hidden or spent:
         lines.append(f"&status:rocks_not_shown|{hidden} live, ranked lower|{spent} spent|"
@@ -781,6 +786,11 @@ def reply_shape(world):
                    f"{mo['stand_h']} h, then takes up the order it had; a drone on hold at RING stands down too. A sore crew works "
                    "to rule: it cuts slower and brings home only part of the chunk you ask. A crew worn far enough "
                    "won't fly at all until rest at RING brings it round.")
+    if any(r.odd and not world.odd_read(rid) for rid, r in world.rocks.items()):  # hooks §3 survey, step 1
+        out.append("legend: &survey gives what RING's instruments read of a body the survey can't explain, "
+                   "each as a range that holds the true value; the ranges narrow the longer you watch, but no "
+                   "one read decides it and a read can point the wrong way. &stakes says what it would hold if "
+                   "it is the rich kind. Docking settles it.")
     return out
 
 
