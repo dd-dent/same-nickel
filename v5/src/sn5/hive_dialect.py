@@ -300,11 +300,21 @@ def report(world, note=None, refusals=None, snap=None):
     # fog, both ways: with a probe on the map the hive reads only its own events
     shown = [e for e in world.events if e["t"] >= start and e["kind"] != "spit"
              and (not world.probe or hive_event(e))]
+    # round 13: a stow that can't land repeats every hour; say it once per rock, with a count
+    nroom = {}
+    for e in shown:
+        if e["kind"] == "stowed" and e.get("why") == "no room":
+            nroom[e["rock"]] = nroom.get(e["rock"], 0) + 1
+    last = {e["rock"]: i for i, e in enumerate(shown) if e["kind"] == "stowed" and e.get("why") == "no room"}
+    shown = [e for i, e in enumerate(shown)
+             if not (e["kind"] == "stowed" and e.get("why") == "no room") or last[e["rock"]] == i]
     for e in shown[-30:]:
         rest = "|".join(f"{k} {_fmt(v)}" for k, v in e.items() if k not in ("t", "kind", "moves"))
         if e["kind"] == "out_of_reach":  # round 3: "have 0.0" read as a cohort still speeding up
             rest += ("|the site has no pellets to load" if not e["have_kms"]
                      else "|short of pellets for this phase; it tries again each hour")
+        if e["kind"] == "stowed" and e.get("why") == "no room" and nroom[e["rock"]] > 1:
+            rest += f"|{nroom[e['rock']]} times since the last rouse, this one the latest"
         lines.append(f"h{e['t'] / cfg.HOUR:.1f} {e['kind']}|{rest}|")
     if not shown:
         lines.append("&status:quiet|no cohort left, landed or stalled; eating and brooding go on, see flow|")
@@ -399,7 +409,8 @@ def reply_shape(world):
         "while its drivers fire (only at an apsis) and drifting between; "
         + ("a crawler in flight shows its arrival time, flown ahead on its own guidance, and "
            if world.since("5.5") else "no arrival time is known in advance, and ")
-        + "trips have run about 26 to 126 h in play.",
+        + ("trips have run about 26 to 200 h in play, and the same trip can take twice as long a day later."
+           if world.since("5.14") else "trips have run about 26 to 126 h in play."),
         f"legend: workers bore a new rock first ({H['bore_g_h'] / G_PER_T:g} worker-t-h), then eat "
         f"{H['eat_permille'] / 1000:g} t of ore an hour per t (at most {H['site_eat_max'] / G_PER_T:g} t/h a site"
         + (f", {H['nest_eat_max'] / G_PER_T:g} t/h at NEST, whose rich faces are worked out" if "nest_eat_max" in H
