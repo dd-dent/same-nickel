@@ -371,3 +371,11 @@ Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills d
 - *Foragers eat a cache first,* so a larder is a rock you hollow and then leave alone. A probe saw takes cache and rock in proportion, and `chunk_cut` says how much was loose metal (`loose_metal_t`): a drone that cuts a larder finds out what it was.
 - Rule seats never stow, so a 5.12 and a 5.13 rule match bank the same tonnes.
 - *Tape 108* is a pace reference: the rule probe against a scripted hive that forages M-05 and M-09 while hollowing M-09 for 8 rouses, then leaves M-09 and stows half of each M-05 carry into it. 13 t was stowed, and the porters resting there between drops ate 1.3 t of it back (a site with workers eats, and eats the cache first), so M-09 holds 11.7 t and reads 4.39 ⚑: whether porters should keep their mouths shut at a larder is a balance call for after a mind tries it.
+
+**Playtest round 11: nobody built a larder (2026-12-05, engine thread).** {state:intensity|candid[0.8]|} Report: `docs/v5-playtest-2026-12-05-r11.md`. 16 hive seats (four per tier) on seed 7 against the rule probe, two race and two sandbox each, rules 5.13, with no word about larders in the brief. Race tapes 109–118; sandbox tapes in `v5/tapes/long/r11-*`.
+
+- *Stow 0 of 16, hollow 2 of 16, both one-off tests.* Every seat gave the same reason: only NEST scores, and nothing threatens a store, so there is no reason to keep metal anywhere but home. A larder needs a reason the economy doesn't give yet. That is a design question for Ambi.
+- *Three strong seats reached for hollowing as concealment* from the stranger, not as storage. Opus tried it on a rock being stripped, to no effect. It is the design's survey idea seen from the other side.
+- *The hive takes the ataxite.* On seed 7, Q-1 sits 0.4 km/s from NEST, and every hive that found it won the race (9 of 10 race matches, h209–h262 against the rule probe's h370). Choose a different seed for hive races.
+- The porter-eats-larder balance question (tape 108) is left as it is: nobody stowed.
+- Free report fixes are queued: carrier stranding, ice capping brood, trip hours, Ni in transit, stranded larder Ni, the bank cap wording, and a cap hint on rock sites.
