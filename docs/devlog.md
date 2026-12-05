@@ -380,6 +380,8 @@ Ambi found a finite fusion core dodgy and chose mined fuel. The probe distills d
 - The porter-eats-larder balance question (tape 108) is left as it is: nobody stowed.
 - Free report fixes are queued: carrier stranding, ice capping brood, trip hours, Ni in transit, stranded larder Ni, the bank cap wording, and a cap hint on rock sites.
 
+**A second door: `sn5 rematch --new-course` (2026-12-05, playtest thread).** {state:intensity|plain[0.8]|} Report side, no rules. Round 10's strong tiers turned down "the same course again" and asked for a new sky, so the close now offers both: `&offer|run this course again?|…|` and then `&offer|or a new course?|seed N, same side, same table, a sky you haven't seen: …--new-course|`. The ring is `marks.COURSES = (7, 404, 101, 23)`, seeds where the rule hive alone is no faster than the rule probe (303 stays off). A rematch's course line now counts the seat's own finished matches in its directory too, so a second win no longer reads "first record on this course".
+
 **Lighter arbor reports (2026-12-05, thread "Let seats play over arbor branches").** {state:intensity|plain[0.8]|}
 - *BARD's two notes from the tournament.* (1) The legend was repeated in full every rouse, about 6k of an 11k report. Now the rouse-0 report holds the whole legend, and later reports show only legend lines that are new or changed, under one pointer. A Hypothesis test checks that what a branch has shown always covers the full legend. (2) The h240 over report still showed the order template, which asks for orders nobody can give. It's gone.
 - Report text only: no rules bump, and every tape verifies unchanged. &pattern:say_it_once|
