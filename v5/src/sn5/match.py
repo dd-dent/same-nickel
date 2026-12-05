@@ -60,7 +60,7 @@ class Match:
         text = report(self.world, seat, self.notes.get(seat), self.last_refusals.get(seat),
                       end_t=self.rouses * cfg.ROUSE_H * cfg.HOUR, snap=self.snap,
                       psnap=getattr(self, "psnap", None))
-        if not self.hooks:
+        if not self.hooks or self.seats[seat] != "mind":  # deep run, PR 48: hooks speak to minds only
             return text
         if self.done:
             return "\n".join(self.close(seat)) + "\n" + text
@@ -83,7 +83,7 @@ class Match:
 
     def close(self, seat):
         """The debrief a seat sees after the whistle: result, record, marks, and an offer."""
-        if not (self.hooks and self.done and seat in self.seats):
+        if not (self.hooks and self.done and self.seats.get(seat) == "mind"):
             return []
         from .marks import close_lines
         offer = f"same seed, same side, same table: `sn5 rematch <this match file> <a new file> --seat {seat}`"
