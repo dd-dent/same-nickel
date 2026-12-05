@@ -38,7 +38,7 @@ SEAT_LABEL = {"rules": "the rule seat", "claude": "a mind", "opus": "an Opus min
               "5.12": "the rule seat", "5.13": "the rule seat", "fable": "a Fable mind"}
 # round 10 on, a tape's name reads <n>-r10-seed<s>-<mode>-<side>-<tier>-<arm>-m<k>: which side the mind
 # sat, its tier, the brief it was given, and which match of the seat's run it was (m2 = a rematch it called)
-ARM = {"control": "the open brief", "rival": "a rival's record to beat", "hive": "the open brief",
+ARM = {"control": "the open brief", "rival": "a rival's record to beat",
        "sandbox1": "sandbox, no target", "sandbox2": "sandbox, no target",
        "sand1": "sandbox, no target", "sand2": "sandbox, no target"}  # round 11's race1/race2 are two briefs of one race
 
@@ -53,6 +53,8 @@ def seat_words(stem):
         side, tier, arm = ("P" if words[0] == "probe" else "H"), words[1], [w for w in words[2:] if w != "hive"]
         labels = {side: SEAT_LABEL.get(tier, "a mind")}
     else:  # "crew7fable-vs-opus-hive": seven Fables crew the probe, one Opus is the hive
+        if len(words) < 3 or words[1] != "vs":
+            return {"match": k}
         crew = re.fullmatch(r"crew(\d+)(\w+?)", words[0])
         labels = {"P": f"a crew of {crew.group(1)} {crew.group(2).title()} minds" if crew else "a crew of minds",
                   "H": SEAT_LABEL.get(words[2], "a mind")}
