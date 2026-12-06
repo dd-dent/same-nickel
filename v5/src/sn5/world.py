@@ -609,7 +609,7 @@ class World:
         so_far = chunk_mass(ship.cutting)
         g = min(ship.cut_step * ship.pace // 4, want - so_far)
         site = self.hive.sites.get(rock.id) if self.hive and self.since("5.15") else None
-        if site is not None:  # 5.15: metal the ants piled loose at a site goes first, a poacher's take
+        if site is not None and g > 0:  # 5.15: metal the ants piled loose at a site goes first, a poacher's take
             pile = {"fe": site.larder["fe"], "ni": site.larder["ni"],
                     "bank": self.hive.bank if rock.id == NEST else 0}  # at NEST the bank is in the pile
             lifted = take(pile, min(g, sum(pile.values())), ("fe", "ni", "bank"))
@@ -625,7 +625,7 @@ class World:
                 ship.cutting["lifted"] = ship.cutting.get("lifted", 0) + n
                 ship.cutting["lifted_ni"] = ship.cutting.get("lifted_ni", 0) + lifted["ni"]
                 g -= n
-        if g <= 0:
+        if g <= 0 and self.since("5.15"):  # nothing left to cut this step (older rules cut a negative g, kept for their tapes)
             got = {}
         elif rock.cache is not None:  # 5.13: a saw takes what was stowed in the rock too
             got, packed = rock.cut(g)
