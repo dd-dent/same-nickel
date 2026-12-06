@@ -1,0 +1,495 @@
+{
+ "game": "same-nickel",
+ "rules": "5.15",
+ "seed": 7,
+ "mode": "race",
+ "rouses": 20,
+ "seats": {
+  "H": "mind",
+  "P": "rules"
+ },
+ "replies": [
+  {
+   "rouse": 0,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 150,
+      "Q-1": 850
+     },
+     "brood": {
+      "worker": 1000
+     },
+     "hollow": {
+      "Q-1": 300
+     },
+     "stow": {
+      "Q-1": 1000
+     }
+    },
+    "log": [
+     "{state:intent|second run: try keeping the nickel inside Q-1 instead of hauling it home|}"
+    ],
+    "note": "match 2. Match 1 won h208 by hauling. Testing hollow Q-1 0.3 + stow Q-1 1.0: does stowed Ni count and stay, or do foragers re-eat it? If it bleeds, go back to stow NEST[1].",
+    "register": "{state:intensity|curious[0.9]|}",
+    "feedback": "Rematch, trying stow/hollow, which I never needed in match 1. Before trying: the legend leaves me unsure whether stowing in the rock I am still mining is self-defeating (\"ants foraging a rock eat its stowed metal first\")."
+   },
+   "raw": "{state:intensity|curious[0.9]|}\n{state:weighted|forage NEST[0.15]|forage Q-1[0.85]|}\n{state:weighted|brood worker[1.0]|}\n{state:weighted|hollow Q-1[0.3]|}\n{state:weighted|stow Q-1[1.0]|}\nlog \u2192 {state:intent|second run: try keeping the nickel inside Q-1 instead of hauling it home|}\nnote \u2192 match 2. Match 1 won h208 by hauling. Testing hollow Q-1 0.3 + stow Q-1 1.0: does stowed Ni count and stay, or do foragers re-eat it? If it bleeds, go back to stow NEST[1].\n{branch:F} Rematch, trying stow/hollow, which I never needed in match 1. Before trying: the legend leaves me unsure whether stowing in the rock I am still mining is self-defeating (\"ants foraging a rock eat its stowed metal first\"). {branch_end:F}\n"
+  },
+  {
+   "rouse": 0,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03",
+      "then": [
+       "M-02"
+      ],
+      "cruise": 40000.0
+     }
+    },
+    "builds": [
+     "column"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 0 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 haul M-03 then M-02 cruise[40]\nbuild \u2192 column\nlog \u2192 &status:rules|Ni 0 t|drones 1|"
+  },
+  {
+   "rouse": 1,
+   "seat": "H",
+   "orders": {
+    "hive": {},
+    "log": [
+     "{state:intent|first wave lands in two hours; watch what stow does|}"
+    ],
+    "note": "match 2 h24: K1 52.7 t landing Q-1. Check next report: stowed figure on goal line, and whether Q-1 larder/stow bleeds.",
+    "register": "{state:intensity|curious[0.9]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|curious[0.9]|}\nlog \u2192 {state:intent|first wave lands in two hours; watch what stow does|}\nnote \u2192 match 2 h24: K1 52.7 t landing Q-1. Check next report: stowed figure on goal line, and whether Q-1 larder/stow bleeds.\n"
+  },
+  {
+   "rouse": 1,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 11 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 11 t|drones 1|"
+  },
+  {
+   "rouse": 2,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "hollow": {
+      "Q-1": 120
+     },
+     "stow": {
+      "NEST": 1000
+     },
+     "hold": {},
+     "carry": {
+      "Q-1": 3000000
+     }
+    },
+    "log": [
+     "{state:intent|stowing where I mine was a treadmill: the ants ate the same 5.3 t every hour. Haul home now, keep a little room for a last-hour stow|}"
+    ],
+    "note": "match 2 h48. FOUND: stow Q-1 while foraging Q-1 = livelock (eat stowed 5.3 t/h, restow, no new ore). PLAN: haul home (carry 3 t) until ~h120; then hold Q-1 carry 200 t so larder hoards ~40 h while flights land; then burst: stow Q-1[1.0] + carry 3 t when banked+larder>=100, larder<=50% of Q-1 workers and <= room. hollow 0.12 builds room.",
+    "register": "{state:intensity|amused[0.6]|steady[0.8]|}",
+    "feedback": "BUG or trap worth a warning: with stow Q-1[1.0] while foraging Q-1, the site locked into a loop. From h36 every hour logs \"stowed Q-1 5.3 t\": the workers eat the stowed metal (they eat it first, 5.3 t/h = their whole appetite), carry it, stow it again. Rock left stopped falling, Ni kept stuck at 5.4 t for 12 h, and the flow line still said \"ate 87.8 t of ore\" as if that were progress. Nothing in the report says the site is spinning. Either refuse/warn on stowing into a rock you forage, or don't count stowed metal as forage for the site that stowed it. Also the pace line vanished this rouse."
+   },
+   "raw": "{state:intensity|amused[0.6]|steady[0.8]|}\n{state:weighted|hollow Q-1[0.12]|}\n{state:weighted|stow NEST[1.0]|}\n{state:hold|Q-1 carry 3 t|}\nlog \u2192 {state:intent|stowing where I mine was a treadmill: the ants ate the same 5.3 t every hour. Haul home now, keep a little room for a last-hour stow|}\nnote \u2192 match 2 h48. FOUND: stow Q-1 while foraging Q-1 = livelock (eat stowed 5.3 t/h, restow, no new ore). PLAN: haul home (carry 3 t) until ~h120; then hold Q-1 carry 200 t so larder hoards ~40 h while flights land; then burst: stow Q-1[1.0] + carry 3 t when banked+larder>=100, larder<=50% of Q-1 workers and <= room. hollow 0.12 builds room.\n{branch:F} BUG or trap worth a warning: with stow Q-1[1.0] while foraging Q-1, the site locked into a loop. From h36 every hour logs \"stowed Q-1 5.3 t\": the workers eat the stowed metal (they eat it first, 5.3 t/h = their whole appetite), carry it, stow it again. Rock left stopped falling, Ni kept stuck at 5.4 t for 12 h, and the flow line still said \"ate 87.8 t of ore\" as if that were progress. Nothing in the report says the site is spinning. Either refuse/warn on stowing into a rock you forage, or don't count stowed metal as forage for the site that stowed it. Also the pace line vanished this rouse. {branch_end:F}\n"
+  },
+  {
+   "rouse": 2,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 95 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nlog \u2192 &status:rules|Ni 95 t|drones 1|"
+  },
+  {
+   "rouse": 3,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "Q-1": 1000
+     },
+     "brood": {
+      "bank": 1000
+     },
+     "hollow": {
+      "Q-1": 220
+     },
+     "stow": {
+      "Q-1": 1000
+     },
+     "hold": {},
+     "carry": {
+      "Q-1": 84000000
+     }
+    },
+    "log": [
+     "{state:intent|everyone to Q-1; no more hauling. Hoard nickel in the larder, hollow a room, and stow it all in one go when the larder holds 84 t|}"
+    ],
+    "note": "match 2 h72. ARMED: stow Q-1[1.0] + hold Q-1 carry 84 t \u2192 auto-burst when larder hits 84. Bank should reach 20.3 from K3-K7 (check they still land at NEST and bank). Room must reach >=84 (was 16.1 at h72, hollow now 0.22). If room lags, raise hollow. Expect larder 84 about h160. Don't touch stow/hold unless broken.",
+    "register": "{state:intensity|scheming[0.7]|steady[0.7]|}",
+    "feedback": "\"Q-1 wants 100.0 t\" now caps at the site's appetite, nice (match 1 it said wants 153 t). Trying something the report doesn't suggest: a huge carry threshold as a hoard, so the stow fires once at the end."
+   },
+   "raw": "{state:intensity|scheming[0.7]|steady[0.7]|}\n{state:weighted|forage Q-1[1.0]|}\n{state:weighted|bank[1.0]|}\n{state:weighted|hollow Q-1[0.22]|}\n{state:weighted|stow Q-1[1.0]|}\n{state:hold|Q-1 carry 84 t|}\nlog \u2192 {state:intent|everyone to Q-1; no more hauling. Hoard nickel in the larder, hollow a room, and stow it all in one go when the larder holds 84 t|}\nnote \u2192 match 2 h72. ARMED: stow Q-1[1.0] + hold Q-1 carry 84 t \u2192 auto-burst when larder hits 84. Bank should reach 20.3 from K3-K7 (check they still land at NEST and bank). Room must reach >=84 (was 16.1 at h72, hollow now 0.22). If room lags, raise hollow. Expect larder 84 about h160. Don't touch stow/hold unless broken.\n{branch:F} \"Q-1 wants 100.0 t\" now caps at the site's appetite, nice (match 1 it said wants 153 t). Trying something the report doesn't suggest: a huge carry threshold as a hoard, so the stow fires once at the end. {branch_end:F}\n"
+  },
+  {
+   "rouse": 3,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     "column"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 173 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 column\nlog \u2192 &status:rules|Ni 173 t|drones 1|"
+  },
+  {
+   "rouse": 4,
+   "seat": "H",
+   "orders": {
+    "hive": {},
+    "log": [
+     "{state:intent|the hoard grows: 16 t in Q-1's larder, room for 31 t hollowed|}"
+    ],
+    "note": "match 2 h96. bank 13.5 \u2192 20.7 once K6,K7 land. larder 16.3/84, room 31.5 (grows ~1.05 t per t Ni mined, fine). K8 39.7 t lands h107, K9 h128. Leave armed. Expect burst ~h160.",
+    "register": "{state:intensity|steady[0.8]|}",
+    "feedback": "Hollowing seems nearly free: at hollow 0.22 the site still ate 5.75 of its 5.9 t/h, though the legend says tunnelling runs at 50% pace. If that's right I'd expect to lose ~11%. NEST with 0 workers shows no \"eats\" clause at all, which reads fine."
+   },
+   "raw": "{state:intensity|steady[0.8]|}\nlog \u2192 {state:intent|the hoard grows: 16 t in Q-1's larder, room for 31 t hollowed|}\nnote \u2192 match 2 h96. bank 13.5 \u2192 20.7 once K6,K7 land. larder 16.3/84, room 31.5 (grows ~1.05 t per t Ni mined, fine). K8 39.7 t lands h107, K9 h128. Leave armed. Expect burst ~h160.\n{branch:F} Hollowing seems nearly free: at hollow 0.22 the site still ate 5.75 of its 5.9 t/h, though the legend says tunnelling runs at 50% pace. If that's right I'd expect to lose ~11%. NEST with 0 workers shows no \"eats\" clause at all, which reads fine. {branch_end:F}\n"
+  },
+  {
+   "rouse": 4,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 236 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 236 t|drones 1|"
+  },
+  {
+   "rouse": 5,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "hold": {
+      "Q-1": 157
+     },
+     "carry": {
+      "Q-1": 3000000
+     }
+    },
+    "log": [
+     "{state:intent|swap the big threshold for a clock: hold Q-1's larder till h157, then stow in two gulps|}"
+    ],
+    "note": "match 2 h120. bank 21.2 (+~0.03/h). larder 37.3, ~1.19/h. Carry is capped at 50% workers (~55 t) per hour and a big threshold would strand the remainder, so now: hold Q-1 until h157 + carry 3 t. At h144 re-check: need larder(release)+bank >= 101; move the hour if pace differs. Room 53 \u2192 fine.",
+    "register": "{state:intensity|scheming[0.7]|steady[0.7]|}",
+    "feedback": "Design note on stow: a carry moves at most 50% of workers' mass, so a threshold above that can never finish in one go, and what's left sits under the threshold. I only saw this by reasoning, the report can't show it ahead of time. A \"&window\"/preview of what a carry would do now would help."
+   },
+   "raw": "{state:intensity|scheming[0.7]|steady[0.7]|}\n{state:hold|Q-1 until h157|Q-1 carry 3 t|}\nlog \u2192 {state:intent|swap the big threshold for a clock: hold Q-1's larder till h157, then stow in two gulps|}\nnote \u2192 match 2 h120. bank 21.2 (+~0.03/h). larder 37.3, ~1.19/h. Carry is capped at 50% workers (~55 t) per hour and a big threshold would strand the remainder, so now: hold Q-1 until h157 + carry 3 t. At h144 re-check: need larder(release)+bank >= 101; move the hour if pace differs. Room 53 \u2192 fine.\n{branch:F} Design note on stow: a carry moves at most 50% of workers' mass, so a threshold above that can never finish in one go, and what's left sits under the threshold. I only saw this by reasoning, the report can't show it ahead of time. A \"&window\"/preview of what a carry would do now would help. {branch_end:F}\n"
+  },
+  {
+   "rouse": 5,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     "slot"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 317 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nbuild \u2192 slot\nlog \u2192 &status:rules|Ni 317 t|drones 1|"
+  },
+  {
+   "rouse": 6,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "hollow": {
+      "Q-1": 300
+     },
+     "hold": {},
+     "carry": {
+      "Q-1": 78500000
+     }
+    },
+    "log": [
+     "{state:intent|the clock did not hold a stow-in-place: the hoard went into the wall at h121 and the ants chewed it in circles for a day. Back to the big threshold|}"
+    ],
+    "note": "match 2 h144. LOST A DAY: \"hold Q-1 until hX\" does NOT stop a self-stow; threshold 3 fired at h121 \u2192 eat/restow loop, no mining h121\u2013144. Now carry 78.5 t: ants eat the 38.3 stowed back into larder (4 h), then mine ~1.2/h; larder hits 78.5 about h182 \u2192 stow. bank ~22.6 then \u2192 ~101. If the carry is capped at 50% workers (55 t) it will strand: then at h192 set {state:hold|Q-1 carry 3 t|} and it should finish in 2 h. Room needs >=78.5 (54 at h144; hollow 0.3).",
+    "register": "{state:intensity|rueful[0.7]|steady[0.7]|}",
+    "feedback": "Three things. (1) hold Q-1 until h157 did not hold a stow from Q-1 into Q-1: the status says \"held: nothing leaves for here or from here before h157\" while the log shows a stow every hour. Technically nothing \"left\", but a carry is what I was told is held. (2) The same treadmill again cost me 23 h; I walked into it knowingly this time, expecting the hold to cover it. (3) The flow line went negative: \"ate -12.3 t of ore | Ni kept -36.7 t (-1.53 t/h)\", and Q-1's \"rock left\" rose from 1,201.6 to 1,231.1 t. Stowed metal seems to be booked as un-eaten ore and as nickel un-kept. The goal line (kept 60.1) is the opposite sign of the flow line for the same event."
+   },
+   "raw": "{state:intensity|rueful[0.7]|steady[0.7]|}\n{state:weighted|hollow Q-1[0.3]|}\n{state:hold|Q-1 carry 78.5 t|}\nlog \u2192 {state:intent|the clock did not hold a stow-in-place: the hoard went into the wall at h121 and the ants chewed it in circles for a day. Back to the big threshold|}\nnote \u2192 match 2 h144. LOST A DAY: \"hold Q-1 until hX\" does NOT stop a self-stow; threshold 3 fired at h121 \u2192 eat/restow loop, no mining h121\u2013144. Now carry 78.5 t: ants eat the 38.3 stowed back into larder (4 h), then mine ~1.2/h; larder hits 78.5 about h182 \u2192 stow. bank ~22.6 then \u2192 ~101. If the carry is capped at 50% workers (55 t) it will strand: then at h192 set {state:hold|Q-1 carry 3 t|} and it should finish in 2 h. Room needs >=78.5 (54 at h144; hollow 0.3).\n{branch:F} Three things. (1) hold Q-1 until h157 did not hold a stow from Q-1 into Q-1: the status says \"held: nothing leaves for here or from here before h157\" while the log shows a stow every hour. Technically nothing \"left\", but a carry is what I was told is held. (2) The same treadmill again cost me 23 h; I walked into it knowingly this time, expecting the hold to cover it. (3) The flow line went negative: \"ate -12.3 t of ore | Ni kept -36.7 t (-1.53 t/h)\", and Q-1's \"rock left\" rose from 1,201.6 to 1,231.1 t. Stowed metal seems to be booked as un-eaten ore and as nickel un-kept. The goal line (kept 60.1) is the opposite sign of the flow line for the same event. {branch_end:F}\n"
+  },
+  {
+   "rouse": 6,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 338 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 338 t|drones 1|"
+  },
+  {
+   "rouse": 7,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "hollow": {},
+     "hold": {},
+     "carry": {
+      "Q-1": 77900000
+     }
+    },
+    "log": [
+     "{state:intent|room enough now (84 t); stop tunnelling, mine flat out, stow at 77.9|}"
+    ],
+    "note": "match 2 h168. larder 58.9, room 84.4, bank 22.3 (+0.024/h). hollow off. carry 77.9 should fire ~h184\u2013187 \u2192 ~100.6 kept. If stranded by the 50% cap, at h192 set {state:hold|Q-1 carry 3 t|}.",
+    "register": "{state:intensity|steady[0.8]|hopeful[0.5]|}",
+    "feedback": "Pace line misreads a deliberate hoard: \"carrying it to NEST sets the pace\" when I'm stowing on site and nothing is going to NEST. And flow's \"Ni kept 59.5 t (2.48 t/h)\" counts the 38 t of stowed metal re-eaten as fresh nickel."
+   },
+   "raw": "{state:intensity|steady[0.8]|hopeful[0.5]|}\n{state:weighted|hollow Q-1[0.0]|}\n{state:hold|Q-1 carry 77.9 t|}\nlog \u2192 {state:intent|room enough now (84 t); stop tunnelling, mine flat out, stow at 77.9|}\nnote \u2192 match 2 h168. larder 58.9, room 84.4, bank 22.3 (+0.024/h). hollow off. carry 77.9 should fire ~h184\u2013187 \u2192 ~100.6 kept. If stranded by the 50% cap, at h192 set {state:hold|Q-1 carry 3 t|}.\n{branch:F} Pace line misreads a deliberate hoard: \"carrying it to NEST sets the pace\" when I'm stowing on site and nothing is going to NEST. And flow's \"Ni kept 59.5 t (2.48 t/h)\" counts the 38 t of stowed metal re-eaten as fresh nickel. {branch_end:F}\n"
+  },
+  {
+   "rouse": 7,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     {
+      "kind": "scoop",
+      "target": "F1"
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 419 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nbuild \u2192 scoop F1\nlog \u2192 &status:rules|Ni 419 t|drones 1|"
+  },
+  {
+   "rouse": 8,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "hold": {},
+     "carry": {
+      "Q-1": 3000000
+     }
+    },
+    "log": [
+     "{state:intent|the carry was capped at half the workers and stranded 23 t; drop the threshold and let the rest follow|}"
+    ],
+    "note": "match 2 h192. Q-1 holds 78.6 t Ni (43.4 larder + 35.2 stowed), bank 22.9. carry 3 t should put all of it in the wall within 1\u20132 h \u2192 101.5.",
+    "register": "{state:intensity|steady[0.8]|}",
+    "feedback": "As predicted: the 77.9 t carry moved only 55.2 t (50% of workers), the event said \"left_t 0.0\" though 22.7 t stayed in the larder, and then the ants ate the stow back and did it again at h190. A threshold above half the site's worker mass can never complete; the reply should be refused or warned."
+   },
+   "raw": "{state:intensity|steady[0.8]|}\n{state:hold|Q-1 carry 3 t|}\nlog \u2192 {state:intent|the carry was capped at half the workers and stranded 23 t; drop the threshold and let the rest follow|}\nnote \u2192 match 2 h192. Q-1 holds 78.6 t Ni (43.4 larder + 35.2 stowed), bank 22.9. carry 3 t should put all of it in the wall within 1\u20132 h \u2192 101.5.\n{branch:F} As predicted: the 77.9 t carry moved only 55.2 t (50% of workers), the event said \"left_t 0.0\" though 22.7 t stayed in the larder, and then the ants ate the stow back and did it again at h190. A threshold above half the site's worker mass can never complete; the reply should be refused or warned. {branch_end:F}\n"
+  },
+  {
+   "rouse": 8,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     "furnace"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 483 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 furnace\nlog \u2192 &status:rules|Ni 483 t|drones 1|"
+  }
+ ],
+ "summaries": [
+  {
+   "h": 24.0,
+   "ni_t": 11.288312,
+   "drones": 1,
+   "over": null,
+   "hash": "8b0db568403d0ec1",
+   "hive_bank_t": 0.0
+  },
+  {
+   "h": 48.0,
+   "ni_t": 94.724418,
+   "drones": 1,
+   "over": null,
+   "hash": "92c729b886c6369a",
+   "hive_bank_t": 0.0
+  },
+  {
+   "h": 72.0,
+   "ni_t": 172.945947,
+   "drones": 1,
+   "over": null,
+   "hash": "12126f16eac38303",
+   "hive_bank_t": 0.0
+  },
+  {
+   "h": 96.0,
+   "ni_t": 236.382232,
+   "drones": 1,
+   "over": null,
+   "hash": "ba382a07ce71d37d",
+   "hive_bank_t": 13.488087
+  },
+  {
+   "h": 120.0,
+   "ni_t": 317.211143,
+   "drones": 1,
+   "over": null,
+   "hash": "e7b8866a4b906183",
+   "hive_bank_t": 21.180753
+  },
+  {
+   "h": 144.0,
+   "ni_t": 338.040035,
+   "drones": 1,
+   "over": null,
+   "hash": "34921c9875dea512",
+   "hive_bank_t": 21.746481
+  },
+  {
+   "h": 168.0,
+   "ni_t": 418.868952,
+   "drones": 1,
+   "over": null,
+   "hash": "89cacb8444219fb1",
+   "hive_bank_t": 22.312209
+  },
+  {
+   "h": 192.0,
+   "ni_t": 483.042841,
+   "drones": 1,
+   "over": null,
+   "hash": "8d15ec7ebf5a05cf",
+   "hive_bank_t": 22.877937
+  },
+  {
+   "h": 193.0,
+   "ni_t": 453.042841,
+   "drones": 1,
+   "over": {
+    "winner": "H",
+    "by": "target",
+    "t": 694800.0
+   },
+   "hash": "4629fb55696c1875",
+   "hive_bank_t": 22.901509
+  }
+ ],
+ "hash": "4629fb55696c18750acdc1c1da5e776f84b01240b17b9c381ce1be486b379e84",
+ "events": 1185,
+ "hooks": true,
+ "ghost": false,
+ "course": {
+  "H": {
+   "course": {
+    "seed": 7,
+    "side": "H",
+    "mode": "race",
+    "rules": "5.15",
+    "opp": "rules"
+   },
+   "record": {
+    "h": 208.0,
+    "tape": "fable-race1/match"
+   },
+   "pace": null,
+   "runs": 1
+  }
+ },
+ "id": "match2",
+ "pending": {}
+}
