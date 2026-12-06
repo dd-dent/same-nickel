@@ -7,7 +7,7 @@ for one word per build stage and a count of cuts per rock.
 
 import re
 
-from hypothesis import given, note
+from hypothesis import given, note, settings
 from hypothesis import strategies as st
 
 from conftest import MAX_ROUSES
@@ -24,6 +24,12 @@ def _t(report, label):
     return float(m.group(1).replace(",", "")) if m else None
 
 
+def _s(report, label):
+    """A signed column (+1.2 t / −1.2 t); absent is 0."""
+    m = re.search(rf"\|{label} ([+−])([\d,.]+) t", report)
+    return float(m.group(2).replace(",", "")) * (1 if m.group(1) == "+" else -1) if m else 0.0
+
+
 @given(seed=SEEDS, rouses=st.integers(1, MAX_ROUSES), data=st.data())
 def test_the_flow_line_adds_up_to_what_the_hive_holds(seed, rouses, data):
     m = Match(seed, "race", {"H": "mind"}, rouses, rules="5.2")
@@ -37,13 +43,12 @@ def test_the_flow_line_adds_up_to_what_the_hive_holds(seed, rouses, data):
         assert "{branch:flow" in r
         flow = next(x for x in r.split("\n") if x.startswith("&status:flow|"))
         # banked on the flow line is the change in the bank, to the 0.1 t shown
-        assert abs(_t(flow, "banked") - (m.world.hive.bank - bank) / G_PER_T) <= 0.051
+        assert abs(_s(flow, "bank") - (m.world.hive.bank - bank) / G_PER_T) <= 0.051
         bank = m.world.hive.bank
         # where the kept nickel went sums to what was kept, within rounding of four figures
-        kept = _t(flow, "Ni kept")
-        parts = re.search(r"\(Ni ([\d,.]+) t\)\|larders and carriers ([+−])([\d,.]+) t Ni", flow)
-        held = float(parts.group(3).replace(",", "")) * (1 if parts.group(2) == "+" else -1)
-        assert abs(kept - (_t(flow, "banked") + float(parts.group(1)) + held)) <= 0.21
+        kept = _t(flow, "Ni won")
+        bodies = float(re.search(r"\(Ni ([\d,.]+) t\)", flow).group(1).replace(",", ""))
+        assert abs(kept - (_s(flow, "bank") + bodies + _s(flow, "larders and carriers"))) <= 0.21
         # and, independently, kept is what the rocks lost in nickel times the share workers keep
         # (each hourly bite floors to the gram; only ants eat rock in 2a; nothing fell in)
         if not m.world.hive.lost:
@@ -107,3 +112,31 @@ def test_a_small_shortfall_from_a_big_donor_still_says_why_it_waits():
     line = next(x for x in m.report("H").split("\n") if x.startswith("&status:forage|"))
     m04 = next(b for b in line.split("|") if b.startswith("M-04 wants"))
     assert "has 0.0 t" not in m04 or "waits" in m04, line
+
+
+@settings(max_examples=3, deadline=None)
+@given(seed=st.sampled_from([7, 404]), data=st.data())
+def test_515_flow_adds_up_with_stows_and_theft(seed, data):
+    """Round 15: seats read 'banked −70.7 t' and 'Ni kept −41.3 t' after a theft or a stow,
+    while their goal line rose, and 'ate 4,237 t' while the stranger cut NEST. Every column now
+    has its own place: what was won is bank + bodies + larders + stowed + what was taken."""
+    m = Match(seed, "race", {"P": "rules", "H": "mind"}, 14, rules="5.15")
+    stowing = "\n{state:weighted|hollow M-05[0.5]|}\n{state:weighted|stow M-05[0.5]|stow NEST[0.5]|}"
+    first, robbed = True, False
+    while not m.done:
+        m.submit("H", rules_reply(m.world, "H") + (stowing if first else ""))
+        first = False
+        if m.done:
+            break
+        flow = next(x for x in m.report("H").split("\n") if x.startswith("&status:flow|"))
+        note(flow)
+        won = _t(flow, "Ni won")
+        bodies = float(re.search(r"\(Ni ([\d,.]+) t\)", flow).group(1).replace(",", ""))
+        parts = (_s(flow, "bank") + bodies + _s(flow, "larders and carriers") + _s(flow, "stowed in rocks")
+                 - _s(flow, "taken off your piles"))
+        assert won is not None and won >= -0.05 and abs(won - parts) <= 0.31, flow
+        robbed |= "taken off your piles" in flow
+        hours = float(re.search(r"^&status:flow\|(\d+) h", flow).group(1))
+        cap = sum(m.world.k("HIVE")["nest_eat_max" if sid == NEST else "site_eat_max"] for sid in m.world.hive.sites)
+        assert _t(flow, "ate") <= cap / G_PER_T * hours + 0.05, flow  # what ants can eat, not the stranger's cut
+    assert robbed  # review: both seeds are robbed within 14 rouses, so the theft column is exercised

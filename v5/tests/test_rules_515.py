@@ -154,3 +154,20 @@ def test_poaching_never_makes_grams(seed, rouses):
         books_balance(m.world)
         assert m.world.hive.bank >= 0
     assert any(e["kind"] == "lifted" for e in m.world.events)
+
+
+def test_a_bare_hive_state_is_refused_not_kept_as_register():
+    """Round 15: five seats wrote {state:hollow|Q-1|} and it was kept as their register."""
+    from sn5.hive_dialect import parse as hive_parse
+    w = World(7, "race", "5.15", ("H",))
+    for line, word in (("{state:hollow|Q-1|}", "hollow"), ("{state:stow|Q-1[0.5]|NEST[0.5]|}", "stow"),
+                       ("{state:Forage|M-05|}", "forage"), ("{state:carry|M-05 12 t|}", "hold")):
+        orders, refusals = hive_parse(w, line)
+        assert refusals and word in refusals[0] and "nothing in this line was set" in refusals[0]
+        assert orders.get("register") != line
+    orders, refusals = hive_parse(w, "{state:intensity|curious[0.8]|}\n{state:hollow M-05|}")
+    assert len(refusals) == 1 and orders["register"].startswith("{state:intensity")
+    orders, refusals = hive_parse(w, "{state:hollow-eyed|wary[0.7]|}")  # review: a hyphen is a word, not a verb
+    assert not refusals
+    orders, refusals = hive_parse(w, "{state:hollowed_out|wary[0.7]|}")  # a register that merely starts alike
+    assert not refusals and orders["register"] == "{state:hollowed_out|wary[0.7]|}"
