@@ -15,7 +15,7 @@ def rules_reply(world, seat="P"):
         from .hive_dialect import rules_reply as hive_reply
         return hive_reply(world)
     lines = ["{state:intensity|rules[1.0]|}"]
-    live = {rid: r for rid, r in world.rocks.items() if r.mass > 0 and not r.odd}  # 5.11: code doesn't chase a "?"
+    live = {rid: r for rid, r in world.probe_rocks().items() if r.mass > 0 and not r.odd}  # 5.11: code doesn't chase a "?"
     scored = []
     for rid, r in live.items():
         d, out, back, far = trip_estimate(world, rid)
@@ -23,6 +23,8 @@ def rules_reply(world, seat="P"):
         scored.append((ni_per_trip / (out + back + 2.0), rid))
     scored.sort(reverse=True)
     best = [rid for _, rid in scored]
+    if world.since("5.15") and world.fog is not None:
+        best = _poacher(world, live, best)
     hulls = [sid for sid in sorted(world.ships, key=lambda k: int(k[1:])) if world.ships[sid].kind == "drone"]
     for i, sid in enumerate(hulls):  # a tug is not a hauler; the rule seat leaves it be
         s = world.ships[sid]
@@ -54,7 +56,27 @@ def rules_reply(world, seat="P"):
         elif _drones(world) < 6:
             lines.append("build → drone")
     lines.append(f"log → &status:rules|Ni {st['ni'] / G_PER_T:.0f} t|drones {_drones(world)}|")
-    return "\n".join(lines)
+    from .dialect import _probe_names  # 5.15: the rule seat names NEST as its survey does
+    return _probe_names(world, "\n".join(lines))
+
+
+def _poacher(world, live, best):
+    """5.15: the rule probe follows evidence, its own only. A chunk that came home with loose
+    metal in it says someone piles metal there: go back. Before that, once something under
+    power has been seen, look once at the biggest body, the likeliest home for it."""
+    loot = {}
+    for e in world.events:
+        if e["kind"] == "chunk_cut" and e["rock"] in live:
+            loot[e["rock"]] = e.get("loose_metal_t", 0.0)
+    rich = sorted((r for r, t in loot.items() if t >= 1.0), key=lambda r: (-loot[r], r))
+    if rich:
+        return rich + [r for r in best if r not in rich]
+    seen = any(c["kind"] == "burn" for c in world.fog["P"]["contacts"])
+    visited = {e["at"] for e in world.events if e["kind"] == "arrive"}
+    big = max(live, key=lambda r: (live[r].mass, r), default=None)
+    if seen and big is not None and big not in visited:
+        return [big] + [r for r in best if r != big]
+    return best
 
 
 def _drones(world):

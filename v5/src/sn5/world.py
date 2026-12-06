@@ -265,6 +265,21 @@ class World:
         ev.update(fields)
         self.events.append(ev)
 
+    def prock(self, rid):
+        """A body a probe drone can work: a rock, or (5.15) NEST, which the survey lists as one."""
+        return self.hive.nest if rid == NEST and self.hive is not None else self.rocks[rid]
+
+    def probe_rocks(self):
+        """5.15: the rocks as the probe's survey knows them, NEST among them (under nest_alias)."""
+        if self.hive is None or not self.since("5.15"):
+            return self.rocks
+        return dict(self.rocks, **{NEST: self.hive.nest})
+
+    @property
+    def nest_alias(self):
+        """5.15: the name the probe's survey gives NEST, next in the field's own numbering."""
+        return f"M-{sum(1 for r in self.rocks if r.startswith('M-')) + 1:02d}"
+
     def body(self, bid):
         if bid == HOME:
             return self.station
@@ -317,7 +332,7 @@ class World:
             for k, v in p.items():
                 if k in self.MASS_KEYS:
                     n += v
-                elif k not in ("left", "id", "rock", "packed"):  # 5.13: packed counts cache grams already counted
+                elif k not in ("left", "id", "rock", "packed", "lifted", "lifted_ni"):  # 5.13/5.15: tallies of grams already counted
                     raise KeyError(f"unclassified key {k!r} in {where}")
         n -= self.ledger["ice_skimmed"] + self.ledger.get("ice_grazed", 0)
         if "d_sieved" in self.ledger:  # 5.4: D up from the columns in; D turned to energy out
@@ -383,12 +398,12 @@ class World:
     def _next_haul(self, ship):
         """5.3: a haul whose rock is spent moves on to its first backup that isn't."""
         task = ship.task
-        if task["do"] != "haul" or self.rocks[task["rock"]].mass > 0 or not task.get("then"):
+        if task["do"] != "haul" or self.prock(task["rock"]).mass > 0 or not task.get("then"):
             return False
         if ship.cutting is not None:  # finish the chunk under the saw; it goes home first
             return False
         rest = list(task["then"])
-        while rest and self.rocks[rest[0]].mass <= 0:
+        while rest and self.prock(rest[0]).mass <= 0:
             rest.pop(0)
         if not rest:
             return False
@@ -561,7 +576,7 @@ class World:
                     ship.task = task.get("then") or {"do": "hold"}
                 return
             if task["do"] in ("haul", "tug"):
-                rock = self.rocks[task["rock"]]
+                rock = self.prock(task["rock"])
                 if rock.mass <= 0:
                     return
                 if ship.shift is not None and self._refuses(ship):
@@ -580,9 +595,9 @@ class World:
             self._depart(ship, task["rock"], t)
             return
         if task["do"] == "tug":
-            self._tug(ship, self.rocks[ship.at], t, dt)
+            self._tug(ship, self.prock(ship.at), t, dt)
             return
-        rock = self.rocks[ship.at]
+        rock = self.prock(ship.at)
         want = int(task.get("chunk", cfg.DEFAULT_CHUNK))
         if ship.shift is not None and ship.pace < 4:  # 5.10: work-to-rule, the rated chunk and no more
             want = min(want, self.k("CHUNK_MAX") * ship.pace // 4)
@@ -593,7 +608,26 @@ class World:
             self.emit("cutting", ship=ship.id, rock=rock.id, chunk_t=tonnes(want))
         so_far = chunk_mass(ship.cutting)
         g = min(ship.cut_step * ship.pace // 4, want - so_far)
-        if rock.cache is not None:  # 5.13: a saw takes what was stowed in the rock too
+        site = self.hive.sites.get(rock.id) if self.hive and self.since("5.15") else None
+        if site is not None and g > 0:  # 5.15: metal the ants piled loose at a site goes first, a poacher's take
+            pile = {"fe": site.larder["fe"], "ni": site.larder["ni"],
+                    "bank": self.hive.bank if rock.id == NEST else 0}  # at NEST the bank is in the pile
+            lifted = take(pile, min(g, sum(pile.values())), ("fe", "ni", "bank"))
+            site.larder["fe"] -= lifted["fe"]
+            site.larder["ni"] -= lifted["ni"]
+            self.hive.bank -= lifted["bank"]
+            lifted = {"fe": lifted["fe"], "ni": lifted["ni"] + lifted["bank"]}
+            n = lifted["fe"] + lifted["ni"]
+            if n:
+                for k, v in lifted.items():
+                    ship.cutting[k] += v
+                ship.cutting["packed"] = ship.cutting.get("packed", 0) + n
+                ship.cutting["lifted"] = ship.cutting.get("lifted", 0) + n
+                ship.cutting["lifted_ni"] = ship.cutting.get("lifted_ni", 0) + lifted["ni"]
+                g -= n
+        if g <= 0 and self.since("5.15"):  # nothing left to cut this step (older rules cut a negative g, kept for their tapes)
+            got = {}
+        elif rock.cache is not None:  # 5.13: a saw takes what was stowed in the rock too
             got, packed = rock.cut(g)
             if packed:
                 ship.cutting["packed"] = ship.cutting.get("packed", 0) + packed
@@ -606,6 +640,7 @@ class World:
             self.chunks_cut += 1
             chunk = ship.cutting
             packed = chunk.pop("packed", 0)  # 5.13: metal that was stowed in the rock, not grown in it
+            lifted, lifted_ni = chunk.pop("lifted", 0), chunk.pop("lifted_ni", 0)  # 5.15: of it, off a site's pile
             chunk["id"] = f"C{self.chunks_cut}"
             chunk["rock"] = rock.id
             ship.cargo, ship.cutting = chunk, None
@@ -613,6 +648,8 @@ class World:
                       moves=[[rock.id, ship.id, chunk_mass(chunk)]],
                       t_=tonnes(chunk_mass(chunk)), ni_t=tonnes(chunk["ni"]),
                       **({"loose_metal_t": tonnes(packed)} if packed else {}))
+            if lifted:  # 5.15: the ants feel their pile go; the probe's own line says only "loose metal"
+                self.emit("lifted", rock=rock.id, t_=tonnes(lifted), ni_t=tonnes(lifted_ni))
             if rock.mass <= 0:
                 self.emit("rock_spent", rock=rock.id)
                 self._gripe(ship, "stripped rock", self.k("MORALE")["strip"])
@@ -948,7 +985,7 @@ class World:
     def odd_read(self, rid):
         """5.11: the first arrival at an odd body, {"ship","t"}, or None while the survey's
         guess is all there is. Read off the events, so it is never state of its own."""
-        if not self.rocks[rid].odd:
+        if not self.prock(rid).odd:
             return None
         e = next((e for e in self.events if e["kind"] == "arrive" and e.get("at") == rid), None)
         return e and {"ship": e["ship"], "t": e["t"]}
