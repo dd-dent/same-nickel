@@ -1,0 +1,1077 @@
+{
+ "game": "same-nickel",
+ "rules": "5.15",
+ "seed": 7,
+ "mode": "race",
+ "rouses": 20,
+ "seats": {
+  "H": "mind",
+  "P": "rules"
+ },
+ "replies": [
+  {
+   "rouse": 0,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 500,
+      "M-02": 500
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 300,
+      "soldier": 100,
+      "worker": 600
+     }
+    },
+    "log": [
+     "Rouse 1: NEST holds 60 t workers past the 30 t that add anything there, so half goes out to M-02 (Ni 0.137 of metal, needs 1.6 of 2.7 km/s). Soldiers stay on guard. Brood split as the template shows, bank gets the Ni."
+    ],
+    "note": "Workers past 30 t are idle at NEST. Check the rock Ni fraction and the crawl delta-v before sending a cohort. Keep half on NEST for the Ni larder.",
+    "register": "{state:intensity|steady, curious, racing for the bank|}",
+    "feedback": "The report's NEST row says workers past 30 t add nothing, but the forage line still asks for 60 t there. Those two numbers look at odds, and I could not tell which one to trust. The rock table is clear and useful. Delta-v per rock would be easier to scan if the rocks were sorted by the cheaper crawl."
+   },
+   "raw": "log \u2192 Rouse 1: NEST holds 60 t workers past the 30 t that add anything there, so half goes out to M-02 (Ni 0.137 of metal, needs 1.6 of 2.7 km/s). Soldiers stay on guard. Brood split as the template shows, bank gets the Ni.\nnote \u2192 Workers past 30 t are idle at NEST. Check the rock Ni fraction and the crawl delta-v before sending a cohort. Keep half on NEST for the Ni larder.\n{state:intensity|steady, curious, racing for the bank|}\n{state:weighted|forage NEST[0.5]|forage M-02[0.5]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.3]|brood soldier[0.1]|brood worker[0.6]|}\n{branch:F} The report's NEST row says workers past 30 t add nothing, but the forage line still asks for 60 t there. Those two numbers look at odds, and I could not tell which one to trust. The rock table is clear and useful. Delta-v per rock would be easier to scan if the rocks were sorted by the cheaper crawl. {branch_end:F}\n"
+  },
+  {
+   "rouse": 0,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03",
+      "then": [
+       "M-02"
+      ],
+      "cruise": 40000.0
+     }
+    },
+    "builds": [
+     "column"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 0 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 haul M-03 then M-02 cruise[40]\nbuild \u2192 column\nlog \u2192 &status:rules|Ni 0 t|drones 1|"
+  },
+  {
+   "rouse": 1,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-02": 500,
+      "NEST": 500
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 500,
+      "worker": 500
+     }
+    },
+    "log": [
+     "Rouse 2: nickel at NEST is down to 0.0 t in the larder, so the bank is starved by the brood. Shift the brood toward the bank, keep half the workers on NEST and the rest bound for M-02 where the nickel fraction is higher."
+    ],
+    "note": "Ore eaten sets the pace, not the brood. Bank gets the larder's nickel first. K1 arrives around hour 81.",
+    "register": "{state:intensity|steady, watching the nickel|}",
+    "feedback": "Two things I could not read off the report. The NEST larder line shows Ni 0.0 t but the goal line says banked 0.9 t, so I cannot tell how much nickel is still on hand to bank. And \"brood and bank share\" plus \"brood served first\" means the bank can get nothing at all when the larder is empty, which the report does not say in the status lines. A short line for the Ni the bank is waiting on would help."
+   },
+   "raw": "log \u2192 Rouse 2: nickel at NEST is down to 0.0 t in the larder, so the bank is starved by the brood. Shift the brood toward the bank, keep half the workers on NEST and the rest bound for M-02 where the nickel fraction is higher.\nnote \u2192 Ore eaten sets the pace, not the brood. Bank gets the larder's nickel first. K1 arrives around hour 81.\n{state:intensity|steady, watching the nickel|}\n{state:weighted|forage M-02[0.5]|forage NEST[0.5]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.5]|brood soldier[0.0]|brood worker[0.5]|}\n{branch:F} Two things I could not read off the report. The NEST larder line shows Ni 0.0 t but the goal line says banked 0.9 t, so I cannot tell how much nickel is still on hand to bank. And \"brood and bank share\" plus \"brood served first\" means the bank can get nothing at all when the larder is empty, which the report does not say in the status lines. A short line for the Ni the bank is waiting on would help. {branch_end:F}\n"
+  },
+  {
+   "rouse": 1,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 11 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 11 t|drones 1|"
+  },
+  {
+   "rouse": 2,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-02": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 1000
+     }
+    },
+    "log": [
+     "Rouse 3: the brood took all 2.4 t of the Ni last rouse and the bank got none, so no new bodies for now. NEST has 77 t of workers and 30 t of them add nothing there, so more go out to M-02 where the Ni fraction is higher."
+    ],
+    "note": "Check the bank line next rouse. If it is still 0.0, the Ni is going somewhere other than the brood. K1 arrives around hour 81.",
+    "register": "{state:intensity|impatient, direct|}",
+    "feedback": "Last rouse the flow line said Ni kept 2.4 t and new bodies took 2.4 t, while banked was 0.0. The report should say which of those two lines ran first, since the brood served first was not visible from the status alone. The rouses also feel quiet and identical; a line for what the bank still waits on would help a lot."
+   },
+   "raw": "log \u2192 Rouse 3: the brood took all 2.4 t of the Ni last rouse and the bank got none, so no new bodies for now. NEST has 77 t of workers and 30 t of them add nothing there, so more go out to M-02 where the Ni fraction is higher.\nnote \u2192 Check the bank line next rouse. If it is still 0.0, the Ni is going somewhere other than the brood. K1 arrives around hour 81.\n{state:intensity|impatient, direct|}\n{state:weighted|forage M-02[0.6]|forage NEST[0.4]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[1.0]|}\n{branch:F} Last rouse the flow line said Ni kept 2.4 t and new bodies took 2.4 t, while banked was 0.0. The report should say which of those two lines ran first, since the brood served first was not visible from the status alone. The rouses also feel quiet and identical; a line for what the bank still waits on would help a lot. {branch_end:F}\n"
+  },
+  {
+   "rouse": 2,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 95 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nlog \u2192 &status:rules|Ni 95 t|drones 1|"
+  },
+  {
+   "rouse": 3,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-02": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 1000
+     }
+    },
+    "log": [
+     "Rouse 4: the bank took 2.4 t of Ni with no brood, now 3.3 t banked. Two cohorts are on their way to M-02, and K1 lands in about 9 h. Keep the bank first and the forage split, since NEST is down to 43 t of workers and the rock is where the Ni is."
+    ],
+    "note": "Bank still gets all the Ni. The ring has been heating up near NEST, blinding outward at h72. Watch for a spitter, and check whether K1 lands on schedule.",
+    "register": "{state:intensity|watchful, the bank is climbing but slow|}",
+    "feedback": "The ring felt blinding outward of NEST at h72 with no sign of what it was. The rocks branch was empty this time, so I could not check the delta-v for a second rock. The bank climbed 2.4 t in one rouse, which is the first real motion."
+   },
+   "raw": "log \u2192 Rouse 4: the bank took 2.4 t of Ni with no brood, now 3.3 t banked. Two cohorts are on their way to M-02, and K1 lands in about 9 h. Keep the bank first and the forage split, since NEST is down to 43 t of workers and the rock is where the Ni is.\nnote \u2192 Bank still gets all the Ni. The ring has been heating up near NEST, blinding outward at h72. Watch for a spitter, and check whether K1 lands on schedule.\n{state:intensity|watchful, the bank is climbing but slow|}\n{state:weighted|forage M-02[0.6]|forage NEST[0.4]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[1.0]|}\n{branch:F} The ring felt blinding outward of NEST at h72 with no sign of what it was. The rocks branch was empty this time, so I could not check the delta-v for a second rock. The bank climbed 2.4 t in one rouse, which is the first real motion. {branch_end:F}\n"
+  },
+  {
+   "rouse": 3,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     "column"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 173 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 column\nlog \u2192 &status:rules|Ni 173 t|drones 1|"
+  },
+  {
+   "rouse": 4,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-02": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 1000
+     }
+    },
+    "log": [
+     "Rouse 5: bank at 5.6 t. K1 and K2 are both at M-02 now, mining at 6.5 t an hour, but its larder has no nickel yet. Something docked at M-02 and lifted 1 t of metal and 1 t of Ni off its pile. Keep the bank first and the forage split, and watch M-02 for a second lift."
+    ],
+    "note": "A rival touched M-02 at h90 and h96. Its larder is empty. If the next lift is Ni, consider moving the forage to NEST only.",
+    "register": "{state:intensity|wary, the bank is slow but moving|}",
+    "feedback": "The rock_lost line says M-02 lost 485.6 t of ore I did not eat, but the rock's remaining mass is about 530 t below its start. I cannot tell whether that loss is the docked thing or my own crawl shaving the rock. The lifted line is the first time a rival has taken from us, and the report did not say what it was. A line that names the thing that lifted would help a lot."
+   },
+   "raw": "log \u2192 Rouse 5: bank at 5.6 t. K1 and K2 are both at M-02 now, mining at 6.5 t an hour, but its larder has no nickel yet. Something docked at M-02 and lifted 1 t of metal and 1 t of Ni off its pile. Keep the bank first and the forage split, and watch M-02 for a second lift.\nnote \u2192 A rival touched M-02 at h90 and h96. Its larder is empty. If the next lift is Ni, consider moving the forage to NEST only.\n{state:intensity|wary, the bank is slow but moving|}\n{state:weighted|forage M-02[0.6]|forage NEST[0.4]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[1.0]|}\n{branch:F} The rock_lost line says M-02 lost 485.6 t of ore I did not eat, but the rock's remaining mass is about 530 t below its start. I cannot tell whether that loss is the docked thing or my own crawl shaving the rock. The lifted line is the first time a rival has taken from us, and the report did not say what it was. A line that names the thing that lifted would help a lot. {branch_end:F}\n"
+  },
+  {
+   "rouse": 4,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 236 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 236 t|drones 1|"
+  },
+  {
+   "rouse": 5,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-02": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "M-02": 1000
+     },
+     "brood": {
+      "bank": 1000
+     }
+    },
+    "log": [
+     "Rouse 6: bank at 8.0 t. A rival has lifted about 1.5 t of Ni from M-02 every 6 h since h97, and touches keep coming at M-02. Moving the soldiers to M-02 to see whether they can hold the rock. The ore there is still the best nickel we have."
+    ],
+    "note": "Soldiers now go to M-02, so NEST has no guard. Watch NEST for heat and for the soldier cohort's arrival. Keep the bank first.",
+    "register": "{state:intensity|determined, a little worried|}",
+    "feedback": "The rock_lost line for M-02 keeps climbing (1,514 t now) and I still cannot tell what is taking the ore. The lifted lines say what the rival took, which helps, but nothing says whether it is the same thing each time. I am testing the guard move because the rules say a caste moves out once its share hits 0 and holds 10 t. If it works, that is worth saying in the legend."
+   },
+   "raw": "log \u2192 Rouse 6: bank at 8.0 t. A rival has lifted about 1.5 t of Ni from M-02 every 6 h since h97, and touches keep coming at M-02. Moving the soldiers to M-02 to see whether they can hold the rock. The ore there is still the best nickel we have.\nnote \u2192 Soldiers now go to M-02, so NEST has no guard. Watch NEST for heat and for the soldier cohort's arrival. Keep the bank first.\n{state:intensity|determined, a little worried|}\n{state:weighted|forage M-02[0.6]|forage NEST[0.4]|}\n{state:weighted|guard M-02[1.0]|}\n{state:weighted|bank[1.0]|}\n{branch:F} The rock_lost line for M-02 keeps climbing (1,514 t now) and I still cannot tell what is taking the ore. The lifted lines say what the rival took, which helps, but nothing says whether it is the same thing each time. I am testing the guard move because the rules say a caste moves out once its share hits 0 and holds 10 t. If it works, that is worth saying in the legend. {branch_end:F}\n"
+  },
+  {
+   "rouse": 5,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     "slot"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 317 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nbuild \u2192 slot\nlog \u2192 &status:rules|Ni 317 t|drones 1|"
+  },
+  {
+   "rouse": 6,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-02": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "M-02": 1000
+     },
+     "brood": {
+      "bank": 1000
+     }
+    },
+    "log": [
+     "Rouse 7: bank at 10.3 t, the soldiers are on their way to M-02 (arriving in about 35 h). The rival lifted 3.2 t and then 1.8 t of Ni from M-02. The forage split is holding: 43 t at NEST and 64.5 t at M-02, and the larder there has 1.2 t of Ni."
+    ],
+    "note": "Soldiers arrive near h157. NEST has no guard, so watch for heat there. The bank is the score; keep it first.",
+    "register": "{state:intensity|grim, steady|}",
+    "feedback": "The rock_lost figure for M-02 went from 1,514 t to 800 t between two rouses, so it does not behave like a running total. I could not tell what it counts. The soldier move did what the legend said: NEST's share went to 0 and the 10.4 t moved out as one cohort. The legend could say that outright."
+   },
+   "raw": "log \u2192 Rouse 7: bank at 10.3 t, the soldiers are on their way to M-02 (arriving in about 35 h). The rival lifted 3.2 t and then 1.8 t of Ni from M-02. The forage split is holding: 43 t at NEST and 64.5 t at M-02, and the larder there has 1.2 t of Ni.\nnote \u2192 Soldiers arrive near h157. NEST has no guard, so watch for heat there. The bank is the score; keep it first.\n{state:intensity|grim, steady|}\n{state:weighted|forage M-02[0.6]|forage NEST[0.4]|}\n{state:weighted|guard M-02[1.0]|}\n{state:weighted|bank[1.0]|}\n{branch:F} The rock_lost figure for M-02 went from 1,514 t to 800 t between two rouses, so it does not behave like a running total. I could not tell what it counts. The soldier move did what the legend said: NEST's share went to 0 and the 10.4 t moved out as one cohort. The legend could say that outright. {branch_end:F}\n"
+  },
+  {
+   "rouse": 6,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 338 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 338 t|drones 1|"
+  },
+  {
+   "rouse": 7,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-02": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "M-02": 1000
+     },
+     "brood": {
+      "bank": 1000
+     }
+    },
+    "log": [
+     "Rouse 8: bank at 12.7 t. Pace is about 2.4 t a day and the rival is lifting about 2 t of Ni from M-02 every 8 h. Soldiers arrive in about 11 h. Keep the split and the bank first."
+    ],
+    "note": "Check whether soldiers at M-02 stop the lifts. If the lifts continue, consider sending the workers to NEST only.",
+    "register": "{state:intensity|grim, steady|}",
+    "feedback": "The pace is far below what the race needs, and the report lines show it clearly: 2.4 t banked a day, with the rival taking most of M-02's nickel. Nothing in the report says whether the soldiers will stop the lifts, so I will read that off the next rouse."
+   },
+   "raw": "log \u2192 Rouse 8: bank at 12.7 t. Pace is about 2.4 t a day and the rival is lifting about 2 t of Ni from M-02 every 8 h. Soldiers arrive in about 11 h. Keep the split and the bank first.\nnote \u2192 Check whether soldiers at M-02 stop the lifts. If the lifts continue, consider sending the workers to NEST only.\n{state:intensity|grim, steady|}\n{state:weighted|forage M-02[0.6]|forage NEST[0.4]|}\n{state:weighted|guard M-02[1.0]|}\n{state:weighted|bank[1.0]|}\n{branch:F} The pace is far below what the race needs, and the report lines show it clearly: 2.4 t banked a day, with the rival taking most of M-02's nickel. Nothing in the report says whether the soldiers will stop the lifts, so I will read that off the next rouse. {branch_end:F}\n"
+  },
+  {
+   "rouse": 7,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     {
+      "kind": "scoop",
+      "target": "F1"
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 419 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nbuild \u2192 scoop F1\nlog \u2192 &status:rules|Ni 419 t|drones 1|"
+  },
+  {
+   "rouse": 8,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "M-02": 1000
+     },
+     "brood": {
+      "bank": 1000
+     }
+    },
+    "log": [
+     "Rouse 9: bank at 15.0 t. The soldiers at M-02 did not stop the rival: it lifted 3.2 t right after they arrived and 1.8 t more later. Moving the forage off M-02 to M-05, which needs only 0.8 of 2.7 km/s and has nickel 0.132 of metal. Soldiers stay on M-02 for now."
+    ],
+    "note": "Workers are leaving M-02 for M-05 and will take a while to arrive. Check the cohort and whether M-05's larder fills. The bank is still first.",
+    "register": "{state:intensity|testing, a bit desperate|}",
+    "feedback": "The soldiers at M-02 took a lift on the same hour they landed. The report gives the arrival and the lift as separate lines, so the guard does not show as working or failing. A line for whether a guard is holding a rock would tell me which move to make."
+   },
+   "raw": "log \u2192 Rouse 9: bank at 15.0 t. The soldiers at M-02 did not stop the rival: it lifted 3.2 t right after they arrived and 1.8 t more later. Moving the forage off M-02 to M-05, which needs only 0.8 of 2.7 km/s and has nickel 0.132 of metal. Soldiers stay on M-02 for now.\nnote \u2192 Workers are leaving M-02 for M-05 and will take a while to arrive. Check the cohort and whether M-05's larder fills. The bank is still first.\n{state:intensity|testing, a bit desperate|}\n{state:weighted|forage M-05[0.6]|forage NEST[0.4]|}\n{state:weighted|guard M-02[1.0]|}\n{state:weighted|bank[1.0]|}\n{branch:F} The soldiers at M-02 took a lift on the same hour they landed. The report gives the arrival and the lift as separate lines, so the guard does not show as working or failing. A line for whether a guard is holding a rock would tell me which move to make. {branch_end:F}\n"
+  },
+  {
+   "rouse": 8,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     "furnace"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 484 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 furnace\nlog \u2192 &status:rules|Ni 484 t|drones 1|"
+  },
+  {
+   "rouse": 9,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "M-02": 1000
+     },
+     "brood": {
+      "bank": 1000
+     }
+    },
+    "log": [
+     "Rouse 10: bank at 17.4 t. The 64.5 t of workers left M-02 for M-05 and arrive in about 43 h, so this rouse had no mining at M-02. The rival lifted 1.4 t more at M-02 before they left. NEST keeps its 3 t an hour."
+    ],
+    "note": "K4 lands near h259. Watch M-05's larder and whether the rival follows. Bank still first.",
+    "register": "{state:intensity|waiting, uneasy|}",
+    "feedback": "The flow line shows only 77 t of ore eaten this rouse, down from 222, because the workers were in transit. The report does not say that in the status lines, so I read it off the numbers. Otherwise nothing new."
+   },
+   "raw": "log \u2192 Rouse 10: bank at 17.4 t. The 64.5 t of workers left M-02 for M-05 and arrive in about 43 h, so this rouse had no mining at M-02. The rival lifted 1.4 t more at M-02 before they left. NEST keeps its 3 t an hour.\nnote \u2192 K4 lands near h259. Watch M-05's larder and whether the rival follows. Bank still first.\n{state:intensity|waiting, uneasy|}\n{state:weighted|forage M-05[0.6]|forage NEST[0.4]|}\n{state:weighted|guard M-02[1.0]|}\n{state:weighted|bank[1.0]|}\n{branch:F} The flow line shows only 77 t of ore eaten this rouse, down from 222, because the workers were in transit. The report does not say that in the status lines, so I read it off the numbers. Otherwise nothing new. {branch_end:F}\n"
+  },
+  {
+   "rouse": 9,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 517 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nbuild \u2192 furnace\nlog \u2192 &status:rules|Ni 517 t|drones 1|"
+  },
+  {
+   "rouse": 10,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "M-02": 1000
+     },
+     "brood": {
+      "bank": 1000
+     }
+    },
+    "log": [
+     "Rouse 11: bank at 19.8 t. M-02 has dropped from 895 t of rock to 95 t in one rouse, and its rock_lost line reads 800 t. That is not from my workers, which left. K4 lands in about 19 h at M-05. Holding the bank as first call."
+    ],
+    "note": "Check whether M-02 is gone. If so, the only live Ni source is M-05 and NEST. K4 arrives near h259.",
+    "register": "{state:intensity|low, watching|}",
+    "feedback": "M-02's rock left went from 895 t to 95 t in one rouse, while the rock_lost line stayed at 800 t and the since line said nothing happened. That is a big change with no line explaining it. Please name what cut the rock."
+   },
+   "raw": "log \u2192 Rouse 11: bank at 19.8 t. M-02 has dropped from 895 t of rock to 95 t in one rouse, and its rock_lost line reads 800 t. That is not from my workers, which left. K4 lands in about 19 h at M-05. Holding the bank as first call.\nnote \u2192 Check whether M-02 is gone. If so, the only live Ni source is M-05 and NEST. K4 arrives near h259.\n{state:intensity|low, watching|}\n{state:weighted|forage M-05[0.6]|forage NEST[0.4]|}\n{state:weighted|guard M-02[1.0]|}\n{state:weighted|bank[1.0]|}\n{branch:F} M-02's rock left went from 895 t to 95 t in one rouse, while the rock_lost line stayed at 800 t and the since line said nothing happened. That is a big change with no line explaining it. Please name what cut the rock. {branch_end:F}\n"
+  },
+  {
+   "rouse": 10,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     {
+      "kind": "drone",
+      "task": {
+       "do": "haul",
+       "rock": "NEST"
+      }
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 550 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 drone haul M-25\nlog \u2192 &status:rules|Ni 550 t|drones 1|"
+  },
+  {
+   "rouse": 11,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "M-02": 1000
+     },
+     "brood": {
+      "bank": 1000
+     }
+    },
+    "log": [
+     "Rouse 12: something docked at NEST at h263 and lifted 16.7 t of Ni with 400 t of metal, and the bank fell from 19.8 t to 5.4 t. M-02 is mined out. Moving the Ni into M-05 where it is stowed inside the rock, which the lift line says is safe until the rock is cut. Hollowing M-05 to make room for it."
+    ],
+    "note": "Bank at NEST is exposed. Stowed metal inside M-05 counts toward the goal. Check M-05's room, the stowed amount, and whether the lifts reach M-05.",
+    "register": "{state:stow|stow M-05[1.0]|}",
+    "feedback": "The NEST lift took 16.7 t of Ni in one line and 14.3 t from the bank, and nothing before it warned me. The rival also touched NEST at h261, which was the only warning and it sits under the felt lines. The lift line's note about stowed metal is the most useful sentence in the report for this rouse. I did not know stow would protect the Ni until I read it."
+   },
+   "raw": "log \u2192 Rouse 12: something docked at NEST at h263 and lifted 16.7 t of Ni with 400 t of metal, and the bank fell from 19.8 t to 5.4 t. M-02 is mined out. Moving the Ni into M-05 where it is stowed inside the rock, which the lift line says is safe until the rock is cut. Hollowing M-05 to make room for it.\nnote \u2192 Bank at NEST is exposed. Stowed metal inside M-05 counts toward the goal. Check M-05's room, the stowed amount, and whether the lifts reach M-05.\n{state:intensity|shaken, decisive|}\n{state:weighted|forage M-05[0.6]|forage NEST[0.4]|}\n{state:weighted|guard M-02[1.0]|}\n{state:weighted|bank[1.0]|}\n{state:hollow|hollow M-05[0.7]|}\n{state:stow|stow M-05[1.0]|}\n{branch:F} The NEST lift took 16.7 t of Ni in one line and 14.3 t from the bank, and nothing before it warned me. The rival also touched NEST at h261, which was the only warning and it sits under the felt lines. The lift line's note about stowed metal is the most useful sentence in the report for this rouse. I did not know stow would protect the Ni until I read it. {branch_end:F}\n"
+  },
+  {
+   "rouse": 11,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "NEST",
+      "then": [
+       "M-17"
+      ],
+      "cruise": 40000.0
+     }
+    },
+    "builds": [
+     "column"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 644 t|drones 2|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 haul M-25 then M-17 cruise[40]\nbuild \u2192 column\nlog \u2192 &status:rules|Ni 644 t|drones 2|"
+  },
+  {
+   "rouse": 12,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "M-02": 1000
+     },
+     "brood": {
+      "bank": 1000
+     }
+    },
+    "log": [
+     "Rouse 13: bank at 0.1 t. NEST's bank was lifted again, and a carry of 5.2 t of Ni is already on its way from M-05 to NEST. The stow I set last rouse did not show in the report, so I am restating it. Hollow M-05 for room, stow all carries into M-05."
+    ],
+    "note": "Check whether the stow and hollow lines stand in the reply echo. If they do not, the reply syntax for them is wrong.",
+    "register": "{state:stow|stow M-05[1.0]|}",
+    "feedback": "The report's reply section echoes only the three weighted states. My hollow and stow lines are not echoed, so I cannot tell whether they stood. The carry launched at h277 went to NEST, not into M-05, which fits the stow not standing. The reply tool said ok, so the failure is silent. A line for each accepted state would fix this."
+   },
+   "raw": "log \u2192 Rouse 13: bank at 0.1 t. NEST's bank was lifted again, and a carry of 5.2 t of Ni is already on its way from M-05 to NEST. The stow I set last rouse did not show in the report, so I am restating it. Hollow M-05 for room, stow all carries into M-05.\nnote \u2192 Check whether the stow and hollow lines stand in the reply echo. If they do not, the reply syntax for them is wrong.\n{state:intensity|done-ish, stubborn|}\n{state:weighted|forage M-05[0.6]|forage NEST[0.4]|}\n{state:weighted|guard M-02[1.0]|}\n{state:weighted|bank[1.0]|}\n{state:hollow|hollow M-05[0.7]|}\n{state:stow|stow M-05[1.0]|}\n{branch:F} The report's reply section echoes only the three weighted states. My hollow and stow lines are not echoed, so I cannot tell whether they stood. The carry launched at h277 went to NEST, not into M-05, which fits the stow not standing. The reply tool said ok, so the failure is silent. A line for each accepted state would fix this. {branch_end:F}\n"
+  },
+  {
+   "rouse": 12,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     {
+      "kind": "coupled",
+      "target": "F1"
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 718 t|drones 2|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nbuild \u2192 coupled F1\nlog \u2192 &status:rules|Ni 718 t|drones 2|"
+  },
+  {
+   "rouse": 13,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "M-02": 1000
+     },
+     "brood": {
+      "bank": 1000
+     },
+     "hollow": {
+      "M-05": 1000
+     },
+     "stow": {
+      "M-05": 1000
+     }
+    },
+    "log": [
+     "Rouse 14: bank at 0.0 t, and the rival keeps lifting small amounts of Ni off NEST's pile every 2 to 4 h. M-05 is at 4.4 t of Ni in its larder and two carries are on their way to NEST. Trying the stow and hollow lines in the weighted form, since my last two attempts did not echo."
+    ],
+    "note": "Did the stow and hollow lines echo in the reply section? If not, try the weighted form again. Race is effectively lost; keep going to the end for the record.",
+    "register": "{state:intensity|resigned but still trying|}",
+    "feedback": "Two straight attempts at the stow and hollow lines did not show in the reply section, so I am trying them as weighted states. The report gives no error, only the absence of the echo. An accepted-state echo would be a big help, because I cannot otherwise see what is in force."
+   },
+   "raw": "log \u2192 Rouse 14: bank at 0.0 t, and the rival keeps lifting small amounts of Ni off NEST's pile every 2 to 4 h. M-05 is at 4.4 t of Ni in its larder and two carries are on their way to NEST. Trying the stow and hollow lines in the weighted form, since my last two attempts did not echo.\nnote \u2192 Did the stow and hollow lines echo in the reply section? If not, try the weighted form again. Race is effectively lost; keep going to the end for the record.\n{state:intensity|resigned but still trying|}\n{state:weighted|forage M-05[0.6]|forage NEST[0.4]|}\n{state:weighted|guard M-02[1.0]|}\n{state:weighted|bank[1.0]|}\n{state:weighted|hollow M-05[1.0]|}\n{state:weighted|stow M-05[1.0]|}\n{branch:F} Two straight attempts at the stow and hollow lines did not show in the reply section, so I am trying them as weighted states. The report gives no error, only the absence of the echo. An accepted-state echo would be a big help, because I cannot otherwise see what is in force. {branch_end:F}\n"
+  },
+  {
+   "rouse": 13,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D2": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 744 t|drones 2|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD2 \u2192 rest\nbuild \u2192 refinery\nlog \u2192 &status:rules|Ni 744 t|drones 2|"
+  },
+  {
+   "rouse": 14,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "M-02": 1000
+     },
+     "brood": {
+      "bank": 1000
+     },
+     "hollow": {
+      "M-05": 1000
+     },
+     "stow": {
+      "M-05": 1000
+     }
+    },
+    "log": [
+     "Rouse 15: stowed 5.2 t inside M-05 with room for 11.4 t more, and the rival lifts from NEST are small now. Hollow and stow stood only when written as weighted states. Keeping the stow on M-05 so the nickel stays inside the rock."
+    ],
+    "note": "Stow is working. M-05 is the place to keep nickel. Watch whether the lifts follow carries into the rock.",
+    "register": "{state:intensity|grim, steady|}",
+    "feedback": "Stow and hollow only took effect as weighted states, and the legend's own examples do not say so. The rock line for M-05 does show \"hollowed 17 t inside, stowed 5.2 t, room for 11.4 t\", which is the view I needed. The race is out of reach at this rate, so I am playing to the end."
+   },
+   "raw": "log \u2192 Rouse 15: stowed 5.2 t inside M-05 with room for 11.4 t more, and the rival lifts from NEST are small now. Hollow and stow stood only when written as weighted states. Keeping the stow on M-05 so the nickel stays inside the rock.\nnote \u2192 Stow is working. M-05 is the place to keep nickel. Watch whether the lifts follow carries into the rock.\n{state:intensity|grim, steady|}\n{state:weighted|forage M-05[0.6]|forage NEST[0.4]|}\n{state:weighted|guard M-02[1.0]|}\n{state:weighted|bank[1.0]|}\n{state:weighted|hollow M-05[1.0]|}\n{state:weighted|stow M-05[1.0]|}\n{branch:F} Stow and hollow only took effect as weighted states, and the legend's own examples do not say so. The rock line for M-05 does show \"hollowed 17 t inside, stowed 5.2 t, room for 11.4 t\", which is the view I needed. The race is out of reach at this rate, so I am playing to the end. {branch_end:F}\n"
+  },
+  {
+   "rouse": 14,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     {
+      "kind": "coupled",
+      "target": "F1"
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 802 t|drones 2|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 coupled F1\nlog \u2192 &status:rules|Ni 802 t|drones 2|"
+  },
+  {
+   "rouse": 15,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "M-02": 1000
+     },
+     "brood": {
+      "bank": 1000
+     },
+     "hollow": {
+      "M-05": 1000
+     },
+     "stow": {
+      "M-05": 1000
+     }
+    },
+    "log": [
+     "Rouse 16: stowed 5.3 t inside M-05, room for 13.6 t more. The bank at NEST is almost empty and the larder at M-05 is empty because every carry is now stowed. Keeping the same split."
+    ],
+    "note": "120 h left. Keep stowing into M-05 and keep the workers there. Race is out of reach, so the aim is a clean record for the exit note.",
+    "register": "{state:intensity|resigned, steady|}",
+    "feedback": "Fine. Nothing new to add beyond the earlier notes on stow and hollow."
+   },
+   "raw": "log \u2192 Rouse 16: stowed 5.3 t inside M-05, room for 13.6 t more. The bank at NEST is almost empty and the larder at M-05 is empty because every carry is now stowed. Keeping the same split.\nnote \u2192 120 h left. Keep stowing into M-05 and keep the workers there. Race is out of reach, so the aim is a clean record for the exit note.\n{state:intensity|resigned, steady|}\n{state:weighted|forage M-05[0.6]|forage NEST[0.4]|}\n{state:weighted|guard M-02[1.0]|}\n{state:weighted|bank[1.0]|}\n{state:weighted|hollow M-05[1.0]|}\n{state:weighted|stow M-05[1.0]|}\n{branch:F} Fine. Nothing new to add beyond the earlier notes on stow and hollow. {branch_end:F}\n"
+  },
+  {
+   "rouse": 15,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "D2": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 922 t|drones 2|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nD2 \u2192 rest\nbuild \u2192 refinery\nlog \u2192 &status:rules|Ni 922 t|drones 2|"
+  },
+  {
+   "rouse": 16,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "M-02": 1000
+     },
+     "brood": {
+      "bank": 1000
+     },
+     "hollow": {
+      "M-05": 1000
+     },
+     "stow": {
+      "M-05": 1000
+     }
+    },
+    "log": [
+     "Rouse 17: stowed 5.3 t inside M-05 with room for 14.9 t more. The bank is at 0.4 t and the flow is almost nothing. Keeping the stow and the workers on M-05."
+    ],
+    "note": "96 h left. Race is unwinnable at this rate. Check whether the flow 'ate' figure is right, since it is far above what the two sites eat per hour.",
+    "register": "{state:intensity|resigned, steady|}",
+    "feedback": "The flow line says 1,525 t of ore eaten in 24 h, while NEST eats 3 t/h and M-05 eats 5.4 t/h, so the two together should be near 200 t a day. Either the flow counts something other than what it says, or the rock rate is off. Also M-05's nickel is not moving the stowed count at all since h352, although the rock is eating. Worth checking."
+   },
+   "raw": "log \u2192 Rouse 17: stowed 5.3 t inside M-05 with room for 14.9 t more. The bank is at 0.4 t and the flow is almost nothing. Keeping the stow and the workers on M-05.\nnote \u2192 96 h left. Race is unwinnable at this rate. Check whether the flow 'ate' figure is right, since it is far above what the two sites eat per hour.\n{state:intensity|resigned, steady|}\n{state:weighted|forage M-05[0.6]|forage NEST[0.4]|}\n{state:weighted|guard M-02[1.0]|}\n{state:weighted|bank[1.0]|}\n{state:weighted|hollow M-05[1.0]|}\n{state:weighted|stow M-05[1.0]|}\n{branch:F} The flow line says 1,525 t of ore eaten in 24 h, while NEST eats 3 t/h and M-05 eats 5.4 t/h, so the two together should be near 200 t a day. Either the flow counts something other than what it says, or the rock rate is off. Also M-05's nickel is not moving the stowed count at all since h352, although the rock is eating. Worth checking. {branch_end:F}\n"
+  },
+  {
+   "rouse": 16,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     {
+      "kind": "coupled",
+      "target": "F1"
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 1049 t|drones 2|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 coupled F1\nlog \u2192 &status:rules|Ni 1049 t|drones 2|"
+  },
+  {
+   "rouse": 17,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-05": 600,
+      "NEST": 400
+     },
+     "guard": {
+      "M-02": 1000
+     },
+     "brood": {
+      "bank": 1000
+     },
+     "hollow": {
+      "M-05": 1000
+     },
+     "stow": {
+      "M-05": 1000
+     }
+    },
+    "log": [
+     "Rouse 18: stowed 5.4 t in M-05, bank 0.1 t. Almost no nickel is coming in. Keeping the split to the end."
+    ],
+    "note": "72 h left. Race lost. Finish the rouses and write the exit note.",
+    "register": "{state:intensity|resigned, steady|}",
+    "feedback": "Nothing new this rouse beyond the earlier notes. The nickel from M-05 has stopped, and the report shows no reason."
+   },
+   "raw": "log \u2192 Rouse 18: stowed 5.4 t in M-05, bank 0.1 t. Almost no nickel is coming in. Keeping the split to the end.\nnote \u2192 72 h left. Race lost. Finish the rouses and write the exit note.\n{state:intensity|resigned, steady|}\n{state:weighted|forage M-05[0.6]|forage NEST[0.4]|}\n{state:weighted|guard M-02[1.0]|}\n{state:weighted|bank[1.0]|}\n{state:weighted|hollow M-05[1.0]|}\n{state:weighted|stow M-05[1.0]|}\n{branch:F} Nothing new this rouse beyond the earlier notes. The nickel from M-05 has stopped, and the report shows no reason. {branch_end:F}\n"
+  },
+  {
+   "rouse": 17,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D2": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     {
+      "kind": "drone",
+      "task": {
+       "do": "haul",
+       "rock": "NEST"
+      }
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 1244 t|drones 2|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD2 \u2192 rest\nbuild \u2192 drone haul M-25\nlog \u2192 &status:rules|Ni 1244 t|drones 2|"
+  }
+ ],
+ "summaries": [
+  {
+   "h": 24.0,
+   "ni_t": 11.288312,
+   "drones": 1,
+   "over": null,
+   "hash": "d2c2f30f3f29b5c6",
+   "hive_bank_t": 0.916232
+  },
+  {
+   "h": 48.0,
+   "ni_t": 94.724418,
+   "drones": 1,
+   "over": null,
+   "hash": "a574d66695d7a116",
+   "hive_bank_t": 0.916232
+  },
+  {
+   "h": 72.0,
+   "ni_t": 172.945947,
+   "drones": 1,
+   "over": null,
+   "hash": "6a8b34cf42cffa01",
+   "hive_bank_t": 3.271016
+  },
+  {
+   "h": 96.0,
+   "ni_t": 236.382232,
+   "drones": 1,
+   "over": null,
+   "hash": "a0107c170d758944",
+   "hive_bank_t": 5.6258
+  },
+  {
+   "h": 120.0,
+   "ni_t": 317.211143,
+   "drones": 1,
+   "over": null,
+   "hash": "c01246772e874984",
+   "hive_bank_t": 7.980584
+  },
+  {
+   "h": 144.0,
+   "ni_t": 338.040035,
+   "drones": 1,
+   "over": null,
+   "hash": "0e51dafc029ed16e",
+   "hive_bank_t": 10.335368
+  },
+  {
+   "h": 168.0,
+   "ni_t": 418.868952,
+   "drones": 1,
+   "over": null,
+   "hash": "56c541f988f329b8",
+   "hive_bank_t": 12.690152
+  },
+  {
+   "h": 192.0,
+   "ni_t": 483.854,
+   "drones": 1,
+   "over": null,
+   "hash": "7411230e3f0aad22",
+   "hive_bank_t": 15.044936
+  },
+  {
+   "h": 216.0,
+   "ni_t": 517.059422,
+   "drones": 1,
+   "over": null,
+   "hash": "789dcfdbac854afb",
+   "hive_bank_t": 17.39972
+  },
+  {
+   "h": 240.0,
+   "ni_t": 549.502046,
+   "drones": 1,
+   "over": null,
+   "hash": "fc23bf7aad52a3dc",
+   "hive_bank_t": 19.754504
+  },
+  {
+   "h": 264.0,
+   "ni_t": 643.943311,
+   "drones": 2,
+   "over": null,
+   "hash": "e5e8afc660a0f2c4",
+   "hive_bank_t": 5.443279
+  },
+  {
+   "h": 288.0,
+   "ni_t": 717.916305,
+   "drones": 2,
+   "over": null,
+   "hash": "57ca785f583af42f",
+   "hive_bank_t": 0.098116
+  },
+  {
+   "h": 312.0,
+   "ni_t": 743.581764,
+   "drones": 2,
+   "over": null,
+   "hash": "d806bb3631d5ac6e",
+   "hive_bank_t": 0.046055
+  },
+  {
+   "h": 336.0,
+   "ni_t": 802.246448,
+   "drones": 2,
+   "over": null,
+   "hash": "d54e7062799f7f5d",
+   "hive_bank_t": 0.072086
+  },
+  {
+   "h": 360.0,
+   "ni_t": 921.877359,
+   "drones": 2,
+   "over": null,
+   "hash": "af592bce5382f6b4",
+   "hive_bank_t": 0.072086
+  },
+  {
+   "h": 384.0,
+   "ni_t": 1049.435959,
+   "drones": 2,
+   "over": null,
+   "hash": "5b2f8a1873a07154",
+   "hive_bank_t": 0.392464
+  },
+  {
+   "h": 408.0,
+   "ni_t": 1243.949302,
+   "drones": 2,
+   "over": null,
+   "hash": "abd0001c6a4c506e",
+   "hive_bank_t": 0.072086
+  },
+  {
+   "h": 409.375,
+   "ni_t": 1250.245214,
+   "drones": 2,
+   "over": {
+    "winner": "P",
+    "by": "target",
+    "t": 1473750.0
+   },
+   "hash": "c4d0f8838b248969",
+   "hive_bank_t": 0.098116
+  }
+ ],
+ "hash": "c4d0f8838b248969ea1862ae6943593df5c80fc62639723acbdc6cf9067c427b",
+ "events": 3645,
+ "hooks": true,
+ "ghost": false,
+ "course": {
+  "H": {
+   "course": {
+    "seed": 7,
+    "side": "H",
+    "mode": "race",
+    "rules": "5.15",
+    "opp": "rules"
+   },
+   "record": null,
+   "pace": null,
+   "runs": 0
+  }
+ },
+ "id": "match",
+ "pending": {}
+}
