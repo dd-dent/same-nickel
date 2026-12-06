@@ -27,6 +27,7 @@ body.inapp-mac>.app>header{app-region:drag;-webkit-app-region:drag;padding-left:
 body.inapp-mac>.app>header :is(select,button,label,.seal,.clock){app-region:no-drag;-webkit-app-region:no-drag}
 header{grid-column:1/3;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--edge);background:var(--deck)}
 h1{font:700 26px/1.05 "IBM Plex Sans Condensed",sans-serif;letter-spacing:-.02em;margin:0}
+.shelfln{color:var(--dim);font-size:14px;text-decoration:underline;text-underline-offset:3px}.shelfln:hover{color:var(--ink)}
 h1 small{display:block;font:400 14px/1.3 "IBM Plex Sans Condensed",sans-serif;color:var(--dim);letter-spacing:0}
 .clock{font:600 26px/1 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:auto}
 .clock small{display:block;font:400 13px "IBM Plex Sans Condensed",sans-serif;color:var(--dim);text-align:right}
@@ -156,6 +157,7 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:now
  <header>
   <h1>Same Nickel works console<small id="sub">loading the stream…</small></h1>
   <select id="pick" aria-label="Tape"></select>
+  <a id="shelf" class="shelfln" hidden target="_blank" rel="noopener"></a>
   <label><button id="loadBtn" type="button">Load a stream…</button><input id="file" type="file" accept=".jsonl,.gz,.json" multiple hidden></label>
   <button id="install" type="button" hidden>Install as app</button>
   <div class="seal" id="seal"></div>
@@ -830,6 +832,9 @@ let IDX=null;
 function pickSeats(x){if(x.ghost!=null)return pickSeats({...x,ghost:undefined})+(x.ghost?' · with the ghost':' · no ghost');if(x.offer!=null)return pickSeats({...x,offer:undefined})+(x.offer?' · with the offer':' · no offer');if(x.arm||x.match>1)return pickSeats({...x,arm:undefined,match:undefined})+(x.arm?' · '+esc(x.arm):'')+(x.match>1?' · a rematch the seat called':'');
  const S=x.seats||{P:'rules'},K=Object.keys(S),who=k=>S[k]==='mind'?(x.seat_labels&&x.seat_labels[k]?x.seat_labels[k]:x.seat_label&&!/rule/.test(x.seat_label)?x.seat_label:'a mind'):'the rule seat';
  if(K.length<2)return`seat ${esc(K[0])}${K[0]==='H'?' (the hive)':''} is ${esc(x.seat_label||who(K[0]))}`;return`probe: ${esc(who('P'))} · hive: ${esc(who('H'))}`}
+// which shelf this artifact is (the recent console or the archive of older rounds) and a link to the other
+fetch('data/shelf.json').then(r=>r.ok?r.json():null).then(c=>{if(!c)return;if(c.title){document.title=c.title;$('h1').firstChild.textContent=c.title}
+ const o=c.other;if(o&&/^https:\/\/claude\.ai\//.test(o.url||'')){const a=$('#shelf');a.href=o.url;a.textContent=o.label||'Other shelf';a.hidden=false}}).catch(()=>{});
 (async()=>{try{const idx=IDX=await fetch('data/index.json').then(r=>r.json());$('#pick').innerHTML=idx.slice().reverse().map(x=>`<option value="${esc(x.id)}">Seed ${esc(x.seed)} · ${esc(x.mode)} · ${pickSeats(x)}${x.chatter?' · crew talk':''}</option>`).join('');await loadBundled($('#pick').value);T=0}catch(err){$('#sub').textContent='Could not load the bundled streams ('+err.message+'). Load one with the button.'}requestAnimationFrame(loop)})();
 // The Claude desktop app can install this page as an app of its own. In that window: an icon, a sensible size,
 // and on macOS the header doubles as the title bar. Elsewhere: an install button where the app offers one.
