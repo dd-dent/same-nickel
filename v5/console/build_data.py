@@ -56,6 +56,9 @@ ARM = {"control": "the open brief", "rival": "a rival's record to beat",
 
 def seat_words(stem):
     """Round 10's names: per-seat labels, the arm and the match, or {} for older names."""
+    c = re.match(r"\d+-choffspace-(probe|hive)-", stem)
+    if c:  # a seat from the CHOFF SPACE project, played on its own shelf and handed over
+        return {"seat_labels": {"P" if c.group(1) == "probe" else "H": "a CHOFF SPACE mind"}}
     m = re.search(r"-(?:race|sandbox)-(.+)-m(\d+)$", stem)
     if not m:
         return {}
