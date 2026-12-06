@@ -149,7 +149,7 @@ def main(only=()):
             extra["ghost"] = bool(tape.get("ghost"))
         if tape.get("hooks"):  # what each seat earned, for the spectator once the whistle goes
             got, _ = marks(tape)
-            extra["marks"] = {seat: {"marks": m["marks"], "earned": m["earned"]} for seat, m in got.items()}
+            extra["marks"] = {seat: {"marks_v": m["marks_v"], "earned": m["earned"]} for seat, m in got.items()}
         index[shelf(path)].append({"id": path.stem, "seed": tape["seed"], "mode": tape["mode"],
                       "seats": tape["seats"], "verified": end["verified"],
                       "seat_label": SEAT_LABEL.get(stem.rsplit("-", 1)[-1]), "gz": True, **extra,

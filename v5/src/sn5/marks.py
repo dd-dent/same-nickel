@@ -242,7 +242,7 @@ def marks_of(world, side):
     left = [(name, ask) for name, s, hidden, _, ask in MARKS
             if s == side and not hidden and name not in earned]
     hidden_left = sum(1 for name, s, hidden, *_ in MARKS if s == side and hidden and name not in earned)
-    return {"marks": MARKS_V, "earned": earned, "listed_left": left, "hidden_left": hidden_left}
+    return {"marks_v": MARKS_V, "earned": earned, "listed_left": left, "hidden_left": hidden_left}
 
 
 def marks(tape):

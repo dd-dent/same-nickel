@@ -152,8 +152,13 @@ def _flow(world, snap):
     at_nest = (banked + bodies_ni) / G_PER_T / hours
     cap = h["brood_g_h"] / G_PER_T
     if hv.sites[NEST].larder["ni"] < PACE_NI_G and at_nest < cap:
+        # CHOFF SPACE 5.13: 0.12 t/h three rouses running while "Ni kept" rose to 0.40; the rest was
+        # piling up in larders and carriers away from NEST, so ore eaten was not what held the pace
+        piled = held / G_PER_T / hours
+        why = (f"; {piled:.2f} t an hour more piled up in larders and carriers on the way, so carrying it to NEST "
+               f"sets the pace" if piled > at_nest else ", so ore eaten sets the pace")
         lines.append(f"&status:pace|brood and bank can take {cap:g} t an hour; nickel reached them at "
-                     f"{at_nest:.2f} t an hour, so ore eaten sets the pace, not the brood split|")
+                     f"{at_nest:.2f} t an hour{why}, not the brood split|")
     return lines
 
 
