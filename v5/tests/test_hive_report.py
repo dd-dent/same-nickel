@@ -139,3 +139,4 @@ def test_515_flow_adds_up_with_stows_and_theft(seed, data):
         hours = float(re.search(r"^&status:flow\|(\d+) h", flow).group(1))
         cap = sum(m.world.k("HIVE")["nest_eat_max" if sid == NEST else "site_eat_max"] for sid in m.world.hive.sites)
         assert _t(flow, "ate") <= cap / G_PER_T * hours + 0.05, flow  # what ants can eat, not the stranger's cut
+    assert robbed  # review: both seeds are robbed within 14 rouses, so the theft column is exercised

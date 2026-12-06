@@ -167,5 +167,7 @@ def test_a_bare_hive_state_is_refused_not_kept_as_register():
         assert orders.get("register") != line
     orders, refusals = hive_parse(w, "{state:intensity|curious[0.8]|}\n{state:hollow M-05|}")
     assert len(refusals) == 1 and orders["register"].startswith("{state:intensity")
+    orders, refusals = hive_parse(w, "{state:hollow-eyed|wary[0.7]|}")  # review: a hyphen is a word, not a verb
+    assert not refusals
     orders, refusals = hive_parse(w, "{state:hollowed_out|wary[0.7]|}")  # a register that merely starts alike
     assert not refusals and orders["register"] == "{state:hollowed_out|wary[0.7]|}"

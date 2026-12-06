@@ -14,7 +14,7 @@ from .mass import G_PER_T, total
 
 VERBS = {"forage": "worker", "guard": "soldier"}
 BROOD = ("worker", "soldier", "bank")
-_BARE = re.compile(r"^\{state:(forage|guard|raid|brood|bank|hollow|stow|carry)\b", re.I)
+_BARE = re.compile(r"^\{state:(forage|guard|raid|brood|bank|hollow|stow|carry)(?=[|\s}\[])", re.I)
 _W = re.compile(r"^(forage|guard|raid|brood|bank|hollow|stow)(?:\s+([A-Za-z][\w-]*))?\s*\[\s*([^\]]*)\]$", re.I)
 _HOLD = re.compile(r"^([A-Za-z][\w-]*)\s+until\s+h?\s*(\d+)$", re.I)
 _CARRY = re.compile(r"^([A-Za-z][\w-]*)\s+carry\s+(\d+(?:\.\d+)?)\s*t?$", re.I)
