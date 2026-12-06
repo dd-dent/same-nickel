@@ -167,3 +167,25 @@ def test_coupling_a_queued_furnace_says_it_is_queued(kind):
     assert refusals and "F2 is not standing yet" in refusals[0] and "#1" in refusals[0]
     _, refusals = parse(w, f"build → {kind} F9")
     assert refusals and "not standing yet" not in refusals[0]
+
+
+@given(word=st.sampled_from(["log", "note", "Log", "NOTE"]),
+       prose=st.text(st.characters(codec="utf-8", exclude_characters="\n\r"), max_size=80))
+def test_log_and_note_with_a_colon_are_prose_not_orders(word, prose):
+    """FENNEC lost match 9's rouse 8 twice to «log: h192. Rested D1 …»."""
+    w = World(7, "race", "5.7", seats=("P", "H"))
+    base, refusals = parse(w, "D1 → haul M-03")
+    assert refusals == []
+    orders, refusals = parse(w, f"D1 → haul M-03\n{word}: {prose}")
+    assert refusals == [] and orders["tasks"] == base["tasks"] and orders["builds"] == base["builds"]
+    _, refusals = hive_parse(w, f"{{state:weighted|forage NEST[1.0]|}}\n{word}: {prose}")
+    assert refusals == []
+
+
+def test_fennecs_rouse_8_line_reads_and_a_colon_order_says_why_it_was_not_read():
+    w = World(7, "race", "5.7", seats=("P", "H"))
+    orders, refusals = parse(w, "D1 → haul M-03\nlog: h192. Rested D1 at 74 h on shift. Queued coupled F2 "
+                                "so both loops refine. Endgame is melt and refine.")
+    assert refusals == [] and orders["log"] and orders["log"][0].startswith("h192.")
+    _, refusals = parse(w, "D1: haul M-03")
+    assert refusals and "has a colon where an order has an arrow" in refusals[0]

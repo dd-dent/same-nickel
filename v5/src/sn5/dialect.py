@@ -861,6 +861,17 @@ def choff_mark(line):
 
 
 _ORDER = re.compile(r"^([A-Za-z][\w,\s]*?)\s*(?:→|->)\s*(.*)$")
+# FENNEC (match 9) wrote «log: h192. Rested D1 …» and lost a rouse twice: a log or note line
+# with a colon is still prose for the spectator or the next waking self, never an order.
+_PROSE = re.compile(r"^(log|note)\s*:\s*(.*)$", re.I)
+
+
+def _not_an_order(line):
+    """The refusal for a line that is not WHO → WHAT, saying what the door looked for."""
+    if re.match(r"^[A-Za-z][\w ]{0,20}:", line):
+        return (f"&refused|{line}|this line has a colon where an order has an arrow, so it was not "
+                f"read as an order|fix: WHO → WHAT, e.g. D1 → haul M-03; prose goes after log → or note →|")
+    return f"&refused|{line}|fix: write WHO → WHAT, e.g. D1 → haul M-03|"
 _HAUL = re.compile(r"^haul\s+([MQ]-\d+)((?:\s+\w+\[[^\]]*\])*)\s*$", re.I)
 _HAUL_53 = re.compile(r"^haul\s+([MQ]-\d+)((?:\s+then\s+[MQ]-\d+)*)((?:\s+\w+\[[^\]]*\])*)\s*$", re.I)
 _THEN = re.compile(r"then\s+([MQ]-\d+)", re.I)
@@ -903,9 +914,9 @@ def parse(world, text, seat="P"):
             continue
         if line.startswith("legend:"):
             continue
-        m = _ORDER.match(line)
+        m = _PROSE.match(line) or _ORDER.match(line)
         if not m:
-            refusals.append(f"&refused|{line}|fix: write WHO → WHAT, e.g. D1 → haul M-03|")
+            refusals.append(_not_an_order(line))
             continue
         who, what = m.group(1).strip(), m.group(2).strip()
         key = who.lower()
