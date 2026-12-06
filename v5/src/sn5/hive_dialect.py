@@ -14,6 +14,7 @@ from .mass import G_PER_T, total
 
 VERBS = {"forage": "worker", "guard": "soldier"}
 BROOD = ("worker", "soldier", "bank")
+_BARE = re.compile(r"^\{state:(forage|guard|raid|brood|bank|hollow|stow|carry)\b", re.I)
 _W = re.compile(r"^(forage|guard|raid|brood|bank|hollow|stow)(?:\s+([A-Za-z][\w-]*))?\s*\[\s*([^\]]*)\]$", re.I)
 _HOLD = re.compile(r"^([A-Za-z][\w-]*)\s+until\s+h?\s*(\d+)$", re.I)
 _CARRY = re.compile(r"^([A-Za-z][\w-]*)\s+carry\s+(\d+(?:\.\d+)?)\s*t?$", re.I)
@@ -44,7 +45,13 @@ def snapshot(world):
     rock[NEST] = hv.nest.mass
     return {"t": world.t, "bank": hv.bank,
             "worker": hv.caste_total("worker"), "soldier": hv.caste_total("soldier"),
-            "rock": rock, "ni_held": _ni_held(hv), "lost": len(hv.lost), "sawn": _sawn(world)}
+            "rock": rock, "ni_held": _ni_held(hv), "lost": len(hv.lost), "sawn": _sawn(world),
+            "cached": _ni_cached(world)}
+
+
+def _ni_cached(world):
+    """Nickel stowed inside rocks (5.13 caches)."""
+    return sum(r.cache["ni"] for r in world.rocks.values() if r.cache)
 
 
 def _sawn(world):
@@ -54,7 +61,9 @@ def _sawn(world):
     out = {}
     for s in list(world.ships.values()) + world.lost:
         if s.cutting:
-            out[s.id] = [_begun_at(world, s.id), sum(s.cutting[k] for k in ("slag", "fe", "ni"))]
+            # round 15: metal lifted off an ant pile never was rock, so it isn't the rock's loss
+            out[s.id] = [_begun_at(world, s.id),
+                         sum(s.cutting[k] for k in ("slag", "fe", "ni")) - s.cutting.get("lifted", 0)]
     return out
 
 
@@ -73,7 +82,8 @@ def _probe_took(world, snap):
     then = snap.get("sawn", {})
     begun = {sid: (v[0], v[1]) for sid, v in then.items()}  # the chunk each ship carried in
     took = {}
-    for e in world.events:
+    evs = world.events
+    for i, e in enumerate(evs):
         if e["t"] < snap["t"] or e["kind"] not in ("cutting", "chunk_cut"):
             continue
         sid = e["ship"]
@@ -81,7 +91,9 @@ def _probe_took(world, snap):
             begun[sid] = (e["rock"], 0)
         else:
             rock, before = begun.pop(sid, (e["rock"], 0))
-            took[rock] = took.get(rock, 0) + e["moves"][0][2] - before
+            nxt = evs[i + 1] if i + 1 < len(evs) else None  # 5.15: `lifted` follows its chunk_cut
+            pile = round(nxt["t_"] * G_PER_T) if nxt and nxt["kind"] == "lifted" and nxt["t"] == e["t"] else 0
+            took[rock] = took.get(rock, 0) + e["moves"][0][2] - pile - before
     for sid, (rock, g) in _sawn(world).items():
         before = begun.get(sid, (rock, 0))[1]
         took[rock] = took.get(rock, 0) + g - before
@@ -124,9 +136,16 @@ def _flow(world, snap):
     # ore eaten: every site the hive held at the rouse start, against its rock then, less
     # what the probe's drones cut from it (round 5, SEDGE: "ate 1,307.6 t" while M-02 ate
     # 4.4 t/h; the rest was the probe's saw). Clamped: a rock can't lose less than was cut.
-    shrank = {sid: snap["rock"][sid] - _rock(world, sid).mass for sid in hv.sites if sid in snap["rock"]}
+    # round 15: metal stowed into a rock today made it heavier; that is not ore uneaten
+    stowed = {}
+    for e in world.events:
+        if e["t"] >= snap["t"] and e["kind"] == "stowed" and e.get("t_"):
+            stowed[e["rock"]] = stowed.get(e["rock"], 0) + round(e["t_"] * G_PER_T)
+    shrank = {sid: snap["rock"][sid] - _rock(world, sid).mass + stowed.get(sid, 0)
+              for sid in hv.sites if sid in snap["rock"]}
     took = _probe_took(world, snap) if world.probe else {}
-    sawn = {sid: max(0, min(shrank[sid], took.get(sid, 0))) for sid in shrank if sid != NEST}
+    sawn = {sid: max(0, min(shrank[sid], took.get(sid, 0))) for sid in shrank
+            if sid != NEST or world.since("5.15")}  # round 15: from 5.15 the stranger cuts NEST too
     ate = sum(shrank.values()) - sum(sawn.values())
     banked = hv.bank - snap["bank"]
     gone = hv.lost[snap["lost"]:]  # cohorts lost to the giant today: their bodies and cargo were kept, then lost
@@ -136,10 +155,17 @@ def _flow(world, snap):
     ds = hv.caste_total("soldier") + lost_s - snap["soldier"]
     bodies_ni = (dw + ds) * h["body_ni"] // 1000
     held = _ni_held(hv) + sum(k.cargo["ni"] for k in gone) - snap["ni_held"]
-    came = banked + bodies_ni + held
-    lines = [f"&status:flow|{hours:.0f} h|ate {_t(ate)} of ore|Ni kept {_t(came)} ({came / G_PER_T / hours:.2f} t/h)"
-             f"|banked {_t(banked)}|new bodies: workers {_signed(dw)} soldiers {_signed(ds)} (Ni {_t(bodies_ni)})"
-             f"|larders and carriers {_signed(held)} Ni|"]
+    cached = _ni_cached(world) - snap.get("cached", _ni_cached(world))
+    lifted = sum(round(e["ni_t"] * G_PER_T) for e in world.events
+                 if e["t"] >= snap["t"] and e["kind"] == "lifted" and e.get("ni_t"))
+    # round 15: stowed Ni moved out of "larders and carriers" without showing up anywhere, and a
+    # theft read as the hive's own loss; both now have their own column, and the total adds up
+    came = banked + bodies_ni + held + cached + lifted
+    lines = [f"&status:flow|{hours:.0f} h|ate {_t(ate)} of ore|Ni won {_t(came)} ({came / G_PER_T / hours:.2f} t/h)"
+             f"|bank {_signed(banked)}" + (f"|stowed in rocks {_signed(cached)}" if cached or snap.get("cached") else "")
+             + f"|new bodies: workers {_signed(dw)} soldiers {_signed(ds)} (Ni {_t(bodies_ni)})"
+             f"|larders and carriers {_signed(held)} Ni" + (f"|taken off your piles −{_t(lifted)} Ni" if lifted else "")
+             + "|"]
     lost_rock = {sid: g for sid, g in sawn.items() if g > 0}
     if lost_rock:  # a rock can be weighed; who cut it is not said
         lines.append("&status:rock_lost|your rocks lost ore you did not eat|" + "|".join(
@@ -259,12 +285,18 @@ def report(world, note=None, refusals=None, snap=None):
             bits.append(f"eats {eat / G_PER_T:.1f} of {cap / G_PER_T:g} t/h"
                         + (f", workers past {_t(full)} add nothing here" if s.grams("worker") > full else ""))
         if sid != NEST:
-            bits.append(f"rock left {_t(world.rocks[sid].mass)}")
+            r = world.rocks[sid]
+            bits.append(f"rock left {_t(r.mass)}" + (f" ({_t(total(r.cache))} of it stowed)"
+                                                     if r.cache and total(r.cache) else ""))
             H = world.k("HIVE")
             if s.grams("worker") > 0 and "carry_ni" in H:  # 5.5; 5.14 sets it per site
                 at = hv.weights.get("carry", {}).get(sid, H["carry_ni"])
                 bits.append(f"larder Ni {_t(s.larder['ni'])} of {_t(at)}: then up to "
                             f"{H['carry_keep_pct']}% of its workers carry it home and the rest keep mining")
+                bearers = s.grams("worker") * H["carry_keep_pct"] // 100
+                if bearers < max(at, total(s.larder, BODY)):  # round 15: a 44 t carry line, 20 t of bearers
+                    bits.append(f"one carry moves at most {_t(bearers)} of larder (Ni in proportion with "
+                                f"the rest); what is left waits for the next")
             elif s.grams("worker") > 0:
                 bits.append(f"at {_t(cfg.HIVE['cohort_g'])} of larder its workers carry it home, "
                             f"up to their own mass, and whatever is left waits for the next carry")
@@ -525,6 +557,19 @@ def parse(world, text):
             continue
         if line.startswith("{state:hold|"):
             _hold(world, line, orders, refusals)
+            continue
+        bare = _BARE.match(line)
+        if bare:  # round 15: five seats wrote {state:hollow|Q-1|} and it was kept as their register
+            v = bare.group(1).lower()
+            if v == "carry":
+                refusals.append(f"&refused|{line}|fix: a carry line goes in a hold state, e.g. "
+                                f"{{state:hold|M-05 carry 12 t|}}; nothing in this line was set|")
+            else:
+                eg = {"brood": "brood worker[0.8]|brood soldier[0.1]|bank[0.1]", "bank": "brood worker[0.8]|bank[0.2]",
+                      "hollow": "hollow M-05[0.5]", "stow": "stow M-05[0.5]|stow NEST[0.5]",
+                      "raid": "guard NEST[1.0]"}.get(v, f"{v} NEST[0.6]|{v} M-05[0.4]")
+                refusals.append(f"&refused|{line}|fix: {v} is set with weights, e.g. "
+                                f"{{state:weighted|{eg}|}}; nothing in this line was set|")
             continue
         if line.startswith("{state:"):
             orders["register"] = line
