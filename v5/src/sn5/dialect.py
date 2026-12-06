@@ -995,8 +995,16 @@ def _build_item(world, item, pending, refusals):
         fid = rest.upper()
         f = world.furnace(fid)
         if f is None:
-            refusals.append(f"&refused|build {item}|fix: {kind} goes on a furnace that stands, "
-                            f"one of {', '.join(g.id for g in world.furnaces)}|")
+            nxt = f"F{len(world.furnaces) + 1}"
+            coming = [i + 1 for i, b in enumerate(world.builds) if b["kind"] == "furnace"]
+            if coming and fid == nxt:  # KESTREL (tournament) and FENNEC (match 9) both did this
+                refusals.append(f"&refused|build {item}|{fid} is not standing yet: it is the furnace "
+                                f"queued as #{coming[0]}|fix: {kind} goes on a furnace that stands, "
+                                f"one of {', '.join(g.id for g in world.furnaces)}; order {kind} {fid} "
+                                f"after the report says {fid} stands|")
+            else:
+                refusals.append(f"&refused|build {item}|fix: {kind} goes on a furnace that stands, "
+                                f"one of {', '.join(g.id for g in world.furnaces)}|")
             return None
         more = sum(1 for b in queued if b["kind"] == kind and b.get("target") == fid)
         if kind == "scoop":

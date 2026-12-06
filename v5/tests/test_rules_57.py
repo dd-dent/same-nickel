@@ -152,3 +152,18 @@ def test_the_report_says_when_refining_binds():
 
 def test_the_report_says_how_long_a_rouse_runs():
     assert f"each rouse runs {cfg.ROUSE_H} game hours" in report(World(7, "race", "5.7"), "P")
+
+
+@given(kind=st.sampled_from(["coupled", "scoop"]))
+def test_coupling_a_queued_furnace_says_it_is_queued(kind):
+    """FENNEC (match 9) and KESTREL (tournament) both ordered coupled F2 while F2 was queued."""
+    w = World(7, "race", "5.7")
+    w.stock["ni"] += 10_000 * G_PER_T
+    w.stock["fe"] += 10_000 * G_PER_T
+    orders, refusals = parse(w, "build → furnace")
+    assert refusals == []
+    w.builds.append(orders["builds"][0] if isinstance(orders["builds"][0], dict) else {"kind": "furnace", "stage": "wait"})
+    _, refusals = parse(w, f"build → {kind} F2")
+    assert refusals and "F2 is not standing yet" in refusals[0] and "#1" in refusals[0]
+    _, refusals = parse(w, f"build → {kind} F9")
+    assert refusals and "not standing yet" not in refusals[0]
