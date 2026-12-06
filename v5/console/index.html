@@ -748,7 +748,7 @@ const SAY={cohort_launch:e=>`${e.cohort} crawls from ${e.frm} for ${e.to} (${e.w
 depart:e=>`${e.ship} departs ${e.frm} for ${e.to} · ${tt(e.prop_t)} ice aboard${e.cargo_t?' · '+tt(e.cargo_t)+' cargo':''}`,
  burn:e=>`${e.ship} torch lit for ${e.to} · ${km(e.d_km)} to go`,turnover:e=>`${e.ship} turns over at ${e.v_kms.toFixed(2)} km/s · ${km(e.d_km)} to go`,
  coast:e=>`${e.ship} torch out, closing ${e.to} at ${e.v_kms.toFixed(2)} km/s`,arrive:e=>`${e.ship} docks at ${e.at} after ${e.hours.toFixed(2)} h · ${tt(e.prop_t)} ice left`+(D.ODD&&D.ODD[e.at]&&D.ODD[e.at].read&&D.ODD[e.at].read.t===+e.t&&D.ODD[e.at].read.ship===String(e.ship)?` · reads it: ${ODD_WORDS[D.ODD[e.at].kind]||D.ODD[e.at].kind}`:''),
- cutting:e=>`${e.ship} starts cutting a ${tt(e.chunk_t)} chunk from ${e.rock}`,chunk_cut:e=>`${e.ship} cuts ${e.chunk} free of ${e.rock}: ${tt(e.t_)}, ${tt(e.ni_t)} of it nickel`+(e.loose_metal_t?(liftedAt(e)?` · it takes ${tt(e.loose_metal_t)} of loose metal the ants had piled there`:EYES!=='P'?` · the saw broke into a cache: ${tt(e.loose_metal_t)} of loose metal`:''):''),
+ cutting:e=>`${e.ship} starts cutting a ${tt(e.chunk_t)} chunk from ${e.rock}`,chunk_cut:e=>`${e.ship} cuts ${e.chunk} free of ${e.rock}: ${tt(e.t_)}, ${tt(e.ni_t)} of it nickel`+(e.loose_metal_t?looseWords(e):''),
  stowed:e=>`ants stow ${tt(e.t_)} of metal inside ${e.rock}`+(e.why==='no room'?` · no room for the other ${tt(e.left_t)}`:''),
  chunk_delivered:e=>`${e.ship} sets ${e.chunk} down in the yard`,chunk_loaded:e=>`${e.furnace} takes ${e.chunk} into its cradle`,
  spun_up:e=>`${e.furnace} spins ${e.chunk} to ${e.rpm.toFixed(1)} rpm · disc will be ${e.disc_r.toFixed(2)} m`,
@@ -774,7 +774,10 @@ let lastTTY=-2;
 function pi(t){const E=D.PR;let lo=-1,hi=E.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(E[m].t<=t)lo=m;else hi=m-1}return lo}
 // whose side a teleprinter line belongs to, for the eyes toggle: hive events as engine/hive.py's HIVE_KINDS, plus anything a cohort or site does
 // 5.15: a "lifted" pile sat on the surface, so the probe sees the metal it took; a cache broken open inside a rock it does not
-const liftedAt=e=>!!(D&&D.EV&&D.EV.some(x=>x.kind==='lifted'&&x.t===e.t&&x.rock===e.rock));
+// one cut can take both: the pile is lifted first, then the saw may break into a cache, so loose_metal_t = pile + cache
+const liftedAt=e=>D&&D.EV&&D.EV.find(x=>x.kind==='lifted'&&x.t===e.t&&x.rock===e.rock)||null;
+const looseWords=e=>{const l=liftedAt(e),pile=l?Math.min(+l.t_,+e.loose_metal_t):0,cache=+e.loose_metal_t-pile;
+ return(pile>0?` · it takes ${tt(pile)} of loose metal the ants had piled there`:'')+(cache>1e-6&&EYES!=='P'?` · the saw broke into a cache: ${tt(cache)} of loose metal`:'')};
 const HIVE_KINDS=new Set(['lifted','stowed','spit','cohort_arrive','cohort_launch','bored','hive_target','out_of_reach']);
 const sideOf=e=>e.type==='rouse'?null:e.type==='reply'?(e.seat==='H'?'H':'P'):e.type==='event'&&(HIVE_KINDS.has(e.kind)||e.by==='hive'||e.cohort||e.site)?'H':'P';
 function renderTTY(){const i=pi(T);if(i===lastTTY)return;lastTTY=i;const el=$('#tty'),seen=e=>EYES==='all'||sideOf(e)!==(EYES==='P'?'H':'P');
