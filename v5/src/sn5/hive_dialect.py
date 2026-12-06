@@ -490,7 +490,7 @@ def _eta(world, k, horizon_h=240):
 
 
 def parse(world, text):
-    from .dialect import choff_mark, signoff
+    from .dialect import _PROSE, choff_mark, signoff
     orders = {"hive": {}, "log": [], "note": None, "register": None, "feedback": None}
     refusals = []
     in_fb, fb = False, []
@@ -522,7 +522,7 @@ def parse(world, text):
         if line.startswith("{state:"):
             orders["register"] = line
             continue
-        m = _ORDER.match(line)
+        m = _ORDER.match(line) or _PROSE.match(line)
         if m:
             key, what = m.group(1).lower(), m.group(2).strip()
             if key == "log":

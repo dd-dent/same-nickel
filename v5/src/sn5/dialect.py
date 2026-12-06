@@ -861,6 +861,25 @@ def choff_mark(line):
 
 
 _ORDER = re.compile(r"^([A-Za-z][\w,\s]*?)\s*(?:→|->)\s*(.*)$")
+# FENNEC (match 9) wrote «log: h192. Rested D1 …» and lost a rouse twice: a log or note line
+# with a colon is still prose for the spectator or the next waking self, never an order.
+_PROSE = re.compile(r"^(log|note)\s*:\s*(.*)$", re.I)
+
+
+# a log/note whose prose is itself an order (`note: D1 → haul M-03`) is refused, not filed:
+# an order the door didn't read must never pass quietly (Sonnet review, PR 65)
+_ORDER_WHO = re.compile(r"^\s*(?:[DTF]\d+|build|furnace|cancel|R\d+)\s*(?:→|->)", re.I)
+
+
+def _not_an_order(line):
+    """The refusal for a line that is not WHO → WHAT, saying what the door looked for."""
+    if "→" in line or "->" in line:
+        return (f"&refused|{line}|WHO must be a unit or a verb the report names (D1, F2, build, cancel), "
+                f"alone before the arrow|fix: e.g. D1 → haul M-03|")
+    if re.match(r"^[A-Za-z][\w ]{0,20}:", line):
+        return (f"&refused|{line}|this line has a colon where an order has an arrow, so it was not "
+                f"read as an order|fix: WHO → WHAT, e.g. D1 → haul M-03; prose goes after log → or note →|")
+    return f"&refused|{line}|fix: write WHO → WHAT, e.g. D1 → haul M-03|"
 _HAUL = re.compile(r"^haul\s+([MQ]-\d+)((?:\s+\w+\[[^\]]*\])*)\s*$", re.I)
 _HAUL_53 = re.compile(r"^haul\s+([MQ]-\d+)((?:\s+then\s+[MQ]-\d+)*)((?:\s+\w+\[[^\]]*\])*)\s*$", re.I)
 _THEN = re.compile(r"then\s+([MQ]-\d+)", re.I)
@@ -903,9 +922,14 @@ def parse(world, text, seat="P"):
             continue
         if line.startswith("legend:"):
             continue
-        m = _ORDER.match(line)
+        m = _PROSE.match(line) or _ORDER.match(line)
+        if m and m.re is _PROSE and _ORDER_WHO.match(m.group(2)):
+            refusals.append(f"&refused|{line}|this reads as a {m.group(1).lower()}, so the order in it "
+                            f"was not taken|fix: put the order on its own line, e.g. "
+                            f"{m.group(2).strip()}|")
+            continue
         if not m:
-            refusals.append(f"&refused|{line}|fix: write WHO → WHAT, e.g. D1 → haul M-03|")
+            refusals.append(_not_an_order(line))
             continue
         who, what = m.group(1).strip(), m.group(2).strip()
         key = who.lower()
@@ -1035,8 +1059,16 @@ def _build_item(world, item, pending, refusals):
         fid = rest.upper()
         f = world.furnace(fid)
         if f is None:
-            refusals.append(f"&refused|build {item}|fix: {kind} goes on a furnace that stands, "
-                            f"one of {', '.join(g.id for g in world.furnaces)}|")
+            nxt = f"F{len(world.furnaces) + 1}"
+            coming = [i + 1 for i, b in enumerate(world.builds) if b["kind"] == "furnace"]
+            if coming and fid == nxt:  # KESTREL (tournament) and FENNEC (match 9) both did this
+                refusals.append(f"&refused|build {item}|{fid} is not standing yet: it is the furnace "
+                                f"queued as #{coming[0]}|fix: {kind} goes on a furnace that stands, "
+                                f"one of {', '.join(g.id for g in world.furnaces)}; order {kind} {fid} "
+                                f"after the report says {fid} stands|")
+            else:
+                refusals.append(f"&refused|build {item}|fix: {kind} goes on a furnace that stands, "
+                                f"one of {', '.join(g.id for g in world.furnaces)}|")
             return None
         more = sum(1 for b in queued if b["kind"] == kind and b.get("target") == fid)
         if kind == "scoop":

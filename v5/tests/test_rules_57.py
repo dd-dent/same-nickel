@@ -6,11 +6,11 @@
 import math
 
 import pytest
-from hypothesis import given
+from hypothesis import assume, given
 from hypothesis import strategies as st
 
 from sn5 import cfg, flight
-from sn5.dialect import parse, report
+from sn5.dialect import _ORDER_WHO, parse, report
 from sn5.hive import NEST
 from sn5.hive_dialect import parse as hive_parse
 from sn5.mass import G_PER_T
@@ -152,3 +152,58 @@ def test_the_report_says_when_refining_binds():
 
 def test_the_report_says_how_long_a_rouse_runs():
     assert f"each rouse runs {cfg.ROUSE_H} game hours" in report(World(7, "race", "5.7"), "P")
+
+
+@given(kind=st.sampled_from(["coupled", "scoop"]))
+def test_coupling_a_queued_furnace_says_it_is_queued(kind):
+    """FENNEC (match 9) and KESTREL (tournament) both ordered coupled F2 while F2 was queued."""
+    w = World(7, "race", "5.7")
+    w.stock["ni"] += 10_000 * G_PER_T
+    w.stock["fe"] += 10_000 * G_PER_T
+    orders, refusals = parse(w, "build → furnace")
+    assert refusals == []
+    w.builds.append(orders["builds"][0] if isinstance(orders["builds"][0], dict) else {"kind": "furnace", "stage": "wait"})
+    _, refusals = parse(w, f"build → {kind} F2")
+    assert refusals and "F2 is not standing yet" in refusals[0] and "#1" in refusals[0]
+    _, refusals = parse(w, f"build → {kind} F9")
+    assert refusals and "not standing yet" not in refusals[0]
+
+
+@given(word=st.sampled_from(["log", "note", "Log", "NOTE"]),
+       prose=st.text(st.characters(codec="utf-8", exclude_characters="\n\r"), max_size=80))
+def test_log_and_note_with_a_colon_are_prose_not_orders(word, prose):
+    """FENNEC lost match 9's rouse 8 twice to «log: h192. Rested D1 …»."""
+    w = World(7, "race", "5.7", seats=("P", "H"))
+    base, refusals = parse(w, "D1 → haul M-03")
+    assert refusals == []
+    orders, refusals = parse(w, f"D1 → haul M-03\n{word}: {prose}")
+    assume(not _ORDER_WHO.match(prose))
+    assert refusals == [] and orders["tasks"] == base["tasks"] and orders["builds"] == base["builds"]
+    kept = orders["log"][-1] if word.lower() == "log" else orders["note"]
+    assert kept == prose.strip()
+    horders, refusals = hive_parse(w, f"{{state:weighted|forage NEST[1.0]|}}\n{word}: {prose}")
+    assert refusals == []
+    hkept = horders["log"][-1] if word.lower() == "log" else horders["note"]
+    assert hkept == prose.strip()
+
+
+@given(word=st.sampled_from(["log", "note"]), who=st.sampled_from(["D1", "F2", "build", "cancel"]))
+def test_an_order_hidden_in_a_note_is_refused_not_filed(word, who):
+    w = World(7, "race", "5.7", seats=("P", "H"))
+    orders, refusals = parse(w, f"{word}: {who} → haul M-03")
+    assert refusals and "was not taken" in refusals[0]
+
+
+def test_an_arrow_with_a_bad_who_says_so():
+    w = World(7, "race", "5.7", seats=("P", "H"))
+    _, refusals = parse(w, "Plan: D1 → haul M-03")
+    assert refusals and "WHO must be a unit" in refusals[0]
+
+
+def test_fennecs_rouse_8_line_reads_and_a_colon_order_says_why_it_was_not_read():
+    w = World(7, "race", "5.7", seats=("P", "H"))
+    orders, refusals = parse(w, "D1 → haul M-03\nlog: h192. Rested D1 at 74 h on shift. Queued coupled F2 "
+                                "so both loops refine. Endgame is melt and refine.")
+    assert refusals == [] and orders["log"] and orders["log"][0].startswith("h192.")
+    _, refusals = parse(w, "D1: haul M-03")
+    assert refusals and "has a colon where an order has an arrow" in refusals[0]
