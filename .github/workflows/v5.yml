@@ -3,8 +3,7 @@ on:
   push:
     branches: [main]  # PR branches are covered by pull_request; no double macOS runs
     paths: ["v5/**", ".github/workflows/v5.yml"]
-  pull_request:
-    paths: ["v5/**", ".github/workflows/v5.yml"]
+  pull_request:  # no path filter: these checks are required on main, so every PR must report them
   schedule:
     - cron: "17 3 * * *"  # nightly deep property soak
   workflow_dispatch:
