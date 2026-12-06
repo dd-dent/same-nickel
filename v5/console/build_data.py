@@ -1,6 +1,6 @@
 """Cut the console's data: one spectator stream per tape, plus the tape.
 
-    cd v5 && uv run python console/build_data.py
+    cd v5 && uv run python console/build_data.py [tape stem ...]
 
 Writes console/data/<tape id>.jsonl.gz.b64 (exactly what `sn5 stream` prints, gzipped
 with no timestamp so a rebuild is byte-identical, then base64, because the artifact
@@ -44,7 +44,7 @@ SEAT_LABEL = {"rules": "the rule seat", "claude": "a mind", "opus": "an Opus min
               "5.3": "the rule seat", "5.4": "the rule seat",
               "5.5": "the rule seat", "5.6": "the rule seat", "5.7": "the rule seat",
               "5.8": "the rule seat", "5.9": "the rule seat", "5.10": "the rule seat", "5.11": "the rule seat",
-              "5.12": "the rule seat", "5.13": "the rule seat", "fable": "a Fable mind"}
+              "5.12": "the rule seat", "5.13": "the rule seat", "5.14": "the rule seat", "fable": "a Fable mind"}
 # round 10 on, a tape's name reads <n>-r10-seed<s>-<mode>-<side>-<tier>-<arm>-m<k>: which side the mind
 # sat, its tier, the brief it was given, and which match of the seat's run it was (m2 = a rematch it called)
 ARM = {"control": "the open brief", "rival": "a rival's record to beat",
@@ -101,10 +101,19 @@ def shelf_card(here):
             "other": {"url": CONSOLE_URL, "label": "Recent rounds ↗"}}
 
 
-def main():
+def main(only=()):
+    """Cut every tape, or with names (tape stems) only those: the rest keep their index entries."""
     OUT.mkdir(exist_ok=True)
     index = {"recent": [], "archive": []}
+    known = {}
+    if only:
+        for name in ("index.json", "archive.json"):
+            if (OUT / name).exists():
+                known.update({x["id"]: x for x in json.loads((OUT / name).read_text())})
     for path in sorted([*TAPES.glob("*.json"), *TAPES.glob("long/*.json")], key=tape_order):
+        if only and path.stem not in only and path.stem in known:
+            index[shelf(path)].append(known[path.stem])
+            continue
         tape = json.loads(path.read_text())
         # long matches get coarser frames, or the bundle outgrows a page (plans and events are kept whole)
         n = len(tape.get("summaries", ()))
@@ -152,4 +161,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+
+    main(set(sys.argv[1:]))

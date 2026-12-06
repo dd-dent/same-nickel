@@ -28,9 +28,12 @@ SERVED = {"archive": {"archive.json": "index.json", "shelf-archive.json": "shelf
 def tape_files(ids):
     out = []
     for i in ids:
-        for tail in (".jsonl.gz.b64", ".json", ".chatter.json"):
-            if (DATA / f"{i}{tail}").exists():
-                out.append(f"{i}{tail}")
+        for tail in (".jsonl.gz.b64", ".json"):  # every tape has these two; a stale index must not publish without them
+            if not (DATA / f"{i}{tail}").exists():
+                raise SystemExit(f"{i}{tail} is in the index but not in console/data: rerun build_data.py")
+            out.append(f"{i}{tail}")
+        if (DATA / f"{i}.chatter.json").exists():
+            out.append(f"{i}.chatter.json")
     return out
 
 
