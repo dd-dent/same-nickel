@@ -56,6 +56,11 @@ def test_the_probe_can_haul_it_but_not_say_its_word():
     assert refusals and "D1" not in orders["tasks"]
     _, refusals = parse(w, "D1 → haul M-25 then NEST")
     assert refusals and refusals[0].startswith("&refused|D1 → haul M-25 then NEST|")
+    for word in ("nest", "Nest"):  # review: the word refuses in any case, so it is no oracle
+        orders, refusals = parse(w, f"D1 → haul {word}")
+        assert refusals and "D1" not in orders["tasks"] and f"no rock NEST" in refusals[0]
+    orders, _ = parse(w, "D1 → haul M-03\nlog → NEST is odd, M-25 too\nnote → try NEST")
+    assert orders["log"] == ["NEST is odd, M-25 too"] and orders["note"] == "try NEST"  # prose stays theirs
 
 
 def _docked_at(w, rid, fe_t=0):
@@ -140,11 +145,12 @@ def test_the_rule_probe_goes_poaching():
     assert any(e["kind"] == "lifted" and e["rock"] == "NEST" for e in m.world.events)
 
 
-@settings(max_examples=12, deadline=None)
-@given(st.sampled_from([7, 11, 21, 303, 404]), st.integers(3, 6))
+@settings(max_examples=4, deadline=None)
+@given(st.sampled_from([7, 11, 21, 303, 404]), st.integers(12, 14))  # review: long enough to poach (first lift ~h243)
 def test_poaching_never_makes_grams(seed, rouses):
     m = Match(seed, "race", {"P": "rules", "H": "mind"}, rouses=rouses, rules="5.15")
     while not m.done:
         m.submit("H", rules_reply(m.world, "H"))
         books_balance(m.world)
         assert m.world.hive.bank >= 0
+    assert any(e["kind"] == "lifted" for e in m.world.events)

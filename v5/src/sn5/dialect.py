@@ -905,12 +905,29 @@ def parse(world, text, seat="P"):
     if seat == "H":
         from . import hive_dialect
         return hive_dialect.parse(world, text)
-    if world.hive is not None and world.since("5.15"):  # the survey's name in, NEST's own word refused
-        alias = re.compile(rf"\b{re.escape(world.nest_alias)}\b", re.IGNORECASE)
-        text = alias.sub("NEST", _NEST_WORD.sub("NEST_", text))
-        orders, refusals = _parse(world, text)
-        return orders, [_probe_names(world, r).replace("NEST_", "NEST") for r in refusals]  # their own word back
-    return _parse(world, text)
+    orders, refusals = _parse(world, text)
+    if world.hive is not None and world.since("5.15"):  # a fix line may name NEST; the echoed line stays theirs
+        refusals = [_refusal_names(world, r) for r in refusals]
+    return orders, refusals
+
+
+def _refusal_names(world, r):
+    head, sep, rest = r.partition("|")
+    line, sep2, fix = rest.partition("|")
+    if fix.startswith("fix: no rock "):  # names what they typed, whatever it was
+        return r
+    return head + sep + line + sep2 + _probe_names(world, fix) if sep2 else _probe_names(world, r)
+
+
+def _rid(world, typed):
+    """A rock the probe named: 5.15 reads the survey's name for NEST as NEST, and the word
+    NEST itself as no rock at all (None)."""
+    rid = typed.upper()
+    if world.hive is None or not world.since("5.15"):
+        return rid
+    if rid == "NEST":
+        return None
+    return "NEST" if rid == world.nest_alias else rid
 
 
 def _parse(world, text):
@@ -1044,12 +1061,12 @@ def _tug_task(world, what, line, refusals, ids, tugs):
     if not m:
         refusals.append(f"&refused|{line}|fix: tug ROCK r[km], e.g. {ids[0]} → tug M-07 r[105000]|")
         return None
-    rid, km = m.group(1).upper(), m.group(2).replace(",", "").replace("_", "")
+    rid, km = _rid(world, m.group(1)), m.group(2).replace(",", "").replace("_", "")
     if rid not in world.probe_rocks():
-        refusals.append(f"&refused|{line}|fix: no rock {rid}|")
+        refusals.append(f"&refused|{line}|fix: no rock {m.group(1).upper()}|")
         return None
-    if world.prock(rid).mass > cfg.ROCK_MASS_T[1] * G_PER_T:  # 5.15: NEST, at 40 kt, is past what a tug moves
-        refusals.append(f"&refused|{line}|fix: {rid} is {world.prock(rid).mass / G_PER_T / 1000:.0f} kt, "
+    if world.since("5.15") and world.prock(rid).mass > cfg.ROCK_MASS_T[1] * G_PER_T:  # 5.15: NEST, at 40 kt, is past what a tug moves
+        refusals.append(f"&refused|{line}|fix: {m.group(1).upper()} is {world.prock(rid).mass / G_PER_T / 1000:.0f} kt, "
                         f"more than a tug can move; tug a rock under {cfg.ROCK_MASS_T[1] / 1000:.0f} kt|")
         return None
     try:
@@ -1124,16 +1141,17 @@ def _task(world, what, line, refusals):
                         + (", or rest" if world.since("5.10") else "") + ", "
                         f"e.g. haul M-03 chunk[400]|")
         return None
-    rid = hm.group(1).upper()
+    rid = _rid(world, hm.group(1))
     if rid not in world.probe_rocks():
-        refusals.append(f"&refused|{line}|fix: no rock {rid}|")
+        refusals.append(f"&refused|{line}|fix: no rock {hm.group(1).upper()}|")
         return None
     task = {"do": "haul", "rock": rid}
     opts = hm.group(2) or ""
     if world.since("5.3"):
-        then = [r.upper() for r in _THEN.findall(hm.group(2) or "")]
+        typed = _THEN.findall(hm.group(2) or "")
+        then = [_rid(world, r) for r in typed]
         opts = hm.group(3) or ""
-        bad = [r for r in then if r not in world.probe_rocks()]
+        bad = [t.upper() for t, r in zip(typed, then) if r not in world.probe_rocks()]
         if bad:
             refusals.append(f"&refused|{line}|fix: no rock {','.join(bad)}|")
             return None
