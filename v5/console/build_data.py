@@ -40,7 +40,9 @@ SEAT_LABEL = {"rules": "the rule seat", "claude": "a mind", "opus": "an Opus min
 # sat, its tier, the brief it was given, and which match of the seat's run it was (m2 = a rematch it called)
 ARM = {"control": "the open brief", "rival": "a rival's record to beat",
        "sandbox1": "sandbox, no target", "sandbox2": "sandbox, no target",
-       "sand1": "sandbox, no target", "sand2": "sandbox, no target"}  # round 11's race1/race2 are two briefs of one race
+       "sand1": "sandbox, no target", "sand2": "sandbox, no target",
+       "sandbox": "sandbox, no target", "control1": "the open brief", "control2": "the open brief",
+       "hive1": "the open brief, from the hive's side", "hive2": "the open brief, from the hive's side"}  # round 11's race1/race2 are two briefs of one race
 
 
 def seat_words(stem):
@@ -79,7 +81,8 @@ def main():
         tape = json.loads(path.read_text())
         # long matches get coarser frames, or the bundle outgrows a page (plans and events are kept whole)
         n = len(tape.get("summaries", ()))
-        lines = stream(tape, 3600.0 if n > LONGER_ROUSES else 1800.0 if n > LONG_ROUSES else 600.0)
+        lines = stream(tape, 3600.0 if n > LONGER_ROUSES else 1800.0 if n > LONG_ROUSES else 600.0,
+                       plan_s=360.0 if n > LONGER_ROUSES else 120.0)  # and sparser plan paths, for the 256 MB page cap
         text = "".join(json.dumps(x) + "\n" for x in lines).encode()
         packed = base64.encodebytes(gzip.compress(text, 9, mtime=0))  # 76-column lines
         (OUT / f"{path.stem}.jsonl.gz.b64").write_bytes(packed)
