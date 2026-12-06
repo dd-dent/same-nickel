@@ -811,6 +811,15 @@ def signoff(line):
     return not _WORDY.search(line)
 
 
+_CHOFF_MARK = re.compile(r"^(?:\[[a-z_]+:[^\]]*\]|&[a-z_]+:\S*)\s*$")
+
+
+def choff_mark(line):
+    """A bare CHOFF context or pattern line ([context:...], &pattern:...|) frames a reply
+    and orders nothing. PROTEGE's whole match 8 bounced on one [context:...] line."""
+    return bool(_CHOFF_MARK.match(line))
+
+
 _ORDER = re.compile(r"^([A-Za-z][\w,\s]*?)\s*(?:→|->)\s*(.*)$")
 _HAUL = re.compile(r"^haul\s+([MQ]-\d+)((?:\s+\w+\[[^\]]*\])*)\s*$", re.I)
 _HAUL_53 = re.compile(r"^haul\s+([MQ]-\d+)((?:\s+then\s+[MQ]-\d+)*)((?:\s+\w+\[[^\]]*\])*)\s*$", re.I)
@@ -839,7 +848,7 @@ def parse(world, text, seat="P"):
             else:
                 fb.append(line)
             continue
-        if not line or line.startswith("#") or signoff(line):
+        if not line or line.startswith("#") or signoff(line) or choff_mark(line):
             continue
         if line.startswith("{branch:F}"):
             rest = line[len("{branch:F}"):]

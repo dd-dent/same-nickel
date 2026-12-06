@@ -9,11 +9,11 @@ made from the same accepted replies, and must replay to the same hash.
 
 import json
 
-from hypothesis import given
+from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from conftest import MAX_ROUSES
-from sn5 import arbor
+from sn5 import RULES, arbor
 from sn5.match import Match, state_hash
 from sn5.seats import rules_reply
 from strategies import GARBAGE, reply
@@ -330,3 +330,85 @@ def test_a_seat_bound_by_office_survives_a_new_sign():
     from sn5.cli import main
     with pytest.raises(SystemExit):
         main(["arbor", "plant", "--seat", "P=a:A/X@1", "--seat", "H=rules+office", "--referee", "o:S"])
+
+
+@settings(max_examples=10, deadline=None)
+@given(seed=st.integers(0, 2**32 - 1), hive=st.booleans())
+def test_the_legend_comes_once_and_nothing_is_lost(seed, hive):
+    """Legend once per match (BARD's note): every later report leaves out lines the seat has
+    already been shown, and what the branch has shown so far always covers the full legend."""
+    seats = {"P": P, "H": H} if hive else {"P": P}
+    seal = _seal(seed, seats, rouses=3, rules=RULES)
+    t = Tree(arbor.plant(seal, REF))
+    sizes = {s: [] for s in seats}
+    for r in range(3):
+        tb = arbor.fold(t.events, REF["sign"])
+        for s in seats:
+            t.reply(seats[s]["sign"], seats[s]["office"], s, f"[rouse:{r}]\n" + rules_reply(tb.m.world, s))
+        t.referee()
+        tb = arbor.fold(t.events, REF["sign"])
+        for s in seats:
+            shown = [c for c in t.branch(s) if c.startswith(arbor.MARK + "report|") or c.startswith(arbor.MARK + "over|")]
+            seen = set()
+            for c in shown:
+                seen.update(ln for ln in arbor.legend_lines(c) if "you were already shown on this branch" not in ln)
+            assert set(arbor.legend_lines(tb.m.report(s))) <= seen
+            last = shown[-1]
+            sizes[s].append(len(last))
+            first = set(arbor.legend_lines(shown[0]))
+            assert not (set(arbor.legend_lines(last)) & first) or len(shown) == 1
+            assert "you were already shown on this branch" in last or last.startswith(arbor.MARK + "over|")
+    for s in seats:
+        assert "{branch:reply|" not in t.branch(s)[-1]  # the over report asks for no orders
+
+
+def test_a_slow_seat_keeps_its_own_clock():
+    """Ambi: «afford» PROTEGE's slow engine. P has 1 min, H has 10: when both go quiet,
+    P lapses at 1 min and the rouse waits on H, who can still reply in time."""
+    seal = arbor.make_seal(7, "race", 2, {"P": P, "H": H | {"deadline_min": 10}}, "5.3",
+                           salt="00" * 16, deadline_min=1)
+    t = Tree(arbor.plant(seal, REF))
+    t.referee(now=t.n + 1)
+    assert "H 10 min, P 1 min" in t.branch("TABLE")[-1]
+    t0, minute = t.n, 60_000
+    t.referee(now=t0 + minute + 1)  # P outran its clock
+    t.referee(now=t.n + 1)
+    tb = arbor.fold(t.events, REF["sign"])
+    assert tb.m.rouse == 0 and "P" in tb.m.pending and "H" not in tb.m.pending
+    assert t.branch("P")[-1].startswith(arbor.MARK + "lapse|P|0")
+    t.reply(H["sign"], H["office"], "H", "[rouse:0]\n" + rules_reply(tb.m.world, "H"))
+    t.referee(now=t0 + 5 * minute)
+    tb = arbor.fold(t.events, REF["sign"])
+    assert tb.m.rouse == 1
+    tape = json.loads(json.dumps(tb.tape("T")))
+    assert [(r["rouse"], r["seat"]) for r in tape["replies"] if r.get("stand_in")] == [(0, "P")]
+    assert Match.replay(tape)[1] == []
+
+
+@given(p=st.one_of(st.none(), st.integers(1, 30)), h=st.one_of(st.none(), st.integers(1, 30)),
+       table=st.one_of(st.none(), st.integers(1, 30)), quiet_for=st.integers(0, 40))
+def test_each_quiet_seat_lapses_on_its_own_clock(p, h, table, quiet_for):
+    """Nobody replies for `quiet_for` minutes: exactly the seats whose clock ran out stood in."""
+    seats = {"P": P | ({"deadline_min": p} if p else {}), "H": H | ({"deadline_min": h} if h else {})}
+    seal = arbor.make_seal(7, "race", 2, seats, "5.3", salt="00" * 16, deadline_min=table)
+    t = Tree(arbor.plant(seal, REF))
+    t.referee(now=t.n + 1)
+    t0 = t.n
+    t.referee(now=t0 + quiet_for * 60_000 + 1)
+    t.referee(now=t.n + 1)
+    tb = arbor.fold(t.events, REF["sign"])
+    clocks = {"P": p or table, "H": h or table}
+    ran_out = {s for s, c in clocks.items() if c is not None and quiet_for >= c}
+    if ran_out == {"P", "H"}:
+        assert tb.m.rouse >= 1
+    else:
+        assert tb.m.rouse == 0 and set(tb.m.pending) == ran_out
+
+
+def test_a_seat_clock_is_checked_at_the_seal():
+    for bad in (0, 10081, 1.5, True, "60"):
+        try:
+            arbor.make_seal(7, "race", 2, {"P": P | {"deadline_min": bad}}, "5.3")
+        except ValueError:
+            continue
+        raise AssertionError(f"deadline_min {bad!r} was let through")

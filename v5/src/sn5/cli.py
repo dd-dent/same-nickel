@@ -208,6 +208,11 @@ def cmd_arbor_plant(a):
             raise SystemExit(f"--seat {spec}: a rules seat has no office to bind")
         seats[seat] = {"kind": "rules"} if who == "rules" else (
             {"kind": "mind", **_who(who)} | ({"bind": "office"} if bind == "office" else {}))
+    for spec in a.seat_deadline:
+        seat, _, mins = spec.partition("=")
+        if seat not in seats or not (mins.isascii() and mins.isdigit()):
+            raise SystemExit(f"--seat-deadline {spec}: want SEAT=MINUTES for a seat given by --seat")
+        seats[seat]["deadline_min"] = int(mins)
     try:
         seal = arbor.make_seal(a.seed if a.seed is not None else 7, a.mode, a.rouses, seats,
                                deadline_min=a.deadline_min)
@@ -276,6 +281,8 @@ def main(argv=None):
     q.add_argument("--referee", required=True, help="OFFICE:SIGN")
     q.add_argument("--title")
     q.add_argument("--deadline-min", type=int, help="minutes a rouse stays open before the rules stand in")
+    q.add_argument("--seat-deadline", action="append", default=[],
+                   help="SEAT=MINUTES: this seat's own clock, over --deadline-min (a slow engine, a daily seat)")
     q.set_defaults(fn=cmd_arbor_plant)
     q = asub.add_parser("tick")
     q.add_argument("log", help="JSON list of [event id, fields] from the tree's event stream")

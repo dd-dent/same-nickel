@@ -212,6 +212,9 @@ class World:
                 r.cache = {"slag": 0, "fe": 0, "ni": 0}
             if self.hive:
                 self.hive.weights["stow"] = {}  # where carries go; empty means all to NEST
+        if self.since("5.14") and self.hive:  # the hive can wait for a window (playtest r12)
+            self.hive.weights["hold"] = {}  # site: game hour before which nothing leaves for it or from it
+            self.hive.weights["carry"] = {}  # site: grams of larder Ni that start a carry home
         self.ships = {}
         self.lost = []  # the giant keeps their nickel; the ledger still counts it
         for i in range(self.k("START")["drones"] if self.probe else 0):
