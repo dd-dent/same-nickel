@@ -1,0 +1,567 @@
+{
+ "game": "same-nickel",
+ "rules": "5.15",
+ "seed": 7,
+ "mode": "race",
+ "rouses": 20,
+ "seats": {
+  "H": "mind",
+  "P": "rules"
+ },
+ "replies": [
+  {
+   "rouse": 0,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 200,
+      "Q-1": 800
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 1000
+     },
+     "hollow": {
+      "Q-1": 1000
+     },
+     "stow": {
+      "Q-1": 1000
+     }
+    },
+    "log": [
+     "{state:plan|rematch: same rock, but this time try keeping the nickel in Q-1 itself, hollowed, with no carry home|}"
+    ],
+    "note": "{state:plan|experiment: hollow Q-1 1.0 + stow Q-1 1.0. Check 'stowed' in goal line rises and isn't re-eaten. Last match: carry-home won at h219.|}",
+    "register": "{state:intensity|curious[0.8]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|curious[0.8]|}\n{state:weighted|forage NEST[0.2]|forage Q-1[0.8]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[1.0]|}\n{state:weighted|hollow Q-1[1.0]|}\n{state:weighted|stow Q-1[1.0]|}\nlog \u2192 {state:plan|rematch: same rock, but this time try keeping the nickel in Q-1 itself, hollowed, with no carry home|}\nnote \u2192 {state:plan|experiment: hollow Q-1 1.0 + stow Q-1 1.0. Check 'stowed' in goal line rises and isn't re-eaten. Last match: carry-home won at h219.|}\n"
+  },
+  {
+   "rouse": 0,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03",
+      "then": [
+       "M-02"
+      ],
+      "cruise": 40000.0
+     }
+    },
+    "builds": [
+     "column"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 0 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 haul M-03 then M-02 cruise[40]\nbuild \u2192 column\nlog \u2192 &status:rules|Ni 0 t|drones 1|"
+  },
+  {
+   "rouse": 1,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 200,
+      "Q-1": 800
+     },
+     "brood": {
+      "worker": 1000
+     }
+    },
+    "log": [
+     "{state:plan|first 50 t land on Q-1 in two hours; they will hollow it and stow in place|}"
+    ],
+    "note": "{state:plan|experiment running: hollow Q-1 1.0 + stow Q-1 1.0. Watch goal 'stowed'. With no carries home, NEST brood runs on NEST's own 0.09 Ni/h.|}",
+    "register": "{state:intensity|curious[0.8]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|curious[0.8]|}\n{state:weighted|forage NEST[0.2]|forage Q-1[0.8]|}\n{state:weighted|brood worker[1.0]|}\nlog \u2192 {state:plan|first 50 t land on Q-1 in two hours; they will hollow it and stow in place|}\nnote \u2192 {state:plan|experiment running: hollow Q-1 1.0 + stow Q-1 1.0. Watch goal 'stowed'. With no carries home, NEST brood runs on NEST's own 0.09 Ni/h.|}\n"
+  },
+  {
+   "rouse": 1,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 11 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 11 t|drones 1|"
+  },
+  {
+   "rouse": 2,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 200,
+      "Q-1": 800
+     },
+     "brood": {
+      "worker": 1000
+     },
+     "hollow": {},
+     "stow": {
+      "NEST": 1000
+     }
+    },
+    "log": [
+     "{state:plan|the in-place stow was a loop: 16 t stowed, 0.7 t still there, the miners ate it back. Back to carrying home.|}"
+    ],
+    "note": "{state:plan|stow-in-the-rock-you-mine fails (eaten back). Now carry home as in match 1; switch to bank 0.8 when carriers are inbound.|}",
+    "register": "{state:intensity|chastened[0.6]|focused[0.8]|}",
+    "feedback": "Biggest finding: hollow Q-1[1.0] + stow Q-1[1.0] is a treadmill. Three 'stowed' events put 16 t in, the rock line shows 'stowed 0.7 t', because the same workers eat stowed metal first. The legend does say that, but nothing warns that stowing where you forage nets zero, and the since-log 'stowed t 5.1' reads as progress. Also the Q-1 status says 'eats 5.0 of 10 t/h' while hollow at 1.0 halves the pace; flow shows the true figure was about 2 t/h."
+   },
+   "raw": "{state:intensity|chastened[0.6]|focused[0.8]|}\n{state:weighted|forage NEST[0.2]|forage Q-1[0.8]|}\n{state:weighted|brood worker[1.0]|}\n{state:weighted|hollow Q-1[0.0]|}\n{state:weighted|stow NEST[1.0]|}\nlog \u2192 {state:plan|the in-place stow was a loop: 16 t stowed, 0.7 t still there, the miners ate it back. Back to carrying home.|}\nnote \u2192 {state:plan|stow-in-the-rock-you-mine fails (eaten back). Now carry home as in match 1; switch to bank 0.8 when carriers are inbound.|}\n{branch:F} Biggest finding: hollow Q-1[1.0] + stow Q-1[1.0] is a treadmill. Three 'stowed' events put 16 t in, the rock line shows 'stowed 0.7 t', because the same workers eat stowed metal first. The legend does say that, but nothing warns that stowing where you forage nets zero, and the since-log 'stowed t 5.1' reads as progress. Also the Q-1 status says 'eats 5.0 of 10 t/h' while hollow at 1.0 halves the pace; flow shows the true figure was about 2 t/h. {branch_end:F}\n"
+  },
+  {
+   "rouse": 2,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 95 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nlog \u2192 &status:rules|Ni 95 t|drones 1|"
+  },
+  {
+   "rouse": 3,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 200,
+      "Q-1": 800
+     },
+     "brood": {
+      "bank": 600,
+      "worker": 400
+     }
+    },
+    "log": [
+     "{state:plan|carriers inbound again; bank opens. No soldiers this time: last match the heat never touched us.|}"
+    ],
+    "note": "{state:plan|carry-home running. bank 0.6 / worker 0.4 until Q-1 near 100 t workers, then bank 1.0.|}",
+    "register": "{state:intensity|focused[0.8]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|focused[0.8]|}\n{state:weighted|forage NEST[0.2]|forage Q-1[0.8]|}\n{state:weighted|bank[0.6]|brood worker[0.4]|}\nlog \u2192 {state:plan|carriers inbound again; bank opens. No soldiers this time: last match the heat never touched us.|}\nnote \u2192 {state:plan|carry-home running. bank 0.6 / worker 0.4 until Q-1 near 100 t workers, then bank 1.0.|}\n"
+  },
+  {
+   "rouse": 3,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     "column"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 173 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 column\nlog \u2192 &status:rules|Ni 173 t|drones 1|"
+  },
+  {
+   "rouse": 4,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 200,
+      "Q-1": 800
+     },
+     "brood": {
+      "bank": 600,
+      "worker": 400
+     }
+    },
+    "log": [
+     "{state:plan|carriers inbound again; bank opens. No soldiers this time: last match the heat never touched us.|}"
+    ],
+    "note": "{state:plan|carry-home running. bank 0.6 / worker 0.4 until Q-1 near 100 t workers, then bank 1.0.|}",
+    "register": "{state:intensity|focused[0.8]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|focused[0.8]|}\n{state:weighted|forage NEST[0.2]|forage Q-1[0.8]|}\n{state:weighted|bank[0.6]|brood worker[0.4]|}\nlog \u2192 {state:plan|carriers inbound again; bank opens. No soldiers this time: last match the heat never touched us.|}\nnote \u2192 {state:plan|carry-home running. bank 0.6 / worker 0.4 until Q-1 near 100 t workers, then bank 1.0.|}\n"
+  },
+  {
+   "rouse": 4,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 236 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 236 t|drones 1|"
+  },
+  {
+   "rouse": 5,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 200,
+      "Q-1": 800
+     },
+     "brood": {
+      "bank": 1000
+     }
+    },
+    "log": [
+     "{state:plan|29 t banked; enough bodies now, all nickel to the bank|}"
+    ],
+    "note": "{state:plan|bank 1.0, just carry home. About a rouse behind match 1 (h219) because of the stow detour.|}",
+    "register": "{state:intensity|focused[0.8]|steady[0.7]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|focused[0.8]|steady[0.7]|}\n{state:weighted|forage NEST[0.2]|forage Q-1[0.8]|}\n{state:weighted|bank[1.0]|}\nlog \u2192 {state:plan|29 t banked; enough bodies now, all nickel to the bank|}\nnote \u2192 {state:plan|bank 1.0, just carry home. About a rouse behind match 1 (h219) because of the stow detour.|}\n"
+  },
+  {
+   "rouse": 5,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     "slot"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 317 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nbuild \u2192 slot\nlog \u2192 &status:rules|Ni 317 t|drones 1|"
+  },
+  {
+   "rouse": 6,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 200,
+      "Q-1": 800
+     },
+     "brood": {
+      "bank": 1000
+     }
+    },
+    "log": [
+     "{state:plan|29 t banked; enough bodies now, all nickel to the bank|}"
+    ],
+    "note": "{state:plan|bank 1.0, just carry home. About a rouse behind match 1 (h219) because of the stow detour.|}",
+    "register": "{state:intensity|focused[0.8]|steady[0.7]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|focused[0.8]|steady[0.7]|}\n{state:weighted|forage NEST[0.2]|forage Q-1[0.8]|}\n{state:weighted|bank[1.0]|}\nlog \u2192 {state:plan|29 t banked; enough bodies now, all nickel to the bank|}\nnote \u2192 {state:plan|bank 1.0, just carry home. About a rouse behind match 1 (h219) because of the stow detour.|}\n"
+  },
+  {
+   "rouse": 6,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 338 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nlog \u2192 &status:rules|Ni 338 t|drones 1|"
+  },
+  {
+   "rouse": 7,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 200,
+      "Q-1": 800
+     },
+     "brood": {
+      "bank": 1000
+     }
+    },
+    "log": [
+     "{state:plan|29 t banked; enough bodies now, all nickel to the bank|}"
+    ],
+    "note": "{state:plan|bank 1.0, just carry home. About a rouse behind match 1 (h219) because of the stow detour.|}",
+    "register": "{state:intensity|focused[0.8]|steady[0.7]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|focused[0.8]|steady[0.7]|}\n{state:weighted|forage NEST[0.2]|forage Q-1[0.8]|}\n{state:weighted|bank[1.0]|}\nlog \u2192 {state:plan|29 t banked; enough bodies now, all nickel to the bank|}\nnote \u2192 {state:plan|bank 1.0, just carry home. About a rouse behind match 1 (h219) because of the stow detour.|}\n"
+  },
+  {
+   "rouse": 7,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     {
+      "kind": "scoop",
+      "target": "F1"
+     }
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 419 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nbuild \u2192 scoop F1\nlog \u2192 &status:rules|Ni 419 t|drones 1|"
+  },
+  {
+   "rouse": 8,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 200,
+      "Q-1": 800
+     },
+     "brood": {
+      "bank": 1000
+     }
+    },
+    "log": [
+     "{state:plan|29 t banked; enough bodies now, all nickel to the bank|}"
+    ],
+    "note": "{state:plan|bank 1.0, just carry home. About a rouse behind match 1 (h219) because of the stow detour.|}",
+    "register": "{state:intensity|focused[0.8]|steady[0.7]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|focused[0.8]|steady[0.7]|}\n{state:weighted|forage NEST[0.2]|forage Q-1[0.8]|}\n{state:weighted|bank[1.0]|}\nlog \u2192 {state:plan|29 t banked; enough bodies now, all nickel to the bank|}\nnote \u2192 {state:plan|bank 1.0, just carry home. About a rouse behind match 1 (h219) because of the stow detour.|}\n"
+  },
+  {
+   "rouse": 8,
+   "seat": "P",
+   "orders": {
+    "tasks": {},
+    "builds": [
+     "furnace"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 483 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nbuild \u2192 furnace\nlog \u2192 &status:rules|Ni 483 t|drones 1|"
+  },
+  {
+   "rouse": 9,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 200,
+      "Q-1": 800
+     },
+     "brood": {
+      "bank": 1000
+     }
+    },
+    "log": [
+     "{state:plan|29 t banked; enough bodies now, all nickel to the bank|}"
+    ],
+    "note": "{state:plan|bank 1.0, just carry home. About a rouse behind match 1 (h219) because of the stow detour.|}",
+    "register": "{state:intensity|focused[0.8]|steady[0.7]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|focused[0.8]|steady[0.7]|}\n{state:weighted|forage NEST[0.2]|forage Q-1[0.8]|}\n{state:weighted|bank[1.0]|}\nlog \u2192 {state:plan|29 t banked; enough bodies now, all nickel to the bank|}\nnote \u2192 {state:plan|bank 1.0, just carry home. About a rouse behind match 1 (h219) because of the stow detour.|}\n"
+  },
+  {
+   "rouse": 9,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     "furnace"
+    ],
+    "furnace": null,
+    "log": [
+     "&status:rules|Ni 510 t|drones 1|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|rules[1.0]|}\nD1 \u2192 rest\nbuild \u2192 furnace\nlog \u2192 &status:rules|Ni 510 t|drones 1|"
+  }
+ ],
+ "summaries": [
+  {
+   "h": 24.0,
+   "ni_t": 11.288312,
+   "drones": 1,
+   "over": null,
+   "hash": "e40cb76d85d4f708",
+   "hive_bank_t": 0.0
+  },
+  {
+   "h": 48.0,
+   "ni_t": 94.724418,
+   "drones": 1,
+   "over": null,
+   "hash": "8f1de9f66e4937fe",
+   "hive_bank_t": 0.0
+  },
+  {
+   "h": 72.0,
+   "ni_t": 172.945947,
+   "drones": 1,
+   "over": null,
+   "hash": "408f8e59a29640b4",
+   "hive_bank_t": 0.0
+  },
+  {
+   "h": 96.0,
+   "ni_t": 236.382232,
+   "drones": 1,
+   "over": null,
+   "hash": "3b5eb82639303591",
+   "hive_bank_t": 12.702301
+  },
+  {
+   "h": 120.0,
+   "ni_t": 317.211143,
+   "drones": 1,
+   "over": null,
+   "hash": "de633b6abec91c69",
+   "hive_bank_t": 29.108673
+  },
+  {
+   "h": 144.0,
+   "ni_t": 338.040035,
+   "drones": 1,
+   "over": null,
+   "hash": "1074df24d331bb62",
+   "hive_bank_t": 41.689505
+  },
+  {
+   "h": 168.0,
+   "ni_t": 418.868952,
+   "drones": 1,
+   "over": null,
+   "hash": "a2bb1dfe32eb669d",
+   "hive_bank_t": 60.75605
+  },
+  {
+   "h": 192.0,
+   "ni_t": 483.042841,
+   "drones": 1,
+   "over": null,
+   "hash": "60b2fbfab4295233",
+   "hive_bank_t": 79.092267
+  },
+  {
+   "h": 216.0,
+   "ni_t": 510.49468,
+   "drones": 1,
+   "over": null,
+   "hash": "8109a246add940dc",
+   "hive_bank_t": 98.137342
+  },
+  {
+   "h": 222.0,
+   "ni_t": 488.702075,
+   "drones": 1,
+   "over": {
+    "winner": "H",
+    "by": "target",
+    "t": 799200.0
+   },
+   "hash": "1c308276fd946941",
+   "hive_bank_t": 100.743757
+  }
+ ],
+ "hash": "1c308276fd9469411a00c033f4034e0aac0be494124ac54b2f49fc08615e6531",
+ "events": 1464,
+ "hooks": true,
+ "ghost": false,
+ "course": {
+  "H": {
+   "course": {
+    "seed": 7,
+    "side": "H",
+    "mode": "race",
+    "rules": "5.15",
+    "opp": "rules"
+   },
+   "record": {
+    "h": 219.0,
+    "tape": "fable-race2/match"
+   },
+   "pace": null,
+   "runs": 1
+  }
+ },
+ "id": "match2",
+ "pending": {}
+}
