@@ -44,7 +44,7 @@ SEAT_LABEL = {"rules": "the rule seat", "claude": "a mind", "opus": "an Opus min
               "5.3": "the rule seat", "5.4": "the rule seat",
               "5.5": "the rule seat", "5.6": "the rule seat", "5.7": "the rule seat",
               "5.8": "the rule seat", "5.9": "the rule seat", "5.10": "the rule seat", "5.11": "the rule seat",
-              "5.12": "the rule seat", "5.13": "the rule seat", "5.14": "the rule seat", "fable": "a Fable mind"}
+              "5.12": "the rule seat", "5.13": "the rule seat", "5.14": "the rule seat", "5.15": "the rule seat", "fable": "a Fable mind"}
 # round 10 on, a tape's name reads <n>-r10-seed<s>-<mode>-<side>-<tier>-<arm>-m<k>: which side the mind
 # sat, its tier, the brief it was given, and which match of the seat's run it was (m2 = a rematch it called)
 ARM = {"control": "the open brief", "rival": "a rival's record to beat",
@@ -56,6 +56,9 @@ ARM = {"control": "the open brief", "rival": "a rival's record to beat",
 
 def seat_words(stem):
     """Round 10's names: per-seat labels, the arm and the match, or {} for older names."""
+    c = re.match(r"\d+-choffspace-(probe|hive)-", stem)
+    if c:  # a seat from the CHOFF SPACE project, played on its own shelf and handed over
+        return {"seat_labels": {"P" if c.group(1) == "probe" else "H": "a CHOFF SPACE mind"}}
     m = re.search(r"-(?:race|sandbox)-(.+)-m(\d+)$", stem)
     if not m:
         return {}
