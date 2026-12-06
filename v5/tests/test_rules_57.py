@@ -6,11 +6,11 @@
 import math
 
 import pytest
-from hypothesis import given
+from hypothesis import assume, given
 from hypothesis import strategies as st
 
 from sn5 import cfg, flight
-from sn5.dialect import parse, report
+from sn5.dialect import _ORDER_WHO, parse, report
 from sn5.hive import NEST
 from sn5.hive_dialect import parse as hive_parse
 from sn5.mass import G_PER_T
@@ -177,9 +177,27 @@ def test_log_and_note_with_a_colon_are_prose_not_orders(word, prose):
     base, refusals = parse(w, "D1 → haul M-03")
     assert refusals == []
     orders, refusals = parse(w, f"D1 → haul M-03\n{word}: {prose}")
+    assume(not _ORDER_WHO.match(prose))
     assert refusals == [] and orders["tasks"] == base["tasks"] and orders["builds"] == base["builds"]
-    _, refusals = hive_parse(w, f"{{state:weighted|forage NEST[1.0]|}}\n{word}: {prose}")
+    kept = orders["log"][-1] if word.lower() == "log" else orders["note"]
+    assert kept == prose.strip()
+    horders, refusals = hive_parse(w, f"{{state:weighted|forage NEST[1.0]|}}\n{word}: {prose}")
     assert refusals == []
+    hkept = horders["log"][-1] if word.lower() == "log" else horders["note"]
+    assert hkept == prose.strip()
+
+
+@given(word=st.sampled_from(["log", "note"]), who=st.sampled_from(["D1", "F2", "build", "cancel"]))
+def test_an_order_hidden_in_a_note_is_refused_not_filed(word, who):
+    w = World(7, "race", "5.7", seats=("P", "H"))
+    orders, refusals = parse(w, f"{word}: {who} → haul M-03")
+    assert refusals and "was not taken" in refusals[0]
+
+
+def test_an_arrow_with_a_bad_who_says_so():
+    w = World(7, "race", "5.7", seats=("P", "H"))
+    _, refusals = parse(w, "Plan: D1 → haul M-03")
+    assert refusals and "WHO must be a unit" in refusals[0]
 
 
 def test_fennecs_rouse_8_line_reads_and_a_colon_order_says_why_it_was_not_read():
