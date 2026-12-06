@@ -99,3 +99,18 @@ def test_marks_reports_the_table_version_under_its_own_name():
     assert problems == []
     assert "marks" not in got["P"] and got["P"]["marks_v"] == marks.MARKS_V
     assert got["P"]["earned"] == ["Nobody fell", "Good heart"]
+
+
+def test_a_loop_waiting_for_a_batch_says_so_and_a_free_one_takes_it():
+    """Sonnet's PR 64 ask: the branch that matters, alloy under one batch."""
+    from sn5.furnace import IDLE
+    w = World(7, "sandbox", "5.13")
+    w.yard.clear()
+    for f in w.furnaces:
+        assert f.stage == IDLE
+    w.refineries = [None]
+    w.stock["alloy_fe"] += 5_000_000  # 5 t, under one 20 t batch (books not checked here)
+    line = _line(report(w, "P"), "&status:loops|")
+    assert "busy R1" in line, line  # no furnace melting: a short batch goes now
+    w.step()
+    assert w.refineries[0] is not None

@@ -239,7 +239,7 @@ def _d_line(world, psnap=None):
                         f"launch floor in about {(stock - floor) / (rate - made):,.0f} h")
         elif stock < floor:  # CHOFF SPACE 5.13: the forecast vanished just as the stock fell under the floor
             away = "; ".join(f"{sid} has {sh.fuel / 1000:,.0f} kg aboard"
-                             for sid, sh in sorted(world.ships.items()) if sh.at != "RING")
+                             for sid, sh in sorted(world.ships.items()) if sh.at != "RING" and sh.fuel is not None)
             bits.append(f"under the {floor:,.0f} kg launch floor now: a drone that docks fills from the stock "
                         f"and leaves once it holds {floor:,.0f} kg" + (f" ({away})" if away else ""))
     elif stock > 0:
@@ -408,7 +408,7 @@ def _attention(world, end_t, to_dusk, shade, since=(), psnap=None):
             # CHOFF SPACE 5.13: stock 168 kg and no word; would D1, docking with 334 kg, fly again?
             # the deuterium line says what each drone has aboard; attention only for one that docks short
             short = [(sid, s) for sid, s in sorted(world.ships.items())
-                     if s.at != "RING" and s.fuel + world.stock["d"] < cfg.D_RESERVE]
+                     if s.at != "RING" and s.fuel is not None and s.fuel + world.stock["d"] < cfg.D_RESERVE]
             if short:
                 out.append(f"&status:attention|deuterium {world.stock['d'] / 1000:,.0f} kg at RING, under the "
                            f"{cfg.D_RESERVE / 1000:,.0f} kg launch floor|"
@@ -566,7 +566,9 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None, psnap=N
     # CHOFF SPACE 5.13: "idle R1" beside 980 t of alloy was a loop caught between two batches;
     # a loop that takes its next batch on the next step is working, so say busy
     alloy = st["alloy_fe"] + st["alloy_ni"]
-    melting = any(f.stage != IDLE for f in world.furnaces)
+    # World.step loads an idle furnace from the yard before _refine looks, so count that as melting too
+    melting = any(f.stage != IDLE for f in world.furnaces) or (bool(world.yard) and any(
+        f.stage == IDLE for f in world.furnaces))
     busy, idle, left = [], [], alloy
     for i, r in enumerate(world.refineries):  # the same test World._refine makes, loop by loop
         if not r and left > 0 and not (left < cfg.REFINE_BATCH and melting):
