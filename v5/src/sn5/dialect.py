@@ -205,6 +205,14 @@ def _tug_words(world, s):
     return "|".join(bits)
 
 
+def _build_left(world, b):
+    """Seconds of work left on one build: all of it while waiting, the rest once it has started."""
+    spec = world.k("BUILDS")[b["kind"]]
+    if b["stage"] == "wait":
+        return (spec["cast_h"] + spec["assemble_h"]) * cfg.HOUR
+    return b["left"] + (spec["assemble_h"] * cfg.HOUR if b["stage"] == "cast" else 0)
+
+
 def _d_line(world, psnap=None):
     """5.4: the torch's fuel: stock at RING, what the columns send up, what a full-thrust hour costs."""
     made = len(world.columns) * cfg.COLUMN_G_PER_H / 1000
@@ -229,6 +237,11 @@ def _d_line(world, psnap=None):
         if stock >= floor and rate > made:
             bits.append(f"at the recent draw ({rate:,.1f} kg/h) the stock reaches the {floor:,.0f} kg "
                         f"launch floor in about {(stock - floor) / (rate - made):,.0f} h")
+        elif stock < floor:  # CHOFF SPACE 5.13: the forecast vanished just as the stock fell under the floor
+            away = "; ".join(f"{sid} has {sh.fuel / 1000:,.0f} kg aboard"
+                             for sid, sh in sorted(world.ships.items()) if sh.at != "RING" and sh.fuel is not None)
+            bits.append(f"under the {floor:,.0f} kg launch floor now: a drone that docks fills from the stock "
+                        f"and leaves once it holds {floor:,.0f} kg" + (f" ({away})" if away else ""))
     elif stock > 0:
         bits.append(f"the stock is {stock / burn:,.0f} full-thrust hours")
     if any(b["kind"] == "drone" for b in world.builds):
@@ -351,11 +364,15 @@ def _attention(world, end_t, to_dusk, shade, since=(), psnap=None):
                        f"{','.join(idle)} idle{'s' if len(idle) == 1 else ''} when it is spent|")
     if world.since("5.3") and world.slots == 1 and len(world.builds) >= 2:
         spec = world.k("BUILDS")["slot"]
-        line_h = sum(world.k("BUILDS")[b["kind"]]["cast_h"] + world.k("BUILDS")[b["kind"]]["assemble_h"]
-                     for b in world.builds)
+        line_h = sum(_build_left(world, b) for b in world.builds) / cfg.HOUR
+        under = sum(1 for b in world.builds if b["stage"] != "wait")
         # rounds 5 and 6: "seats who bought it early ran a day ahead" read as a pitch; say the queue instead
-        out.append(f"&status:attention|{len(world.builds)} builds wait in one line, about {line_h:.0f} h of work "
-                   f"end to end|build → slot runs two at once (Ni {_t(spec['ni'])} Fe {_t(spec['fe'])}, "
+        # CHOFF SPACE 5.13: "3 builds wait" while #1 was casting read as if nothing had started
+        head = (f"{len(world.builds)} builds wait in one line, about {line_h:.0f} h of work end to end"
+                if not under else
+                f"{len(world.builds)} builds in one line, {under} under way and {len(world.builds) - under} "
+                f"waiting, about {line_h:.0f} h of work left end to end")
+        out.append(f"&status:attention|{head}|build → slot runs two at once (Ni {_t(spec['ni'])} Fe {_t(spec['fe'])}, "
                    f"{spec['cast_h'] + spec['assemble_h']:.0f} h to build)|")
     wall_said = False
     if world.since("5.4") and world.ships and world.stock["d"] >= cfg.D_RESERVE:
@@ -387,6 +404,17 @@ def _attention(world, end_t, to_dusk, shade, since=(), psnap=None):
                        + (f"{len(world.columns)} column{'' if len(world.columns) == 1 else 's'} send "
                           f"{rate / 1000:g} kg an hour; another column adds {cfg.COLUMN_G_PER_H / 1000:g}|"
                           if rate else "the column is still building|"))
+        elif world.stock["d"] < cfg.D_RESERVE:
+            # CHOFF SPACE 5.13: stock 168 kg and no word; would D1, docking with 334 kg, fly again?
+            # the deuterium line says what each drone has aboard; attention only for one that docks short
+            short = [(sid, s) for sid, s in sorted(world.ships.items())
+                     if s.at != "RING" and s.fuel is not None and s.fuel + world.stock["d"] < cfg.D_RESERVE]
+            if short:
+                out.append(f"&status:attention|deuterium {world.stock['d'] / 1000:,.0f} kg at RING, under the "
+                           f"{cfg.D_RESERVE / 1000:,.0f} kg launch floor|"
+                           + "; ".join(f"{sid} has {s.fuel / 1000:,.0f} kg aboard and waits at RING when it docks"
+                                       for sid, s in short)
+                           + f"; build → column adds {cfg.COLUMN_G_PER_H / 1000:g} kg/h|")
     idle = [f.id for f in world.furnaces if f.stage == IDLE]
     stranded = world.since("5.4") and any(  # a drone waiting on D: the fix is deuterium, not drones
         x.kind == "drone" and x.at == "RING" and x.fuel is not None and x.fuel < cfg.D_RESERVE
@@ -535,13 +563,25 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None, psnap=N
     if getattr(world, "spare", 0):
         lines.append(f"&status:spare|{world.spare} hull mothballed at RING|it rolls out on its own, dry, "
                      f"if the last drone is lost|")
-    busy = [f"R{i + 1}" for i, r in enumerate(world.refineries) if r]
-    idle = [f"R{i + 1}" for i, r in enumerate(world.refineries) if not r]
+    # CHOFF SPACE 5.13: "idle R1" beside 980 t of alloy was a loop caught between two batches;
+    # a loop that takes its next batch on the next step is working, so say busy
+    alloy = st["alloy_fe"] + st["alloy_ni"]
+    # World.step loads an idle furnace from the yard before _refine looks, so count that as melting too
+    melting = any(f.stage != IDLE for f in world.furnaces) or (bool(world.yard) and any(
+        f.stage == IDLE for f in world.furnaces))
+    busy, idle, left = [], [], alloy
+    for i, r in enumerate(world.refineries):  # the same test World._refine makes, loop by loop
+        if not r and left > 0 and not (left < cfg.REFINE_BATCH and melting):
+            left -= min(left, cfg.REFINE_BATCH)
+            r = True
+        (busy if r else idle).append(f"R{i + 1}")
     bits = []
     if busy:
         bits.append(f"busy {','.join(busy)}")
     if idle:
-        bits.append(f"idle {','.join(idle)}" + ("" if (st["alloy_fe"] + st["alloy_ni"]) else ", no alloy to refine"))
+        why = (", no alloy to refine" if not alloy else
+               f", waits for a {cfg.REFINE_BATCH // G_PER_T} t batch while the furnaces work")
+        bits.append(f"idle {','.join(idle)}{why}")
     lines.append(f"&status:loops|{'|'.join(bits)}|{world.k('REFINE_T_PER_H'):g} t/h each|")
     if world.since("5.3"):
         lines.append(f"&status:slots|{world.slots} of {cfg.SLOTS_MAX}|"
@@ -562,7 +602,7 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None, psnap=N
         else:
             doing = {"cast": "casting", "assemble": "assembling"}.get(b["stage"], b["stage"])
             # round 4: "4.0 h left" while casting read as the whole build; give time to done
-            done = b["left"] + (spec["assemble_h"] * cfg.HOUR if b["stage"] == "cast" else 0)
+            done = _build_left(world, b)
             lines.append(f"&status:build|{name}|{doing}|done in {_h(done)}|")
     unpaid = [world.k("BUILDS")[b["kind"]] for b in world.builds if b["stage"] == "wait"]
     if len(unpaid) > 1:
