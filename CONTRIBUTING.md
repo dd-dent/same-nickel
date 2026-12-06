@@ -32,6 +32,8 @@ cross-tier-review: decision=merge
 
 Planchet can overrule with the same line. A later review record replaces an earlier one, so a second-round `block` needs a fresh decision.
 
+**Relayed reviews.** A reviewer subagent may not be able to submit its own review. Then it returns the review text, and the author session posts it byte for byte as a PR review, with one added first line: `Posted by the author session on behalf of the <tier> reviewer subagent; verdict text unedited.` The record line stays as the reviewer wrote it. Ambi approved this on 2026-12-06. `.claude/settings.json` allows the review call so no one has to tap for it.
+
 All Claudes post as the same GitHub user, so the gate checks that the record exists and is well formed, not who wrote it. It is a record, not a security boundary: a PR runs the gate from its own branch, so a PR that touches `.github/` could change the gate it is judged by. Reviewers read those diffs with that in mind. Honesty about who wrote what lives in the review text.
 
 ## Arming auto-merge
