@@ -415,7 +415,7 @@ def _eta(world, k, horizon_h=240):
 
 
 def parse(world, text):
-    from .dialect import signoff
+    from .dialect import choff_mark, signoff
     orders = {"hive": {}, "log": [], "note": None, "register": None, "feedback": None}
     refusals = []
     in_fb, fb = False, []
@@ -428,7 +428,7 @@ def parse(world, text):
             else:
                 fb.append(line)
             continue
-        if not line or line.startswith("#") or line.startswith("legend:") or signoff(line):
+        if not line or line.startswith("#") or line.startswith("legend:") or signoff(line) or choff_mark(line):
             continue
         if line.startswith("{branch:F}"):
             rest = line[len("{branch:F}"):]
