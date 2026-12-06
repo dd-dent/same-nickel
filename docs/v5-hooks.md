@@ -173,6 +173,23 @@ Q-1|?|about 9 kt|albedo 0.04, a rock here reads 0.15|r 131,200 km|
 → **What it gives a seat.** A reason the late game matters, and somebody coming after it.
 {branch_end:ACTS}
 
+## 5. Poachers: a reason to keep a larder
+
+{branch:POACH|rules 5.15, planned 2026-12-06 by the engine thread}
+[context:Ambi 2026-12-06, why ants cache: «to protect nickel from elements of course... Or poachers... Space ant culture? Bragging rights?»]
+→ **Why this piece first.** Round 11 put the stow rate at 0/16: only NEST scored, and nothing threatened what lay there. Of Ambi's three reasons, only poaching bites at game scale. At ~9.5 AU a pile sits near 90 K, where water ice loses well under a millimetre over a match. Metal doesn't rust in vacuum, and micrometeorite gardening takes Myr. The one honest "elements" is the hive's own heat (spitter exhaust warming ice piled at a launch site), which is a later small rule. Bragging (a carved shape the probe's outline reads can see) comes after a larder has a purpose. Ambi picked poachers, then picked **"the bank sits in NEST"** over "only loose piles".
+→ **Measured before deciding.** The rule hive banks nickel the hour it lands (seeds 404, 7 and 303). NEST's larder is hundreds of tonnes of iron with Ni near zero, and the bank was safe. A poacher at NEST would have stolen iron, and the hive still had no reason to cache.
+→ **What 5.15 changes:**
+  1. *Site piles.* A probe drone cutting at a rock where ants keep a site takes the site's loose larder metal (fe, ni) first, then the rock (with its cache in proportion, as in 5.13). Built first. Rule matches: 0 / 21 / 33 / 37 / 82 t of Ni lifted on seeds 404 / 7 / 303 / 11 / 21.
+  2. *NEST on the probe's map.* NEST is a 40 kt body that is not under power, so the arrival survey lists it like any rock, under a neutral survey name taken from the field's own numbering (derived, no new `Rng` draw). The probe's brief still says nothing else is under power. That stays true, and the ants stay out of it.
+  3. *The bank is a pile at NEST.* At NEST the saw takes the loose pile first, larder fe/ni and bank Ni in proportion, then NEST's body. The iron the hive leaves lying there dilutes what a chunk takes, so tidiness cuts both ways.
+  4. *The hive scores what it keeps.* Race target and marks count bank + Ni in rock caches. Stowed metal is hidden inside a rock and goes only in proportion as that rock is cut. Spreading the hoard is the defence.
+  5. *What each side learns.* The hive's report gains `lifted|rock …|t_ …|ni_t …|` at the site, with no drone id. The probe's chunk line says only `loose metal N t`, as for a cut cache. The probe never sees a hive word. A drone that comes home with refined metal is the evidence, and the seat has to read it.
+→ **Rule seats.** The rule hive never stows, so it loses whatever the rule probe takes. The rule probe ranks NEST like any rock, by its body's grades, and doesn't know the pile is there. If that makes it never visit, it gets one evidence-based habit: go back to a rock whose last chunk came home with loose metal. Rule seats check that a mode terminates, not balance.
+→ **Tapes.** Gated on 5.15: the site-pile cut, NEST in the probe's rock list, the bank cut, and the hive score. No new `to_json` key below 5.15. A chunk being cut gains tally keys (`lifted`, `lifted_ni`) only under 5.15. Tape 149 is the pace reference.
+→ **Then.** A hive-seat round with no larder hint, as round 11, to see whether a mind starts caching once theft is real.
+{branch_end:POACH}
+
 ## How they hook together
 
 ```mermaid

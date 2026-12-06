@@ -227,7 +227,12 @@ def report(world, note=None, refusals=None, snap=None):
              f"[context:NEST|orbit r {nest.rail.radius / 1e3:,.0f} km|period {nest.rail.period / cfg.HOUR:.1f} h"
              f"|{nest.mass / G_PER_T:,.0f} t of rock left, grade metal {nest.metal:.2f} of ore, Ni {nest.ni:.3f} of metal"
              + (f"|hollowed {nest.hollow / G_PER_T:,.0f} t inside" if nest.hollow else "") + "]"]
-    if world.mode == "race":
+    if world.since("5.15"):  # poachers: what counts is Ni the hive keeps, at NEST or stowed in a rock
+        kept = hv.kept(world)
+        goal = (f"keep {_t(cfg.HIVE['target_bank'])} Ni" if world.mode == "race" else "sandbox: keep all the Ni you can")
+        lines.append(f"&status:goal|{goal}, banked at NEST or stowed in rocks|kept {_t(kept)}"
+                     f" (banked {_t(hv.bank)}, stowed {_t(kept - hv.bank)})|")
+    elif world.mode == "race":
         lines.append(f"&status:goal|bank {_t(cfg.HIVE['target_bank'])} Ni at NEST|banked {_t(hv.bank)}|")
     else:
         lines.append(f"&status:goal|sandbox: bank all the Ni you can at NEST|banked {_t(hv.bank)}|")
@@ -318,6 +323,8 @@ def report(world, note=None, refusals=None, snap=None):
         if e["kind"] == "out_of_reach":  # round 3: "have 0.0" read as a cohort still speeding up
             rest += ("|the site has no pellets to load" if not e["have_kms"]
                      else "|short of pellets for this phase; it tries again each hour")
+        if e["kind"] == "lifted":  # 5.15: a poacher at a site
+            rest += "|something docked at this site took metal off its pile; what is stowed inside a rock goes only as the rock is cut"
         if e["kind"] == "stowed" and e.get("why") == "no room" and nroom[e["rock"]] > 1:
             rest += f"|{nroom[e['rock']]} times since the last rouse, this one the latest"
         lines.append(f"h{e['t'] / cfg.HOUR:.1f} {e['kind']}|{rest}|")

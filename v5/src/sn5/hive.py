@@ -289,9 +289,16 @@ class Hive:
             self._haul_home(world)
         for caste, kind in (("worker", "forage"), ("soldier", "guard")):
             self._allocate(world, caste, kind)
-        if world.mode == "race" and self.bank >= h["target_bank"] and not world.over:
+        if world.mode == "race" and self.kept(world) >= h["target_bank"] and not world.over:
             world.over = {"winner": "H", "by": "target", "t": world.t + cfg.DT}
-            world.emit("hive_target", bank_t=tonnes(self.bank))
+            world.emit("hive_target", bank_t=tonnes(self.bank),
+                       **({"cached_t": tonnes(self.kept(world) - self.bank)} if world.since("5.15") else {}))
+
+    def kept(self, world):
+        """The hive's score: Ni banked at NEST, and (5.15, poachers) Ni stowed in rock caches."""
+        if not world.since("5.15"):
+            return self.bank
+        return self.bank + sum(r.cache["ni"] for r in world.rocks.values() if r.cache)
 
     def _brood(self, world):
         h = cfg.HIVE
@@ -495,7 +502,7 @@ class Hive:
 # own side's events only; the arbor tournament found cohort_launch lines, purpose and all,
 # in the probe's report. Report text is free under the tape rule, so this needs no gate.
 HIVE_KINDS = frozenset({"spit", "cohort_arrive", "cohort_launch", "bored", "hive_target", "out_of_reach",
-                        "stowed"})
+                        "stowed", "lifted"})
 
 
 def hive_event(e):
