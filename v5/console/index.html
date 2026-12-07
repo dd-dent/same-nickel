@@ -434,7 +434,9 @@ function drawHiveEyes(t){const fg=fogAt(t);FOGPICK={};if(!fg)return;const h=t/36
 function renderHive(){const el=$('#pHive');$('#pFoundry').hidden=D.sys.probe===false||EYES==='H';$('.jump [data-j=pFoundry]').hidden=$('#pFoundry').hidden;$('.jump [data-j=pHive]').hidden=!D.HV||EYES==='P';if(!D.HV||EYES==='P'){el.hidden=true;return}el.hidden=false;const hv=hiveAt(T);if(!hv)return;
  const key='H'+fi(T)+'|'+cohortsAt(T).join();if(key===renderHive.k)return;renderHive.k=key;
  const goal=+D.HV.target_bank_g||100e6,won=lastEv(T,e=>e.kind==='hive_target'),bank=won&&T>=D.FR[D.FR.length-1].t?Math.max(hv.bank_g,Math.round(won.bank_t*1e6)):hv.bank_g;
- $('#hgoal i').style.width=clamp(bank/goal,0,1)*100+'%';$('#hgoal span').textContent=`${t1(bank/1e6)} of ${t1(goal/1e6)} t of nickel banked at NEST`;
+ // 5.15+: the hive scores what it keeps (bank, plus nickel stowed in rocks that count; 5.16: sealed rocks only), engine's Hive.kept
+ const kept=hv.kept_g!=null?Math.max(+hv.kept_g,bank):null;
+ $('#hgoal i').style.width=clamp((kept==null?bank:kept)/goal,0,1)*100+'%';$('#hgoal span').textContent=kept!=null&&kept>bank+500?`${t1(kept/1e6)} of ${t1(goal/1e6)} t of nickel kept · ${t1(bank/1e6)} t in NEST's bank, ${t1((kept-bank)/1e6)} t stowed in rocks`:`${t1(bank/1e6)} of ${t1(goal/1e6)} t of nickel banked at NEST`;
  $('#hsites').innerHTML=`<tr><td>Ants (t)</td><td>workers</td><td>soldiers</td><td>larder</td><td>pellets</td></tr>`+hv.sites.map(s=>`<tr><td>${esc(s.id)}${s.bored?'':' (boring)'}</td><td>${t1(s.workers_g/1e6)}</td><td>${t1(s.soldiers_g/1e6)}</td><td>${t1(s.larder_g/1e6)}</td><td>${t1(s.pellets_g/1e6)}</td></tr>`).join('');
  const cs=cohortsAt(T).map(id=>cohort(id,T));
  $('#hcoh').innerHTML=cs.length?`<tr><td>Crawling (t)</td><td>route</td><td>bodies</td><td>aboard</td><td>pellets</td></tr>`+cs.map(c=>`<tr><td>${esc(c.C.id)}${burnAt(c.C.id,T)?' · spitting':''}</td><td>${esc(c.C.frm)} ▸ ${esc(c.C.to)}</td><td>${t1((c.k.workers_g+c.k.soldiers_g)/1e6)}</td><td>${t1(c.k.cargo_g/1e6)}</td><td>${t1(c.k.pellets_g/1e6)}</td></tr>`).join(''):'<tr><td>No cohort is crawling.</td></tr>'}
