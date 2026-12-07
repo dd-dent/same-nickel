@@ -188,6 +188,8 @@ Q-1|?|about 9 kt|albedo 0.04, a rock here reads 0.15|r 131,200 km|
 → **Rule seats.** The rule hive never stows, so it loses whatever the rule probe takes. The rule probe ranks NEST like any rock, by its body's grades, and doesn't know the pile is there. If that makes it never visit, it gets one evidence-based habit: go back to a rock whose last chunk came home with loose metal. Rule seats check that a mode terminates, not balance.
 → **Tapes.** Gated on 5.15: the site-pile cut, NEST in the probe's rock list, the bank cut, and the hive score. No new `to_json` key below 5.15. A chunk being cut gains tally keys (`lifted`, `lifted_ni`) only under 5.15. Tape 149 is the pace reference.
 → **Then.** A hive-seat round with no larder hint, as round 11, to see whether a mind starts caching once theft is real.
+→ **Round 15 (PR 68):** stow 14/16 (round 11: 0/16); five forager-free vaults outlived the theft. Two rematches won early by stowing into the rock they were eating, and `hold` didn't stop that stow.
+→ **5.16 closes both.** A cache counts as kept only in a rock no workers of the hive are eating (ants eat a stocked rock's cache first, so that is a pile under mandibles, not a store). A hold on a site stops it stowing into its own rock. Counterfactual replays of the round 15 tapes under 5.16: the two exploit rematches (h167, h193) no longer win, and the real vaults (Sonnet race 2 at 30.5 t, Fable sandbox 1 at 105.5 t) keep exactly what they kept. Rule seats play 5.15's match.
 {branch_end:POACH}
 
 ## How they hook together

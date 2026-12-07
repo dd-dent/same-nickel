@@ -298,7 +298,16 @@ class Hive:
         """The hive's score: Ni banked at NEST, and (5.15, poachers) Ni stowed in rock caches."""
         if not world.since("5.15"):
             return self.bank
-        return self.bank + sum(r.cache["ni"] for r in world.rocks.values() if r.cache)
+        return self.bank + sum(r.cache["ni"] for r in world.rocks.values() if r.cache and self.sealed(world, r.id))
+
+    def sealed(self, world, rid):
+        """5.16 (round 15): a rock's cache counts only while no workers eat there. Ants eat a
+        stocked rock's cache first, so a cache under working mandibles is a pile, not a store
+        (two rematches won by stowing into the rock they were eating, then eating it back)."""
+        if not world.since("5.16"):
+            return True
+        s = self.sites.get(rid)
+        return s is None or s.grams("worker") <= 0
 
     def _brood(self, world):
         h = cfg.HIVE
@@ -383,6 +392,8 @@ class Hive:
             if g <= 0:
                 continue
             if dest == s.id:
+                if world.since("5.16") and self.held(world, s.id):  # round 15: hold said nothing leaves, and the stow went on
+                    continue
                 part = take(s.larder, g, BODY)
                 self._stow(world, world.rocks[dest], part)
                 for key in BODY:

@@ -286,7 +286,9 @@ def report(world, note=None, refusals=None, snap=None):
                         + (f", workers past {_t(full)} add nothing here" if s.grams("worker") > full else ""))
         if sid != NEST:
             r = world.rocks[sid]
-            bits.append(f"rock left {_t(r.mass)}" + (f" ({_t(total(r.cache))} of it stowed)"
+            bits.append(f"rock left {_t(r.mass)}" + (f" ({_t(total(r.cache))} of it stowed"
+                                                     + ("" if hv.sealed(world, sid) else
+                                                        ", not kept while your workers eat here") + ")"
                                                      if r.cache and total(r.cache) else ""))
             H = world.k("HIVE")
             if s.grams("worker") > 0 and "carry_ni" in H:  # 5.5; 5.14 sets it per site
@@ -487,7 +489,9 @@ def reply_shape(world):
         "legend: stow splits every carry: stow M-05[0.5]|stow NEST[0.5] sends half of each carry home and "
         "half to M-05, where the metal goes into the room its hollow leaves (a rock never holds more than "
         "was eaten out of it). What doesn't fit, and the ice, stays in that site's larder. Ants foraging a "
-        "rock eat its stowed metal first. Weights sum to 1; omit the state to keep what stands, and "
+        "rock eat its stowed metal first" + ("; so stowed Ni counts as kept only in a rock no workers of "
+        "yours are eating, and a hold on a site stops it stowing into its own rock too"
+        if world.since("5.16") else "") + ". Weights sum to 1; omit the state to keep what stands, and "
         "stow NEST[1] sends everything home as before."]
         if hv.weights.get("stow") is not None else []) + ([
         "legend: hold waits for a window. {state:hold|Q-1 until h83|M-05 carry 12 t|} keeps every cohort "
