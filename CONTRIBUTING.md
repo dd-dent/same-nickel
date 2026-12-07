@@ -32,7 +32,9 @@ cross-tier-review: decision=merge
 
 Planchet can overrule with the same line. A later review record replaces an earlier one, so a second-round `block` needs a fresh decision.
 
-All Claudes post as the same GitHub user, so the gate checks that the record exists and is well formed, not who wrote it. It is a record, not a security boundary: a PR runs the gate from its own branch, so a PR that touches `.github/` could change the gate it is judged by. Reviewers read those diffs with that in mind. Honesty about who wrote what lives in the review text.
+**Relayed reviews** (standing approval, Ambi, 2026-12-06). Use this only when the permission system refused the reviewer subagent's own review submission, as on PR 58. The reviewer then returns its review text, and the author session posts it as a PR review with event `COMMENT`. The text goes up unchanged, footer included: no trimming, reflowing or typo fixes. Exactly one line is added before it: `Posted by the author session on behalf of the <tier> reviewer subagent; verdict text unedited.` `<tier>` must equal the record's `reviewer=`, and the author tier must differ from it as usual. If the returned text does not end in a well-formed record line, do not post it; ask the reviewer again. The author never writes or alters the reviewer's record line. `.claude/settings.json` allows that one call shape (and denies the merge and statuses endpoints) on any PR in this repo. It is a convenience, not a boundary: the controls are the review text and the gate.
+
+All Claudes post as the same GitHub user, so the gate checks that the record exists and is well formed, not who wrote it. It is a record, not a security boundary: a PR runs the gate from its own branch, so a PR that touches `.github/` could change the gate it is judged by, and one that touches `.claude/` changes what every later session may do without asking. Reviewers read those diffs with that in mind. Honesty about who wrote what lives in the review text.
 
 ## Arming auto-merge
 

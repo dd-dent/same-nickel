@@ -162,6 +162,11 @@ class Hive:
                 "lost": [k.to_json() for k in self.lost], "next_cohort": self.next_cohort,
                 "weights": self.weights, "clock": self.clock, "stuck": self.stuck, "hours": self.hours}
 
+    def held(self, world, *sids):
+        """5.14: is anything leaving for or from one of these sites held until a later hour?"""
+        hold = self.weights.get("hold")
+        return bool(hold) and any(hold.get(sid, 0) * cfg.HOUR > world.t + cfg.DT for sid in sids)  # the h-tick lands DT early
+
     def caste_total(self, caste):
         n = sum(s.grams(caste) for s in self.sites.values())
         return n + sum(total(k.castes[caste], BODY) for k in self.cohorts)
@@ -284,9 +289,25 @@ class Hive:
             self._haul_home(world)
         for caste, kind in (("worker", "forage"), ("soldier", "guard")):
             self._allocate(world, caste, kind)
-        if world.mode == "race" and self.bank >= h["target_bank"] and not world.over:
+        if world.mode == "race" and self.kept(world) >= h["target_bank"] and not world.over:
             world.over = {"winner": "H", "by": "target", "t": world.t + cfg.DT}
-            world.emit("hive_target", bank_t=tonnes(self.bank))
+            world.emit("hive_target", bank_t=tonnes(self.bank),
+                       **({"cached_t": tonnes(self.kept(world) - self.bank)} if world.since("5.15") else {}))
+
+    def kept(self, world):
+        """The hive's score: Ni banked at NEST, and (5.15, poachers) Ni stowed in rock caches."""
+        if not world.since("5.15"):
+            return self.bank
+        return self.bank + sum(r.cache["ni"] for r in world.rocks.values() if r.cache and self.sealed(world, r.id))
+
+    def sealed(self, world, rid):
+        """5.16 (round 15): a rock's cache counts only while no workers eat there. Ants eat a
+        stocked rock's cache first, so a cache under working mandibles is a pile, not a store
+        (two rematches won by stowing into the rock they were eating, then eating it back)."""
+        if not world.since("5.16"):
+            return True
+        s = self.sites.get(rid)
+        return s is None or s.grams("worker") <= 0
 
     def _brood(self, world):
         h = cfg.HIVE
@@ -343,7 +364,7 @@ class Hive:
             if sid == NEST:
                 continue
             s = self.sites[sid]
-            if s.larder["ni"] < h["carry_ni"]:
+            if s.larder["ni"] < self.weights.get("carry", {}).get(sid, h["carry_ni"]):  # 5.14: per site
                 continue
             bearers = s.grams("worker") * h["carry_keep_pct"] // 100
             load = total(s.larder, BODY)
@@ -371,6 +392,8 @@ class Hive:
             if g <= 0:
                 continue
             if dest == s.id:
+                if world.since("5.16") and self.held(world, s.id):  # round 15: hold said nothing leaves, and the stow went on
+                    continue
                 part = take(s.larder, g, BODY)
                 self._stow(world, world.rocks[dest], part)
                 for key in BODY:
@@ -449,6 +472,8 @@ class Hive:
         dry = sum(total(p, BODY) for p in castes.values()) + total(cargo, BODY)
         if dry <= 0:
             return False
+        if self.held(world, site.id, dest):  # 5.14: waiting for a window; it stays and works
+            return False
         pile = total(site.pellets, ORE)
         want = dry * h["pellet_pct"] // 100
         pel = take(site.pellets, want if want < pile else pile, ORE)
@@ -488,7 +513,7 @@ class Hive:
 # own side's events only; the arbor tournament found cohort_launch lines, purpose and all,
 # in the probe's report. Report text is free under the tape rule, so this needs no gate.
 HIVE_KINDS = frozenset({"spit", "cohort_arrive", "cohort_launch", "bored", "hive_target", "out_of_reach",
-                        "stowed"})
+                        "stowed", "lifted"})
 
 
 def hive_event(e):
@@ -501,17 +526,18 @@ def body_pellets(grams):
     return {"slag": grams - fe, "fe": fe, "ni": 0}
 
 
-def gap_to(world, frm, to):
-    """Phase gap (rad, + ahead) from body `frm` to body `to`, now."""
-    x, y = world.body(frm).pos(world.t)
-    tx, ty = world.body(to).pos(world.t)
+def gap_to(world, frm, to, t=None):
+    """Phase gap (rad, + ahead) from body `frm` to body `to`, now (or at game time t)."""
+    t = world.t if t is None else t
+    x, y = world.body(frm).pos(t)
+    tx, ty = world.body(to).pos(t)
     return atan2(x * ty - y * tx, x * tx + y * ty)
 
 
-def reach_kms(world, frm, to):
-    """Delta-v a crawler needs from `frm` to `to` now, and what a full pellet
-    load (PELLET_RATIO of dry) buys, both km/s. A view for reports and seats."""
-    need = flight.crawl_dv(world.body(frm).radius, world.body(to).radius, gap_to(world, frm, to))
+def reach_kms(world, frm, to, t=None):
+    """Delta-v a crawler needs from `frm` to `to` now (or at game time t), and what a full
+    pellet load (PELLET_RATIO of dry) buys, both km/s. A view for reports and seats."""
+    need = flight.crawl_dv(world.body(frm).radius, world.body(to).radius, gap_to(world, frm, to, t))
     full = cfg.HIVE["ve"] * log(1.0 + cfg.HIVE["pellet_pct"] / 100.0)
     return need / 1000.0, full / 1000.0
 

@@ -1,12 +1,13 @@
 """Cut the console's data: one spectator stream per tape, plus the tape.
 
-    cd v5 && uv run python console/build_data.py
+    cd v5 && uv run python console/build_data.py [tape stem ...]
 
 Writes console/data/<tape id>.jsonl.gz.b64 (exactly what `sn5 stream` prints, gzipped
 with no timestamp so a rebuild is byte-identical, then base64, because the artifact
 host serves text but not application/gzip; the page decodes and unzips it) and
 console/data/<tape id>.json (the tape, for the seat's replies), and
-console/data/index.json listing them. A tape with crew chatter (chatter/<tape id>.json,
+console/data/index.json listing the recent shelf (archive.json the older one, see SHELVES
+below). A tape with crew chatter (chatter/<tape id>.json,
 see docs/v5-chatter.md) also gets console/data/<tape id>.chatter.json. The console
 reads only these files.
 """
@@ -29,22 +30,44 @@ OUT = HERE / "data"
 # stays under one 64 MB publish
 LONG_ROUSES = 10
 LONGER_ROUSES = 16
+# The page holds 256 MB a version, so the console is two artifacts on the same index.html:
+# the recent shelf (the main console) and the archive (older rounds). Each reads data/index.json
+# and data/shelf.json; the archive's are published from archive.json and shelf-archive.json.
+# Move the cut forward when the main console nears the cap (tools: console/publish_map.py).
+RECENT_FROM_TAPE = 91  # numbered tapes before this are archived (rounds 1-9 and the rules tapes among them)
+RECENT_FROM_ROUND = 12  # long sandbox tapes (tapes/long/r<N>-...) of earlier rounds are archived
+CONSOLE_URL = "https://claude.ai/artifact/3PR5FsF3oNJfamxuzWF9rU"
+ARCHIVE_URL = "https://claude.ai/artifact/5du3AEzWiCGH5r2Cctyiju"
 # the last word of a tape's name says who sat in the seat (P, or H for a hive tape)
 SEAT_LABEL = {"rules": "the rule seat", "claude": "a mind", "opus": "an Opus mind",
               "sonnet": "a Sonnet mind", "haiku": "a Haiku mind", "5.1": "the rule seat", "5.2": "the rule seat",
               "5.3": "the rule seat", "5.4": "the rule seat",
               "5.5": "the rule seat", "5.6": "the rule seat", "5.7": "the rule seat",
               "5.8": "the rule seat", "5.9": "the rule seat", "5.10": "the rule seat", "5.11": "the rule seat",
-              "5.12": "the rule seat", "5.13": "the rule seat", "fable": "a Fable mind"}
+              "5.12": "the rule seat", "5.13": "the rule seat", "5.14": "the rule seat", "5.15": "the rule seat", "5.16": "the rule seat", "fable": "a Fable mind"}
 # round 10 on, a tape's name reads <n>-r10-seed<s>-<mode>-<side>-<tier>-<arm>-m<k>: which side the mind
 # sat, its tier, the brief it was given, and which match of the seat's run it was (m2 = a rematch it called)
 ARM = {"control": "the open brief", "rival": "a rival's record to beat",
        "sandbox1": "sandbox, no target", "sandbox2": "sandbox, no target",
-       "sand1": "sandbox, no target", "sand2": "sandbox, no target"}  # round 11's race1/race2 are two briefs of one race
+       "sand1": "sandbox, no target", "sand2": "sandbox, no target",
+       "sandbox": "sandbox, no target", "control1": "the open brief", "control2": "the open brief",
+       "hive1": "the open brief, from the hive's side", "hive2": "the open brief, from the hive's side"}  # round 11's race1/race2 are two briefs of one race
 
 
 def seat_words(stem):
     """Round 10's names: per-seat labels, the arm and the match, or {} for older names."""
+    c = re.match(r"\d+-choffspace-(probe|hive)-", stem)
+    if c:  # a seat from the CHOFF SPACE project, played on its own shelf and handed over
+        return {"seat_labels": {"P" if c.group(1) == "probe" else "H": "a CHOFF SPACE mind"}}
+    a = re.match(r"\d+-arbor-match(\d+)-.*-race-(\w+)-vs-(\w+)$", stem)
+    if a:  # an arbor match: two named seats played over arbor branches, refereed by hand
+        return {"seat_labels": {"P": f"{a.group(2).upper()}, an arbor seat", "H": f"{a.group(3).upper()}, an arbor seat"},
+                "arm": f"arbor match {a.group(1)}"}
+    g = re.match(r"\d+-r\d+-lineage-.*-race-(probe|hive)-(\w+)-(P\d+|H\d+)-run(\d+)$", stem)
+    if g:  # round 16 on: a lineage's runs on fresh seeds; run 2 on holds the run before's private note
+        side, run = ("P" if g.group(1) == "probe" else "H"), int(g.group(4))
+        return {"seat_labels": {side: SEAT_LABEL.get(g.group(2), "a mind")},
+                "arm": f"lineage {g.group(3)}, run {run}: " + ("no note" if run == 1 else "holds the last run's note")}
     m = re.search(r"-(?:race|sandbox)-(.+)-m(\d+)$", stem)
     if not m:
         return {}
@@ -72,14 +95,42 @@ def tape_order(path):
 
 
 
-def main():
+def shelf(path):
+    """Which artifact carries this tape: "recent" or "archive"."""
+    n = re.match(r"(\d+)-", path.name)
+    if n:
+        return "recent" if int(n.group(1)) >= RECENT_FROM_TAPE else "archive"
+    r = re.match(r"r(\d+)-", path.name)
+    return "recent" if not r or int(r.group(1)) >= RECENT_FROM_ROUND else "archive"
+
+
+def shelf_card(here):
+    """data/shelf.json for one artifact: what it is and where the other shelf lives."""
+    if here == "recent":
+        other = {"url": ARCHIVE_URL, "label": "Older rounds (archive) ↗"} if ARCHIVE_URL else None
+        return {"here": "recent", "title": "Same Nickel works console", "other": other}
+    return {"here": "archive", "title": "Same Nickel works console: archive",
+            "other": {"url": CONSOLE_URL, "label": "Recent rounds ↗"}}
+
+
+def main(only=()):
+    """Cut every tape, or with names (tape stems) only those: the rest keep their index entries."""
     OUT.mkdir(exist_ok=True)
-    index = []
+    index = {"recent": [], "archive": []}
+    known = {}
+    if only:
+        for name in ("index.json", "archive.json"):
+            if (OUT / name).exists():
+                known.update({x["id"]: x for x in json.loads((OUT / name).read_text())})
     for path in sorted([*TAPES.glob("*.json"), *TAPES.glob("long/*.json")], key=tape_order):
+        if only and path.stem not in only and path.stem in known:
+            index[shelf(path)].append(known[path.stem])
+            continue
         tape = json.loads(path.read_text())
         # long matches get coarser frames, or the bundle outgrows a page (plans and events are kept whole)
         n = len(tape.get("summaries", ()))
-        lines = stream(tape, 3600.0 if n > LONGER_ROUSES else 1800.0 if n > LONG_ROUSES else 600.0)
+        lines = stream(tape, 3600.0 if n > LONGER_ROUSES else 1800.0 if n > LONG_ROUSES else 600.0,
+                       plan_s=360.0 if n > LONGER_ROUSES else 120.0)  # and sparser plan paths, for the 256 MB page cap
         text = "".join(json.dumps(x) + "\n" for x in lines).encode()
         packed = base64.encodebytes(gzip.compress(text, 9, mtime=0))  # 76-column lines
         (OUT / f"{path.stem}.jsonl.gz.b64").write_bytes(packed)
@@ -110,13 +161,18 @@ def main():
             extra["ghost"] = bool(tape.get("ghost"))
         if tape.get("hooks"):  # what each seat earned, for the spectator once the whistle goes
             got, _ = marks(tape)
-            extra["marks"] = {seat: {"marks": m["marks"], "earned": m["earned"]} for seat, m in got.items()}
-        index.append({"id": path.stem, "seed": tape["seed"], "mode": tape["mode"],
+            extra["marks"] = {seat: {"marks_v": m["marks_v"], "earned": m["earned"]} for seat, m in got.items()}
+        index[shelf(path)].append({"id": path.stem, "seed": tape["seed"], "mode": tape["mode"],
                       "seats": tape["seats"], "verified": end["verified"],
                       "seat_label": SEAT_LABEL.get(stem.rsplit("-", 1)[-1]), "gz": True, **extra,
                       **seat_words(path.stem), **({"chatter": True} if talk.exists() else {})})
-    (OUT / "index.json").write_text(json.dumps(index, indent=1) + "\n")
+    for name, here in (("index", "recent"), ("archive", "archive")):
+        (OUT / f"{name}.json").write_text(json.dumps(index[here], indent=1) + "\n")
+    (OUT / "shelf.json").write_text(json.dumps(shelf_card("recent"), indent=1, ensure_ascii=False) + "\n")
+    (OUT / "shelf-archive.json").write_text(json.dumps(shelf_card("archive"), indent=1, ensure_ascii=False) + "\n")
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+
+    main(set(sys.argv[1:]))

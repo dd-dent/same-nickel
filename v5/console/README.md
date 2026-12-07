@@ -6,6 +6,8 @@ The spectator page for v5. It is the works console of the ring station: an orbit
 
 Published as a private artifact: https://claude.ai/artifact/3PR5FsF3oNJfamxuzWF9rU. Only the console thread republishes it, from `main` after a merge; other work lands here by PR.
 
+Older rounds live in a second artifact on the same page, the archive: https://claude.ai/artifact/5du3AEzWiCGH5r2Cctyiju. A version holds at most 256 MB, so `build_data.py` splits the tapes in two (`RECENT_FROM_TAPE`, `RECENT_FROM_ROUND`): `data/index.json` and `data/shelf.json` are the recent console's, `data/archive.json` and `data/shelf-archive.json` are served to the archive as its `index.json` and `shelf.json`. The shelf card names the page and links to the other one. `python3 console/publish_map.py recent|archive [--since REV] [--drop]` prints the publish maps in parts of at most 55 MB, index last; `--drop` removes the other shelf's files after the cut moves. The archive's copy of `index.html` differs only in its `<title>`.
+
 ## Install it as an app
 
 The artifact declares the `desktop` capability, so the Claude desktop app offers "Install as app" (its menu, or the console's own Install button, which shows only where the app offers it). Installed, it opens in its own 1440×900 window with its own icon, and on macOS the header doubles as the title bar. It asks for no desktop permissions.

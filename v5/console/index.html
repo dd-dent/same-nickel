@@ -27,6 +27,7 @@ body.inapp-mac>.app>header{app-region:drag;-webkit-app-region:drag;padding-left:
 body.inapp-mac>.app>header :is(select,button,label,.seal,.clock){app-region:no-drag;-webkit-app-region:no-drag}
 header{grid-column:1/3;display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));padding-top:calc(10px + env(safe-area-inset-top,0px));border-bottom:1px solid var(--edge);background:var(--deck)}
 h1{font:700 26px/1.05 "IBM Plex Sans Condensed",sans-serif;letter-spacing:-.02em;margin:0}
+.shelfln{color:var(--dim);font-size:14px;text-decoration:underline;text-underline-offset:3px}.shelfln:hover{color:var(--ink)}
 h1 small{display:block;font:400 14px/1.3 "IBM Plex Sans Condensed",sans-serif;color:var(--dim);letter-spacing:0}
 .clock{font:600 26px/1 "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums;white-space:nowrap;margin-left:auto}
 .clock small{display:block;font:400 13px "IBM Plex Sans Condensed",sans-serif;color:var(--dim);text-align:right}
@@ -156,6 +157,7 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:now
  <header>
   <h1>Same Nickel works console<small id="sub">loading the stream…</small></h1>
   <select id="pick" aria-label="Tape"></select>
+  <a id="shelf" class="shelfln" hidden target="_blank" rel="noopener"></a>
   <label><button id="loadBtn" type="button">Load a stream…</button><input id="file" type="file" accept=".jsonl,.gz,.json" multiple hidden></label>
   <button id="install" type="button" hidden>Install as app</button>
   <div class="seal" id="seal"></div>
@@ -432,7 +434,9 @@ function drawHiveEyes(t){const fg=fogAt(t);FOGPICK={};if(!fg)return;const h=t/36
 function renderHive(){const el=$('#pHive');$('#pFoundry').hidden=D.sys.probe===false||EYES==='H';$('.jump [data-j=pFoundry]').hidden=$('#pFoundry').hidden;$('.jump [data-j=pHive]').hidden=!D.HV||EYES==='P';if(!D.HV||EYES==='P'){el.hidden=true;return}el.hidden=false;const hv=hiveAt(T);if(!hv)return;
  const key='H'+fi(T)+'|'+cohortsAt(T).join();if(key===renderHive.k)return;renderHive.k=key;
  const goal=+D.HV.target_bank_g||100e6,won=lastEv(T,e=>e.kind==='hive_target'),bank=won&&T>=D.FR[D.FR.length-1].t?Math.max(hv.bank_g,Math.round(won.bank_t*1e6)):hv.bank_g;
- $('#hgoal i').style.width=clamp(bank/goal,0,1)*100+'%';$('#hgoal span').textContent=`${t1(bank/1e6)} of ${t1(goal/1e6)} t of nickel banked at NEST`;
+ // 5.15+: the hive scores what it keeps (bank, plus nickel stowed in rocks that count; 5.16: sealed rocks only), engine's Hive.kept
+ const kept=hv.kept_g!=null?Math.max(+hv.kept_g,bank):null;
+ $('#hgoal i').style.width=clamp((kept==null?bank:kept)/goal,0,1)*100+'%';$('#hgoal span').textContent=kept!=null&&kept>bank+5e4?`${t1(kept/1e6)} of ${t1(goal/1e6)} t of nickel kept · ${t1(bank/1e6)} t in NEST's bank, ${t1((kept-bank)/1e6)} t stowed in rocks`:`${t1(bank/1e6)} of ${t1(goal/1e6)} t of nickel banked at NEST`;
  $('#hsites').innerHTML=`<tr><td>Ants (t)</td><td>workers</td><td>soldiers</td><td>larder</td><td>pellets</td></tr>`+hv.sites.map(s=>`<tr><td>${esc(s.id)}${s.bored?'':' (boring)'}</td><td>${t1(s.workers_g/1e6)}</td><td>${t1(s.soldiers_g/1e6)}</td><td>${t1(s.larder_g/1e6)}</td><td>${t1(s.pellets_g/1e6)}</td></tr>`).join('');
  const cs=cohortsAt(T).map(id=>cohort(id,T));
  $('#hcoh').innerHTML=cs.length?`<tr><td>Crawling (t)</td><td>route</td><td>bodies</td><td>aboard</td><td>pellets</td></tr>`+cs.map(c=>`<tr><td>${esc(c.C.id)}${burnAt(c.C.id,T)?' · spitting':''}</td><td>${esc(c.C.frm)} ▸ ${esc(c.C.to)}</td><td>${t1((c.k.workers_g+c.k.soldiers_g)/1e6)}</td><td>${t1(c.k.cargo_g/1e6)}</td><td>${t1(c.k.pellets_g/1e6)}</td></tr>`).join(''):'<tr><td>No cohort is crawling.</td></tr>'}
@@ -478,7 +482,8 @@ function draw(){
   const pl0=flying&&!st.falling?planFor(id,t):null;
   if(pl0){// the guidance's own dry run: the path ahead, the flip, the arrival. Each point is placed with the anchor
    // at that point's time, as the trails are, so in a riding view the curve is the trip as seen from the moving anchor
-   ctx.setLineDash([2,5]);ctx.strokeStyle='rgba(195,182,255,.5)';ctx.beginPath();let first=true,flipP=null,endP=null;for(const q of pl0.path){if(q[0]<t-60)continue;const P=W2S([q[1],q[2]],q[0]);first?ctx.moveTo(P[0],P[1]):ctx.lineTo(P[0],P[1]);first=false;if(!flipP&&q[0]>=pl0.t_flip)flipP=P;endP=P}ctx.stroke();ctx.setLineDash([]);
+   ctx.setLineDash([2,5]);ctx.strokeStyle='rgba(195,182,255,.5)';ctx.beginPath();ctx.moveTo(S[0],S[1]);let first=false,flipP=null,endP=null;for(const q of pl0.path){if(q[0]<t)continue;  // from the hull itself, so a sparse path doesn't start adrift
+   const P=W2S([q[1],q[2]],q[0]);first?ctx.moveTo(P[0],P[1]):ctx.lineTo(P[0],P[1]);first=false;if(!flipP&&q[0]>=pl0.t_flip)flipP=P;endP=P}ctx.stroke();ctx.setLineDash([]);
    if(flipP&&pl0.t_flip>t){ctx.strokeStyle='#c3b6ff';ctx.strokeRect(flipP[0]-3.5,flipP[1]-3.5,7,7)}
    if(endP){ctx.strokeStyle='rgba(195,182,255,.7)';ctx.beginPath();ctx.arc(endP[0],endP[1],5,0,TAU);ctx.stroke();if(sc>800)text(`ETA T+${fmtT(pl0.t_arrive)}`,endP[0]+8,endP[1]+14,'#a99fe0','left',11.5)}}
   else if(flying){const TP=W2S(rpos(s.to,t));ctx.setLineDash([2,5]);ctx.strokeStyle='rgba(195,182,255,.35)';ctx.beginPath();ctx.moveTo(S[0],S[1]);ctx.lineTo(TP[0],TP[1]);ctx.stroke();ctx.setLineDash([])}
@@ -740,11 +745,12 @@ const SAY={cohort_launch:e=>`${e.cohort} crawls from ${e.frm} for ${e.to} (${e.w
  spit:e=>`${e.cohort} spits toward ${e.to} · ${km(e.d_km)} to go`,
  bored:e=>`the ants have bored into ${e.site}`,
  out_of_reach:e=>`${e.to} is out of reach from ${e.frm} for a ${e.why} crawl: it needs ${t1(e.need_kms)} km/s, the pellets buy ${t1(e.have_kms)}`,
- hive_target:e=>`${tt(e.bank_t)} of nickel banked at NEST. The hive's race is won.`,
+ hive_target:e=>`${tt(e.bank_t)} of nickel banked at NEST`+(e.cached_t?`, ${tt(e.cached_t)} more stowed in rocks`:'')+`. The hive's race is won.`,
+ lifted:e=>`a probe drone carries off ${tt(e.t_)} of the hive's metal at ${e.rock}, ${tt(e.ni_t)} of it nickel`+(e.rock==='NEST'?': the bank falls':''),
 depart:e=>`${e.ship} departs ${e.frm} for ${e.to} · ${tt(e.prop_t)} ice aboard${e.cargo_t?' · '+tt(e.cargo_t)+' cargo':''}`,
  burn:e=>`${e.ship} torch lit for ${e.to} · ${km(e.d_km)} to go`,turnover:e=>`${e.ship} turns over at ${e.v_kms.toFixed(2)} km/s · ${km(e.d_km)} to go`,
  coast:e=>`${e.ship} torch out, closing ${e.to} at ${e.v_kms.toFixed(2)} km/s`,arrive:e=>`${e.ship} docks at ${e.at} after ${e.hours.toFixed(2)} h · ${tt(e.prop_t)} ice left`+(D.ODD&&D.ODD[e.at]&&D.ODD[e.at].read&&D.ODD[e.at].read.t===+e.t&&D.ODD[e.at].read.ship===String(e.ship)?` · reads it: ${ODD_WORDS[D.ODD[e.at].kind]||D.ODD[e.at].kind}`:''),
- cutting:e=>`${e.ship} starts cutting a ${tt(e.chunk_t)} chunk from ${e.rock}`,chunk_cut:e=>`${e.ship} cuts ${e.chunk} free of ${e.rock}: ${tt(e.t_)}, ${tt(e.ni_t)} of it nickel`+(e.loose_metal_t&&EYES!=='P'?` · the saw broke into a cache: ${tt(e.loose_metal_t)} of loose metal`:''),
+ cutting:e=>`${e.ship} starts cutting a ${tt(e.chunk_t)} chunk from ${e.rock}`,chunk_cut:e=>`${e.ship} cuts ${e.chunk} free of ${e.rock}: ${tt(e.t_)}, ${tt(e.ni_t)} of it nickel`+(e.loose_metal_t?looseWords(e):''),
  stowed:e=>`ants stow ${tt(e.t_)} of metal inside ${e.rock}`+(e.why==='no room'?` · no room for the other ${tt(e.left_t)}`:''),
  chunk_delivered:e=>`${e.ship} sets ${e.chunk} down in the yard`,chunk_loaded:e=>`${e.furnace} takes ${e.chunk} into its cradle`,
  spun_up:e=>`${e.furnace} spins ${e.chunk} to ${e.rpm.toFixed(1)} rpm · disc will be ${e.disc_r.toFixed(2)} m`,
@@ -769,7 +775,12 @@ depart:e=>`${e.ship} departs ${e.frm} for ${e.to} · ${tt(e.prop_t)} ice aboard$
 let lastTTY=-2;
 function pi(t){const E=D.PR;let lo=-1,hi=E.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(E[m].t<=t)lo=m;else hi=m-1}return lo}
 // whose side a teleprinter line belongs to, for the eyes toggle: hive events as engine/hive.py's HIVE_KINDS, plus anything a cohort or site does
-const HIVE_KINDS=new Set(['stowed','spit','cohort_arrive','cohort_launch','bored','hive_target','out_of_reach']);
+// 5.15: a "lifted" pile sat on the surface, so the probe sees the metal it took; a cache broken open inside a rock it does not
+// one cut can take both: the pile is lifted first, then the saw may break into a cache, so loose_metal_t = pile + cache
+const liftedAt=e=>D&&D.EV&&D.EV.find(x=>x.kind==='lifted'&&x.t===e.t&&x.rock===e.rock)||null;
+const looseWords=e=>{const l=liftedAt(e),pile=l?Math.min(+l.t_,+e.loose_metal_t):0,cache=+e.loose_metal_t-pile;
+ return(pile>0?` · it takes ${tt(pile)} of loose metal the ants had piled there`:'')+(cache>1e-6&&EYES!=='P'?` · the saw broke into a cache: ${tt(cache)} of loose metal`:'')};
+const HIVE_KINDS=new Set(['lifted','stowed','spit','cohort_arrive','cohort_launch','bored','hive_target','out_of_reach']);
 const sideOf=e=>e.type==='rouse'?null:e.type==='reply'?(e.seat==='H'?'H':'P'):e.type==='event'&&(HIVE_KINDS.has(e.kind)||e.by==='hive'||e.cohort||e.site)?'H':'P';
 function renderTTY(){const i=pi(T);if(i===lastTTY)return;lastTTY=i;const el=$('#tty'),seen=e=>EYES==='all'||sideOf(e)!==(EYES==='P'?'H':'P');
  el.innerHTML=D.PR.slice(Math.max(0,i-400),i+1).filter(seen).slice(-60).map(e=>{if(rawTTY)return`<div>${esc(JSON.stringify(e.type==='plan'?{...e,path:`[${e.path.length} points]`}:e))}</div>`;if(e.type!=='event')e={...e,kind:e.type};const f=SAY[e.kind],s=f?f(e):`${e.kind} ${JSON.stringify(e)}`;const mv=e.moves?' · '+e.moves.map(m=>`${m[0]}→${m[1]} ${G(m[2])} g`).join(', '):'';return`<div class="k-${esc(e.kind)}"><i>T+${fmtT(e.t)}</i> ${esc(s)}<i>${esc(mv)}</i></div>`}).join('');el.scrollTop=el.scrollHeight}
@@ -778,7 +789,7 @@ $('#raw').addEventListener('click',()=>{rawTTY=!rawTTY;$('#raw').setAttribute('a
 // ---------- header, seal, strip ----------
 function renderHeader(){const s=D.sys,e=D.END,ix=(IDX||[]).find(x=>x.id===D.label),crs=D.tape&&D.tape.course,ended=!!(e&&e.over&&T>=e.over.t);renderHeader.ended=ended;
  // round 7: the course record the seat was shown, and once the whistle goes, the marks each seat earned
- const rec=crs&&Object.values(crs).map(c=>c.record).find(r=>r&&r.h),mk=ended&&ix&&ix.marks?Object.entries(ix.marks).filter(([,m])=>m.earned&&m.earned.length).map(([k,m])=>`${k==='H'?'hive':'probe'} earned ${m.earned.join(', ')}`).join(' · '):'';
+ const rec=crs&&Object.values(crs).map(c=>c&&c.record).find(r=>r&&r.h),mk=ended&&ix&&ix.marks?Object.entries(ix.marks).filter(([,m])=>m.earned&&m.earned.length).map(([k,m])=>`${k==='H'?'hive':'probe'} earned ${m.earned.join(', ')}`).join(' · '):'';
  $('#sub').textContent=`seed ${s.seed} · ${s.mode==='race'?(s.probe===false&&s.hive?`race: the hive to bank ${t1((+s.hive.target_bank_g||100e6)/1e6)} t of nickel at NEST`:`race to ${t1((s.target_ni_g||300e6)/1e6)} t of refined nickel`+(s.hive?`, against the hive`:'')):'sandbox, no target'} · rules ${s.rules}${e&&e.over?` · ${e.over.by==='target'?'target reached':'ended ('+e.over.by+')'} at T+${fmtT(e.over.t)}`:''}${ix&&ix.offer?' · with the closing offer':ix&&ix.offer===false?' · no offer':''}${rec?` · course record ${t1(rec.h)} h`:''}${mk?' · marks: '+mk:''}`;
  const seal=$('#seal'),v=e&&e.verified,chain=Object.keys(D.hashAt).sort((a,b)=>a-b).map(k=>D.hashAt[k].slice(0,4)).join('›');
  seal.className='seal'+(v?'':' bad');seal.innerHTML=`<svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="9.5" fill="none" stroke="${v?'#79d3a3':'#ff8a6b'}" stroke-width="1.5"/>${v?'<path d="M6.5 11.5l3 3 6-7" fill="none" stroke="#79d3a3" stroke-width="2"/>':'<path d="M7 7l8 8M15 7l-8 8" stroke="#ff8a6b" stroke-width="2"/>'}</svg><span title="${esc('Checked by the sn5 replay that cut this stream.'+(chain?' Day hashes: '+chain:''))}"><b>${v?'Tape verified':'Not verified'}</b>${D.tape&&D.tape.hash?` · seal ${esc(D.tape.hash.slice(0,8))}`:chain?` · ${Object.keys(D.hashAt).length} day hashes`:''}</span>`}
@@ -829,6 +840,9 @@ let IDX=null;
 function pickSeats(x){if(x.ghost!=null)return pickSeats({...x,ghost:undefined})+(x.ghost?' · with the ghost':' · no ghost');if(x.offer!=null)return pickSeats({...x,offer:undefined})+(x.offer?' · with the offer':' · no offer');if(x.arm||x.match>1)return pickSeats({...x,arm:undefined,match:undefined})+(x.arm?' · '+esc(x.arm):'')+(x.match>1?' · a rematch the seat called':'');
  const S=x.seats||{P:'rules'},K=Object.keys(S),who=k=>S[k]==='mind'?(x.seat_labels&&x.seat_labels[k]?x.seat_labels[k]:x.seat_label&&!/rule/.test(x.seat_label)?x.seat_label:'a mind'):'the rule seat';
  if(K.length<2)return`seat ${esc(K[0])}${K[0]==='H'?' (the hive)':''} is ${esc(x.seat_label||who(K[0]))}`;return`probe: ${esc(who('P'))} · hive: ${esc(who('H'))}`}
+// which shelf this artifact is (the recent console or the archive of older rounds) and a link to the other
+fetch('data/shelf.json').then(r=>r.ok?r.json():null).then(c=>{if(!c)return;if(c.title){document.title=c.title;$('h1').firstChild.textContent=c.title}
+ const o=c.other;if(o&&/^https:\/\/claude\.ai\//.test(o.url||'')){const a=$('#shelf');a.href=o.url;a.textContent=o.label||'Other shelf';a.hidden=false}}).catch(()=>{});
 (async()=>{try{const idx=IDX=await fetch('data/index.json').then(r=>r.json());$('#pick').innerHTML=idx.slice().reverse().map(x=>`<option value="${esc(x.id)}">Seed ${esc(x.seed)} · ${esc(x.mode)} · ${pickSeats(x)}${x.chatter?' · crew talk':''}</option>`).join('');await loadBundled($('#pick').value);T=0}catch(err){$('#sub').textContent='Could not load the bundled streams ('+err.message+'). Load one with the button.'}requestAnimationFrame(loop)})();
 // The Claude desktop app can install this page as an app of its own. In that window: an icon, a sensible size,
 // and on macOS the header doubles as the title bar. Elsewhere: an install button where the app offers one.

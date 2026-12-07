@@ -74,7 +74,7 @@ def rouse_start(world):
 def trip_estimate(world, rid):
     """Rough flip-and-burn hours out empty and back loaded, and if the giant is in the way."""
     a = world.station.pos(world.t)
-    b = world.rocks[rid].rail.pos(world.t)
+    b = world.prock(rid).rail.pos(world.t)
     d = world.dist(a, b)
     out = brachistochrone_h(d, cfg.DRONE["a_cap"] * 0.5)
     m = (cfg.DRONE["dry_fe"] + cfg.DRONE["dry_ni"] + cfg.DEFAULT_CHUNK + cfg.DRONE["tank"] // 2) / 1000.0
@@ -103,7 +103,7 @@ def order_words(task):
 
 def _backup(world, task):
     """5.3: the first backup rock on a haul that still has rock in it, else None."""
-    return next((r for r in task.get("then", ()) if world.rocks[r].mass > 0), None)
+    return next((r for r in task.get("then", ()) if world.prock(r).mass > 0), None)
 
 
 def build_words(b):
@@ -123,16 +123,16 @@ def ship_line(world, s):
     cargo = f"|cargo {_t(s.cargo_mass)}" if s.cargo else ""
     if s.at is not None:
         doing = f"at {s.at}"
-        if task["do"] == "haul" and world.rocks[task["rock"]].mass <= 0:
+        if task["do"] == "haul" and world.prock(task["rock"]).mass <= 0:
             nxt = _backup(world, task)
             doing += (f"|{task['rock']} is spent, on to {nxt}" if nxt
                       else f"|idle: {task['rock']} is spent")
-        if s.kind == "tug" and s.at in world.rocks:
+        if s.kind == "tug" and s.at in world.probe_rocks():
             doing += "|" + _tug_words(world, s)
         if s.cutting:
             doing += f"|cutting {_t(sum(s.cutting[k] for k in ('slag', 'fe', 'ni')))} so far"
-            if s.at in world.rocks:  # the rock under the saw, even after a mid-cut re-task
-                doing += f"|{s.at} has {_t(world.rocks[s.at].mass)} left"
+            if s.at in world.probe_rocks():  # the rock under the saw, even after a mid-cut re-task
+                doing += f"|{s.at} has {_t(world.prock(s.at).mass)} left"
     else:
         rail = world.body(s.dest)
         tx, ty, tvx, tvy = rail.state(world.t)
@@ -185,7 +185,7 @@ def foreman_words(world, s):
 
 def _tug_words(world, s):
     """5.8: where a tug has its rock, where it is taking it, and what that costs."""
-    rock = world.rocks[s.at]
+    rock = world.prock(s.at)
     r = rock.rail.radius
     bits = [f"{s.at} at r {_km(r)}", f"slag left {_t(rock.pool['slag'])}"]
     if s.task["do"] == "tug" and s.task["rock"] == s.at:
@@ -203,6 +203,14 @@ def _tug_words(world, s):
         bits.append({"shadow": "driver idle in shadow", "no slag": "stopped: no slag left",
                      "done": "there"}[s.phase])
     return "|".join(bits)
+
+
+def _build_left(world, b):
+    """Seconds of work left on one build: all of it while waiting, the rest once it has started."""
+    spec = world.k("BUILDS")[b["kind"]]
+    if b["stage"] == "wait":
+        return (spec["cast_h"] + spec["assemble_h"]) * cfg.HOUR
+    return b["left"] + (spec["assemble_h"] * cfg.HOUR if b["stage"] == "cast" else 0)
 
 
 def _d_line(world, psnap=None):
@@ -229,6 +237,11 @@ def _d_line(world, psnap=None):
         if stock >= floor and rate > made:
             bits.append(f"at the recent draw ({rate:,.1f} kg/h) the stock reaches the {floor:,.0f} kg "
                         f"launch floor in about {(stock - floor) / (rate - made):,.0f} h")
+        elif stock < floor:  # CHOFF SPACE 5.13: the forecast vanished just as the stock fell under the floor
+            away = "; ".join(f"{sid} has {sh.fuel / 1000:,.0f} kg aboard"
+                             for sid, sh in sorted(world.ships.items()) if sh.at != "RING" and sh.fuel is not None)
+            bits.append(f"under the {floor:,.0f} kg launch floor now: a drone that docks fills from the stock "
+                        f"and leaves once it holds {floor:,.0f} kg" + (f" ({away})" if away else ""))
     elif stock > 0:
         bits.append(f"the stock is {stock / burn:,.0f} full-thrust hours")
     if any(b["kind"] == "drone" for b in world.builds):
@@ -249,7 +262,7 @@ DUSK_MELT_H = 1.0  # a melt this close to dusk is at risk now
 def _rank(world):
     """Live rocks with their trip estimate, best Ni per round-trip hour first."""
     rows = []
-    for rid, rock in world.rocks.items():
+    for rid, rock in world.probe_rocks().items():
         if rock.mass <= 0 or (rock.odd and not world.odd_read(rid)):  # 5.11: its grades are unknown, so is its rank
             continue
         d, out, back, far = trip_estimate(world, rid)
@@ -268,7 +281,7 @@ def _odd_read_words(world, rid):
     got = world.odd_read(rid)
     if not got:
         return ""
-    return f"read by {got['ship']} at h{got['t'] / cfg.HOUR:.0f}: {ODD_WORDS[world.rocks[rid].odd]}|"
+    return f"read by {got['ship']} at h{got['t'] / cfg.HOUR:.0f}: {ODD_WORDS[world.prock(rid).odd]}|"
 
 
 def _odd_unread_lines(world, ranked=()):
@@ -278,7 +291,7 @@ def _odd_unread_lines(world, ranked=()):
     from . import survey
     rouse = max(0, int(world.t / cfg.HOUR + 0.5) // cfg.ROUSE_H)  # rouses watched before this one
     out = []
-    for rid, rock in world.rocks.items():
+    for rid, rock in world.probe_rocks().items():
         if not rock.odd or rock.mass <= 0 or world.odd_read(rid):
             continue
         d, o, b, far = trip_estimate(world, rid)
@@ -323,7 +336,7 @@ def _attention(world, end_t, to_dusk, shade, since=(), psnap=None):
         s = world.ships[sid]
         t = s.task
         if t["do"] == "haul":
-            rock = world.rocks[t["rock"]]
+            rock = world.prock(t["rock"])
             chunk = t.get("chunk", cfg.DEFAULT_CHUNK)
             if rock.mass <= 0 and _backup(world, t):
                 pass  # moves on to its backup next step
@@ -351,11 +364,15 @@ def _attention(world, end_t, to_dusk, shade, since=(), psnap=None):
                        f"{','.join(idle)} idle{'s' if len(idle) == 1 else ''} when it is spent|")
     if world.since("5.3") and world.slots == 1 and len(world.builds) >= 2:
         spec = world.k("BUILDS")["slot"]
-        line_h = sum(world.k("BUILDS")[b["kind"]]["cast_h"] + world.k("BUILDS")[b["kind"]]["assemble_h"]
-                     for b in world.builds)
+        line_h = sum(_build_left(world, b) for b in world.builds) / cfg.HOUR
+        under = sum(1 for b in world.builds if b["stage"] != "wait")
         # rounds 5 and 6: "seats who bought it early ran a day ahead" read as a pitch; say the queue instead
-        out.append(f"&status:attention|{len(world.builds)} builds wait in one line, about {line_h:.0f} h of work "
-                   f"end to end|build → slot runs two at once (Ni {_t(spec['ni'])} Fe {_t(spec['fe'])}, "
+        # CHOFF SPACE 5.13: "3 builds wait" while #1 was casting read as if nothing had started
+        head = (f"{len(world.builds)} builds wait in one line, about {line_h:.0f} h of work end to end"
+                if not under else
+                f"{len(world.builds)} builds in one line, {under} under way and {len(world.builds) - under} "
+                f"waiting, about {line_h:.0f} h of work left end to end")
+        out.append(f"&status:attention|{head}|build → slot runs two at once (Ni {_t(spec['ni'])} Fe {_t(spec['fe'])}, "
                    f"{spec['cast_h'] + spec['assemble_h']:.0f} h to build)|")
     wall_said = False
     if world.since("5.4") and world.ships and world.stock["d"] >= cfg.D_RESERVE:
@@ -387,6 +404,17 @@ def _attention(world, end_t, to_dusk, shade, since=(), psnap=None):
                        + (f"{len(world.columns)} column{'' if len(world.columns) == 1 else 's'} send "
                           f"{rate / 1000:g} kg an hour; another column adds {cfg.COLUMN_G_PER_H / 1000:g}|"
                           if rate else "the column is still building|"))
+        elif world.stock["d"] < cfg.D_RESERVE:
+            # CHOFF SPACE 5.13: stock 168 kg and no word; would D1, docking with 334 kg, fly again?
+            # the deuterium line says what each drone has aboard; attention only for one that docks short
+            short = [(sid, s) for sid, s in sorted(world.ships.items())
+                     if s.at != "RING" and s.fuel is not None and s.fuel + world.stock["d"] < cfg.D_RESERVE]
+            if short:
+                out.append(f"&status:attention|deuterium {world.stock['d'] / 1000:,.0f} kg at RING, under the "
+                           f"{cfg.D_RESERVE / 1000:,.0f} kg launch floor|"
+                           + "; ".join(f"{sid} has {s.fuel / 1000:,.0f} kg aboard and waits at RING when it docks"
+                                       for sid, s in short)
+                           + f"; build → column adds {cfg.COLUMN_G_PER_H / 1000:g} kg/h|")
     idle = [f.id for f in world.furnaces if f.stage == IDLE]
     stranded = world.since("5.4") and any(  # a drone waiting on D: the fix is deuterium, not drones
         x.kind == "drone" and x.at == "RING" and x.fuel is not None and x.fuel < cfg.D_RESERVE
@@ -455,7 +483,7 @@ def _flow(world, since):
     if cuts:
         # round 4: "M-02 3 chunks (1,143 t)" read as what was left; say cut, and say spent
         lines.append("&status:cut|" + "|".join(f"{r} {n} chunk{'' if n == 1 else 's'} cut ({g:,.0f} t)"
-                                               + (", now spent" if world.rocks[r].mass <= 0 else "")
+                                               + (", now spent" if world.prock(r).mass <= 0 else "")
                                                for r, (n, g) in sorted(cuts.items())) + "|")
     loops = len(world.refineries)
     rate = world.k("REFINE_T_PER_H") * loops
@@ -485,6 +513,20 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None, psnap=N
     if seat == "H":
         from . import hive_dialect
         return hive_dialect.report(world, note, refusals, snap=snap)
+    return _probe_names(world, _probe_report(world, seat, note, refusals, end_t, snap, psnap))
+
+
+_NEST_WORD = re.compile(r"\bNEST\b")
+
+
+def _probe_names(world, text):
+    """5.15: the probe's survey lists NEST as a rock under its own name; the word never shows."""
+    if world.hive is None or not world.since("5.15"):
+        return text
+    return _NEST_WORD.sub(world.nest_alias, text)
+
+
+def _probe_report(world, seat, note, refusals, end_t, snap, psnap):
     st = world.stock
     lines = []
     h = world.t / cfg.HOUR
@@ -535,13 +577,25 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None, psnap=N
     if getattr(world, "spare", 0):
         lines.append(f"&status:spare|{world.spare} hull mothballed at RING|it rolls out on its own, dry, "
                      f"if the last drone is lost|")
-    busy = [f"R{i + 1}" for i, r in enumerate(world.refineries) if r]
-    idle = [f"R{i + 1}" for i, r in enumerate(world.refineries) if not r]
+    # CHOFF SPACE 5.13: "idle R1" beside 980 t of alloy was a loop caught between two batches;
+    # a loop that takes its next batch on the next step is working, so say busy
+    alloy = st["alloy_fe"] + st["alloy_ni"]
+    # World.step loads an idle furnace from the yard before _refine looks, so count that as melting too
+    melting = any(f.stage != IDLE for f in world.furnaces) or (bool(world.yard) and any(
+        f.stage == IDLE for f in world.furnaces))
+    busy, idle, left = [], [], alloy
+    for i, r in enumerate(world.refineries):  # the same test World._refine makes, loop by loop
+        if not r and left > 0 and not (left < cfg.REFINE_BATCH and melting):
+            left -= min(left, cfg.REFINE_BATCH)
+            r = True
+        (busy if r else idle).append(f"R{i + 1}")
     bits = []
     if busy:
         bits.append(f"busy {','.join(busy)}")
     if idle:
-        bits.append(f"idle {','.join(idle)}" + ("" if (st["alloy_fe"] + st["alloy_ni"]) else ", no alloy to refine"))
+        why = (", no alloy to refine" if not alloy else
+               f", waits for a {cfg.REFINE_BATCH // G_PER_T} t batch while the furnaces work")
+        bits.append(f"idle {','.join(idle)}{why}")
     lines.append(f"&status:loops|{'|'.join(bits)}|{world.k('REFINE_T_PER_H'):g} t/h each|")
     if world.since("5.3"):
         lines.append(f"&status:slots|{world.slots} of {cfg.SLOTS_MAX}|"
@@ -562,7 +616,7 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None, psnap=N
         else:
             doing = {"cast": "casting", "assemble": "assembling"}.get(b["stage"], b["stage"])
             # round 4: "4.0 h left" while casting read as the whole build; give time to done
-            done = b["left"] + (spec["assemble_h"] * cfg.HOUR if b["stage"] == "cast" else 0)
+            done = _build_left(world, b)
             lines.append(f"&status:build|{name}|{doing}|done in {_h(done)}|")
     unpaid = [world.k("BUILDS")[b["kind"]] for b in world.builds if b["stage"] == "wait"]
     if len(unpaid) > 1:
@@ -574,7 +628,7 @@ def report(world, seat, note=None, refusals=None, end_t=None, snap=None, psnap=N
     ranked = _rank(world)
     tasked = {s.task["rock"] for s in world.ships.values() if s.task["do"] in ("haul", "tug")}
     shown = [r for i, r in enumerate(ranked) if i < ROCKS_SHOWN or r[2] in tasked]
-    spent = sum(1 for r in world.rocks.values() if r.mass <= 0)
+    spent = sum(1 for r in world.probe_rocks().values() if r.mass <= 0)
     lines.append(f"{{branch:rocks|best Ni per round-trip hour first; trip out empty / back with 400 t; "
                  f"trip-hours count {CUT_H:g} h at the rock for the cut}}")
     for score, d, rid, rock, out, back, far, per in shown:
@@ -791,7 +845,7 @@ def reply_shape(world):
         out.append(f"legend: density is a rock's mass over its outline, in g/cm3; solid field rock reads "
                    f"{cfg.SOLID_G_PER_L / 1000:g}. Cutting takes a rock's outside, so a solid rock shrinks and "
                    "keeps its density; one that reads lighter than solid has lost mass from inside.")
-    if any(r.odd and not world.odd_read(rid) for rid, r in world.rocks.items()):  # hooks §3 survey, step 1
+    if any(r.odd and not world.odd_read(rid) for rid, r in world.probe_rocks().items()):  # hooks §3 survey, step 1
         out.append("legend: &survey gives what RING's instruments read of a body the survey can't explain, "
                    "each as a range that holds the true value; the ranges narrow the longer you watch, down to "
                    "what the instrument's own bias allows. A read seldom decides it alone, and a read can point "
@@ -811,10 +865,38 @@ def signoff(line):
     return not _WORDY.search(line)
 
 
+_CHOFF_MARK = re.compile(r"^(?:\[[a-z_]+:[^\]]*\]|&[a-z_]+:\S*)\s*$")
+
+
+def choff_mark(line):
+    """A bare CHOFF context or pattern line ([context:...], &pattern:...|) frames a reply
+    and orders nothing. PROTEGE's whole match 8 bounced on one [context:...] line."""
+    return bool(_CHOFF_MARK.match(line))
+
+
 _ORDER = re.compile(r"^([A-Za-z][\w,\s]*?)\s*(?:→|->)\s*(.*)$")
-_HAUL = re.compile(r"^haul\s+([MQ]-\d+)((?:\s+\w+\[[^\]]*\])*)\s*$", re.I)
-_HAUL_53 = re.compile(r"^haul\s+([MQ]-\d+)((?:\s+then\s+[MQ]-\d+)*)((?:\s+\w+\[[^\]]*\])*)\s*$", re.I)
-_THEN = re.compile(r"then\s+([MQ]-\d+)", re.I)
+# FENNEC (match 9) wrote «log: h192. Rested D1 …» and lost a rouse twice: a log or note line
+# with a colon is still prose for the spectator or the next waking self, never an order.
+_PROSE = re.compile(r"^(log|note)\s*:\s*(.*)$", re.I)
+
+
+# a log/note whose prose is itself an order (`note: D1 → haul M-03`) is refused, not filed:
+# an order the door didn't read must never pass quietly (Sonnet review, PR 65)
+_ORDER_WHO = re.compile(r"^\s*(?:[DTF]\d+|build|furnace|cancel|R\d+)\s*(?:→|->)", re.I)
+
+
+def _not_an_order(line):
+    """The refusal for a line that is not WHO → WHAT, saying what the door looked for."""
+    if "→" in line or "->" in line:
+        return (f"&refused|{line}|WHO must be a unit or a verb the report names (D1, F2, build, cancel), "
+                f"alone before the arrow|fix: e.g. D1 → haul M-03|")
+    if re.match(r"^[A-Za-z][\w ]{0,20}:", line):
+        return (f"&refused|{line}|this line has a colon where an order has an arrow, so it was not "
+                f"read as an order|fix: WHO → WHAT, e.g. D1 → haul M-03; prose goes after log → or note →|")
+    return f"&refused|{line}|fix: write WHO → WHAT, e.g. D1 → haul M-03|"
+_HAUL = re.compile(r"^haul\s+((?:[MQ]-\d+|NEST))((?:\s+\w+\[[^\]]*\])*)\s*$", re.I)
+_HAUL_53 = re.compile(r"^haul\s+((?:[MQ]-\d+|NEST))((?:\s+then\s+(?:[MQ]-\d+|NEST))*)((?:\s+\w+\[[^\]]*\])*)\s*$", re.I)
+_THEN = re.compile(r"then\s+((?:[MQ]-\d+|NEST))", re.I)
 _OPT = re.compile(r"(\w+)\[([^\]]*)\]")
 
 
@@ -823,6 +905,32 @@ def parse(world, text, seat="P"):
     if seat == "H":
         from . import hive_dialect
         return hive_dialect.parse(world, text)
+    orders, refusals = _parse(world, text)
+    if world.hive is not None and world.since("5.15"):  # a fix line may name NEST; the echoed line stays theirs
+        refusals = [_refusal_names(world, r) for r in refusals]
+    return orders, refusals
+
+
+def _refusal_names(world, r):
+    head, sep, rest = r.partition("|")
+    line, sep2, fix = rest.partition("|")
+    if fix.startswith("fix: no rock "):  # names what they typed, whatever it was
+        return r
+    return head + sep + line + sep2 + _probe_names(world, fix) if sep2 else _probe_names(world, r)
+
+
+def _rid(world, typed):
+    """A rock the probe named: 5.15 reads the survey's name for NEST as NEST, and the word
+    NEST itself as no rock at all (None)."""
+    rid = typed.upper()
+    if world.hive is None or not world.since("5.15"):
+        return rid
+    if rid == "NEST":
+        return None
+    return "NEST" if rid == world.nest_alias else rid
+
+
+def _parse(world, text):
     orders = {"tasks": {}, "builds": [], "furnace": None, "log": [], "note": None,
               "register": None, "feedback": None}
     if world.since("5.1"):
@@ -839,7 +947,7 @@ def parse(world, text, seat="P"):
             else:
                 fb.append(line)
             continue
-        if not line or line.startswith("#") or signoff(line):
+        if not line or line.startswith("#") or signoff(line) or choff_mark(line):
             continue
         if line.startswith("{branch:F}"):
             rest = line[len("{branch:F}"):]
@@ -854,9 +962,14 @@ def parse(world, text, seat="P"):
             continue
         if line.startswith("legend:"):
             continue
-        m = _ORDER.match(line)
+        m = _PROSE.match(line) or _ORDER.match(line)
+        if m and m.re is _PROSE and _ORDER_WHO.match(m.group(2)):
+            refusals.append(f"&refused|{line}|this reads as a {m.group(1).lower()}, so the order in it "
+                            f"was not taken|fix: put the order on its own line, e.g. "
+                            f"{m.group(2).strip()}|")
+            continue
         if not m:
-            refusals.append(f"&refused|{line}|fix: write WHO → WHAT, e.g. D1 → haul M-03|")
+            refusals.append(_not_an_order(line))
             continue
         who, what = m.group(1).strip(), m.group(2).strip()
         key = who.lower()
@@ -934,7 +1047,7 @@ def parse(world, text, seat="P"):
     return orders, refusals
 
 
-_TUG = re.compile(r"^tug\s+([MQ]-\d+)\s+r\[\s*([\d,_.]+)\s*\]\s*$", re.I)
+_TUG = re.compile(r"^tug\s+((?:[MQ]-\d+|NEST))\s+r\[\s*([\d,_.]+)\s*\]\s*$", re.I)
 
 
 def _tug_task(world, what, line, refusals, ids, tugs):
@@ -948,9 +1061,13 @@ def _tug_task(world, what, line, refusals, ids, tugs):
     if not m:
         refusals.append(f"&refused|{line}|fix: tug ROCK r[km], e.g. {ids[0]} → tug M-07 r[105000]|")
         return None
-    rid, km = m.group(1).upper(), m.group(2).replace(",", "").replace("_", "")
-    if rid not in world.rocks:
-        refusals.append(f"&refused|{line}|fix: no rock {rid}|")
+    rid, km = _rid(world, m.group(1)), m.group(2).replace(",", "").replace("_", "")
+    if rid not in world.probe_rocks():
+        refusals.append(f"&refused|{line}|fix: no rock {m.group(1).upper()}|")
+        return None
+    if world.since("5.15") and world.prock(rid).mass > cfg.ROCK_MASS_T[1] * G_PER_T:  # 5.15: NEST, at 40 kt, is past what a tug moves
+        refusals.append(f"&refused|{line}|fix: {m.group(1).upper()} is {world.prock(rid).mass / G_PER_T / 1000:.0f} kt, "
+                        f"more than a tug can move; tug a rock under {cfg.ROCK_MASS_T[1] / 1000:.0f} kt|")
         return None
     try:
         r = float(km) * 1000.0
@@ -986,8 +1103,16 @@ def _build_item(world, item, pending, refusals):
         fid = rest.upper()
         f = world.furnace(fid)
         if f is None:
-            refusals.append(f"&refused|build {item}|fix: {kind} goes on a furnace that stands, "
-                            f"one of {', '.join(g.id for g in world.furnaces)}|")
+            nxt = f"F{len(world.furnaces) + 1}"
+            coming = [i + 1 for i, b in enumerate(world.builds) if b["kind"] == "furnace"]
+            if coming and fid == nxt:  # KESTREL (tournament) and FENNEC (match 9) both did this
+                refusals.append(f"&refused|build {item}|{fid} is not standing yet: it is the furnace "
+                                f"queued as #{coming[0]}|fix: {kind} goes on a furnace that stands, "
+                                f"one of {', '.join(g.id for g in world.furnaces)}; order {kind} {fid} "
+                                f"after the report says {fid} stands|")
+            else:
+                refusals.append(f"&refused|build {item}|fix: {kind} goes on a furnace that stands, "
+                                f"one of {', '.join(g.id for g in world.furnaces)}|")
             return None
         more = sum(1 for b in queued if b["kind"] == kind and b.get("target") == fid)
         if kind == "scoop":
@@ -1016,16 +1141,17 @@ def _task(world, what, line, refusals):
                         + (", or rest" if world.since("5.10") else "") + ", "
                         f"e.g. haul M-03 chunk[400]|")
         return None
-    rid = hm.group(1).upper()
-    if rid not in world.rocks:
-        refusals.append(f"&refused|{line}|fix: no rock {rid}|")
+    rid = _rid(world, hm.group(1))
+    if rid not in world.probe_rocks():
+        refusals.append(f"&refused|{line}|fix: no rock {hm.group(1).upper()}|")
         return None
     task = {"do": "haul", "rock": rid}
     opts = hm.group(2) or ""
     if world.since("5.3"):
-        then = [r.upper() for r in _THEN.findall(hm.group(2) or "")]
+        typed = _THEN.findall(hm.group(2) or "")
+        then = [_rid(world, r) for r in typed]
         opts = hm.group(3) or ""
-        bad = [r for r in then if r not in world.rocks]
+        bad = [t.upper() for t, r in zip(typed, then) if r not in world.probe_rocks()]
         if bad:
             refusals.append(f"&refused|{line}|fix: no rock {','.join(bad)}|")
             return None

@@ -189,7 +189,7 @@ def sense(world):
                 _felt(book, h, kind, site, bearing(sx, sy, x, y), _strength(f))
                 break
     # touch: a drone docked at a rock where ants live
-    live = {sid for sid, _, _ in sites if sid != "NEST"}
+    live = {sid for sid, _, _ in sites if sid != "NEST" or world.since("5.15")}  # 5.15: a poacher can dock at NEST
     for sid in sorted(world.ships, key=lambda k: int(k[1:])):
         at = world.ships[sid].at
         if at in live:

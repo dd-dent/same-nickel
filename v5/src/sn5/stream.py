@@ -104,7 +104,10 @@ def hive_frame(world):
     # a cohort the giant took stays where it crossed the cloud tops: its last position
     lost = [{"id": k.id, "x": k.x, "y": k.y, "vx": k.vx, "vy": k.vy, "frm": k.frm, "to": k.dest,
              "why": k.why} for k in h.lost]
-    return {"bank_g": h.bank, "sites": sites, "cohorts": cohorts, "lost": lost}
+    out = {"bank_g": h.bank, "sites": sites, "cohorts": cohorts, "lost": lost}
+    if world.since("5.15"):  # view-only: the hive's score (bank + Ni in caches that count; 5.16 counts sealed ones)
+        out["kept_g"] = h.kept(world)
+    return out
 
 
 def frame(world, since=None):
@@ -164,14 +167,14 @@ def frame(world, since=None):
     return copy.deepcopy(frame)
 
 
-def plan(world, ship, t0):
+def plan(world, ship, t0, every=PLAN_EVERY):
     """Dry-run the guidance on a copy of the ship. Pure view: the world is untouched."""
     s = copy.copy(ship)
     rail = world.body(s.dest)
     t = t0
     pts = [[t, s.x, s.y]]
     seen, since, phase_was, t_flip = None, t, None, None
-    nxt = t + PLAN_EVERY
+    nxt = t + every
     while t < t0 + PLAN_MAX_H * cfg.HOUR:
         arrived, phase, d, v = flight.step(s, rail, t, cfg.DT)
         t += cfg.DT
@@ -188,12 +191,13 @@ def plan(world, ship, t0):
             phase_was = phase
         if t >= nxt:
             pts.append([t, s.x, s.y])
-            nxt += PLAN_EVERY
+            nxt += every
     return {"type": "plan", "t": t0, "ship": ship.id, "to": ship.dest, "t_flip": t_flip,
             "t_arrive": None, "ice_g": ship.prop - s.prop, "route": s.route, "path": pts}
 
 
-def stream(tape, every_s=600.0, ledger_s=3600.0):
+def stream(tape, every_s=600.0, ledger_s=3600.0, plan_s=PLAN_EVERY):
+    """`plan_s` spaces a plan's path points; the console thins it for long tapes, or the bundle outgrows a page."""
     out = []
     st = {"next": 0.0, "ledger": 0.0, "ev": 0, "replan": False, "burning": {}}
     since = {}  # furnace id -> (stage, t it began); observed every step, so exact to dt
@@ -210,7 +214,7 @@ def stream(tape, every_s=600.0, ledger_s=3600.0):
             if e["kind"] == "depart" and e["ship"] in w.ships:
                 s = w.ships[e["ship"]]
                 if s.at is None:
-                    out.append(plan(w, s, e["t"]))
+                    out.append(plan(w, s, e["t"], plan_s))
                     planned.add(s.id)
         st["ev"] = len(w.events)
         return planned
@@ -237,7 +241,7 @@ def stream(tape, every_s=600.0, ledger_s=3600.0):
             st["replan"] = False
             for s in w.ships.values():
                 if s.at is None and s.id not in planned:
-                    out.append(plan(w, s, w.t))
+                    out.append(plan(w, s, w.t, plan_s))
         if w.t >= st["next"]:
             out.append(frame(w, since))
             st["next"] = w.t + every_s

@@ -141,7 +141,7 @@ def test_marks_on_a_shelf_tape_are_pure():
     tape = json.loads(path.read_text())
     got, problems = marks.marks(tape)
     assert not problems
-    assert got["P"]["marks"] == marks.MARKS_V
+    assert got["P"]["marks_v"] == marks.MARKS_V
     assert got["P"]["earned"] == ["Nobody fell", "Good heart"]
     assert got == marks.marks(tape)[0]  # the same tape, the same marks, whatever else is on the shelf
 
