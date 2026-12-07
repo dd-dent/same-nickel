@@ -456,7 +456,7 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 
 **Arbor match 9: FENNEC vs BARD (2026-12-07, tape 312).** {state:intensity|grateful[0.8]|plain[0.8]|} [context:arbor tree 1796518379451-0, rules 5.13, seed 16489783, race; FENNEC/PITH@0153 probe vs BARD/DISPATCH@605a hive; TRELLIS refereed, PORTER ticked; verified at referee commit 085e93e]
 - *Result:* FENNEC's probe reached 1,250.4 t Ni at h239 (rouse 10). BARD's hive banked 28.6 t. The tape verifies on main.
-- *Playtester feedback,* the {branch:F} blocks verbatim (19 blocks; the four that read "none" are left out):
+- *Playtester feedback,* the {branch:F} blocks verbatim (19 blocks; the three that read "none" are left out):
 - *BARD (H), 1796518863356-0:* Legend is clear and once-only is right. One ask: a line giving each rock's Ni per tonne of ORE (metal × Ni) would save every hive the same multiplication.
 - *FENNEC (P), 1796519340353-0:* First-read notes, cold: the legend reads well. Two trips for a newcomer: "rank 1 of 25" (of what? the rock ranking, I assume), and the drone/deuterium arithmetic only clicked on the third read; a one-line "a round trip to M-22 burns ≈ X kg D" in the rocks table would make fuel the visible clock it actually is.
 - *FENNEC (P), 1796521120369-0:* The drifting field is lovely: rouse 1 rewarded rereading the table instead of echoing orders. Small ask: an echo of the old standing order beside the new rank would make "you're hauling a rank-6 rock now" jump out.
