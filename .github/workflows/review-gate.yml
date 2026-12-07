@@ -9,11 +9,13 @@ on:
 
 concurrency:
   group: review-gate-${{ github.event.pull_request.number }}
-  cancel-in-progress: true
+  # No cancelling: a cancelled run left on the head commit blocks the required check (PR 55).
+  cancel-in-progress: false
 
 permissions:
   pull-requests: read
   contents: read
+  actions: write  # to rerun the push-time gate run once a review passes (see last step)
 
 jobs:
   cross-tier-review:
@@ -28,3 +30,19 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
+      # A review starts a new check suite, and branch protection keeps counting the
+      # push-time run's failure in its own suite (PR 55, PR 60). Once the record
+      # passes, rerun that failed or cancelled run so it re-reads the reviews too.
+      # Same-repo PRs only: a fork PR's token is read-only and the POST would 403.
+      - if: github.event_name == 'pull_request_review' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -o pipefail
+          gh api "repos/${{ github.repository }}/actions/workflows/review-gate.yml/runs?head_sha=$SHA&per_page=100" \
+            --jq '.workflow_runs[] | select(.event == "pull_request" and (.conclusion == "failure" or .conclusion == "cancelled")) | .id' |
+          while read -r id; do
+            echo "rerunning push-time gate run $id"
+            gh api -X POST "repos/${{ github.repository }}/actions/runs/$id/rerun-failed-jobs"
+          done
