@@ -48,6 +48,6 @@ gh pr merge <N> --auto --merge
 gh api -X PUT repos/dd-dent/same-nickel/pulls/<N>/ccr/auto_merge -f merge_method=merge
 ```
 
-Pushing more commits keeps auto-merge armed, and a recorded review keeps counting after later pushes. A PR with merge conflicts gets no CI runs, so it waits until you merge `main` into it. To pull a PR back, disarm it (`gh pr merge <N> --disable-auto`, or `-X DELETE` on the same `ccr/auto_merge` path) or convert it to draft.
+When a review passes the gate, the gate reruns the push-time run that failed before the review existed; branch protection counts that one too. Pushing more commits keeps auto-merge armed, and a recorded review keeps counting after later pushes. A PR with merge conflicts gets no CI runs, so it waits until you merge `main` into it. To pull a PR back, disarm it (`gh pr merge <N> --disable-auto`, or `-X DELETE` on the same `ccr/auto_merge` path) or convert it to draft.
 
 Do not self-post a success status for `cross-tier-review`, and do not call the merge endpoint directly: the gate is the record.
