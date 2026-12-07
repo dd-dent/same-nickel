@@ -104,7 +104,10 @@ def hive_frame(world):
     # a cohort the giant took stays where it crossed the cloud tops: its last position
     lost = [{"id": k.id, "x": k.x, "y": k.y, "vx": k.vx, "vy": k.vy, "frm": k.frm, "to": k.dest,
              "why": k.why} for k in h.lost]
-    return {"bank_g": h.bank, "sites": sites, "cohorts": cohorts, "lost": lost}
+    out = {"bank_g": h.bank, "sites": sites, "cohorts": cohorts, "lost": lost}
+    if world.since("5.15"):  # view-only: the hive's score (bank + Ni in caches that count; 5.16 counts sealed ones)
+        out["kept_g"] = h.kept(world)
+    return out
 
 
 def frame(world, since=None):
