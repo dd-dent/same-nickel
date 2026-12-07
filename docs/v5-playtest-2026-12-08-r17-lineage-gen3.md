@@ -38,7 +38,7 @@ The first `build … column`, by rouse, from seat P's replies on the tapes:
 | Gen 3 (with note) | 7 | 1 (P5) | 0 |
 | Controls (no note) | 3 | 1 | 4 |
 
-In round 16, every seat agreed with "column first" and three of them queued it late anyway. In round 17, every gen-3 seat ordered a column in its first or second reply. The gen-2 notes put it in capitals ("Build the column FIRST, in rouse 1") or hung it on the writer's own loss. Half of the controls, who only had the report, waited until rouse 2. P10, the Haiku control on 2024, ran its deuterium to zero by rouse 3 and lost the race. **The abstract line transferred once it came with a scar attached.**
+In round 16, every seat agreed with "column first" and three of them queued it late anyway. In round 17, every gen-3 seat ordered a column in its first or second reply. The gen-2 notes put it in capitals ("Build the column FIRST, in rouse 1") or hung it on the writer's own loss. Half of the controls, who only had the report, waited until rouse 2. P10, the Haiku control on 2024, ran its deuterium to zero by rouse 3 and lost the race. **The abstract line looks to have carried once it came with a scar attached.** Three controls also ordered the column at rouse 0 with no note at all, so this is a shift in the spread (no gen-3 seat waited until rouse 2), not proof the note caused it.
 &pattern:lesson_needs_a_cost_story|
 {branch_end:A}
 
