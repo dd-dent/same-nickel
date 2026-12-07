@@ -62,6 +62,7 @@ class Site:
         self.castes = {c: empty(BODY) for c in CASTES}
         self.larder = empty(BODY)
         self.pellets = empty(ORE)
+        self.foul = 0  # 5.17: grams of slag spat onto the loose pile, a poacher's rubbish
         self.bore = cfg.HIVE["bore_g_h"] if bored else 0  # worker-gram-hours spent boring
 
     @property
@@ -73,7 +74,7 @@ class Site:
 
     def to_json(self):
         return {"id": self.id, "castes": self.castes, "larder": self.larder,
-                "pellets": self.pellets, "bore": self.bore}
+                "pellets": self.pellets, "bore": self.bore, **({"foul": self.foul} if self.foul else {})}
 
 
 class Cohort:
@@ -146,6 +147,8 @@ class Hive:
                 yield f"{sid}:{c}", s.castes[c]
             yield f"{sid}:larder", s.larder
             yield f"{sid}:pellets", s.pellets
+            if s.foul:
+                yield f"{sid}:foul", {"slag": s.foul}
         yield NEST, self.nest.pool
         yield "bank", {"ni": self.bank}
         yield "thrown", self.thrown
@@ -248,6 +251,9 @@ class Hive:
             cap = h.get("nest_eat_max", h["site_eat_max"]) if sid == NEST else h["site_eat_max"]
             if ore > cap:
                 ore = cap
+            foul = self.weights.get("foul", {}).get(sid, 0)
+            if foul:  # 5.17: spitters spitting on the pile are not chewing
+                ore -= ore * foul // 1000 * h["foul_eat_pct"] // 100
             if ore > rock.mass:
                 ore = rock.mass
             if rock.cache and total(rock.cache) > 0:  # 5.13: a stocked rock is eaten from its cache first
@@ -269,7 +275,9 @@ class Hive:
                 keep = bite["ni"] * h["ni_keep_pct"] // 100
                 s.larder["ni"] += keep
                 s.pellets["ni"] += bite["ni"] - keep
-                s.pellets["slag"] += bite["slag"]
+                spat = bite["slag"] * foul // 1000  # 5.17: onto the loose pile, not the pellet pile
+                s.pellets["slag"] += bite["slag"] - spat
+                s.foul += spat
                 if sid == NEST or h.get("forage_keeps_fe", True):
                     s.larder["fe"] += bite["fe"]
                 else:

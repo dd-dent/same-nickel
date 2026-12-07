@@ -215,6 +215,8 @@ class World:
         if self.since("5.14") and self.hive:  # the hive can wait for a window (playtest r12)
             self.hive.weights["hold"] = {}  # site: game hour before which nothing leaves for it or from it
             self.hive.weights["carry"] = {}  # site: grams of larder Ni that start a carry home
+        if self.since("5.17") and self.hive:  # the hive can foul its own piles (Ambi, 2026-12-07)
+            self.hive.weights["foul"] = {}  # site: permille of its slag spat onto the loose pile
         self.ships = {}
         self.lost = []  # the giant keeps their nickel; the ledger still counts it
         for i in range(self.k("START")["drones"] if self.probe else 0):
@@ -332,7 +334,7 @@ class World:
             for k, v in p.items():
                 if k in self.MASS_KEYS:
                     n += v
-                elif k not in ("left", "id", "rock", "packed", "lifted", "lifted_ni"):  # 5.13/5.15: tallies of grams already counted
+                elif k not in ("left", "id", "rock", "packed", "lifted", "lifted_ni", "lifted_slag"):  # 5.13/5.15: tallies of grams already counted
                     raise KeyError(f"unclassified key {k!r} in {where}")
         n -= self.ledger["ice_skimmed"] + self.ledger.get("ice_grazed", 0)
         if "d_sieved" in self.ledger:  # 5.4: D up from the columns in; D turned to energy out
@@ -612,16 +614,22 @@ class World:
         if site is not None and g > 0:  # 5.15: metal the ants piled loose at a site goes first, a poacher's take
             pile = {"fe": site.larder["fe"], "ni": site.larder["ni"],
                     "bank": self.hive.bank if rock.id == NEST else 0}  # at NEST the bank is in the pile
-            lifted = take(pile, min(g, sum(pile.values())), ("fe", "ni", "bank"))
+            keys = ("fe", "ni", "bank")
+            if self.since("5.17"):  # the slag the spitters threw on it comes up in the same bites
+                pile["slag"], keys = site.foul, keys + ("slag",)
+            lifted = take(pile, min(g, sum(pile.values())), keys)
             site.larder["fe"] -= lifted["fe"]
             site.larder["ni"] -= lifted["ni"]
             self.hive.bank -= lifted["bank"]
-            lifted = {"fe": lifted["fe"], "ni": lifted["ni"] + lifted["bank"]}
-            n = lifted["fe"] + lifted["ni"]
+            site.foul -= lifted.get("slag", 0)
+            lifted = {"fe": lifted["fe"], "ni": lifted["ni"] + lifted["bank"], "slag": lifted.get("slag", 0)}
+            n = lifted["fe"] + lifted["ni"] + lifted["slag"]
             if n:
                 for k, v in lifted.items():
                     ship.cutting[k] += v
-                ship.cutting["packed"] = ship.cutting.get("packed", 0) + n
+                ship.cutting["packed"] = ship.cutting.get("packed", 0) + n - lifted["slag"]  # loose metal only
+                if lifted["slag"]:
+                    ship.cutting["lifted_slag"] = ship.cutting.get("lifted_slag", 0) + lifted["slag"]
                 ship.cutting["lifted"] = ship.cutting.get("lifted", 0) + n
                 ship.cutting["lifted_ni"] = ship.cutting.get("lifted_ni", 0) + lifted["ni"]
                 g -= n
@@ -641,6 +649,7 @@ class World:
             chunk = ship.cutting
             packed = chunk.pop("packed", 0)  # 5.13: metal that was stowed in the rock, not grown in it
             lifted, lifted_ni = chunk.pop("lifted", 0), chunk.pop("lifted_ni", 0)  # 5.15: of it, off a site's pile
+            lifted_slag = chunk.pop("lifted_slag", 0)  # 5.17: of that, slag the ants spat on it
             chunk["id"] = f"C{self.chunks_cut}"
             chunk["rock"] = rock.id
             ship.cargo, ship.cutting = chunk, None
@@ -649,7 +658,8 @@ class World:
                       t_=tonnes(chunk_mass(chunk)), ni_t=tonnes(chunk["ni"]),
                       **({"loose_metal_t": tonnes(packed)} if packed else {}))
             if lifted:  # 5.15: the ants feel their pile go; the probe's own line says only "loose metal"
-                self.emit("lifted", rock=rock.id, t_=tonnes(lifted), ni_t=tonnes(lifted_ni))
+                self.emit("lifted", rock=rock.id, t_=tonnes(lifted), ni_t=tonnes(lifted_ni),
+                          **({"slag_t": tonnes(lifted_slag)} if lifted_slag else {}))
             if rock.mass <= 0:
                 self.emit("rock_spent", rock=rock.id)
                 self._gripe(ship, "stripped rock", self.k("MORALE")["strip"])
