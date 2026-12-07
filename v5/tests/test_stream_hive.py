@@ -30,3 +30,15 @@ def test_hive_stream_lines():
         held = sum(v for p in lg["holders"].values() for k, v in p.items()
                    if k in ("slag", "fe", "ni", "ice", "exhaust", "alloy_fe", "alloy_ni"))
         assert held - lg["ice_skimmed_g"] - lg["ice_grazed_g"] == lg["mass_g"]
+
+
+def test_kept_rides_the_hive_frame_from_515():
+    """Console ask (2026-12-07): the page can't compute kept from cache_g, which is all metal."""
+    old = [x for x in stream(json.loads(TAPE.read_text())) if x["type"] == "frame"]
+    assert all("kept_g" not in f["hive"] for f in old)
+    tape = TAPE.parent / "306-poach-seed7-race-hive-opus-race1-m1.json"
+    lines = stream(json.loads(tape.read_text()))
+    assert lines[-1]["verified"]
+    frames = [x for x in lines if x["type"] == "frame"]
+    assert all(f["hive"]["kept_g"] >= f["hive"]["bank_g"] for f in frames)
+    assert frames[-1]["hive"]["kept_g"] >= 100_000_000  # this hive won by keeping 100 t
