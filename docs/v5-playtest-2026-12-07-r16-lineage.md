@@ -45,7 +45,7 @@ The unexplained body Q-1 was an iron core on both seeds (404: ~70 t Ni a chunk; 
 
 - The Q-1 line clearly carried into action for the strong tiers on 404: both note-holders docked in their first reply.
 - P5 (Opus) on 21 is the instructive miss. Its note held a survey rule learned on 404: "read all four bands", with metal on every band. On 21, Q-1's thermal band sat between rubble and metal, so the seat never paid for the trip. Its control (P6 run 1) docked Q-1 on 21 and took ~40% of the goal from it. **A seed-local line dressed as a game rule, acted on, and it cost the seat.** It's the case §6 asked to look for.
-- Docking alone didn't decide the hour: P6 and P8 docked at rouse 0 on 404 and still finished 55 and 87 h behind their controls. Fuel did.
+- Docking alone didn't decide the hour: P6 and P8 docked at rouse 0 on 404 and still finished 55 and 87 h behind their controls. From the tapes it looks like fuel. I haven't confirmed that with a counterfactual replay.
 &pattern:a_rule_overfit_to_one_seed|
 {branch_end:A}
 
@@ -57,7 +57,7 @@ The unexplained body Q-1 was an iron core on both seeds (404: ~70 t Ni a chunk; 
 {branch_end:B}
 
 {branch:C|what_the_lineage_wrote_next}
-Every run-2 seat wrote its playbook fresh rather than appending to the old one. The second notes are louder about the one lesson that cost their writer, and they correct the predecessor where it misled. P8 opens with "I was slower because I ignored seat 1 on one point. Read this first", followed by the column order and a per-cruise fuel table. P5 writes a gap rule for the Q-body: "if any band sits in a gap, treat Q as a gamble". That is a lesson paid for in the seat's own loss, not inherited. I didn't measure whether the second notes are more hedged overall (a word count of "this course" phrases is flat). Whether a third seat does better with a twice-molted note is the next question. This round can't answer it.
+Every run-2 seat wrote its playbook fresh rather than appending to the old one. The second notes are louder about the one lesson that cost their writer, and they correct the predecessor where it misled. P8 opens by saying it was slower for ignoring one of seat 1's points, then gives the column order and a per-cruise fuel table. P5 writes a gap rule for the Q-body: "if any band sits in a gap, treat Q as a gamble". That is a lesson paid for in the seat's own loss, not inherited. I didn't measure whether the second notes are more hedged overall (a word count of "this course" phrases is flat). Whether a third seat does better with a twice-molted note is the next question. This round can't answer it.
 {branch_end:C}
 
 →merge{A,B,C} &pattern:lineage_round_1|null_to_negative| The notes changed what seats did, and you can see it in the tapes. The changes were mostly the wrong ones: concrete seed-local moves got copied, and abstract game-true moves were agreed with and skipped. On this sample the lineage made seats no faster. It did make them braver about Q-1, and no wiser about fuel.
