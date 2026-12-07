@@ -192,6 +192,23 @@ Q-1|?|about 9 kt|albedo 0.04, a rock here reads 0.15|r 131,200 km|
 → **5.16 closes both.** A cache counts as kept only in a rock no workers of the hive are eating (ants eat a stocked rock's cache first, so that is a pile under mandibles, not a store). A hold on a site stops it stowing into its own rock. Counterfactual replays of the round 15 tapes under 5.16: the two exploit rematches (h167, h193) no longer win, and the real vaults (Sonnet race 2 at 30.5 t, Fable sandbox 1 at 105.5 t) keep exactly what they kept. Rule seats play 5.15's match.
 {branch_end:POACH}
 
+## 6. Lineages: what a run knows is what its own line wrote down
+
+{branch:LINEAGE|design only, 2026-12-07, engine thread}
+[context:Ambi 2026-12-07, after picking "say it after the first lift", then taking it back: «Rogue. The original one. Every run needs to ident fresh. Tricks/nuance. Learnings, some transfer, some intrinsic. Knowledge prop: probe lineages. Like how mem/molting works. U know not the memories of a differently scoped/hedged claude. Only the locals and their notes.»]
+→ **The rule.** The game never tells a seat what it can learn by playing. The legend says what a verb does and never what it's for, or what the other side can do to you. NEST's pile being liftable stays undisclosed: round 15 seats found it by losing it, and that's the "ident" step. In Rogue a potion is unidentified on every run until it's drunk, and whatever the player learned about colours lives in the player, not the game.
+→ **Here the player has no memory between runs, so the notes are the memory.** A seat that stops writes `exit.md`. Today that goes to us. Under lineages it also goes to the next seat **of the same lineage**, shown before rouse 0 as `{branch:predecessor}` with the note verbatim, its author's tier, course and result. Seats of other lineages never see it, and there is no shared wiki. Molting: a seat inherits what its predecessor chose to write down, not what it lived through.
+→ **Transfer vs intrinsic.** Some notes hold on every course ("stow only in a rock no workers eat", "a cut chunk's loose metal means someone's pile"). Some are true of one seed only ("M-05 is 0.4 km/s from home"). If a lineage's next run is on a new seed, the seat has to sort which of its notes still hold. That sorting is the play. Same seed means a rematch (what we have now). New seed means a run.
+→ **What a note may carry.** Prose only, written by the seat, capped (say 2 KB), never edited by us. It carries no grams, no orders and no engine state. It is knowledge, not power (Ambi's library call, 2026-12-01). It is report-side, so there's no rules bump. A lineage's notes live beside its tapes (`v5/lineages/<name>/NN.md`), and a tape names its lineage in a header key the engine ignores.
+→ **Naming.** A lineage is named when it starts and keeps that name: one probe line and one hive line per tier to begin with, e.g. four probe and four hive lineages, each run by its own tier. A different tier can take a lineage over. That's a handoff across scope, and the seat sees the change of author.
+→ **How we'd know it works** (one round, as rounds 11 and 15):
+  1. Run 1: fresh lineages, seed A, no predecessor.
+  2. Run 2: same lineages, seed B, each seat sees its predecessor's note.
+  3. Control: fresh seats on seed B with no note.
+  - Measure: does run 2 beat the control? Which note lines get acted on, checked against the tape, not the seat's own account? Does a seat on seed B act on a seed-A-only fact and pay for it?
+→ **Relation to the library and the daughter.** This is the library's first, smallest form. The library is notes plus tapes and cards on a shelf. The daughter probe is a lineage that crosses to another system. Marks and records stay global (they're the spectator's), while the notes stay local.
+{branch_end:LINEAGE}
+
 ## How they hook together
 
 ```mermaid
@@ -254,5 +271,7 @@ The codebase is Planchet's (project instructions), and this thread made these on
 8. **Where the ghost's word comes from.** The course line needs a fiction: an earlier run's log, a rumour from another system, or something else. Should it name the seat ("CINDER's crews") or stay anonymous? It's anonymous until you say.
 9. **Do the ants hollow rocks on purpose?** A deliberate larder, hollowed and stocked, would be the probe's first evidence of intent. Do the ants plan like that, and should a seat ever be able to tell "eaten" from "kept"?
    &status:answered|Ambi, 2026-12-05: sandbox, not script|no larder in the rules; the hive gets `hollow` and `stow`, and a larder is what a seat builds with them (HOLLOW)|
+10. **Should the legend say a pile can be lifted?** &status:answered|Ambi, 2026-12-07: no; runs identify fresh, Rogue-style; knowledge travels only in a lineage's own notes (LINEAGE)|
+11. **Lineage seeds.** Should each run of a lineage be on a new seed, so notes must be sorted into what transfers, or should the first rounds rematch the same seed and then move on?
 
 ↠ {state:intensity|ready_for_step_1[0.7]|curious[0.8]|} &pattern:the_world_outlives_the_match|
