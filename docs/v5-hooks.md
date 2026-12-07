@@ -274,5 +274,6 @@ The codebase is Planchet's (project instructions), and this thread made these on
    &status:answered|Ambi, 2026-12-05: sandbox, not script|no larder in the rules; the hive gets `hollow` and `stow`, and a larder is what a seat builds with them (HOLLOW)|
 10. **Should the legend say a pile can be lifted?** &status:answered|Ambi, 2026-12-07: no; runs identify fresh, Rogue-style; knowledge travels only in a lineage's own notes (LINEAGE)|
 11. **Lineage seeds.** Should each run of a lineage be on a new seed, so notes must be sorted into what transfers, or should the first rounds rematch the same seed and then move on?
+   &status:answered|Ambi, 2026-12-07: new seed every run|a lineage never replays its course; rematch stays a separate thing|
 
 ↠ {state:intensity|ready_for_step_1[0.7]|curious[0.8]|} &pattern:the_world_outlives_the_match|
