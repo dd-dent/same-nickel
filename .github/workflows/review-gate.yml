@@ -33,11 +33,13 @@ jobs:
       # A review starts a new check suite, and branch protection keeps counting the
       # push-time run's failure in its own suite (PR 55, PR 60). Once the record
       # passes, rerun that failed or cancelled run so it re-reads the reviews too.
-      - if: github.event_name == 'pull_request_review'
+      # Same-repo PRs only: a fork PR's token is read-only and the POST would 403.
+      - if: github.event_name == 'pull_request_review' && github.event.pull_request.head.repo.full_name == github.repository
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SHA: ${{ github.event.pull_request.head.sha }}
         run: |
+          set -o pipefail
           gh api "repos/${{ github.repository }}/actions/workflows/review-gate.yml/runs?head_sha=$SHA&per_page=100" \
             --jq '.workflow_runs[] | select(.event == "pull_request" and (.conclusion == "failure" or .conclusion == "cancelled")) | .id' |
           while read -r id; do
