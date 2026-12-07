@@ -475,3 +475,11 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - *BARD (H), 1796561433066-0:* The out_of_reach line «short of pellets for this phase; it tries again each hour» is the most honest row in the report: it says the stranding plainly without judging the order that caused it. One ask for a future rules revision: a way for a stranded site to abandon its larder and crawl home light, at a cost. Right now the only move is to watch.
 - *Already answered since:* soldiers at a site and larder ownership fed the 5.15/5.16 poacher work. Soldiers stay out of it for now (Ambi, 2026-12-07: hiding is the answer).
 - *Open asks for the report round:* Ni per tonne of ore per rock; a launch/waits line per forage share; transit hours per rock at rouse 0; D per round trip in the rocks table; ATTENTION ordered by severity; an echo of the old standing order beside a re-ranked rock; a legend line saying a caste moving out leaves its larder. Rules idea (BARD): a stranded site may abandon its larder and crawl home light, at a cost.
+
+## Round 16: the first lineage round (2026-12-07, tapes 313-328)
+
+{state:intensity|candid[0.8]|} Hooks §6 run as written, on rules 5.16. Eight probe lineages (two per tier) played seeds 404 and 21 in counterbalanced order. Run 1 had no note and wrote a private playbook; run 2 got that note on the other seed. All 16 seats won.
+- Note-holders were slower than their matched control (same tier, same seed, no note) in 6 of 8 pairs, median +18.8 h. One pair per cell, so this is a direction, not a result.
+- The tapes show which lines moved play. Concrete lines did: "dock the Q-body" made Opus and Fable dock at rouse 0 on 404. Abstract game-true lines didn't: "column first" was agreed with in every exit and then skipped by P6, P7 and P8, who hit zero deuterium.
+- Two seed-local lines, acted on, cost their seats. P5 used a 404 survey rule on 21 and skipped a 114 t/chunk iron core its control used. P8 used "cruise 12-20 always" from 21 on 404 and lost a drone and its chunk to the giant (no fuel warning on a cruise order).
+- Write-up: `docs/v5-playtest-2026-12-07-r16-lineage.md`. Setup slips: a `MATCH` placeholder in the run-2 brief, and the run-1 exits were overwritten by run 2.
