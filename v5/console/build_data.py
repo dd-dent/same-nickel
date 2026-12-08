@@ -44,7 +44,7 @@ SEAT_LABEL = {"rules": "the rule seat", "claude": "a mind", "opus": "an Opus min
               "5.3": "the rule seat", "5.4": "the rule seat",
               "5.5": "the rule seat", "5.6": "the rule seat", "5.7": "the rule seat",
               "5.8": "the rule seat", "5.9": "the rule seat", "5.10": "the rule seat", "5.11": "the rule seat",
-              "5.12": "the rule seat", "5.13": "the rule seat", "5.14": "the rule seat", "5.15": "the rule seat", "5.16": "the rule seat", "fable": "a Fable mind"}
+              "5.12": "the rule seat", "5.13": "the rule seat", "5.14": "the rule seat", "5.15": "the rule seat", "5.16": "the rule seat", "5.17": "the rule seat", "fable": "a Fable mind"}
 # round 10 on, a tape's name reads <n>-r10-seed<s>-<mode>-<side>-<tier>-<arm>-m<k>: which side the mind
 # sat, its tier, the brief it was given, and which match of the seat's run it was (m2 = a rematch it called)
 ARM = {"control": "the open brief", "rival": "a rival's record to beat",
@@ -63,11 +63,14 @@ def seat_words(stem):
     if a:  # an arbor match: two named seats played over arbor branches, refereed by hand
         return {"seat_labels": {"P": f"{a.group(2).upper()}, an arbor seat", "H": f"{a.group(3).upper()}, an arbor seat"},
                 "arm": f"arbor match {a.group(1)}"}
-    g = re.match(r"\d+-r\d+-lineage-.*-race-(probe|hive)-(\w+)-(P\d+|H\d+)-run(\d+)$", stem)
-    if g:  # round 16 on: a lineage's runs on fresh seeds; run 2 on holds the run before's private note
-        side, run = ("P" if g.group(1) == "probe" else "H"), int(g.group(4))
+    g = re.match(r"\d+-r\d+-lineage-.*-race-(probe|hive)-(\w+)-(P\d+|H\d+)-(run\d+|gen\d+|ctl)$", stem)
+    if g:  # round 16 on: a lineage's runs on fresh seeds; run 2 / gen 2 on holds the notes before it
+        side, step = ("P" if g.group(1) == "probe" else "H"), g.group(4)
+        n = int(step[3:]) if step != "ctl" else 0
+        how = ("no note" if step == "ctl" else "no note" if n == 1
+               else "holds the last run's note" if step.startswith("run") else f"holds the lineage note, rewritten by {n - 1} seats")
         return {"seat_labels": {side: SEAT_LABEL.get(g.group(2), "a mind")},
-                "arm": f"lineage {g.group(3)}, run {run}: " + ("no note" if run == 1 else "holds the last run's note")}
+                "arm": f"lineage {g.group(3)}, " + ("control" if step == "ctl" else f"{step[:3]} {n}") + f": {how}"}
     m = re.search(r"-(?:race|sandbox)-(.+)-m(\d+)$", stem)
     if not m:
         return {}

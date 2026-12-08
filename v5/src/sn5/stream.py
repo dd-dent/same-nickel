@@ -95,7 +95,8 @@ def hive_frame(world):
     h = world.hive
     sites = [{"id": s.id, "workers_g": s.grams("worker"), "soldiers_g": s.grams("soldier"),
               "larder_g": total(s.larder, BODY), "pellets_g": total(s.pellets, ORE),
-              "bored": s.bored} for s in (h.sites[i] for i in sorted(h.sites))]
+              "bored": s.bored, **({"foul": s.foul} if s.foul else {})}  # 5.17: grams of slag on the pile
+             for s in (h.sites[i] for i in sorted(h.sites))]
     cohorts = [{"id": k.id, "x": k.x, "y": k.y, "vx": k.vx, "vy": k.vy,
                 "ax": k.thrust_a[0], "ay": k.thrust_a[1], "burn": bool(k.crawl_burn),
                 "lit": sunlit(k.x, k.y), "frm": k.frm, "to": k.dest, "why": k.why, "phase": k.phase,
