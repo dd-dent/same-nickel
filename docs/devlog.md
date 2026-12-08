@@ -483,3 +483,18 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - The tapes show which lines moved play. Concrete lines did: "dock the Q-body" made Opus and Fable dock at rouse 0 on 404. Abstract game-true lines didn't: "column first" was agreed with in every exit and then skipped by P6, P7 and P8, who hit zero deuterium.
 - Two seed-local lines, acted on, cost their seats. P5 used a 404 survey rule on 21 and skipped a 114 t/chunk iron core its control used. P8 used "cruise 12-20 always" from 21 on 404 and lost a drone and its chunk to the giant (no fuel warning on a cruise order).
 - Write-up: `docs/v5-playtest-2026-12-07-r16-lineage.md`. Setup slips: a `MATCH` placeholder in the run-2 brief, and the run-1 exits were overwritten by run 2.
+
+## Rules 5.17: the hive fouls its own piles (2026-12-07, tape 329)
+
+{state:intensity|grounded[0.8]|} Ambi's idea: "ants poison/spoil/defile piles by spitting on them". The honest version: a hive seat writes `{state:weighted|foul NEST[0.5]|}`, and that share of the slag a site makes goes onto its loose pile instead of the pellet pile. A poacher's saw lifts the slag with the metal, in proportion. The probe sees only a chunk with more slag in it. What the hive keeps doesn't change, because slag isn't Ni. The cost is spitter time: a site fouling all its slag eats 25% less (`foul_eat_pct`, ⚑ a guess).
+- Measured against the rule probe on seeds 404, 7, 21 and 11, with the rule hive's replies plus `foul NEST[1.0]` from rouse 0: Ni lifted fell from 67-158 t to 22-102 t, and 147-548 t of slag rode home in the probe's chunks. The probe's win moved by 0-9 h.
+- Rule seats never foul, so rules-vs-rules plays 5.16's match exactly (test). Tape 329 is the pace tape: the rule probe against a fouling hive on 404.
+- Open for Ambi: whether the probe should be able to tell a fouled pile (the survey reads only the rock), and whether ice should be throwable too ("dirty ice").
+
+## Round 17: lineage generation 3 (2026-12-07 overnight, tapes 330-345)
+
+{state:intensity|candid[0.8]|} The eight lineages' third seats played two fresh seeds: 31, where Q-1 is iron, and 2024, where Q-1 is a dud. Each had a fresh no-note control of the same tier on the same seed (P9-P16). The gen-3 seat beat its control in 6 of 8 pairs, and one control lost its race outright. That is the opposite direction from round 16, with one pair per cell.
+- Every gen-3 seat ordered a column in reply 1 or 2; half the controls waited until rouse 2. "Column first" carried once a note told the cost behind it.
+- P3's note said Q-1 could be ignored, so P3 skipped a ~450 t iron core on 31 and was the slowest seat (+59.5 h). On the dud, P6's note gave its reading bands, so P6 read stone and skipped it (the fastest seat). P8's bare "dock it at once" docked slag.
+- Five of 16 seats lost or stranded a drone on a leg its tank couldn't finish: the top report fix.
+- Write-up: `docs/v5-playtest-2026-12-08-r17-lineage-gen3.md`.

@@ -1,0 +1,826 @@
+{
+ "game": "same-nickel",
+ "rules": "5.16",
+ "seed": 2024,
+ "mode": "race",
+ "rouses": 20,
+ "seats": {
+  "P": "mind",
+  "H": "rules"
+ },
+ "replies": [
+  {
+   "rouse": 0,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 1000
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 700,
+      "bank": 300
+     }
+    },
+    "log": [
+     "&status:rules|workers 60 t|bank 0 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[1.0]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.7]|brood soldier[0.0]|bank[0.3]|}\nlog \u2192 &status:rules|workers 60 t|bank 0 t|"
+  },
+  {
+   "rouse": 0,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03",
+      "then": [
+       "M-02",
+       "M-04"
+      ],
+      "cruise": 12000.0
+     }
+    },
+    "builds": [
+     "column",
+     {
+      "kind": "drone",
+      "task": {
+       "do": "haul",
+       "rock": "M-03",
+       "then": [
+        "M-04"
+       ]
+      }
+     }
+    ],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:opening|first chunk from M-03, richest close rock; column queued first to stop the deuterium bleed}"
+    ],
+    "note": "{context:plan|D is the binding constraint, ~11 trips w/o column; Q-1 reads stony (optical albedo high, low thermal inertia) so skip it unless reads shift}",
+    "register": "{state:intensity|eager[0.7]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|eager[0.7]|}\nD1 \u2192 haul M-03 then M-02 then M-04 cruise[12]\nfurnace \u2192 start[fit]\nbuild \u2192 column\nbuild \u2192 drone haul M-03 then M-04\nlog \u2192 {state:opening|first chunk from M-03, richest close rock; column queued first to stop the deuterium bleed}\nnote \u2192 {context:plan|D is the binding constraint, ~11 trips w/o column; Q-1 reads stony (optical albedo high, low thermal inertia) so skip it unless reads shift}\n"
+  },
+  {
+   "rouse": 1,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 1000
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 700,
+      "bank": 300
+     }
+    },
+    "log": [
+     "&status:rules|workers 85 t|bank 1 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[1.0]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.7]|brood soldier[0.0]|bank[0.3]|}\nlog \u2192 &status:rules|workers 85 t|bank 1 t|"
+  },
+  {
+   "rouse": 1,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03",
+      "then": [
+       "M-02",
+       "M-04"
+      ],
+      "cruise": 12000.0
+     }
+    },
+    "builds": [
+     "furnace",
+     {
+      "kind": "scoop",
+      "target": "F1"
+     },
+     "refinery"
+    ],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:pivot|the furnace is the bottleneck (9.7 h a chunk, drone brings 5/day); trade the second drone for a second furnace}"
+    ],
+    "note": "{context:plan|furnace-bound, not haul-bound: Ni per CHUNK matters, not per trip-hour; stay on M-03. second furnace then scoop then refinery; maybe a slot later}",
+    "register": "{state:intensity|focused[0.7]|}",
+    "feedback": "The attention line \"2 builds in one line ... about 49 h\" is a bit cryptic; \"in one line\" took a moment to parse as \"queued serially\". Also it would help if the report said up front that a furnace cycle is ~9.7 h, so I could see the furnace/drone imbalance before committing builds.",
+    "cancel": [
+     "drone"
+    ]
+   },
+   "raw": "{state:intensity|focused[0.7]|}\nD1 \u2192 haul M-03 then M-02 then M-04 cruise[12]\nfurnace \u2192 start[fit]\ncancel \u2192 drone\nbuild \u2192 furnace\nbuild \u2192 scoop F1\nbuild \u2192 refinery\nlog \u2192 {state:pivot|the furnace is the bottleneck (9.7 h a chunk, drone brings 5/day); trade the second drone for a second furnace}\nnote \u2192 {context:plan|furnace-bound, not haul-bound: Ni per CHUNK matters, not per trip-hour; stay on M-03. second furnace then scoop then refinery; maybe a slot later}\n{branch:F} The attention line \"2 builds in one line ... about 49 h\" is a bit cryptic; \"in one line\" took a moment to parse as \"queued serially\". Also it would help if the report said up front that a furnace cycle is ~9.7 h, so I could see the furnace/drone imbalance before committing builds. {branch_end:F}\n"
+  },
+  {
+   "rouse": 2,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 323,
+      "M-03": 677
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 700,
+      "bank": 300
+     }
+    },
+    "log": [
+     "&status:rules|workers 108 t|bank 1 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.323]|forage M-03[0.677]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.7]|brood soldier[0.0]|bank[0.3]|}\nlog \u2192 &status:rules|workers 108 t|bank 1 t|"
+  },
+  {
+   "rouse": 2,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "home"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:breather|M-03 has swung to the far side; D1 comes home to stand its crew down while the yard (4 chunks) feeds the furnace}"
+    ],
+    "note": "{context:plan|next rouse: re-task D1 to the best near rock by Ni per CHUNK (M-21 41 t, M-11 36.5 t were near at h48). rocks move a lot in a day: check distance before each order. furnace harvest step is ~5 h of the 9.6 h cycle, scoop only shaves the 2 h slag step}",
+    "register": "{state:intensity|steady[0.7]|}",
+    "feedback": "Rock positions swing fast (M-03 went from 67k km to far side in a day) and the standing haul order happily follows it; a hint in the drone line like \"next leg target now far side\" would help catch this.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady[0.7]|}\nD1 \u2192 home\nfurnace \u2192 start[fit]\nlog \u2192 {state:breather|M-03 has swung to the far side; D1 comes home to stand its crew down while the yard (4 chunks) feeds the furnace}\nnote \u2192 {context:plan|next rouse: re-task D1 to the best near rock by Ni per CHUNK (M-21 41 t, M-11 36.5 t were near at h48). rocks move a lot in a day: check distance before each order. furnace harvest step is ~5 h of the 9.6 h cycle, scoop only shaves the 2 h slag step}\n{branch:F} Rock positions swing fast (M-03 went from 67k km to far side in a day) and the standing haul order happily follows it; a hint in the drone line like \"next leg target now far side\" would help catch this. {branch_end:F}\n"
+  },
+  {
+   "rouse": 3,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 265,
+      "M-03": 735
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 700,
+      "bank": 300
+     }
+    },
+    "log": [
+     "&status:rules|workers 132 t|bank 1 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.265]|forage M-03[0.735]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.7]|brood soldier[0.0]|bank[0.3]|}\nlog \u2192 &status:rules|workers 132 t|bank 1 t|"
+  },
+  {
+   "rouse": 3,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-11",
+      "then": [
+       "M-21",
+       "M-24"
+      ],
+      "cruise": 12000.0
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:back_to_work|fresh crew to M-11, 10 Mm out and 36.5 t Ni a chunk; F2 lands in 19 h}"
+    ],
+    "note": "{context:plan|column online, D no longer binding. F2 at ~h91 doubles demand to ~5 chunks/day; refinery queued so alloy doesn't pile. watch D1 shift hours (rest before 48). X1 dim burn seen behind giant h50-56: unknown, watching}",
+    "register": "{state:intensity|steady[0.7]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady[0.7]|}\nD1 \u2192 haul M-11 then M-21 then M-24 cruise[12]\nfurnace \u2192 start[fit]\nlog \u2192 {state:back_to_work|fresh crew to M-11, 10 Mm out and 36.5 t Ni a chunk; F2 lands in 19 h}\nnote \u2192 {context:plan|column online, D no longer binding. F2 at ~h91 doubles demand to ~5 chunks/day; refinery queued so alloy doesn't pile. watch D1 shift hours (rest before 48). X1 dim burn seen behind giant h50-56: unknown, watching}\n"
+  },
+  {
+   "rouse": 4,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 224,
+      "M-03": 388,
+      "M-21": 388
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 700,
+      "bank": 300
+     }
+    },
+    "log": [
+     "&status:rules|workers 156 t|bank 1 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.224]|forage M-03[0.388]|forage M-21[0.388]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.7]|brood soldier[0.0]|bank[0.3]|}\nlog \u2192 &status:rules|workers 156 t|bank 1 t|"
+  },
+  {
+   "rouse": 4,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [
+     {
+      "kind": "drone",
+      "task": {
+       "do": "haul",
+       "rock": "M-11",
+       "then": [
+        "M-05",
+        "NEST"
+       ]
+      }
+     },
+     {
+      "kind": "coupled",
+      "target": "F2"
+     }
+    ],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:scaling|F2 lit; refining is now the choke (720 t/day vs ~1,400 t rim). refinery next, then a second drone and a coupled loop}"
+    ],
+    "note": "{context:plan|D1 resting at h~97; after rest it resumes M-11. bottleneck order: loops > haul > furnace now. a second drone queued. X2 dim burn ahead-giantward h96}",
+    "register": "{state:intensity|steady[0.75]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady[0.75]|}\nD1 \u2192 rest\nfurnace \u2192 start[fit]\nbuild \u2192 drone haul M-11 then M-05 then M-25\nbuild \u2192 coupled F2\nlog \u2192 {state:scaling|F2 lit; refining is now the choke (720 t/day vs ~1,400 t rim). refinery next, then a second drone and a coupled loop}\nnote \u2192 {context:plan|D1 resting at h~97; after rest it resumes M-11. bottleneck order: loops > haul > furnace now. a second drone queued. X2 dim burn ahead-giantward h96}\n"
+  },
+  {
+   "rouse": 5,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 196,
+      "M-03": 402,
+      "M-21": 402
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 700,
+      "bank": 300
+     }
+    },
+    "log": [
+     "&status:rules|workers 180 t|bank 1 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.196]|forage M-03[0.402]|forage M-21[0.402]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.7]|brood soldier[0.0]|bank[0.3]|}\nlog \u2192 &status:rules|workers 180 t|bank 1 t|"
+  },
+  {
+   "rouse": 5,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03",
+      "then": [
+       "M-02",
+       "M-04"
+      ],
+      "cruise": 12000.0
+     }
+    },
+    "builds": [
+     {
+      "kind": "drone",
+      "task": {
+       "do": "haul",
+       "rock": "M-03",
+       "then": [
+        "M-02",
+        "M-04"
+       ]
+      }
+     },
+     "refinery"
+    ],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:scaling|alloy pile 969 t; second loop lands in 3 h, third queued. M-11 swung far side, back to M-03 which swung near}"
+    ],
+    "note": "{context:plan|queue: drone, coupled F2, refinery. check whether D1 kept its 390 t cut when re-tasked mid-cut. contacts X2-X5 dim burns all around since h96: something else working the field}",
+    "register": "{state:intensity|steady[0.75]|}",
+    "feedback": null,
+    "cancel": [
+     "drone"
+    ]
+   },
+   "raw": "{state:intensity|steady[0.75]|}\nD1 \u2192 haul M-03 then M-02 then M-04 cruise[12]\nfurnace \u2192 start[fit]\ncancel \u2192 drone\nbuild \u2192 drone haul M-03 then M-02 then M-04\nbuild \u2192 refinery\nlog \u2192 {state:scaling|alloy pile 969 t; second loop lands in 3 h, third queued. M-11 swung far side, back to M-03 which swung near}\nnote \u2192 {context:plan|queue: drone, coupled F2, refinery. check whether D1 kept its 390 t cut when re-tasked mid-cut. contacts X2-X5 dim burns all around since h96: something else working the field}\n"
+  },
+  {
+   "rouse": 6,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 172,
+      "M-03": 276,
+      "M-21": 276,
+      "M-24": 276
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 204 t|bank 1 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.172]|forage M-03[0.276]|forage M-21[0.276]|forage M-24[0.276]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 204 t|bank 1 t|"
+  },
+  {
+   "rouse": 6,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:noticing|X7: warm bodies on M-03, tens of tonnes, around D1 while it cut. chunks from there now carry loose metal and a touch more Ni. watching, not fleeing}"
+    ],
+    "note": "{context:watch|X7 warm bodies on M-03 h126-143; cuts there show loose_metal_t 1.6-2.6 and Ni 40-41 t vs 38.7 listed. if crews sour or chunks shrink there, move to M-04/M-16 (near at h144)}",
+    "register": "{state:intensity|curious[0.7]|}",
+    "feedback": "Re-tasking D1 mid-cut last rouse seemed to keep the cut (6 chunks from M-03, no lost cargo visible), but the legend doesn't say what happens to a partial cut on re-task; worth one clause. X7 \"warm bodies\" is intriguing; I can't tell if it is a threat, a resource, or flavor.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|curious[0.7]|}\nD1 \u2192 rest\nfurnace \u2192 start[fit]\nlog \u2192 {state:noticing|X7: warm bodies on M-03, tens of tonnes, around D1 while it cut. chunks from there now carry loose metal and a touch more Ni. watching, not fleeing}\nnote \u2192 {context:watch|X7 warm bodies on M-03 h126-143; cuts there show loose_metal_t 1.6-2.6 and Ni 40-41 t vs 38.7 listed. if crews sour or chunks shrink there, move to M-04/M-16 (near at h144)}\n{branch:F} Re-tasking D1 mid-cut last rouse seemed to keep the cut (6 chunks from M-03, no lost cargo visible), but the legend doesn't say what happens to a partial cut on re-task; worth one clause. X7 \"warm bodies\" is intriguing; I can't tell if it is a threat, a resource, or flavor. {branch_end:F}\n"
+  },
+  {
+   "rouse": 7,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 163,
+      "M-03": 279,
+      "M-21": 279,
+      "M-24": 279
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 213 t|bank 7 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.163]|forage M-03[0.279]|forage M-21[0.279]|forage M-24[0.279]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 213 t|bank 7 t|"
+  },
+  {
+   "rouse": 7,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-21",
+      "then": [
+       "M-24",
+       "M-23"
+      ],
+      "cruise": 12000.0
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-21",
+      "then": [
+       "M-24",
+       "M-23"
+      ],
+      "cruise": 12000.0
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:retarget|M-03 swung far; both drones bring their cuts home then switch to M-21, 14 Mm out and 41 t Ni a chunk. F2 starved for a few hours}"
+    ],
+    "note": "{context:plan|666 banked at h168, ~200/day now. D stock 485 kg and falling; cruise on. M-21 near at h168. if stock nears floor, slow cruise or hold one drone}",
+    "register": "{state:intensity|focused[0.8]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|focused[0.8]|}\nD1 \u2192 haul M-21 then M-24 then M-23 cruise[12]\nD2 \u2192 haul M-21 then M-24 then M-23 cruise[12]\nfurnace \u2192 start[fit]\nlog \u2192 {state:retarget|M-03 swung far; both drones bring their cuts home then switch to M-21, 14 Mm out and 41 t Ni a chunk. F2 starved for a few hours}\nnote \u2192 {context:plan|666 banked at h168, ~200/day now. D stock 485 kg and falling; cruise on. M-21 near at h168. if stock nears floor, slow cruise or hold one drone}\n"
+  },
+  {
+   "rouse": 8,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 157,
+      "M-03": 281,
+      "M-21": 281,
+      "M-24": 281
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 223 t|bank 14 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.157]|forage M-03[0.281]|forage M-21[0.281]|forage M-24[0.281]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 223 t|bank 14 t|"
+  },
+  {
+   "rouse": 8,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-24",
+      "then": [
+       "M-05",
+       "M-07"
+      ],
+      "cruise": 12000.0
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:home_stretch|884 banked, about 9 chunks to go. M-21 drifting off; D2 to M-24 next, D1 stands down then follows its order}"
+    ],
+    "note": "{context:plan|D1 resumes M-21 order after rest: re-task to M-24/M-05 next rouse. D stock under floor (166) but drones carry 347/382; cruise on}",
+    "register": "{state:intensity|closing[0.8]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|closing[0.8]|}\nD1 \u2192 rest\nD2 \u2192 haul M-24 then M-05 then M-07 cruise[12]\nfurnace \u2192 start[fit]\nlog \u2192 {state:home_stretch|884 banked, about 9 chunks to go. M-21 drifting off; D2 to M-24 next, D1 stands down then follows its order}\nnote \u2192 {context:plan|D1 resumes M-21 order after rest: re-task to M-24/M-05 next rouse. D stock under floor (166) but drones carry 347/382; cruise on}\n"
+  },
+  {
+   "rouse": 9,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 151,
+      "M-03": 283,
+      "M-21": 283,
+      "M-24": 283
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 232 t|bank 21 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.151]|forage M-03[0.283]|forage M-21[0.283]|forage M-24[0.283]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 232 t|bank 21 t|"
+  },
+  {
+   "rouse": 9,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "home"
+     }
+    },
+    "builds": [
+     "column"
+    ],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:loss|D2 ran its tanks dry at the end of a far-side leg and fell into the giant. D1 sits at far-side M-21 with 342 kg; bringing it home gently, and a second column for the stock}"
+    ],
+    "note": "{context:lesson|far-side laden legs eat deuterium; D2 died with ~380 kg at start of its day. after D1 is home: only near rocks (M-10 13 Mm at h216), smaller chunks. need ~176 t Ni at h216}",
+    "register": "{state:intensity|shaken[0.6]|careful[0.8]|}",
+    "feedback": "D2 was lost to a dry tank at d_km 0.1 then \"fell into the giant\", with no warning in the prior report: it had 382 kg aboard then and the attention block only flagged the stock, not the per-drone margin for its next leg. A line like \"D2: next leg needs ~X kg, has Y\" would have saved it. Also the legend never says what deuterium a cruise[12] far-side leg actually costs, so I couldn't judge.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|shaken[0.6]|careful[0.8]|}\nD1 \u2192 home\nfurnace \u2192 start[fit]\nbuild \u2192 column\nlog \u2192 {state:loss|D2 ran its tanks dry at the end of a far-side leg and fell into the giant. D1 sits at far-side M-21 with 342 kg; bringing it home gently, and a second column for the stock}\nnote \u2192 {context:lesson|far-side laden legs eat deuterium; D2 died with ~380 kg at start of its day. after D1 is home: only near rocks (M-10 13 Mm at h216), smaller chunks. need ~176 t Ni at h216}\n{branch:F} D2 was lost to a dry tank at d_km 0.1 then \"fell into the giant\", with no warning in the prior report: it had 382 kg aboard then and the attention block only flagged the stock, not the per-drone margin for its next leg. A line like \"D2: next leg needs ~X kg, has Y\" would have saved it. Also the legend never says what deuterium a cruise[12] far-side leg actually costs, so I couldn't judge. {branch_end:F}\n"
+  },
+  {
+   "rouse": 10,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 145,
+      "M-03": 285,
+      "M-21": 285,
+      "M-24": 285
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 242 t|bank 22 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.145]|forage M-03[0.285]|forage M-21[0.285]|forage M-24[0.285]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 242 t|bank 22 t|"
+  },
+  {
+   "rouse": 10,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-11",
+      "then": [
+       "M-10",
+       "M-12"
+      ]
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:last_mile|154 t to go. M-11 is 12 Mm out with 36.5 t a chunk: short full-drive legs, about five of them}"
+    ],
+    "note": "{context:watch|D1 came home with \"cutting 326 t so far\" still showing but no chunk delivered: home seems to strand a partial cut. need 154 t at h240}",
+    "register": "{state:intensity|careful[0.8]|}",
+    "feedback": "D1 \u2192 home from mid-cut brought the drone home but no chunk was delivered, and the drone line still reads \"cutting 326.1 t so far\" while at RING. Either the partial cut was abandoned (then say so) or it is somewhere (then show where). Also \"home cruise[10]\" was refused; cruise on home would be the natural way to bring a far-side drone back cheaply.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|careful[0.8]|}\nD1 \u2192 haul M-11 then M-10 then M-12\nfurnace \u2192 start[fit]\nlog \u2192 {state:last_mile|154 t to go. M-11 is 12 Mm out with 36.5 t a chunk: short full-drive legs, about five of them}\nnote \u2192 {context:watch|D1 came home with \"cutting 326 t so far\" still showing but no chunk delivered: home seems to strand a partial cut. need 154 t at h240}\n{branch:F} D1 \u2192 home from mid-cut brought the drone home but no chunk was delivered, and the drone line still reads \"cutting 326.1 t so far\" while at RING. Either the partial cut was abandoned (then say so) or it is somewhere (then show where). Also \"home cruise[10]\" was refused; cruise on home would be the natural way to bring a far-side drone back cheaply. {branch_end:F}\n"
+  },
+  {
+   "rouse": 11,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 139,
+      "M-03": 287,
+      "M-21": 287,
+      "M-24": 287
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 252 t|bank 23 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.139]|forage M-03[0.287]|forage M-21[0.287]|forage M-24[0.287]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 252 t|bank 23 t|"
+  },
+  {
+   "rouse": 11,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:finishing|two rims cooling and a chunk in the yard cover the last 37 t; D1 stands down}"
+    ],
+    "note": "{context:end|should bank past 1,250 this rouse}",
+    "register": "{state:intensity|calm[0.8]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|calm[0.8]|}\nD1 \u2192 rest\nfurnace \u2192 start[fit]\nlog \u2192 {state:finishing|two rims cooling and a chunk in the yard cover the last 37 t; D1 stands down}\nnote \u2192 {context:end|should bank past 1,250 this rouse}\n"
+  }
+ ],
+ "summaries": [
+  {
+   "h": 24.0,
+   "ni_t": 19.014956,
+   "drones": 1,
+   "over": null,
+   "hash": "c4fdd9efc55485e9",
+   "hive_bank_t": 0.918412
+  },
+  {
+   "h": 48.0,
+   "ni_t": 116.552341,
+   "drones": 1,
+   "over": null,
+   "hash": "c0d1ad43be5da2b3",
+   "hive_bank_t": 0.918412
+  },
+  {
+   "h": 72.0,
+   "ni_t": 181.302969,
+   "drones": 1,
+   "over": null,
+   "hash": "bdd7b54c4bb3e24b",
+   "hive_bank_t": 0.918412
+  },
+  {
+   "h": 96.0,
+   "ni_t": 276.840348,
+   "drones": 1,
+   "over": null,
+   "hash": "04e2c6b7ba06c20f",
+   "hive_bank_t": 0.918412
+  },
+  {
+   "h": 120.0,
+   "ni_t": 327.318335,
+   "drones": 1,
+   "over": null,
+   "hash": "5a8281341dc8a4be",
+   "hive_bank_t": 0.918412
+  },
+  {
+   "h": 144.0,
+   "ni_t": 469.731552,
+   "drones": 1,
+   "over": null,
+   "hash": "3ab5ccfa8928e916",
+   "hive_bank_t": 0.918412
+  },
+  {
+   "h": 168.0,
+   "ni_t": 666.044378,
+   "drones": 2,
+   "over": null,
+   "hash": "3c7d32f0be461571",
+   "hive_bank_t": 7.464377
+  },
+  {
+   "h": 192.0,
+   "ni_t": 884.401324,
+   "drones": 2,
+   "over": null,
+   "hash": "f1a31988a7e332cd",
+   "hive_bank_t": 14.089469
+  },
+  {
+   "h": 216.0,
+   "ni_t": 1073.988871,
+   "drones": 1,
+   "over": null,
+   "hash": "a9d12cd2e36c2983",
+   "hive_bank_t": 20.557444
+  },
+  {
+   "h": 240.0,
+   "ni_t": 1096.118863,
+   "drones": 1,
+   "over": null,
+   "hash": "ee652db4f46f2cf8",
+   "hive_bank_t": 21.978388
+  },
+  {
+   "h": 264.0,
+   "ni_t": 1212.676753,
+   "drones": 1,
+   "over": null,
+   "hash": "97af408f9b08dc1c",
+   "hive_bank_t": 23.399332
+  },
+  {
+   "h": 267.0805555555556,
+   "ni_t": 1250.19138,
+   "drones": 1,
+   "over": {
+    "winner": "P",
+    "by": "target",
+    "t": 961490.0
+   },
+   "hash": "cbc822ba6ffc3440",
+   "hive_bank_t": 23.57695
+  }
+ ],
+ "hash": "cbc822ba6ffc344034a8f77468a978a5b4b37bdd2b2f883b257b440ee15aa09f",
+ "events": 2292,
+ "id": "match",
+ "pending": {}
+}

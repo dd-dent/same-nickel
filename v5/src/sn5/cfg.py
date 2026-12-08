@@ -314,3 +314,12 @@ ODD_G_PER_L = {"ataxite": 7_400, "dud": 2_000}  # an iron core; a porous rubble 
 BY_RULES["5.12"] = {
     "HIVE": BY_RULES["5.7"]["HIVE"] | {"tunnel_pct": 50},  # eating from inside goes at half pace ⚑
 }
+
+# -- 5.17: the hive fouls its own piles (Ambi, 2026-12-07: "ants poison/spoil/defile piles by
+#    spitting on them"). Spitters throw a share of the slag they make onto the site's loose
+#    pile instead of the pellet pile, so a poacher's saw lifts rubbish along with the metal.
+#    The hive's own count is untouched (slag is not Ni); the cost is spitter time, which is
+#    taken out of eating: foul X[1.0] eats foul_eat_pct less at X. ⚑ the rate is a guess.
+BY_RULES["5.17"] = {
+    "HIVE": BY_RULES["5.12"]["HIVE"] | {"foul_eat_pct": 25},
+}
