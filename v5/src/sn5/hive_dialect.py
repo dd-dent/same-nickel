@@ -123,9 +123,7 @@ def _eat_h(world, sid):
         return 0
     ore = s.grams("worker") * h["eat_permille"] // 1000
     ore = min(ore, _cap(world, sid))
-    foul = world.hive.weights.get("foul", {}).get(sid, 0)
-    if foul:  # 5.17: spitting on the pile is time not spent chewing
-        ore -= ore * foul // 1000 * h["foul_eat_pct"] // 100
+    ore = world.hive.foul_eat(world, sid, ore)  # 5.17: the engine's own rule, so the estimate can't drift
     return min(ore, _rock(world, sid).mass)
 
 

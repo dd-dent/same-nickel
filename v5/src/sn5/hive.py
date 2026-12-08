@@ -165,6 +165,13 @@ class Hive:
                 "lost": [k.to_json() for k in self.lost], "next_cohort": self.next_cohort,
                 "weights": self.weights, "clock": self.clock, "stuck": self.stuck, "hours": self.hours}
 
+    def foul_eat(self, world, sid, ore):
+        """5.17: ore a site eats this hour once its spitters' time on the pile is taken out."""
+        foul = self.weights.get("foul", {}).get(sid, 0)
+        if not foul:
+            return ore
+        return ore - ore * foul // 1000 * world.k("HIVE")["foul_eat_pct"] // 100
+
     def held(self, world, *sids):
         """5.14: is anything leaving for or from one of these sites held until a later hour?"""
         hold = self.weights.get("hold")
@@ -252,8 +259,7 @@ class Hive:
             if ore > cap:
                 ore = cap
             foul = self.weights.get("foul", {}).get(sid, 0)
-            if foul:  # 5.17: spitters spitting on the pile are not chewing
-                ore -= ore * foul // 1000 * h["foul_eat_pct"] // 100
+            ore = self.foul_eat(world, sid, ore)  # 5.17: spitters spitting on the pile are not chewing
             if ore > rock.mass:
                 ore = rock.mass
             if rock.cache and total(rock.cache) > 0:  # 5.13: a stocked rock is eaten from its cache first
