@@ -59,7 +59,13 @@ class MemWire:
         return sorted((p, ms) for p, (_, ms) in self.files.items() if p.startswith(prefix))
 
     def get_many(self, paths):
+        missing = [p for p in paths if p not in self.files]
+        if missing:
+            raise FileNotFoundError(missing[0])
         return {p: self.files[p][0] for p in paths}
+
+    def server_ms(self):
+        return self.now()
 
     def put(self, files, who="?"):
         ms = self.now()
@@ -72,16 +78,30 @@ class HfWire:
     """The HF bucket. Auth as bucket_mail does it: HF_TOKEN_RW if set; in a cloud
     thread no token at all (the egress proxy injects one); else the stored login."""
 
-    def __init__(self, bucket=BUCKET):
+    def __init__(self, bucket=BUCKET, api=None):
         os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")  # stdout is for the game
-        from huggingface_hub import HfApi
-        if os.environ.get("HF_TOKEN_RW"):
-            token = os.environ["HF_TOKEN_RW"]
-        elif os.environ.get("CLAUDE_CODE_REMOTE") == "true":
-            token = False
-        else:
-            token = None
-        self.api, self.bucket = HfApi(token=token), bucket
+        if api is None:
+            from huggingface_hub import HfApi
+            if os.environ.get("HF_TOKEN_RW"):
+                token = os.environ["HF_TOKEN_RW"]
+            elif os.environ.get("CLAUDE_CODE_REMOTE") == "true":
+                token = False
+            else:
+                token = None
+            api = HfApi(token=token)
+        self.api, self.bucket = api, bucket
+
+    def server_ms(self):
+        """The bucket host's clock (its HTTP Date header, to the second), so the referee
+        stamps its events in the same clock as the seats' uploads. The local clock if the
+        host can't be asked."""
+        from email.utils import parsedate_to_datetime
+        try:
+            from huggingface_hub.utils import get_session
+            r = get_session().head(getattr(self.api, "endpoint", None) or "https://huggingface.co", timeout=10)
+            return int(parsedate_to_datetime(r.headers["date"]).timestamp() * 1000) + 500
+        except Exception:
+            return int(time.time() * 1000)
 
     def list(self, prefix):
         out = []
@@ -143,7 +163,10 @@ def read_ledger(wire, mid, cache=None):
     head_path = f"{b}log/head.json"
     names = [p for p, _ in wire.list(b + "log/") if p != head_path]
     want = [p for p in names if cache is None or p not in cache]
-    got = wire.get_many(want + ([head_path] if names else []))
+    try:
+        got = wire.get_many(want + ([head_path] if names else []))
+    except (FileNotFoundError, KeyError) as e:
+        raise Broken(f"a ledger file went missing while it was read: {e}")
     head = got.pop(head_path, None)
     if cache is not None:
         cache.update(got)
@@ -159,6 +182,11 @@ def read_ledger(wire, mid, cache=None):
             raise Broken(f"ledger page {i} is not JSON")
         if not isinstance(page, dict) or page.get("n") != i or page.get("prev") != prev:
             raise Broken(f"ledger page {i} does not chain to page {i - 1}")
+        evs = page.get("events")
+        if not (isinstance(evs, list) and evs and all(
+                isinstance(e, dict) and isinstance(e.get("ev"), dict)
+                and isinstance(e.get("eid"), str) and re.fullmatch(r"\d+-\d+", e["eid"]) for e in evs)):
+            raise Broken(f"ledger page {i} has malformed events")
         pages.append(page)
         prev = _sha(raw)
     if names:
@@ -200,8 +228,8 @@ def parse_reply(raw, seat, spec):
 
 
 def _office(sign, spec):
-    if spec and spec.get("sign") == sign:
-        return spec.get("office")
+    if spec and (spec.get("sign") == sign or spec.get("bind") == "office"):
+        return spec.get("office")  # an office-bound seat: the in/ path is its office
     s = sign.split("@", 1)[0]
     return (s.split("/", 1)[1] if "/" in s else s).strip().lower()
 
@@ -216,7 +244,8 @@ def plant(wire, seal, referee, now_ms=None, title=None):
     b = base(mid)
     if wire.list(b):
         raise ValueError(f"{b} already holds files; a match folder is planted once")
-    ev = {k: v for k, v in params.items() if k != "do"} | {"kind": "plant", "match": mid, "via": VIA}
+    ev = {k: v for k, v in params.items() if k != "do"} | {"kind": "plant", "match": mid, "via": VIA,
+                                                           "office": referee["office"]}
     page = {"n": 0, "prev": "", "events": [{"eid": f"{now_ms}-0", "ev": ev}]}
     files = _page_files(b, page)
     files.update(_views(mid, [page]))
@@ -261,18 +290,43 @@ def _land(wire, files, seal, ms0, seq0):
     return evs, ms, seq
 
 
+def _dropped(pages, new, seal, referee_sign):
+    """A note for each landed reply signed by someone other than its seat's sign: the fold
+    drops it as kibitzing and says nothing, so the bucket referee says it on the branch."""
+    said = {arbor._key_of(e["ev"].get("content") or "") for pg in pages for e in pg["events"]
+            if e["ev"].get("from") == referee_sign}
+    out = []
+    for e in [e for pg in pages for e in pg["events"]] + new:
+        ev = e["ev"]
+        spec = seal["seats"].get(ev.get("branch"))
+        if "src" not in e or not spec or spec["kind"] != "mind" or spec.get("bind") == "office":
+            continue
+        key = f"dropped|{e['eid']}"
+        if ev.get("from") != spec["sign"] and ev.get("from") != referee_sign and key not in said:
+            out.append((ev["branch"], f"{arbor._mark(key)}\n&refused|this reply is signed {ev.get('from')}|"
+                                      f"seat {ev['branch']} plays as {spec['sign']}|"
+                                      f"sign it so, or leave out the from: line|"))
+    return out
+
+
 def tick(wire, mid, referee, now_ms=None, start=False, cache=None):
     """One referee pass: land new replies, append what is owed, refresh the views.
 
-    Idempotent: a second pass with nothing new writes nothing. Returns a summary."""
-    now_ms = int(time.time() * 1000) if now_ms is None else now_ms
+    Idempotent: a second pass with nothing new writes nothing. Returns a summary.
+    `now_ms` defaults to the bucket host's clock, read after landing."""
     b = base(mid)
     pages, prev = read_ledger(wire, mid, cache)
     if not pages:
         raise Broken(f"{b} has no ledger")
+    plant_ev = events_of(pages)[0][1]
+    if plant_ev.get("from") != referee["sign"] or plant_ev.get("office", referee["office"]) != referee["office"]:
+        raise ValueError(f"this match's referee is {plant_ev.get('office')}:{plant_ev.get('from')}, "
+                         f"not {referee['office']}:{referee['sign']}")
     seal = arbor.find_seal(events_of(pages))
     ms, seq = _last(pages)
     new, ms, seq = _land(wire, _landable(wire, mid, pages, seal), seal, ms, seq)
+    if now_ms is None:
+        now_ms = wire.server_ms() if hasattr(wire, "server_ms") else int(time.time() * 1000)
 
     def owed(extra):
         return arbor.owed(events_of(pages) + [(e["eid"], e["ev"]) for e in extra],
@@ -292,8 +346,18 @@ def tick(wire, mid, referee, now_ms=None, start=False, cache=None):
     for a in acts:
         seq += 1
         new.append({"eid": f"{ms}-{seq}", "ev": _act_event(a)})
+    for branch, content in _dropped(pages, new, seal, referee["sign"]):
+        seq += 1
+        new.append({"eid": f"{ms}-{seq}", "ev": {"kind": "reply", "from": referee["sign"],
+                                                "office": referee["office"], "branch": branch,
+                                                "content": content}})
     if not new:
-        return {"match": mid, "wrote": 0, "rouse": arbor.fold(events_of(pages), referee["sign"]).m.rouse}
+        tb = arbor.fold(events_of(pages), referee["sign"])
+        if tb.m.done and not wire.list(f"{b}tape.json"):  # heal a tape a failed batch left out
+            files = _views(mid, pages, referee["sign"])
+            files[f"{b}tape.json"] = json.dumps(tape(pages, mid, referee["sign"]), indent=1).encode()
+            wire.put(files, who=referee["sign"])
+        return {"match": mid, "wrote": 0, "rouse": tb.m.rouse, "done": tb.m.done}
     page = {"n": len(pages), "prev": prev, "events": new}
     pages = pages + [page]
     files = _page_files(b, page)
@@ -301,6 +365,10 @@ def tick(wire, mid, referee, now_ms=None, start=False, cache=None):
     tb = arbor.fold(events_of(pages), referee["sign"])
     if tb.m.done and not wire.list(f"{b}tape.json"):
         files[f"{b}tape.json"] = json.dumps(tape(pages, mid, referee["sign"]), indent=1).encode()
+    # one referee at a time is a rule; this catches most breaches before they land
+    if any(p >= f"{b}log/{page['n']:06d}.json" for p, _ in wire.list(b + "log/") if p != f"{b}log/head.json"):
+        raise Broken(f"ledger page {page['n']} was written by someone else during this tick; "
+                     f"two referees are ticking this match")
     wire.put(files, who=referee["sign"])
     if cache is not None:
         cache[f"{b}log/{page['n']:06d}.json"] = files[f"{b}log/{page['n']:06d}.json"]
@@ -374,6 +442,31 @@ def hand_rouse(text):
         if k[0] == "report" and len(k) > 2 and k[2].isdigit():
             return int(k[2])
     return None
+
+
+def last_rouse_sent(wire, mid, seat):
+    """The [rouse:N] of the newest reply file this seat has written, or None."""
+    files = sorted((ms, p) for p, ms in wire.list(f"{base(mid)}in/{seat}/"))
+    if not files:
+        return None
+    raw = wire.get_many([files[-1][1]])[files[-1][1]]
+    for ln in raw.decode("utf-8", errors="replace").split("\n"):
+        if m := arbor.TAG.match(ln):
+            return int(m.group(1))
+    return None
+
+
+def moved(text, sent, first=None):
+    """Has the hand moved past the seat's last reply? Yes for the end, for a report after
+    rouse `sent` (or any report if the seat never replied), and for a refusal that arrived
+    since `first` (the hand as it was when the seat started waiting)."""
+    k = hand_key(text).split("|")
+    if k[0] == "over" or sent is None:
+        return True
+    r = hand_rouse(text)
+    if r is not None and r > sent:
+        return True
+    return text != first and k[0] in ("refused", "dropped")
 
 
 def reply(wire, mid, seat, text, sign=None, now_ms=None):

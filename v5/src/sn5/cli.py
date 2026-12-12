@@ -24,6 +24,7 @@
 
 import argparse
 import json
+import secrets
 import sys
 from pathlib import Path
 
@@ -220,7 +221,7 @@ def _seal_from(a, cmd):
     try:
         seed = a.seed
         if seed is None:
-            seed = 7 if cmd == "arbor" else int.from_bytes(__import__("os").urandom(4), "big")
+            seed = 7 if cmd == "arbor" else secrets.randbits(32)
         return arbor.make_seal(seed, a.mode, a.rouses, seats, deadline_min=a.deadline_min,
                                **({"rules": a.rules} if getattr(a, "rules", None) else {}))
     except ValueError as e:
@@ -254,11 +255,20 @@ def cmd_bucket_plant(a):
     except ValueError as e:
         raise SystemExit(f"sn5 bucket plant: {e}")
     print(mid)
+    minds = [(s, v) for s, v in sorted(seal["seats"].items()) if v["kind"] == "mind"]
+    print(f"\nplanted in {bucket.BUCKET}/{bucket.base(mid)}\n"
+          f"referee: sn5 bucket referee {mid} --referee {a.referee}\n"
+          + "".join(f"seat {s}: sn5 bucket read|wait {mid} --seat {s}; "
+                    f"sn5 bucket reply {mid} orders.txt --seat {s} --from {v['sign']}\n" for s, v in minds),
+          file=sys.stderr)
 
 
 def cmd_bucket_tick(a):
     from . import bucket
-    print(json.dumps(bucket.tick(_wire(), a.match, _who(a.referee), start=a.start)))
+    try:
+        print(json.dumps(bucket.tick(_wire(), a.match, _who(a.referee), start=a.start)))
+    except (ValueError, bucket.Broken) as e:
+        raise SystemExit(f"sn5 bucket tick: {e}")
 
 
 def cmd_bucket_referee(a):
@@ -268,7 +278,13 @@ def cmd_bucket_referee(a):
     w, ref, cache = _wire(), _who(a.referee), {}
     stop = time.time() + a.max_min * 60
     while True:
-        r = bucket.tick(w, a.match, ref, start=a.start, cache=cache)
+        try:
+            r = bucket.tick(w, a.match, ref, start=a.start, cache=cache)
+        except (ValueError, bucket.Broken) as e:
+            raise SystemExit(f"sn5 bucket referee: {e}")
+        except Exception as e:  # a network blip: say so and tick again next time
+            print(f"tick failed, retrying: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
+            r = {"wrote": 0}
         if r["wrote"]:
             print(json.dumps(r), flush=True)
         if r.get("done") or time.time() > stop:
@@ -276,35 +292,51 @@ def cmd_bucket_referee(a):
         time.sleep(a.every)
 
 
-def cmd_bucket_read(a):
+def _hand(w, a):
     from . import bucket
-    print(bucket.hand(_wire(), a.match, a.seat))
+    try:
+        return bucket.hand(w, a.match, a.seat)
+    except (FileNotFoundError, KeyError):
+        raise SystemExit(f"sn5 bucket: no hand for seat {a.seat} in match {a.match} "
+                         f"(is it a mind seat, and is the match id right?)")
+    except ValueError as e:
+        raise SystemExit(f"sn5 bucket: {e}")
+
+
+def cmd_bucket_read(a):
+    print(_hand(_wire(), a))
 
 
 def cmd_bucket_wait(a):
-    """Block until the hand moves past an ack: a new report, a refusal, a lapse or the end."""
+    """Block until the hand moves past this seat's last reply: the next report, a refusal or
+    the end. Returns at once if that has already happened."""
     import time
     from . import bucket
     w = _wire()
-    first = bucket.hand(w, a.match, a.seat)
+    first = _hand(w, a)
+    sent = a.rouse if a.rouse is not None else bucket.last_rouse_sent(w, a.match, a.seat)
     stop = time.time() + a.max_min * 60
-    while time.time() < stop:
-        h = bucket.hand(w, a.match, a.seat)
-        k = bucket.hand_key(h)
-        if h != first and not k.startswith("ack|"):
+    h = first
+    while True:
+        if bucket.moved(h, sent, first):
             print(h)
             return
+        if time.time() > stop:
+            raise SystemExit(f"sn5 bucket wait: the hand did not move in {a.max_min} min "
+                             f"(still {bucket.hand_key(h)}); run wait again")
         time.sleep(a.every)
-    raise SystemExit(f"sn5 bucket wait: the hand did not move in {a.max_min} min (still {bucket.hand_key(first)})")
+        h = _hand(w, a)
 
 
 def cmd_bucket_reply(a):
     from . import bucket
     text = sys.stdin.read() if a.reply == "-" else Path(a.reply).read_text()
     try:
-        print(bucket.reply(_wire(), a.match, a.seat, text, sign=a.sign))
+        w = _wire()
+        _hand(w, a)  # refuses a seat letter with no hand in this match
+        print(bucket.reply(w, a.match, a.seat, text, sign=a.sign))
         print("sent; the referee parses it when it lands. `sn5 bucket wait` shows accepted (ack), "
-              "refused (with why) or your next report.")
+              "refused or dropped (with why) or your next report.")
     except ValueError as e:
         raise SystemExit(f"sn5 bucket reply: {e}")
 
@@ -404,15 +436,16 @@ def main(argv=None):
     for name, fn in (("read", cmd_bucket_read), ("wait", cmd_bucket_wait)):
         q = bsub.add_parser(name)
         q.add_argument("match")
-        q.add_argument("--seat", default="P")
+        q.add_argument("--seat", required=True, help="P or H")
         if name == "wait":
             q.add_argument("--every", type=float, default=20.0)
-            q.add_argument("--max-min", type=float, default=30.0)
+            q.add_argument("--max-min", type=float, default=9.0)
+            q.add_argument("--rouse", type=int, help="the rouse you last replied to (default: read from your last reply file)")
         q.set_defaults(fn=fn)
     q = bsub.add_parser("reply")
     q.add_argument("match")
     q.add_argument("reply", help="file with your orders, or - for stdin")
-    q.add_argument("--seat", default="P")
+    q.add_argument("--seat", required=True, help="P or H")
     q.add_argument("--from", dest="sign", help="your sign (left out, the seat's path is your identity)")
     q.set_defaults(fn=cmd_bucket_reply)
     p = sub.add_parser("chatter")

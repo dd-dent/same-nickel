@@ -22,6 +22,7 @@ from strategies import GARBAGE, reply
 REF = {"sign": "REF/SAME-NICKEL@0000", "office": "same-nickel"}
 P = {"kind": "mind", "office": "probe-office", "sign": "PROBE/X@1111"}
 H = {"kind": "mind", "office": "hive-office", "sign": "HIVE/X@2222"}
+HO = H | {"bind": "office"}  # any sign the hive office sends plays
 
 
 def _seal(seed, seats, mode="race", rouses=3, rules="5.3", **kw):
@@ -63,17 +64,6 @@ def test_a_whole_match_in_the_bucket():
                for p in _referee_paths(w))
 
 
-def _server(seal, texts):
-    m = Match(seal["seed"], seal["mode"], {s: v["kind"] for s, v in seal["seats"].items()},
-              seal["rouses"], rules=seal["rules"])
-    for seat, text in texts:
-        try:
-            m.submit(seat, text)
-        except Exception:
-            pass
-    return m
-
-
 def _server_by_ledger(seal, pages):
     """The server's way, checked independently of the fold: each landed reply, in ledger
     order, signed by its seat and naming the open rouse, goes straight to submit."""
@@ -85,7 +75,11 @@ def _server_by_ledger(seal, pages):
                 continue
             ev = e["ev"]
             spec = seal["seats"].get(ev["branch"])
-            if m.done or not spec or ev["from"] != spec.get("sign"):
+            if m.done or not spec or spec["kind"] != "mind":
+                continue
+            if spec.get("bind") == "office" and ev["office"] != spec["office"]:
+                continue
+            if spec.get("bind") != "office" and ev["from"] != spec["sign"]:
                 continue
             lines = ev["content"].split("\n")
             tagged = [i for i, ln in enumerate(lines) if arbor.TAG.match(ln)]
@@ -102,7 +96,8 @@ def _server_by_ledger(seal, pages):
 @given(data=st.data(), seed=st.integers(0, 2**32 - 1), mode=st.sampled_from(["race", "sandbox"]))
 def test_bucket_play_equals_server_play(data, seed, mode):
     rouses = data.draw(st.integers(1, MAX_ROUSES))
-    seats = data.draw(st.sampled_from([{"P": P}, {"H": H}, {"P": P, "H": H}, {"P": P, "H": {"kind": "rules"}}]))
+    seats = data.draw(st.sampled_from([{"P": P}, {"H": H}, {"P": P, "H": H}, {"P": P, "H": HO},
+                                       {"P": P, "H": {"kind": "rules"}}]))
     seal = _seal(seed, seats, mode, rouses)
     w = bucket.MemWire()
     mid = bucket.plant(w, seal, REF, now_ms=w.now())
@@ -162,6 +157,12 @@ def test_bucket_play_equals_server_play(data, seed, mode):
     assert problems == []
     # the referee wrote nothing under in/, only its own paths
     assert all(bucket.REF_PATHS.match(p[len(b):]) for p in _referee_paths(w))
+    # every reply a sign-bound seat's fold dropped for its signature got one note saying so
+    notes = [e["ev"]["content"].split("\n", 1)[0] for pg in pages for e in pg["events"]
+             if e["ev"].get("from") == REF["sign"] and "dropped|" in (e["ev"].get("content") or "")]
+    wrong = [e["eid"] for pg in pages for e in pg["events"] if "src" in e
+             and seats[e["ev"]["branch"]].get("bind") != "office" and e["ev"]["from"] != seats[e["ev"]["branch"]]["sign"]]
+    assert notes == [f"{arbor.MARK}dropped|{eid}⟧" for eid in wrong]
 
 
 def test_ledger_chain_catches_tampering():
@@ -177,6 +178,14 @@ def test_ledger_chain_catches_tampering():
     for mutate in (lambda: w.files.__setitem__(page1, (raw.replace(b"rouse", b"rousE", 1), 0)),
                    lambda: w.files.pop(page1),
                    lambda: w.files.__setitem__(f"{b}log/000009.json", (raw, 0))):
+        saved = dict(w.files)
+        mutate()
+        with pytest.raises(bucket.Broken):
+            bucket.tick(w, mid, REF, now_ms=w.now())
+        w.files = saved
+    head = f"{b}log/head.json"
+    for mutate in (lambda: w.files.pop(head),
+                   lambda: w.files.__setitem__(head, (b'{"n": 1, "sha256": "00"}', 0))):
         saved = dict(w.files)
         mutate()
         with pytest.raises(bucket.Broken):
@@ -248,3 +257,97 @@ def test_a_folder_is_planted_once():
     bucket.plant(w, seal, REF, now_ms=1_797_000_000_000)
     with pytest.raises(ValueError):
         bucket.plant(w, seal, REF, now_ms=1_797_000_000_000)
+
+
+def test_the_referee_must_be_the_planter():
+    w = bucket.MemWire()
+    mid = bucket.plant(w, _seal(2, {"P": P}), REF, now_ms=w.now())
+    for other in ({"sign": "REF/SAME-NICKEL@0001", "office": "same-nickel"}, REF | {"office": "elsewhere"}):
+        with pytest.raises(ValueError):
+            bucket.tick(w, mid, other, now_ms=w.now())
+
+
+def test_a_wrongly_signed_reply_gets_one_note():
+    w = bucket.MemWire()
+    mid = bucket.plant(w, _seal(2, {"P": P}), REF, now_ms=w.now())
+    bucket.reply(w, mid, "P", rules_reply(_fold(w, mid).m.world, "P"), sign="PROBE/X@1112")  # a typo
+    bucket.tick(w, mid, REF, now_ms=w.now())
+    h = bucket.hand(w, mid, "P")
+    assert bucket.hand_key(h).startswith("dropped|") and "plays as PROBE/X@1111" in h
+    assert bucket.moved(h, 0, first="") and not bucket.moved(h, 0, first=h)
+    assert bucket.tick(w, mid, REF, now_ms=w.now())["wrote"] == 0
+    assert _fold(w, mid).m.rouse == 0
+
+
+def test_a_second_referee_is_caught_before_it_writes():
+    class Racing(bucket.MemWire):
+        raced = False
+
+        def get_many(self, paths):
+            got = super().get_many(paths)
+            if any("/in/" in p for p in paths) and not self.raced:
+                self.raced = True  # the other referee lands page 1 while this one reads
+                b = paths[0].split("in/")[0]
+                self.files[f"{b}log/000001.json"] = (b"{}", self.now())
+            return got
+
+    w = Racing()
+    mid = bucket.plant(w, _seal(2, {"P": P}), REF, now_ms=w.now())
+    bucket.reply(w, mid, "P", rules_reply(_fold(w, mid).m.world, "P"), sign=P["sign"])
+    before = dict(w.files)
+    with pytest.raises(bucket.Broken):
+        bucket.tick(w, mid, REF, now_ms=w.now())
+    assert {p for p in w.files if p not in before} == {f"{bucket.base(mid)}log/000001.json"}
+
+
+def test_the_referee_keeps_the_bucket_clock():
+    """No now_ms: the referee stamps with the bucket host's clock, so a referee host clock
+    years ahead (here: the real one, against a bucket set in 2023) lapses nobody early."""
+    w = bucket.MemWire(t0=1_700_000_000_000)
+    mid = bucket.plant(w, _seal(3, {"P": P}, rouses=2, deadline_min=10), REF, now_ms=w.now())
+    bucket.tick(w, mid, REF, start=True)
+    bucket.reply(w, mid, "P", rules_reply(_fold(w, mid).m.world, "P"), sign=P["sign"])
+    bucket.tick(w, mid, REF)
+    tb = _fold(w, mid)
+    assert tb.m.rouse == 1 and not tb.accepted["P"][0].startswith("lapse:")
+
+
+def test_wait_sees_a_report_that_came_before_it_started():
+    w = bucket.MemWire()
+    mid = bucket.plant(w, _seal(2, {"P": P}, rouses=3), REF, now_ms=w.now())
+    assert bucket.last_rouse_sent(w, mid, "P") is None
+    assert bucket.moved(bucket.hand(w, mid, "P"), None)  # never replied: the hand is news
+    bucket.reply(w, mid, "P", rules_reply(_fold(w, mid).m.world, "P"), sign=P["sign"])
+    sent = bucket.last_rouse_sent(w, mid, "P")
+    assert sent == 0 and not bucket.moved(bucket.hand(w, mid, "P"), sent)
+    bucket.tick(w, mid, REF, now_ms=w.now())  # the report lands before the seat starts waiting
+    h = bucket.hand(w, mid, "P")
+    assert bucket.moved(h, sent, first=h)
+
+
+def test_hfwire_speaks_the_bucket_api():
+    from types import SimpleNamespace
+    from datetime import datetime, timezone
+
+    class Api:
+        def __init__(self):
+            self.store = {}
+
+        def list_bucket_tree(self, bucket, prefix=None, recursive=None):
+            yield SimpleNamespace(type="directory", path="x", uploaded_at=None)
+            for p, (b, t) in sorted(self.store.items()):
+                if p.startswith(prefix):
+                    yield SimpleNamespace(type="file", path=p, uploaded_at=t)
+
+        def download_bucket_files(self, bucket, files):
+            for p, loc in files:
+                open(loc, "wb").write(self.store[p][0])
+
+        def batch_bucket_files(self, bucket, add):
+            for b, p in add:
+                self.store[p] = (b, datetime(2026, 12, 12, tzinfo=timezone.utc))
+
+    w = bucket.HfWire(bucket="b/b", api=Api())
+    w.put({"g/a.md": "hi", "g/b.md": b"yo"})
+    assert w.list("g/") == [("g/a.md", 1797033600000), ("g/b.md", 1797033600000)]
+    assert w.get_many(["g/a.md"]) == {"g/a.md": b"hi"} and w.get_many([]) == {}
