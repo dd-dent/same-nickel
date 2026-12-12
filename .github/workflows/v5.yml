@@ -1,11 +1,16 @@
 name: v5
+# Spend notes (2026-12-12): a test leg used to replay every tape three times
+# (pytest's test_tapes, `sn5 selftest`, `sn5 verify`): ~75 min a leg, and the
+# macOS leg billed at 10x on every PR and every push to main. Now each leg
+# replays the tapes once (pytest, in parallel), macOS checks the second platform
+# weekly, and a PR that touches neither engine reports its checks in seconds.
 on:
   push:
-    branches: [main]  # PR branches are covered by pull_request; no double macOS runs
-    paths: ["v5/**", ".github/workflows/v5.yml"]
-  pull_request:  # no path filter: these checks are required on main, so every PR must report them
+    branches: [main]  # PR branches are covered by pull_request
+    paths: ["v5/**", "v4/**", "tools/**", "tapes/**", ".github/workflows/v5.yml"]
+  pull_request:  # no path filter here: these checks are required on main, so every PR must report them
   schedule:
-    - cron: "17 3 * * *"  # nightly deep property soak
+    - cron: "17 3 * * 0"  # weekly: deep property soak + second-platform replay
   workflow_dispatch:
 
 concurrency:
@@ -13,37 +18,99 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  test:
+  changes:
+    # Which engines this event touches. Required checks must still report on every
+    # PR, so the jobs below always run and skip their steps (not themselves: a
+    # skipped matrix job reports one unexpanded "test" check, and the required
+    # "test (ubuntu-latest, 3.11)" would wait forever).
     if: github.event_name == 'push' || github.event_name == 'pull_request'
-    # Two platforms on purpose: tapes must replay bit for bit on both.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      v5: ${{ steps.f.outputs.v5 }}
+      v4: ${{ steps.f.outputs.v4 }}
+    steps:
+      - id: f
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            : > files.txt
+            for page in $(seq 1 30); do  # the files API stops at 3000 files
+              gh api "repos/$REPO/pulls/$PR/files?per_page=100&page=$page" --jq '.[].filename' > page.txt
+              cat page.txt >> files.txt
+              [ "$(wc -l < page.txt)" -lt 100 ] && break
+            done
+          else
+            # push to main already passed the workflow's paths filter; diff for which engine
+            if ! gh api "repos/$REPO/compare/$BEFORE...$AFTER" --jq '.files[].filename' > files.txt; then
+              printf 'v5/\nv4/\n' > files.txt  # unknown range (new branch, force push): run both
+            fi
+          fi
+          wf='^\.github/workflows/v5\.yml$'
+          v5=false; v4=false
+          grep -Eq "^v5/|$wf" files.txt && v5=true
+          grep -Eq "^(v4|tools|tapes)/|$wf" files.txt && v4=true
+          echo "v5=$v5 v4=$v4 ($(wc -l < files.txt) files)"
+          echo "v5=$v5" >> "$GITHUB_OUTPUT"
+          echo "v4=$v4" >> "$GITHUB_OUTPUT"
+
+  test:
+    needs: changes
+    # Check names stay "test (ubuntu-latest, 3.x)": branch protection requires them.
+    # A push to main runs one leg as a post-merge net; PRs run both.
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest]
-        python: ["3.11", "3.13"]
-        # macOS runners are scarce and the 3.11 leg kept dying unacquired, on main too.
-        # One macOS leg still checks the second platform's floats bit for bit; it advises, never blocks.
-        exclude:
-          - os: macos-latest
-            python: "3.11"
+        os: [ubuntu-latest]
+        python: ${{ github.event_name == 'push' && fromJSON('["3.13"]') || fromJSON('["3.11", "3.13"]') }}
     runs-on: ${{ matrix.os }}
-    continue-on-error: ${{ matrix.os == 'macos-latest' }}
+    timeout-minutes: 45
     defaults:
       run:
         working-directory: v5
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v5
+      - if: needs.changes.outputs.v5 != 'true'
+        run: echo "no v5 changes in this event; nothing to test"
+        working-directory: .
+      - if: needs.changes.outputs.v5 == 'true'
+        uses: actions/checkout@v4
+      - if: needs.changes.outputs.v5 == 'true'
+        uses: astral-sh/setup-uv@v5
         with:
           python-version: ${{ matrix.python }}
-      - run: uv run --locked --group dev pytest -q
-      - run: uv run sn5 selftest
-      - run: uv run sn5 verify tapes/*.json
+          enable-cache: true
+      # test_tapes replays every tape here, so selftest skips its own replay
+      - if: needs.changes.outputs.v5 == 'true'
+        run: uv run --locked --group dev pytest -q -n auto --durations=15
+      - if: needs.changes.outputs.v5 == 'true'
+        run: uv run sn5 selftest --no-tapes
+
+  v4:
+    needs: changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - if: needs.changes.outputs.v4 != 'true'
+        run: echo "no v4 changes in this event; nothing to test"
+      - if: needs.changes.outputs.v4 == 'true'
+        uses: actions/checkout@v4
+      - if: needs.changes.outputs.v4 == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - if: needs.changes.outputs.v4 == 'true'
+        run: node tools/sn.js selftest
 
   deep:
     # Hypothesis at the deep profile: hundreds of generated matches and a long
-    # hostile-seat state machine. Nightly or on demand (workflow_dispatch runs
-    # only this job), Linux only. Durations are printed to size the budget.
+    # hostile-seat state machine. Weekly or on demand (workflow_dispatch runs
+    # only the weekly jobs), Linux only. Durations are printed to size the budget.
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 60
@@ -57,14 +124,23 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.13"
-      - run: uv run --locked --group dev pytest -q --durations=0 tests/test_properties.py tests/test_server_machine.py
+          enable-cache: true
+      - run: uv run --locked --group dev pytest -q -n auto --durations=0 tests/test_properties.py tests/test_server_machine.py
 
-  v4:
-    if: github.event_name == 'push' || github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
+  macos-replay:
+    # Tapes must replay bit for bit on a second platform. macOS minutes bill at
+    # 10x, so this runs weekly (and on demand), not per PR. Advisory: it never gates.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: macos-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: v5
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: astral-sh/setup-uv@v5
         with:
-          node-version: 20
-      - run: node tools/sn.js selftest
+          python-version: "3.13"
+          enable-cache: true
+      - run: uv run --locked --group dev pytest -q -n auto tests/test_tapes.py
+      - run: uv run sn5 selftest --no-tapes

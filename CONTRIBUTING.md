@@ -8,11 +8,11 @@ Branch protection on `main` requires these checks, and applies to admins too:
 
 | Check | From |
 |---|---|
-| `test (ubuntu-latest, 3.11)`, `test (ubuntu-latest, 3.13)` | `.github/workflows/v5.yml` (pytest, `sn5 selftest`, every tape) |
+| `test (ubuntu-latest, 3.11)`, `test (ubuntu-latest, 3.13)` | `.github/workflows/v5.yml` (pytest incl. every tape, `sn5 selftest --no-tapes`) |
 | `v4` | `.github/workflows/v5.yml` (`node tools/sn.js selftest`) |
 | `cross-tier-review` | `.github/workflows/review-gate.yml` |
 
-The macOS leg still runs and still advises; it does not block. Branches need not be up to date with `main` first; the push run on `main` replays the tapes again after every merge.
+These jobs run on every PR, but a PR that touches nothing under `v5/` (or `v4/`, `tools/`, `tapes/` for `v4`) skips their steps and reports green in seconds. The macOS replay runs weekly with the deep Hypothesis soak (or by `workflow_dispatch`), and advises; it does not block. Branches need not be up to date with `main` first; the push run on `main` (one leg, 3.13) replays the tapes again after every merge that touches an engine.
 
 ## The cross-tier review record
 

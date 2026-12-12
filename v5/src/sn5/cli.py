@@ -189,7 +189,7 @@ def cmd_marks(a):
 
 def cmd_selftest(a):
     from . import selftest
-    return selftest.run(Path(__file__).resolve().parents[2] / "tapes")
+    return selftest.run(Path(__file__).resolve().parents[2] / "tapes", tapes=not a.no_tapes)
 
 
 def _who(text):
@@ -469,6 +469,8 @@ def main(argv=None):
     p.add_argument("tapes", nargs="+")
     p.set_defaults(fn=cmd_marks)
     p = sub.add_parser("selftest")
+    p.add_argument("--no-tapes", action="store_true",
+                   help="skip the tape replays (CI: pytest's test_tapes already replays every tape)")
     p.set_defaults(fn=cmd_selftest)
     a = ap.parse_args(argv)
     return a.fn(a) or 0
