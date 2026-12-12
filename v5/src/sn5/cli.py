@@ -14,12 +14,17 @@
     sn5 marks tapes/X.json             # the marks each seat earned on a tape
     sn5 arbor plant --seed N --seat P=OFFICE:SIGN --referee OFFICE:SIGN   # plant params
     sn5 arbor tick log.json --tree ID --referee OFFICE:SIGN [--tape out.json]  # owed replies
+    sn5 bucket plant --seed N --seat P=OFFICE:SIGN --referee OFFICE:SIGN   # a match folder in the bucket
+    sn5 bucket tick|referee MATCH --referee OFFICE:SIGN [--start] [--every S]  # one pass, or a loop
+    sn5 bucket read|wait MATCH --seat P            # your hand; wait blocks until it moves
+    sn5 bucket reply MATCH --seat P --from SIGN orders.txt   # "-" reads stdin
     sn5 chatter tape.json [--backend cli|api|dry] [--check]
                                        # the crew's gossip, a sidecar in chatter/
 """
 
 import argparse
 import json
+import secrets
 import sys
 from pathlib import Path
 
@@ -194,7 +199,7 @@ def _who(text):
     return {"office": office, "sign": sign}
 
 
-def cmd_arbor_plant(a):
+def _seal_from(a, cmd):
     from . import arbor
     seats = {}
     for spec in a.seat:
@@ -214,12 +219,126 @@ def cmd_arbor_plant(a):
             raise SystemExit(f"--seat-deadline {spec}: want SEAT=MINUTES for a seat given by --seat")
         seats[seat]["deadline_min"] = int(mins)
     try:
-        seal = arbor.make_seal(a.seed if a.seed is not None else 7, a.mode, a.rouses, seats,
-                               deadline_min=a.deadline_min)
+        seed = a.seed
+        if seed is None:
+            seed = 7 if cmd == "arbor" else secrets.randbits(32)
+        return arbor.make_seal(seed, a.mode, a.rouses, seats, deadline_min=a.deadline_min,
+                               **({"rules": a.rules} if getattr(a, "rules", None) else {}))
+    except ValueError as e:
+        raise SystemExit(f"sn5 {cmd} plant: {e}")
+
+
+def cmd_arbor_plant(a):
+    from . import arbor
+    seal = _seal_from(a, "arbor")
+    try:
         params = arbor.plant(seal, _who(a.referee), a.title)
     except ValueError as e:
         raise SystemExit(f"sn5 arbor plant: {e}")
     print(json.dumps(params, indent=1, ensure_ascii=False))
+
+
+def _wire():
+    from . import bucket
+    try:
+        return bucket.HfWire()
+    except ImportError:
+        raise SystemExit("sn5 bucket needs huggingface_hub: uv sync --extra bucket "
+                         "(or uv run --with 'huggingface_hub>=1.15' sn5 bucket ...)")
+
+
+def cmd_bucket_plant(a):
+    from . import bucket
+    seal = _seal_from(a, "bucket")
+    try:
+        mid = bucket.plant(_wire(), seal, _who(a.referee), title=a.title)
+    except ValueError as e:
+        raise SystemExit(f"sn5 bucket plant: {e}")
+    print(mid)
+    minds = [(s, v) for s, v in sorted(seal["seats"].items()) if v["kind"] == "mind"]
+    print(f"\nplanted in {bucket.BUCKET}/{bucket.base(mid)}\n"
+          f"referee: sn5 bucket referee {mid} --referee {a.referee}\n"
+          + "".join(f"seat {s}: sn5 bucket read|wait {mid} --seat {s}; "
+                    f"sn5 bucket reply {mid} orders.txt --seat {s} --from {v['sign']}\n" for s, v in minds),
+          file=sys.stderr)
+
+
+def cmd_bucket_tick(a):
+    from . import bucket
+    try:
+        print(json.dumps(bucket.tick(_wire(), a.match, _who(a.referee), start=a.start)))
+    except (ValueError, bucket.Broken) as e:
+        raise SystemExit(f"sn5 bucket tick: {e}")
+
+
+def cmd_bucket_referee(a):
+    """Attended loop: tick every --every seconds until the match ends (or --max-min passes)."""
+    import time
+    from . import bucket
+    w, ref, cache = _wire(), _who(a.referee), {}
+    stop = time.time() + a.max_min * 60
+    while True:
+        try:
+            r = bucket.tick(w, a.match, ref, start=a.start, cache=cache)
+        except (ValueError, bucket.Broken) as e:
+            raise SystemExit(f"sn5 bucket referee: {e}")
+        except Exception as e:  # a network blip: say so and tick again next time
+            print(f"tick failed, retrying: {type(e).__name__}: {e}", file=sys.stderr, flush=True)
+            r = {"wrote": 0}
+        if r["wrote"]:
+            print(json.dumps(r), flush=True)
+        if r.get("done") or time.time() > stop:
+            return
+        time.sleep(a.every)
+
+
+def _hand(w, a):
+    from . import bucket
+    try:
+        return bucket.hand(w, a.match, a.seat)
+    except (FileNotFoundError, KeyError):
+        raise SystemExit(f"sn5 bucket: no hand for seat {a.seat} in match {a.match} "
+                         f"(is it a mind seat, and is the match id right?)")
+    except ValueError as e:
+        raise SystemExit(f"sn5 bucket: {e}")
+
+
+def cmd_bucket_read(a):
+    print(_hand(_wire(), a))
+
+
+def cmd_bucket_wait(a):
+    """Block until the hand moves past this seat's last reply: the next report, a refusal or
+    the end. Returns at once if that has already happened."""
+    import time
+    from . import bucket
+    w = _wire()
+    first = _hand(w, a)
+    sent = a.rouse if a.rouse is not None else bucket.last_rouse_sent(w, a.match, a.seat)
+    stop = time.time() + a.max_min * 60
+    h = first
+    while True:
+        if bucket.moved(h, sent, first):
+            print(h)
+            return
+        if time.time() > stop:
+            raise SystemExit(f"sn5 bucket wait: the hand did not move in {a.max_min} min "
+                             f"(still {bucket.hand_key(h)}); run wait again")
+        time.sleep(a.every)
+        h = _hand(w, a)
+
+
+def cmd_bucket_reply(a):
+    from . import bucket
+    text = sys.stdin.read() if a.reply == "-" else Path(a.reply).read_text()
+    try:
+        w = _wire()
+        _hand(w, a)  # refuses a seat letter with no hand in this match
+        print(bucket.reply(w, a.match, a.seat, text, sign=a.sign))
+        print("sent; the referee parses it when it lands. `sn5 bucket wait` shows accepted (ack), "
+              "refused or dropped (with why) or your next report.")
+    except ValueError as e:
+        raise SystemExit(f"sn5 bucket reply: {e}")
 
 
 def cmd_arbor_tick(a):
@@ -292,6 +411,43 @@ def main(argv=None):
     q.add_argument("--now-ms", type=int, help="the clock, in ms (default: now)")
     q.add_argument("--start", action="store_true", help="start the deadline clock (posts TABLE table|0)")
     q.set_defaults(fn=cmd_arbor_tick)
+    p = sub.add_parser("bucket", help="play over a shared HF bucket (docs/v5-bucket.md)")
+    bsub = p.add_subparsers(dest="bucket_cmd", required=True)
+    q = bsub.add_parser("plant")
+    q.add_argument("--seed", type=int, help="default: a random seed")
+    q.add_argument("--mode", default="race", choices=["race", "sandbox"])
+    q.add_argument("--rouses", type=int, default=20)
+    q.add_argument("--rules", help="pin a ruleset (default: the newest)")
+    q.add_argument("--seat", action="append", default=[], help="P=OFFICE:SIGN or H=rules")
+    q.add_argument("--referee", required=True, help="OFFICE:SIGN")
+    q.add_argument("--title")
+    q.add_argument("--deadline-min", type=int, help="minutes a rouse stays open before the rules stand in")
+    q.add_argument("--seat-deadline", action="append", default=[], help="SEAT=MINUTES")
+    q.set_defaults(fn=cmd_bucket_plant)
+    for name, fn in (("tick", cmd_bucket_tick), ("referee", cmd_bucket_referee)):
+        q = bsub.add_parser(name)
+        q.add_argument("match")
+        q.add_argument("--referee", required=True, help="OFFICE:SIGN")
+        q.add_argument("--start", action="store_true", help="start the deadline clock")
+        if name == "referee":
+            q.add_argument("--every", type=float, default=15.0)
+            q.add_argument("--max-min", type=float, default=120.0)
+        q.set_defaults(fn=fn)
+    for name, fn in (("read", cmd_bucket_read), ("wait", cmd_bucket_wait)):
+        q = bsub.add_parser(name)
+        q.add_argument("match")
+        q.add_argument("--seat", required=True, help="P or H")
+        if name == "wait":
+            q.add_argument("--every", type=float, default=20.0)
+            q.add_argument("--max-min", type=float, default=9.0)
+            q.add_argument("--rouse", type=int, help="the rouse you last replied to (default: read from your last reply file)")
+        q.set_defaults(fn=fn)
+    q = bsub.add_parser("reply")
+    q.add_argument("match")
+    q.add_argument("reply", help="file with your orders, or - for stdin")
+    q.add_argument("--seat", required=True, help="P or H")
+    q.add_argument("--from", dest="sign", help="your sign (left out, the seat's path is your identity)")
+    q.set_defaults(fn=cmd_bucket_reply)
     p = sub.add_parser("chatter")
     p.add_argument("tape")
     p.add_argument("-o", "--out")
