@@ -7,7 +7,7 @@ name: v5
 on:
   push:
     branches: [main]  # PR branches are covered by pull_request
-    paths: ["v5/**", "v4/**", "tools/**", "tapes/**", ".github/workflows/v5.yml"]
+    paths: ["v5/**", "v4/**", "v2/**", "tools/**", "tapes/**", ".github/workflows/v5.yml"]
   pull_request:  # no path filter here: these checks are required on main, so every PR must report them
   schedule:
     - cron: "17 3 * * 0"  # weekly: deep property soak + second-platform replay
@@ -26,6 +26,9 @@ jobs:
     if: github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
     outputs:
       v5: ${{ steps.f.outputs.v5 }}
       v4: ${{ steps.f.outputs.v4 }}
@@ -42,20 +45,22 @@ jobs:
           if [ "${{ github.event_name }}" = pull_request ]; then
             : > files.txt
             for page in $(seq 1 30); do  # the files API stops at 3000 files
-              gh api "repos/$REPO/pulls/$PR/files?per_page=100&page=$page" --jq '.[].filename' > page.txt
-              cat page.txt >> files.txt
-              [ "$(wc -l < page.txt)" -lt 100 ] && break
+              gh api "repos/$REPO/pulls/$PR/files?per_page=100&page=$page" > page.json
+              # a rename counts under both names: moving a file out of v5/ still changes v5
+              jq -r '.[] | .filename, (.previous_filename // empty)' page.json >> files.txt
+              [ "$(jq length page.json)" -lt 100 ] && break
             done
           else
             # push to main already passed the workflow's paths filter; diff for which engine
-            if ! gh api "repos/$REPO/compare/$BEFORE...$AFTER" --jq '.files[].filename' > files.txt; then
-              printf 'v5/\nv4/\n' > files.txt  # unknown range (new branch, force push): run both
+            # the compare API lists at most 300 files: past that, or on an unknown range, run both
+            if ! gh api "repos/$REPO/compare/$BEFORE...$AFTER" --jq '.files | if length >= 300 then error("too many") else .[] | .filename, (.previous_filename // empty) end' > files.txt; then
+              printf 'v5/\nv4/\n' > files.txt
             fi
           fi
           wf='^\.github/workflows/v5\.yml$'
           v5=false; v4=false
           grep -Eq "^v5/|$wf" files.txt && v5=true
-          grep -Eq "^(v4|tools|tapes)/|$wf" files.txt && v4=true
+          grep -Eq "^(v2|v4|tools|tapes)/|$wf" files.txt && v4=true  # tools/sn.js replays v2 and v4
           echo "v5=$v5 v4=$v4 ($(wc -l < files.txt) files)"
           echo "v5=$v5" >> "$GITHUB_OUTPUT"
           echo "v4=$v4" >> "$GITHUB_OUTPUT"
