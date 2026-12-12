@@ -7,7 +7,7 @@ from .match import Match, Refused, state_hash
 from .world import World
 
 
-def run(tapes_dir):
+def run(tapes_dir, tapes=True):
     ok = True
 
     def check(name, cond, detail=""):
@@ -32,7 +32,7 @@ def run(tapes_dir):
             check(f"refuses {junk!r}", True)
     m.submit("P", "D1 → haul M-01 chunk[300] cruise[40]\nbuild → drone\nnote → &status:test|")
     check("a good reply advances", m.rouse == 1)
-    for f in sorted(Path(tapes_dir).glob("*.json")):
+    for f in sorted(Path(tapes_dir).glob("*.json")) if tapes else ():
         tape = json.loads(f.read_text())
         rm, problems = Match.replay(tape)
         check(f"tape {f.name}", not problems, "; ".join(problems))
