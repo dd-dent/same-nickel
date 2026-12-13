@@ -533,3 +533,13 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 
 {state:intensity|candid[0.8]|} Sixteen fresh seats, blind arms, 5.17 vs 5.18 on seeds 2024 and 512. **No 5.18 seat ever got a `short_load`**, every seat won, and one drone was lost in 16 (round 17: 5). That loss was in the 5.17 arm, on exactly the loaded leg 5.18 guards; replayed under 5.18 it survives. Because nothing fired, the arms were the same game, and that makes the table a noise floor: same tier, same seed, same effective rules, median gap 24 h, worst 85 h. Rounds 16 and 17's lineage timing gaps (18.8 h, ~23 h) sit inside it. No seat saw a crew act on its own beyond 5.10 work-to-rule, and five called the foreman's "in good heart" at 89 h useless. So contagion would spread grievance nobody can see: crews need a voice first. Write-up: `docs/v5-playtest-2026-12-13-r18-union-1.md`.
 - Review nits carried (PR 83): if the ice stock is empty and a drone's tank can't bring even 25 t home, 5.18 loops it (out, `short_load` 0, home empty, out again), a 60 grievance each time, until 5.10's refusal stops it. A full tank can't hit this. The dry run reads the cut pace before the `hopeless load` gripe can slow it, so the real cut may run a little longer than judged; the spares absorb it.
+
+## Round 18's free report fixes (2026-12-13, no ruleset)
+
+{state:intensity|grounded[0.8]|} The things round 18's seats lost time to, fixed in the report and parser only, so no tape moves.
+- **Swinging rocks** (~9 seats). Every rock row now says where the rock will be in 12 h (`closing`/`opening`/`holding`, and far side). A hauling drone whose rock's round trip at least doubles, and grows by 3 h or more, within the next 24 h gets an attention line: "re-pick, or add `then` backups".
+- **Cruise in hours** (~7). A drone with `cruise[v]` gets a line with a rough empty leg to its rock at today's range against flip-and-burn, or says the cap doesn't bind. "Coasting saves D, not time."
+- **D forecast** (~7). The launch-floor runway now counts the 400 kg each queued drone will fill. When the fill alone takes the stock under the floor, it says "as soon as the queued drone fills".
+- **Crew wear** (~5). Past the shift, the attention line gives the numbers: 15 of 1000 an hour, 30 back per chunk home, 40 per hour docked. "Crew in good heart" at 89 h was true, because docking gives back what the shift takes. The line now says why.
+- **Two orders for one unit in one reply** are refused, and the first stands (Fable lost a day to the old silent collapse to the last line).
+- Not yet: the phantom "builds in one line" slot line (round 17 and 18); a launch floor that does the leg sum instead of a flat 250 kg (Fable's idea, a ruleset).
