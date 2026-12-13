@@ -131,7 +131,7 @@ def test_a_cutting_drone_names_the_rock_under_the_saw():
     rock = s.at
     s.task = {"do": "haul", "rock": "M-03"}  # re-tasked mid-cut
     line = next(ln for ln in m.report("P").splitlines() if ln.startswith(f"&status:{s.id}|"))
-    assert f"|{rock} has " in line and "so far" in line
+    assert f"|{rock} has " in line and "part-cut" in line and "rides along" in line  # round 19 wording
 
 
 def _attention(r):

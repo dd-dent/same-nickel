@@ -556,3 +556,12 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 ## Round 19: the 5.19 veto round (2026-12-13, tapes 416-431)
 
 {state:intensity|candid[0.8]|} Sixteen fresh seats, blind arms, 5.18 vs 5.19, seeds 2024 and 512. 14 won, 2 Haiku seats lost to the rule rival, both in the 5.19 arm. A counterfactual refutes the obvious story: every 5.19-arm game replayed under 5.18 ends on the same hour with the same tonnage, losses included. They lost to deuterium starvation. 5.19 bit three times (slowdowns in 419 and 421) and moved no tonne, because every seat rested its crews off round 18's new wear numbers line. The report fix taught what the ruleset meant to enforce. **Veto: 5.19 stays** (honest, harmless, legible), but crews are still mute: the foreman said "in good heart" at 83 h and a work-to-rule at 107 h had no event. Write-up: `docs/v5-playtest-2026-12-13-r19-union-2.md`.
+
+## Round 19's free report fixes (2026-12-13, no ruleset)
+
+{state:intensity|grounded[0.8]|} Crews need a voice before contagion can mean anything. These changes are report and parser only, so no tape moves. Replay reads the recorded parsed orders.
+- **Work-to-rule is named.** While a crew is slowed (pace under 4/4), the drone's line and an attention line say so: "the saw at 2/4 pace and chunks of 200 t at most; rest brings it back". The saw's speed is a fact the drone sees, so this reports what it sees, not the crew's own number. The foreman's mood line is unchanged, and still unreliable on purpose.
+- **`D1 → rest then haul M-05 ...`** stands the crew down, then gives it the new order instead of the old one (about 7 seats asked for this). The engine already kept a given `then`. Only a haul can follow; anything else is refused with the shape. The wear attention line points to it once the crew is past its shift.
+- **A part-cut reads as what it is.** Re-tasked mid-cut, a drone keeps the part-chunk aboard. It isn't unloaded at RING, and the next cut at any rock tops it up. The line now says "part-cut X t aboard: it rides along" instead of a stale "cutting X so far". A 5.20 candidate: unload a part-cut at RING. Today it rides as dead mass and mixes rocks.
+- **The price list says a drone takes 400 kg of D** from stock as it fills (about 3 seats were caught by it).
+- Not yet: D cost per trip on rock rows, the furnace cycle in the opening report, the phantom slot line, and a yard view.
