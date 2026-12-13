@@ -44,7 +44,7 @@ SEAT_LABEL = {"rules": "the rule seat", "claude": "a mind", "opus": "an Opus min
               "5.3": "the rule seat", "5.4": "the rule seat",
               "5.5": "the rule seat", "5.6": "the rule seat", "5.7": "the rule seat",
               "5.8": "the rule seat", "5.9": "the rule seat", "5.10": "the rule seat", "5.11": "the rule seat",
-              "5.12": "the rule seat", "5.13": "the rule seat", "5.14": "the rule seat", "5.15": "the rule seat", "5.16": "the rule seat", "5.17": "the rule seat", "5.18": "the rule seat", "fable": "a Fable mind"}
+              "5.12": "the rule seat", "5.13": "the rule seat", "5.14": "the rule seat", "5.15": "the rule seat", "5.16": "the rule seat", "5.17": "the rule seat", "5.18": "the rule seat", "5.19": "the rule seat", "fable": "a Fable mind"}
 # round 10 on, a tape's name reads <n>-r10-seed<s>-<mode>-<side>-<tier>-<arm>-m<k>: which side the mind
 # sat, its tier, the brief it was given, and which match of the seat's run it was (m2 = a rematch it called)
 ARM = {"control": "the open brief", "rival": "a rival's record to beat",
@@ -79,9 +79,10 @@ def seat_words(stem):
     if r:  # round 18 on: one seat per ruleset, the name's last word says which rules it played
         return {"seat_labels": {"P" if r.group(1) == "probe" else "H": SEAT_LABEL.get(r.group(2), "a mind")},
                 "arm": f"plays rules {r.group(3)}.{r.group(4)}"}
-    f = re.match(r"\d+-cf-seed\d+-race-(probe|hive)-(\w+)-(P\d+|H\d+)-.*-rules-(5\.\d+)$", stem)
+    f = re.match(r"\d+-cf-seed\d+-race-(probe|hive)-(\w+)-(P\d+|H\d+|r\d+-\d+)-.*-rules-(5\.\d+)$", stem)
     if f:  # a counterfactual: a mind's recorded replies replayed on later rules, a pace reference
-        return {"seat_labels": {"P" if f.group(1) == "probe" else "H": f"{f.group(3)}'s {f.group(2).title()} replies, replayed"},
+        whose = f"tape {f.group(3).split('-')[1]}" if f.group(3).startswith("r") else f.group(3)  # r18-407: tape 407
+        return {"seat_labels": {"P" if f.group(1) == "probe" else "H": f"{whose}'s {f.group(2).title()} replies, replayed"},
                 "arm": f"counterfactual on rules {f.group(4)}"}
     m = re.search(r"-(?:race|sandbox)-(.+)-m(\d+)$", stem)
     if not m:
