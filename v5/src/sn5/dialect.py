@@ -387,8 +387,10 @@ def _attention(world, end_t, to_dusk, shade, since=(), psnap=None):
                 # round 18: "past 48 h it wears them" beside "crew in good heart" read as a contradiction.
                 # Both were true: chunks home and hours docked give back what the shift takes. Say so.
                 out.append(f"&status:attention|{sid} on shift {on:.0f} h|from {mo['shift_h']} h every hour wears "
-                           f"the crew" + (f" ({mo['tired_per_h']} of {mo['max']} an hour; each chunk home gives back "
-                                          f"{mo['home']}, each hour docked at RING {mo['rest_per_h']})" if past else "")
+                           f"the crew" + (f" ({mo['tired_per_h']} of {mo['max']} an hour; "
+                                          + (f"each chunk home gives back {mo['home']}, " if mo["home"] else "")
+                                          + f"each whole hour docked at RING gives back {mo['rest_per_h']})"
+                                          if past else "")
                            + f"; {sid} → rest stands it down {mo['stand_h']} h at RING, then it takes up its order|")
     for rid, (n, who) in sorted(low.items()):
         # 5.3: a drone with a backup rock moves on; only the rest go idle
@@ -875,9 +877,12 @@ def reply_shape(world):
                    "it close. A tug never cuts and never throws metal: it stops when the slag does. A driver "
                    "sheds heat but shows no plume.")
     if world.since("5.9"):
+        mend = ("Only rest makes up for it: whole hours docked at RING in a row, so a refuel stop's minutes "
+                "don't count, and a chunk brought home is the job, not a rest." if world.since("5.19") else
+                "Rest at RING and a chunk brought home make up for some of it.")
         out.append("legend: every drone has a crew, and crews keep score: a drift on dry tanks, a leg that "
-                   "crawls past a day, a rock cut down to nothing under them. Rest at RING and a chunk brought "
-                   "home make up for some of it. A sore enough crew cuts slower. You hear of them through the "
+                   f"crawls past a day, a rock cut down to nothing under them. {mend} A sore enough crew cuts "
+                   "slower. You hear of them through the "
                    "foreman at RING, who sees a crew only when it docks and likes to say it's fine.")
     if world.since("5.10"):
         mo = world.k("MORALE")

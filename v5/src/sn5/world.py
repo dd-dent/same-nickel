@@ -484,6 +484,8 @@ class World:
         ship.leg_start = t
         if ship.shift is not None:
             ship.stood = 0
+        if self.since("5.19"):  # 5.19: a refuel's minutes don't carry to the next dock as rest
+            ship.rest = 0
 
     def _ship(self, ship, t, dt):
         if self.since("5.3") and self._next_haul(ship):
@@ -544,7 +546,8 @@ class World:
                 ship.cargo = None
                 self.emit("chunk_delivered", ship=ship.id, chunk=c["id"],
                           moves=[[ship.id, "yard", chunk_mass(c)]])
-                self._gripe(ship, "home with a chunk", -self.k("MORALE")["home"])
+                if self.k("MORALE")["home"]:  # 5.19: a chunk home is the job, not a rest
+                    self._gripe(ship, "home with a chunk", -self.k("MORALE")["home"])
             if ship.morale is not None:  # 5.9: rest by time docked; the foreman is here to see them
                 mo = self.k("MORALE")
                 ship.rest += 1

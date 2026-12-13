@@ -339,3 +339,13 @@ LOAD = {
 BY_RULES["5.18"] = {
     "MORALE": BY_RULES["5.10"]["MORALE"] | {"hopeless": 60},  # sent for a load the tank can't bring home ⚑
 }
+
+# -- 5.19: union, making the wear bite (round 18: no seat ever saw a crew sore, because every chunk
+#    home gave back 30 and every docked hour 40, and a drone's refuel minutes added up across docks
+#    to whole hours of rest). From 5.19 a chunk home is the job, not a rest, and rest is whole hours
+#    docked in a row: the minutes of a refuel stop no longer carry to the next dock. Counterfactual on
+#    round 18's tapes: crews rested by ~48 h are untouched; crews run to 66-90 h now slow down and,
+#    once or twice, refuse. All GUESS.
+BY_RULES["5.19"] = {
+    "MORALE": BY_RULES["5.18"]["MORALE"] | {"home": 0},  # ⚑
+}
