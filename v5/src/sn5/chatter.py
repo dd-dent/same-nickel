@@ -85,7 +85,7 @@ def _order_text(task):
         bits.append("then " + _order_text(task["then"]))
     elif task.get("then"):
         bits.append("then " + " then ".join(task["then"]))
-    for k in ("chunk", "cruise"):
+    for k in ("chunk", "cruise", "pay"):
         if task.get(k) is not None:
             bits.append(f"{k}[{task[k]}]")
     return " ".join(bits)
