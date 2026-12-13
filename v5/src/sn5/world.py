@@ -510,6 +510,8 @@ class World:
                 mo = self.k("MORALE")
                 if ship.morale is not None and hours > mo["crawl_h"]:
                     self._gripe(ship, "long crawl", min(mo["crawl_cap"], int(hours - mo["crawl_h"]) * mo["crawl_per_h"]))
+                if self.since("5.20") and ship.at == HOME and ship.morale is not None:
+                    self._talk(ship)
                 return
             if ship.prop <= 0 and not ship.dry_tanks:
                 ship.dry_tanks = True
@@ -998,6 +1000,20 @@ class World:
         if ship.pace != pace:
             self.emit("slowdown" if ship.pace < pace else "back_to_work", ship=ship.id,
                       pace=ship.pace, morale=ship.morale)
+
+    def _talk(self, ship):
+        """5.20: a crew docking at RING talks with every crew docked there. A sore one's
+        grievance spreads to the better-hearted crew; cheer doesn't spread."""
+        mo = self.k("MORALE")
+        for sid in sorted(self.ships):
+            other = self.ships[sid]
+            if other is ship or other.at != HOME or other.morale is None:
+                continue
+            lo, hi = (ship, other) if ship.morale <= other.morale else (other, ship)
+            if lo.morale < mo["catch_below"]:
+                n = int((hi.morale - lo.morale) * mo["catch"])
+                if n > 0:
+                    self._gripe(hi, f"caught it from {lo.id}", n)
 
     def _refuses(self, ship):
         """5.10: a crew sore enough won't fly out of RING until rest brings it back."""
