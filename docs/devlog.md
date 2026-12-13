@@ -552,3 +552,7 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - Under real 5.19, the 5.18 arm's replies: 401, 409 and 415 show sore crews (min 590-925, up to 3 slowdowns) and finish on the same hour. 407 (Sonnet, seed 512) runs its one drone 200 h without rest: slowdowns from h202, a refusal at h237 (85), and the race no longer finishes inside the tape. Tape 347 is that counterfactual, named `-rules-5.19` like 346.
 - The legend says how crews mend under 5.19, and the past-shift attention line drops "each chunk home gives back" when it gives nothing.
 - Veto question for round 19: does a seat that sees the wear numbers rest its crews before the crew refuses, and does the foreman's line now carry news?
+
+## Round 19: the 5.19 veto round (2026-12-13, tapes 416-431)
+
+{state:intensity|candid[0.8]|} Sixteen fresh seats, blind arms, 5.18 vs 5.19, seeds 2024 and 512. 14 won, 2 Haiku seats lost to the rule rival, both in the 5.19 arm. A counterfactual refutes the obvious story: every 5.19-arm game replayed under 5.18 ends on the same hour with the same tonnage, losses included. They lost to deuterium starvation. 5.19 bit three times (slowdowns in 419 and 421) and moved no tonne, because every seat rested its crews off round 18's new wear numbers line. The report fix taught what the ruleset meant to enforce. **Veto: 5.19 stays** (honest, harmless, legible), but crews are still mute: the foreman said "in good heart" at 83 h and a work-to-rule at 107 h had no event. Write-up: `docs/v5-playtest-2026-12-13-r19-union-2.md`.
