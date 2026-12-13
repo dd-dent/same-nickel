@@ -148,6 +148,8 @@ def frame(world, since=None):
              "furnaces": furn, "refineries": loops, "builds": world.builds,
              "stock_g": dict(world.stock), "built_g": dict(world.stock_built),
              "yard": len(world.yard), "mass_g": world.mass_total(), "ni_g": world.nickel_total()}
+    if "wages_ni" in world.ledger:  # 5.21, view-only: Ni paid to crews has left the books (nickel_total drops)
+        frame["wages_ni_g"] = world.ledger["wages_ni"]
     if world.hive:
         frame["hive"] = hive_frame(world)
     if world.fog is not None:  # 5.6: each seat's book; the fog toggle reads these, never world state
@@ -254,7 +256,8 @@ def stream(tape, every_s=600.0, ledger_s=3600.0, plan_s=PLAN_EVERY):
                        # mass defect of D burned leaves them as energy; mass_total counts both
                        | ({"d_sieved_g": w.ledger["d_sieved"],
                            "defect_g": sum(s.defect for s in list(w.ships.values()) + w.lost)}
-                          if "d_sieved" in w.ledger else {}))
+                          if "d_sieved" in w.ledger else {})
+                       | ({"wages_ni_g": w.ledger["wages_ni"]} if "wages_ni" in w.ledger else {}))  # 5.21
             st["ledger"] = w.t + ledger_s
 
     def on_rouse(m, replies):

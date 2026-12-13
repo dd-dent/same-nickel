@@ -34,8 +34,8 @@ LONGER_ROUSES = 16
 # the recent shelf (the main console) and the archive (older rounds). Each reads data/index.json
 # and data/shelf.json; the archive's are published from archive.json and shelf-archive.json.
 # Move the cut forward when the main console nears the cap (tools: console/publish_map.py).
-RECENT_FROM_TAPE = 91  # numbered tapes before this are archived (rounds 1-9 and the rules tapes among them)
-RECENT_FROM_ROUND = 12  # long sandbox tapes (tapes/long/r<N>-...) of earlier rounds are archived
+RECENT_FROM_TAPE = 146  # numbered tapes before this are archived (rounds 1-12 and the rules tapes among them)
+RECENT_FROM_ROUND = 13  # long sandbox tapes (tapes/long/r<N>-...) of earlier rounds are archived
 CONSOLE_URL = "https://claude.ai/artifact/3PR5FsF3oNJfamxuzWF9rU"
 ARCHIVE_URL = "https://claude.ai/artifact/5du3AEzWiCGH5r2Cctyiju"
 # the last word of a tape's name says who sat in the seat (P, or H for a hive tape)
@@ -44,7 +44,7 @@ SEAT_LABEL = {"rules": "the rule seat", "claude": "a mind", "opus": "an Opus min
               "5.3": "the rule seat", "5.4": "the rule seat",
               "5.5": "the rule seat", "5.6": "the rule seat", "5.7": "the rule seat",
               "5.8": "the rule seat", "5.9": "the rule seat", "5.10": "the rule seat", "5.11": "the rule seat",
-              "5.12": "the rule seat", "5.13": "the rule seat", "5.14": "the rule seat", "5.15": "the rule seat", "5.16": "the rule seat", "5.17": "the rule seat", "5.18": "the rule seat", "5.19": "the rule seat", "5.20": "the rule seat", "fable": "a Fable mind"}
+              "5.12": "the rule seat", "5.13": "the rule seat", "5.14": "the rule seat", "5.15": "the rule seat", "5.16": "the rule seat", "5.17": "the rule seat", "5.18": "the rule seat", "5.19": "the rule seat", "5.20": "the rule seat", "5.21": "the rule seat", "fable": "a Fable mind"}
 # round 10 on, a tape's name reads <n>-r10-seed<s>-<mode>-<side>-<tier>-<arm>-m<k>: which side the mind
 # sat, its tier, the brief it was given, and which match of the seat's run it was (m2 = a rematch it called)
 ARM = {"control": "the open brief", "rival": "a rival's record to beat",

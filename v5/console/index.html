@@ -691,17 +691,17 @@ function foldLedger(lg){const H=lg.holders||{},sum=p=>Object.entries(p).reduce((
   else if(id==='foundry')add('Foundry',sum(p),ni(p));
   else if(id==='built')add('New plant',sum(p),ni(p));
   else add('Other: '+id,sum(p),ni(p))}
- const all=Object.values(g).reduce((a,v)=>a+v[0],0),nis=Object.values(g).reduce((a,v)=>a+v[1],0);return{g,all,nis,ice:(+lg.ice_skimmed_g||0)+(+lg.ice_grazed_g||0),dIn:+lg.d_sieved_g||0,dOut:+lg.defect_g||0,sk:(+lg.ice_skimmed_g||0)+(+lg.ice_grazed_g||0)+(+lg.d_sieved_g||0)-(+lg.defect_g||0),grazed:+lg.ice_grazed_g||0}}
+ const all=Object.values(g).reduce((a,v)=>a+v[0],0),nis=Object.values(g).reduce((a,v)=>a+v[1],0);return{g,all,nis,ice:(+lg.ice_skimmed_g||0)+(+lg.ice_grazed_g||0),dIn:+lg.d_sieved_g||0,dOut:+lg.defect_g||0,sk:(+lg.ice_skimmed_g||0)+(+lg.ice_grazed_g||0)+(+lg.d_sieved_g||0)-(+lg.defect_g||0)-(+lg.wages_ni_g||0),wages:+lg.wages_ni_g||0,grazed:+lg.ice_grazed_g||0}}
 function renderLedger(){const lg=ledAt(T);if(!lg)return renderLedgerFrames();const f=D.FR[fi(T)],st=f.stock_g;
  const key='L'+lg.t+'|'+st.ni+'|'+(T>=D.FR[D.FR.length-1].t);if(key===lastLed)return;lastLed=key;
- const L=foldLedger(lg),okM=L.all-L.sk===lg.mass_g,okN=L.nis===f.ni_g,first=D.FR[0];
+ const L=foldLedger(lg),okM=L.all-L.sk===lg.mass_g,paid=+f.wages_ni_g||0,okN=L.nis+L.wages===f.ni_g+paid,first=D.FR[0];
  const order=['Rock in place','NEST, unbored rock','Ant bodies','Hive larders','Pellet piles','Cohorts crawling','Pellets thrown','Hive bank','Yard chunks','Drone hulls, cargo','Drone ice','Deuterium aboard','Exhaust','Spin furnaces','Alloy queued','Mond loops','Refined nickel','Refined iron','Slag heap','Ice at RING','Deuterium at RING','Foundry','New plant'];
  const keys=order.filter(k=>L.g[k]).concat(Object.keys(L.g).filter(k=>!order.includes(k)));
  $('#ledger').innerHTML=`<tr><td>Hourly fold, T+${fmtT(lg.t)}</td><td>all g</td><td>nickel g</td></tr>`+keys.map(k=>{const[v,n]=L.g[k],pv=prevVals[k];return`<tr><td>${esc(k)}</td><td class="${pv&&pv[0]!==v?'chg':''}">${G(v)}</td><td class="ni${pv&&pv[1]!==n?' chg':''}">${n?G(n):'·'}</td></tr>`}).join('')+
-  `<tr><td>${L.grazed?'Less ice lifted from the ring':'Less ice skimmed'}</td><td>−${G(L.ice)}</td><td></td></tr>`+(L.dIn?`<tr><td>Less deuterium the columns sieved in</td><td>−${G(L.dIn)}</td><td></td></tr><tr><td>Plus mass the torches turned to energy</td><td>+${G(L.dOut)}</td><td></td></tr>`:'')+`<tr class="sum"><td>All matter in play</td><td>${G(L.all-L.sk)}</td><td class="ni">${G(L.nis)}</td></tr>`;
+  `<tr><td>${L.grazed?'Less ice lifted from the ring':'Less ice skimmed'}</td><td>−${G(L.ice)}</td><td></td></tr>`+(L.dIn?`<tr><td>Less deuterium the columns sieved in</td><td>−${G(L.dIn)}</td><td></td></tr><tr><td>Plus mass the torches turned to energy</td><td>+${G(L.dOut)}</td><td></td></tr>`:'')+(L.wages?`<tr><td>Plus nickel paid to crews in wages</td><td>+${G(L.wages)}</td><td class="ni">+${G(L.wages)}</td></tr>`:'')+`<tr class="sum"><td>All matter in play</td><td>${G(L.all-L.sk)}</td><td class="ni">${G(L.nis+L.wages)}</td></tr>`;
  prevVals=Object.fromEntries(keys.map(k=>[k,L.g[k]]));
  goalBar(st);
- $('#seal2').innerHTML=(okM&&okN&&lg.mass_g===first.mass_g&&f.ni_g===first.ni_g)?`<span class="ok">Same nickel, to the gram.</span> Every holder's pool folds to the engine's total mass of ${G(lg.mass_g)} g, and the nickel column to its ${G(f.ni_g)} g, the same as at T+0.`:`<span style="color:var(--warn)">The fold does not close.</span> Holders sum to ${G(L.all-L.sk)} g against ${G(lg.mass_g)} g, nickel ${G(L.nis)} g against ${G(f.ni_g)} g.`}
+ $('#seal2').innerHTML=(okM&&okN&&lg.mass_g===first.mass_g&&f.ni_g+paid===first.ni_g)?`<span class="ok">Same nickel, to the gram.</span> Every holder's pool folds to the engine's total mass of ${G(lg.mass_g)} g, and the nickel column to its ${G(f.ni_g+paid)} g`+(paid?` (${G(paid)} g of it paid out to crews)`:'')+`, the same as at T+0.`:`<span style="color:var(--warn)">The fold does not close.</span> Holders sum to ${G(L.all-L.sk)} g against ${G(lg.mass_g)} g, nickel ${G(L.nis)} g against ${G(f.ni_g)} g.`}
 function goalBar(st){const won=lastEv(T,e=>e.kind==='target_reached'),niShown=won&&T>=D.FR[D.FR.length-1].t?Math.max(st.ni,Math.round(won.ni_t*1e6)):st.ni;const goal=D.sys.mode==='race'?(D.sys.target_ni_g||300e6):Math.max(300e6,(D.END&&D.END.ni_banked_t||0)*1e6),k=clamp(niShown/goal,0,1);$('#goal i').style.width=(k*100)+'%';$('#goal span').textContent=D.sys.mode==='race'?`${t1(niShown/1e6)} of ${t1((D.sys.target_ni_g||300e6)/1e6)} t refined nickel banked`:`${t1(niShown/1e6)} t refined nickel banked · sandbox, no target`;
  // round 8: the ghost, the course record's banked nickel by hour, which the seat was shown each rouse
  const gs=D.tape&&D.tape.course&&D.tape.course.P&&D.tape.course.P.ghost,gb=$('#goal b');if(!Array.isArray(gs)||!gs.length||D.sys.mode!=='race'){gb.hidden=true;return}
@@ -711,12 +711,12 @@ function renderLedgerFrames(){const f=D.FR[fi(T)],st=f.stock_g;
  const cargo=f.ships.reduce((a,s)=>a+s.cargo_g,0),prop=f.ships.reduce((a,s)=>a+s.prop_g,0),furn=f.furnaces.reduce((a,x)=>a+x.slag_g+x.metal_g,0),built=f.built_g.ni+f.built_g.fe;
  const rows=[['Refined nickel',st.ni,'ni'],['Refined iron',st.fe],['Alloy waiting for the Mond loops',st.alloy_ni+st.alloy_fe],['Slag heap',st.slag],['Spin furnaces',furn],['Chunks aboard drones',cargo],['Drone ice',prop],['Ice at RING',st.ice],['New plant',built]];
  const known=rows.reduce((a,r)=>a+r[1],0),rest=f.mass_g-known;
- const ok=D.FR.slice(0,fi(T)+1).every(x=>x.mass_g===D.FR[0].mass_g&&x.ni_g===D.FR[0].ni_g);
+ const ok=D.FR.slice(0,fi(T)+1).every(x=>x.mass_g===D.FR[0].mass_g&&x.ni_g+(+x.wages_ni_g||0)===D.FR[0].ni_g);
  const key=rows.map(r=>r[1]).join()+ok+(T>=D.FR[D.FR.length-1].t);if(key===lastLed)return;lastLed=key;
  $('#ledger').innerHTML=rows.map(([k,v,c])=>`<tr><td>${esc(k)}</td><td class="${c||''}${prevVals[k]!==undefined&&prevVals[k]!==v?' chg':''}">${G(v)}</td></tr>`).join('')+
   `<tr><td>Elsewhere: rock in place, yard, exhaust</td><td>${G(rest)}</td></tr><tr class="sum"><td>All matter in play</td><td>${G(f.mass_g)}</td></tr>`;
  prevVals=Object.fromEntries(rows.map(r=>[r[0],r[1]]));goalBar(st);
- $('#seal2').innerHTML=ok?`<span class="ok">Same nickel:</span> ${G(f.ni_g)} g of nickel in play, unchanged in every frame so far. The total mass has not moved by a gram either.`:`<span style="color:var(--warn)">The totals moved.</span> A frame's mass or nickel differs from the first frame.`}
+ $('#seal2').innerHTML=ok?`<span class="ok">Same nickel:</span> ${G(f.ni_g)} g of nickel in play`+(+f.wages_ni_g?` and ${G(+f.wages_ni_g)} g paid out to crews`:'')+`, unchanged in every frame so far. The total mass has not moved by a gram either.`:`<span style="color:var(--warn)">The totals moved.</span> A frame's mass or nickel differs from the first frame.`}
 
 // ---------- dispatches ----------
 function curDispatch(t){let r=null;for(const x of D.replies)if(x.rouse*ROUSE_S<=t)r=x;return r}
@@ -751,6 +751,7 @@ const SAY={cohort_launch:e=>`${e.cohort} crawls from ${e.frm} for ${e.to} (${e.w
 depart:e=>`${e.ship} departs ${e.frm} for ${e.to} · ${tt(e.prop_t)} ice aboard${e.cargo_t?' · '+tt(e.cargo_t)+' cargo':''}`,
  burn:e=>`${e.ship} torch lit for ${e.to} · ${km(e.d_km)} to go`,turnover:e=>`${e.ship} turns over at ${e.v_kms.toFixed(2)} km/s · ${km(e.d_km)} to go`,
  coast:e=>`${e.ship} torch out, closing ${e.to} at ${e.v_kms.toFixed(2)} km/s`,arrive:e=>`${e.ship} docks at ${e.at} after ${e.hours.toFixed(2)} h · ${tt(e.prop_t)} ice left`+(D.ODD&&D.ODD[e.at]&&D.ODD[e.at].read&&D.ODD[e.at].read.t===+e.t&&D.ODD[e.at].read.ship===String(e.ship)?` · reads it: ${ODD_WORDS[D.ODD[e.at].kind]||D.ODD[e.at].kind}`:''),
+ wages:e=>`${e.ship}'s crew is paid ${(+e.ni_kg).toLocaleString('en',{maximumFractionDigits:1})} kg of nickel for an hour past the shift`+(e.wear_off?' · it eases their wear':''),
  short_load:e=>`${e.ship}'s crew cuts only ${tt(e.carry_t)} of the ${tt(e.ordered_t)} ordered at ${e.rock}: its tanks won't bring more home`,
  cutting:e=>`${e.ship} starts cutting a ${tt(e.chunk_t)} chunk from ${e.rock}`,chunk_cut:e=>`${e.ship} cuts ${e.chunk} free of ${e.rock}: ${tt(e.t_)}, ${tt(e.ni_t)} of it nickel`+(e.loose_metal_t?looseWords(e):''),
  stowed:e=>`ants stow ${tt(e.t_)} of metal inside ${e.rock}`+(e.why==='no room'?` · no room for the other ${tt(e.left_t)}`:''),
