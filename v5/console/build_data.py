@@ -34,8 +34,8 @@ LONGER_ROUSES = 16
 # the recent shelf (the main console) and the archive (older rounds). Each reads data/index.json
 # and data/shelf.json; the archive's are published from archive.json and shelf-archive.json.
 # Move the cut forward when the main console nears the cap (tools: console/publish_map.py).
-RECENT_FROM_TAPE = 91  # numbered tapes before this are archived (rounds 1-9 and the rules tapes among them)
-RECENT_FROM_ROUND = 12  # long sandbox tapes (tapes/long/r<N>-...) of earlier rounds are archived
+RECENT_FROM_TAPE = 146  # numbered tapes before this are archived (rounds 1-12 and the rules tapes among them)
+RECENT_FROM_ROUND = 13  # long sandbox tapes (tapes/long/r<N>-...) of earlier rounds are archived
 CONSOLE_URL = "https://claude.ai/artifact/3PR5FsF3oNJfamxuzWF9rU"
 ARCHIVE_URL = "https://claude.ai/artifact/5du3AEzWiCGH5r2Cctyiju"
 # the last word of a tape's name says who sat in the seat (P, or H for a hive tape)
