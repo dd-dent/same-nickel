@@ -71,10 +71,12 @@ def rouse_start(world):
     return k * day
 
 
-def trip_estimate(world, rid):
-    """Rough flip-and-burn hours out empty and back loaded, and if the giant is in the way."""
-    a = world.station.pos(world.t)
-    b = world.prock(rid).rail.pos(world.t)
+def trip_estimate(world, rid, t=None):
+    """Rough flip-and-burn hours out empty and back loaded, and if the giant is in the way,
+    now or (round 18: "standing orders follow a rock to the far side silently") at time t."""
+    t = world.t if t is None else t
+    a = world.station.pos(t)
+    b = world.prock(rid).rail.pos(t)
     d = world.dist(a, b)
     out = brachistochrone_h(d, cfg.DRONE["a_cap"] * 0.5)
     m = (cfg.DRONE["dry_fe"] + cfg.DRONE["dry_ni"] + cfg.DEFAULT_CHUNK + cfg.DRONE["tank"] // 2) / 1000.0
@@ -154,7 +156,23 @@ def ship_line(world, s):
             fuel += f", waits for {cfg.D_RESERVE / 1000:,.0f} kg to leave"
     crew = f"|foreman: {foreman_words(world, s)}" if s.heard is not None else ""
     return (f"&status:{s.id}|{doing}|prop {_t(s.prop)}/{_t(s.tank)}{fuel}{cargo}{crew}|"
-            f"standing: {order}|")
+            f"standing: {order}|{_cruise_words(world, s)}")
+
+
+def _cruise_words(world, s):
+    """Round 18: seven seats asked what a cruise costs in hours. A rough empty leg to the
+    ordered rock at today's range: accelerate to the cap, coast, brake, against flip-and-burn."""
+    task = s.task
+    if task["do"] != "haul" or not task.get("cruise") or s.kind != "drone":
+        return ""
+    d, full, _, far = trip_estimate(world, task["rock"])
+    a = cfg.DRONE["a_cap"] * 0.5
+    v = task["cruise"]
+    if v * v / a >= d:  # never reaches the cap: the cruise doesn't bind on this leg
+        return f"cruise[{v / 1000:g}] doesn't bind at today's range ({_km(d)}): ≈{full:.1f} h out|"
+    h = (2.0 * v / a + (d - v * v / a) / v) / cfg.HOUR * (1.6 if far else 1.0)
+    return (f"cruise[{v / 1000:g}]: ≈{h:.1f} h out to {task['rock']} at today's range ({_km(d)}), "
+            f"full drive ≈{full:.1f} h; coasting saves D, not time|")
 
 
 def foreman_words(world, s):
@@ -256,6 +274,7 @@ def _d_line(world, psnap=None):
 
 ROCKS_SHOWN = 8  # best rocks by Ni per round-trip hour, plus any a drone is tasked to
 SINCE_MAX = 15
+LOOK_H = 12.0  # round 18: where a rock will be half a rouse on (view only)
 CUT_H = 2.0  # rough hours to cut a 400 t chunk, for ranking rocks only (GUESS, view only)
 DUSK_WARN_H = 3.0  # a chunk spun up this close to dusk will likely melt into the shadow
 DUSK_MELT_H = 1.0  # a melt this close to dusk is at risk now
@@ -348,6 +367,15 @@ def _attention(world, end_t, to_dusk, shade, since=(), psnap=None):
                 n, who = low.get(t["rock"], (None, []))
                 k = -(-rock.mass // chunk)
                 low[t["rock"]] = (k if n is None else max(n, k), who + [sid])
+            if rock.mass > 0 and s.kind == "drone":  # round 18: nine seats lost days to a rock that swung away
+                d0, o0, b0, far0 = trip_estimate(world, t["rock"])
+                worst = max((trip_estimate(world, t["rock"], world.t + h * cfg.HOUR) for h in (6, 12, 18, 24)),
+                            key=lambda x: x[1] + x[2])
+                if worst[1] + worst[2] >= max(2.0 * (o0 + b0), (o0 + b0) + 3.0):
+                    out.append(f"&status:attention|{t['rock']} swings out within the rouse: {_km(d0)} now"
+                               f"{' (far side)' if far0 else ''}, up to {_km(worst[0])}"
+                               f"{' and far side' if worst[3] else ''}|{sid}'s round trip goes from "
+                               f"≈{o0 + b0:.0f} h to ≈{worst[1] + worst[2]:.0f} h; re-pick, or add `then` backups|")
         elif t["do"] == "hold" and s.at == "RING":
             out.append(f"&status:attention|{sid} holds at RING|give it a haul|")
         if s.shift is not None and not s.out and t["do"] != "rest" and not (s.at == "RING" and s.stood):
@@ -355,8 +383,13 @@ def _attention(world, end_t, to_dusk, shade, since=(), psnap=None):
             mo = world.k("MORALE")
             on = (world.t - s.shift) / cfg.HOUR
             if on > mo["shift_h"] * 0.75:
+                past = on > mo["shift_h"]
+                # round 18: "past 48 h it wears them" beside "crew in good heart" read as a contradiction.
+                # Both were true: chunks home and hours docked give back what the shift takes. Say so.
                 out.append(f"&status:attention|{sid} on shift {on:.0f} h|from {mo['shift_h']} h every hour wears "
-                           f"the crew; {sid} → rest stands it down {mo['stand_h']} h at RING, then it takes up its order|")
+                           f"the crew" + (f" ({mo['tired_per_h']} of {mo['max']} an hour; each chunk home gives back "
+                                          f"{mo['home']}, each hour docked at RING {mo['rest_per_h']})" if past else "")
+                           + f"; {sid} → rest stands it down {mo['stand_h']} h at RING, then it takes up its order|")
     for rid, (n, who) in sorted(low.items()):
         # 5.3: a drone with a backup rock moves on; only the rest go idle
         idle = [sid for sid in who if not _backup(world, world.ships[sid].task)]
@@ -380,12 +413,20 @@ def _attention(world, end_t, to_dusk, shade, since=(), psnap=None):
     if world.since("5.4") and world.ships and world.stock["d"] >= cfg.D_RESERVE:
         rate = d_burn_rate(world, psnap)
         net = (rate or 0) - len(world.columns) * cfg.COLUMN_G_PER_H
-        wall = (world.stock["d"] - cfg.D_RESERVE) / net if rate and net > 0 else None
+        # round 18: a new drone's 400 kg fill took the stock from 639 kg to 28 kg in one rouse, unforecast
+        fills = sum(cfg.D_TANK for b in world.builds if b["kind"] == "drone")
+        stock = world.stock["d"] - fills
+        wall = (stock - cfg.D_RESERVE) / net if rate and net > 0 else None
+        if fills and stock < cfg.D_RESERVE:
+            wall = 0.0
         if wall is not None and wall < 48:  # drones strand under the launch floor, not at zero
             wall_said = True
             coming = world.columns or any(b["kind"] == "column" for b in world.builds)
-            out.append(f"&status:attention|deuterium under {cfg.D_RESERVE / 1000:,.0f} kg at RING in about "
-                       f"{wall:,.0f} h at the recent draw|then a drone that docks waits for "
+            when = (f"in about {wall:,.0f} h at the recent draw" if wall > 0
+                    else "as soon as the queued drone fills")
+            out.append(f"&status:attention|deuterium under {cfg.D_RESERVE / 1000:,.0f} kg at RING {when}"
+                       + (f", counting the {fills / 1000:,.0f} kg queued drones fill" if fills else "")
+                       + "|then a drone that docks waits for "
                        + ("the columns; " if coming else "a column, and none is coming; ")
                        + f"build → column adds {cfg.COLUMN_G_PER_H / 1000:g} kg/h|")
     if world.since("5.4") and world.ships and not wall_said:
@@ -637,6 +678,9 @@ def _probe_report(world, seat, note, refusals, end_t, snap, psnap):
         flag = "|far side" if far else ""
         left_n = -(-rock.mass // cfg.DEFAULT_CHUNK)
         dens = f"density {rock.density:.1f}|" if rock.hollow is not None else ""  # 5.12: mass over outline
+        d12, _, _, far12 = trip_estimate(world, rid, world.t + LOOK_H * cfg.HOUR)
+        way = "closing" if d12 < d * 0.9 else "opening" if d12 > d * 1.1 else "holding"
+        flag += f"|{way}: {_km(d12)}{', far side' if far12 else ''} in {LOOK_H:g} h"
         lines.append(f"{rid}|{_km(d)}{flag}|≈{out:.1f} h out, {back:.1f} h back|left {_t(rock.mass)}, "
                      f"≈{left_n} chunk{'' if left_n == 1 else 's'}|{dens}metal {rock.metal:.2f}|"
                      f"Ni {rock.ni:.3f} of metal|≈{_t(per)} Ni in a {_t(cfg.DEFAULT_CHUNK * rock.metal)} "
@@ -1050,6 +1094,11 @@ def _parse(world, text):
                 task = _task(world, what, line, refusals)
             if task:
                 for sid in ids:
+                    if sid in orders["tasks"]:  # round 18: the first was silently replaced, and cost a day
+                        refusals.append(f"&refused|{line}|{sid} already has an order in this reply "
+                                        f"({order_words(orders['tasks'][sid])}); one line per unit, so the "
+                                        f"earlier stands|")
+                        continue
                     orders["tasks"][sid] = task
     if fb:
         orders["feedback"] = "\n".join(fb).strip()
