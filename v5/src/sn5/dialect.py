@@ -100,6 +100,8 @@ def order_words(task):
         bits.append(f"chunk[{task['chunk'] / G_PER_T:g}]")
     if task.get("cruise"):
         bits.append(f"cruise[{task['cruise'] / 1000:.0f}]")
+    if task.get("pay"):  # 5.21
+        bits.append(f"pay[{task['pay'] / 1000:g}]")
     return " ".join(bits)
 
 
@@ -159,6 +161,12 @@ def ship_line(world, s):
         elif s.at == "RING" and s.fuel < cfg.D_RESERVE and task["do"] == "haul":
             fuel += f", waits for {cfg.D_RESERVE / 1000:,.0f} kg to leave"
     crew = f"|foreman: {foreman_words(world, s)}" if s.heard is not None else ""
+    if s.shift is not None and task.get("pay") and world.since("5.21"):
+        mo = world.k("MORALE")
+        on = (world.t - s.shift) / cfg.HOUR
+        off = mo["tired_per_h"] * min(task["pay"], mo["wage_kg"] * 1000) // (mo["wage_kg"] * 1000)
+        crew += (f"|paid {task['pay'] / 1000:g} kg Ni an hour past {mo['shift_h']} h, buys off {off} of "
+                 f"{mo['tired_per_h']} wear" + (" (paying now)" if on > mo["shift_h"] else ""))
     if s.shift is not None and s.pace < 4 and not s.out:  # round 19: a work-to-rule at 107 h went unnamed
         crew += (f"|crew working to rule: the saw at {s.pace}/4 pace, chunks of "
                  f"{_t(world.k('CHUNK_MAX') * s.pace // 4)} at most, until rest")
@@ -400,7 +408,9 @@ def _attention(world, end_t, to_dusk, shade, since=(), psnap=None):
                                           + f"each whole hour docked at RING gives back {mo['rest_per_h']})"
                                           if past else "")
                            + f"; {sid} → rest stands it down {mo['stand_h']} h at RING, then it takes up its order"
-                           + (" (or `rest then haul ROCK ...` for a new one)" if past else "") + "|")
+                           + (" (or `rest then haul ROCK ...` for a new one)" if past else "")
+                           + (f", or pay[kg] on its haul buys the wear off with banked Ni"
+                              if past and world.since("5.21") and not t.get("pay") else "") + "|")
             if s.pace < 4:  # round 19: the crew's slowdown is the saw's speed, a fact the drone sees
                 out.append(f"&status:attention|{sid}'s crew works to rule|the saw at {s.pace}/4 pace and chunks "
                            f"of {_t(world.k('CHUNK_MAX') * s.pace // 4)} at most; rest brings it back|")
@@ -709,6 +719,8 @@ def _probe_report(world, seat, note, refusals, end_t, snap, psnap):
     trips = {}
     shown_ev = []
     for e in since:
+        if e["kind"] == "wages":  # 5.21: one line sums them
+            continue
         if e["kind"] in FLIGHT:
             if e["kind"] == "arrive":
                 trips[e["ship"]] = trips.get(e["ship"], 0) + 1
@@ -728,6 +740,10 @@ def _probe_report(world, seat, note, refusals, end_t, snap, psnap):
     if refined:
         lines.append(f"&status:refined|{len(refined)} batches|Ni {sum(e['ni_t'] for e in refined):.1f} t|"
                      f"Fe {sum(e['fe_t'] for e in refined):.1f} t|")
+    wages = [e for e in since if e["kind"] == "wages"]
+    if wages:  # 5.21: hours past the shift the crews were paid for, out of banked Ni
+        lines.append(f"&status:wages|{len(wages)} crew-hours past the shift paid|"
+                     f"Ni {sum(e['ni_kg'] for e in wages) / 1000:.1f} t out of the bank|")
     paid = [e for e in since if e["kind"] == "casting"]
     if paid:
         lines.append(f"&status:paid_for_builds|{len(paid)}|Ni {sum(e['ni_t'] for e in paid):.1f} t|"
@@ -907,6 +923,12 @@ def reply_shape(world):
                    f"{mo['stand_h']} h, then takes up the order it had (D1 → rest then haul M-05 gives it a new one); a drone on hold at RING stands down too. A sore crew works "
                    "to rule: it cuts slower and brings home only part of the chunk you ask. A crew worn far enough "
                    "won't fly at all until rest at RING brings it round.")
+    if world.since("5.21"):
+        mo = world.k("MORALE")
+        out.append(f"legend: haul ... pay[kg] pays the crew that much banked Ni each hour past its "
+                   f"{mo['shift_h']} h shift, out of the bank for good; {mo['wage_kg']:g} kg an hour buys off the "
+                   f"hour's wear ({mo['tired_per_h']} of {mo['max']}), less buys off its share. No Ni in the "
+                   "bank, no pay. Pay buys off the shift's wear, not a grievance.")
     if world.since("5.20"):
         mo = world.k("MORALE")
         out.append("legend: crews talk when a drone docks at RING. A sore crew's grievance spreads to every "
@@ -1277,8 +1299,16 @@ def _task(world, what, line, refusals):
                 return None
             if x > 0.0:
                 task["cruise"] = x * 1000.0
+        elif k == "pay" and world.since("5.21"):
+            top = world.k("MORALE")["wage_kg"]
+            if not 0.0 < x <= top:
+                refusals.append(f"&refused|{line}|fix: pay between 1 and {top:g} kg of Ni an hour past "
+                                f"the shift ({top:g} buys off the whole hour's wear)|")
+                return None
+            task["pay"] = int(round(x * 1000))
         else:
-            refusals.append(f"&refused|{line}|fix: options are chunk[t] and cruise[km/s]|")
+            refusals.append(f"&refused|{line}|fix: options are chunk[t] and cruise[km/s]"
+                            + (" and pay[kg]" if world.since("5.21") else "") + "|")
             return None
     return task
 

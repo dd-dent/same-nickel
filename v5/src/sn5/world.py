@@ -339,6 +339,7 @@ class World:
                 elif k not in ("left", "id", "rock", "packed", "lifted", "lifted_ni", "lifted_slag", "cap"):  # 5.13/5.15/5.18: tallies or a limit of grams already counted
                     raise KeyError(f"unclassified key {k!r} in {where}")
         n -= self.ledger["ice_skimmed"] + self.ledger.get("ice_grazed", 0)
+        n += self.ledger.get("wages_ni", 0)  # 5.21: Ni paid to crews left the books, not the world
         if "d_sieved" in self.ledger:  # 5.4: D up from the columns in; D turned to energy out
             n += sum(s.defect for s in list(self.ships.values()) + self.lost) - self.ledger["d_sieved"]
         return n
@@ -496,8 +497,12 @@ class World:
             mo = self.k("MORALE")
             over = int((self.t - ship.shift) / cfg.HOUR) - mo["shift_h"]
             if over > 0:  # one grievance said when the shift runs long; every hour after it still wears
-                self._gripe(ship, None if ship.warned else "long shift", mo["tired_per_h"])
-                ship.warned = True
+                wear = mo["tired_per_h"]
+                if self.since("5.21") and ship.task.get("pay") and self.stock["ni"] > 0:
+                    wear -= self._pay(ship, wear)
+                if wear > 0:
+                    self._gripe(ship, None if ship.warned else "long shift", wear)
+                    ship.warned = True
         if ship.at is None:
             used0 = ship.exhaust
             arrived, phase, d, v = flight.step(ship, self.body(ship.dest), t, dt,
@@ -1000,6 +1005,17 @@ class World:
         if ship.pace != pace:
             self.emit("slowdown" if ship.pace < pace else "back_to_work", ship=ship.id,
                       pace=ship.pace, morale=ship.morale)
+
+    def _pay(self, ship, wear):
+        """5.21: an hour past the shift, paid. Returns the wear the wage buys off."""
+        mo = self.k("MORALE")
+        g = min(int(ship.task["pay"]), mo["wage_kg"] * 1000, self.stock["ni"])
+        self.stock["ni"] -= g
+        self.ledger["wages_ni"] = self.ledger.get("wages_ni", 0) + g
+        off = wear * g // (mo["wage_kg"] * 1000)
+        self.emit("wages", ship=ship.id, ni_kg=g / 1000.0, wear_off=off,
+                  moves=[["stock", "wages", g]])
+        return off
 
     def _talk(self, ship):
         """5.20: a crew docking at RING talks with every crew docked there. A sore one's

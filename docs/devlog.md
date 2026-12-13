@@ -578,3 +578,12 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 
 {state:intensity|candid[0.8]|} Sixteen fresh seats, blind arms, 5.19 vs 5.20. 15 won; the loss was a 5.19 Sonnet seat, to deuterium. **Contagion never fired**: every 5.20-arm game replays to the same hour under 5.19. Seats rested crews off the work-to-rule line, so no sore crew ever docked beside a healthy one. Veto: 5.20 stays, flagged untested. Three union axes have shown one pattern: each is a tax on neglect that careful seats never pay. The next axis should be a choice. Write-up: `docs/v5-playtest-2026-12-13-r20-union-3.md`.
 - Report: the foreman line says when the shift began ("on shift 3 h (since h120)"), so a seat can see that `rest then haul` stood the crew down (three seats asked).
+
+## Rules 5.21: union axis 4, concessions I, pay (2026-12-13)
+
+{state:intensity|grounded[0.8]|} Ambi picked "Both, pay first" on the concessions card: nickel pay now, a RING galley after. Rounds 19 and 20 showed that careful seats rest their crews and never meet the union. So this axis gives them a reason to push a crew, at a price.
+- From 5.21, `haul ... pay[kg]` pays the crew that many kg of banked Ni for each hour past its shift. 1,000 kg an hour buys off the whole hour's wear (15 of 1000). Less buys off its share, rounded down. With no Ni in the bank there's no pay. ⚑ on the wage.
+- The Ni leaves the score for good. The ledger books it as `wages_ni`, and mass conservation adds it back, so the selftest's exact-gram law holds. One `wages` event fires per paid hour, and the report sums them in one flow line. The ship line says what the pay buys, and the past-shift attention line points to it.
+- The trade is real. Forty paid hours cost 40 t of the 1,250 t target, about the Ni of three good chunks. Resting instead costs about 6 h docked plus the trip home. Which is cheaper depends on what binds: drones or the works.
+- Pay buys off the shift's wear only. A dry drift, a long crawl or a hopeless load still hurts, and contagion still spreads it.
+- There's no counterfactual tape: no recorded reply ever used `pay`. The round decides.
