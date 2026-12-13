@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same Nickel live floor</title>
+<meta name="claude:search" content="A spectator view of a Same Nickel match replayed from a verified tape: an orbital plot around a ringed gas giant, a camera on the ant hive with swarming workers and a mass-driver launch rail, and close-ups of spin furnaces with articulated arms. Procedurally generated sprites over deterministic replay state, with play, speed and scrub controls.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07090d;--panel:#0d1118;--line:#1d2530;--ink:#d9e2ec;--dim:#7d8b9c;--sun:#ffd27a;--probe:#7fd1ff;--hive:#ff8a5c;--ni:#c9e4a6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+h1{font:700 26px/1.05 Saira,sans-serif;margin:0;letter-spacing:.01em}
+h1 small{display:block;font:400 13px/1.3 "IBM Plex Sans",sans-serif;color:var(--dim);margin-top:3px}
+.seal{font-size:13px;padding:3px 9px;border-radius:99px;border:1px solid #3f6b3a;color:#a8e39a}
+.seal.bad{border-color:#7a3030;color:#ff9b9b}
+.score{display:flex;gap:16px;flex-wrap:wrap;margin-left:auto}
+.bar{width:180px}
+.bar b{font:600 13px Saira,sans-serif;display:flex;justify-content:space-between;gap:8px}
+.bar i{display:block;height:6px;background:#1a212b;border-radius:3px;overflow:hidden;margin-top:3px}
+.bar i u{display:block;height:100%;width:0}
+.controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+button,select{font:500 14px "IBM Plex Sans",sans-serif;color:var(--ink);background:#151c26;border:1px solid #2a3542;border-radius:6px;min-height:36px;padding:0 12px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+#play{min-width:76px}
+#clock{font:600 16px Saira,sans-serif;min-width:150px}
+#scrub{flex:1 1 260px;accent-color:var(--sun)}
+.moments{display:flex;gap:6px;flex-wrap:wrap}
+.moments button{font-size:13px;min-height:30px;padding:0 9px;color:var(--dim)}
+main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1px;background:var(--line)}
+.cam{position:relative;background:var(--bg);min-height:300px}
+.cam canvas{display:block;width:100%;height:100%;position:absolute;inset:0}
+.cam h2{position:absolute;left:12px;top:8px;margin:0;font:600 15px Saira,sans-serif;z-index:2;pointer-events:none;text-shadow:0 1px 3px #000}
+.cam h2 span{font:400 12px "IBM Plex Sans",sans-serif;color:var(--dim);margin-left:6px}
+#hiveT span{display:block;margin:2px 0 0}
+#sys{grid-row:span 2;min-height:560px}
+#hive{min-height:360px}
+#works{min-height:250px}
+#fur{grid-column:1/-1;min-height:250px}
+.tabs{position:absolute;right:8px;top:6px;z-index:3;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.tabs button{min-height:28px;font-size:12px;padding:0 8px;background:#0f151dcc}
+.tabs button[aria-pressed=true]{border-color:var(--hive);color:var(--hive)}
+.feed{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:1px;background:var(--line);border-top:1px solid var(--line)}
+.feed section{background:var(--panel);padding:10px 14px;min-height:140px}
+.feed h3{margin:0 0 6px;font:600 14px Saira,sans-serif}
+.feed h3.p{color:var(--probe)}.feed h3.h{color:var(--hive)}
+#ticker div{font-size:13px;color:var(--dim);padding:1px 0}
+#ticker div b{color:var(--ink);font-weight:500}
+#ticker div em{font-style:normal;color:#56637280;margin-right:6px;font-size:12px}
+.disp{font-size:13px;color:var(--dim);white-space:pre-wrap;overflow-wrap:anywhere}
+.disp q{display:block;color:var(--ink);quotes:none;margin-bottom:4px}
+footer{padding:10px 16px 18px;font-size:13px;color:var(--dim)}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:9;font:600 18px Saira,sans-serif}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}#sys{grid-row:auto;min-height:420px}#fur{grid-column:auto}.feed{grid-template-columns:minmax(0,1fr)}.score{margin-left:0}}
+@media(prefers-reduced-motion:reduce){.seal{transition:none}}
+</style>
+</head>
+<body>
+<div id="loading">Loading tape 350…</div>
+<header>
+  <h1>Same Nickel live floor<small id="sub">Tape 350 · first bucket match · probe (Sonnet) against hive (Haiku)</small></h1>
+  <span class="seal" id="seal">replay unverified</span>
+  <div class="score">
+    <div class="bar"><b><span style="color:var(--probe)">Probe nickel</span><span id="pn">0 t</span></b><i><u id="pnb" style="background:var(--probe)"></u></i></div>
+    <div class="bar"><b><span style="color:var(--hive)">Hive bank</span><span id="hn">0 t</span></b><i><u id="hnb" style="background:var(--hive)"></u></i></div>
+  </div>
+</header>
+<div class="controls">
+  <button id="play" type="button">Pause</button>
+  <select id="speed" aria-label="Playback speed">
+    <option value="900">¼ h per second</option>
+    <option value="3600" selected>1 h per second</option>
+    <option value="14400">4 h per second</option>
+    <option value="43200">12 h per second</option>
+  </select>
+  <span id="clock">Day 1 · 00:00</span>
+  <input id="scrub" type="range" min="0" max="1000" value="0" step="1" aria-label="Tape time">
+  <div class="moments" id="moments"></div>
+</div>
+<main>
+  <div class="cam" id="sys"><h2>The system<span>scroll to zoom, drag to pan, double-click to reset</span></h2><canvas></canvas></div>
+  <div class="cam" id="hive"><h2 id="hiveT">Hive camera</h2><div class="tabs" id="tabs"></div><canvas></canvas></div>
+  <div class="cam" id="works"><h2>RING works<span>station frame, sun arrow live</span></h2><canvas></canvas></div>
+  <div class="cam" id="fur"><h2>Spin furnaces<span>close-up, 10 m scale bar</span></h2><canvas></canvas></div>
+</main>
+<div class="feed">
+  <section><h3>Teleprinter</h3><div id="ticker"></div></section>
+  <section><h3 class="p">Probe's last dispatch</h3><div class="disp" id="dp"></div></section>
+  <section><h3 class="h">Hive's last dispatch</h3><div class="disp" id="dh"></div></section>
+</div>
+<footer id="foot">Everything that happens here is the verified replay of the tape. Ant legs, sparks, swirl and disc spin are drawn for the eye; one ant on the hive camera stands for 250 kg of workers.</footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const TAU=Math.PI*2, H=3600, ANT=250e3; // grams of workers per drawn ant
+const fmtT=g=>(g/1e6).toLocaleString('en',{maximumFractionDigits:g<1e7?1:0})+' t';
+const clamp=(v,a,b)=>v<a?a:v>b?b:v;
+const lerp=(a,b,s)=>a+(b-a)*s;
+
+// ---------- seeded noise: the "generative ops" ----------
+function hash(str){let h=2166136261;for(const c of str){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function rng(seed){let s=seed>>>0||1;return()=>{s^=s<<13;s^=s>>>17;s^=s<<5;return(s>>>0)/4294967296}}
+
+// A rock's outline is a sum of a few seeded harmonics, so the same id draws the same rock everywhere.
+const shapes=new Map();
+function rockShape(id){
+  if(shapes.has(id))return shapes.get(id);
+  const r=rng(hash(id)), harm=[];
+  for(let k=2;k<7;k++)harm.push([k,(r()*.16)/(k*.6),r()*TAU]);
+  const craters=[];for(let i=0;i<7;i++)craters.push([r()*TAU,r()*.75,.06+r()*.12]);
+  const s={R:a=>{let v=1;for(const[k,amp,ph]of harm)v+=amp*Math.cos(k*a+ph);return v},craters};
+  shapes.set(id,s);return s;
+}
+// Bake a rock sprite once per (id, size, metal); light from +x (the sun).
+const bakes=new Map();
+function bakeRock(id,px,metal,tint){
+  const key=id+'|'+px+'|'+tint;if(bakes.has(key))return bakes.get(key);
+  const c=document.createElement('canvas'),S=Math.ceil(px*2.6);c.width=c.height=S;
+  const g=c.getContext('2d'),sh=rockShape(id),cx=S/2;
+  g.beginPath();for(let i=0;i<=64;i++){const a=i/64*TAU,rr=px*sh.R(a);g.lineTo(cx+rr*Math.cos(a),cx-rr*Math.sin(a))}g.closePath();
+  const m=clamp(metal??.5,0,1);
+  const base=tint||`rgb(${110+50*m|0},${100+40*m|0},${92+30*m|0})`;
+  const gr=g.createRadialGradient(cx+px*.45,cx-px*.2,px*.1,cx,cx,px*1.3);
+  gr.addColorStop(0,'#f3ead8');gr.addColorStop(.35,base);gr.addColorStop(1,'#0b0c10');
+  g.fillStyle=gr;g.fill();
+  g.save();g.clip();
+  for(const[a,d,s]of sh.craters){const x=cx+Math.cos(a)*d*px,y=cx-Math.sin(a)*d*px;g.beginPath();g.arc(x,y,s*px,0,TAU);g.fillStyle='rgba(0,0,0,.22)';g.fill();g.beginPath();g.arc(x+s*px*.25,y,s*px*.8,0,TAU);g.fillStyle='rgba(255,240,210,.07)';g.fill()}
+  // metal glints: more for metal-rich rock
+  const r=rng(hash(id+'g'));for(let i=0;i<m*30;i++){const a=r()*TAU,d=Math.sqrt(r())*px;g.fillStyle=`rgba(230,240,255,${.15+r()*.4})`;g.fillRect(cx+Math.cos(a)*d,cx-Math.sin(a)*d,1.2,1.2)}
+  g.restore();
+  bakes.set(key,c);return c;
+}
+// Ants: metal and ice bodies (60/40), baked as a four-frame tripod gait.
+function bakeAnt(frame,soldier,carry){
+  const key='ant'+frame+soldier+carry;if(bakes.has(key))return bakes.get(key);
+  const c=document.createElement('canvas'),S=soldier?26:20;c.width=c.height=S;const g=c.getContext('2d');
+  g.translate(S/2,S/2);const k=soldier?1.3:1;
+  g.strokeStyle=soldier?'#9a5a46':'#8fa1b3';g.lineWidth=.9;g.lineCap='round';
+  const sw=[.5,0,-.5,0][frame];
+  for(let i=0;i<3;i++){for(const sd of[-1,1]){const ph=(i%2?sw:-sw)*sd;const x0=(i-1)*2.3*k;g.beginPath();g.moveTo(x0,0);g.lineTo(x0+(ph+(i-1)*.8)*2.6*k,sd*4.6*k);g.stroke()}}
+  const blob=(x,rx,ry,col)=>{g.beginPath();g.ellipse(x*k,0,rx*k,ry*k,0,0,TAU);g.fillStyle=col;g.fill()};
+  blob(-4.4,2.9,2.1,soldier?'#c7d6e6':'#d9ecf7'); // ice-rich abdomen
+  blob(0,1.9,1.4,soldier?'#7b4a3c':'#6f7d8c');
+  blob(3.6,soldier?2.3:1.6,soldier?2:1.4,soldier?'#a2583f':'#8996a3');
+  if(soldier){g.strokeStyle='#e0a080';g.lineWidth=1.1;for(const sd of[-1,1]){g.beginPath();g.moveTo(5.6*k,sd*.8);g.quadraticCurveTo(8.4*k,sd*2.2,8*k,sd*.2);g.stroke()}}
+  if(carry){g.beginPath();g.arc(6.3*k,0,1.5,0,TAU);g.fillStyle=carry==2?'#e8c77a':'#b9b0a4';g.fill()}
+  bakes.set(key,c);return c;
+}
+// The drone: hull, radiator vanes, ice tank, torch bell. Pointing +x.
+function bakeDrone(px){
+  const key='drone'+px;if(bakes.has(key))return bakes.get(key);
+  const c=document.createElement('canvas'),S=px*4;c.width=c.height=S;const g=c.getContext('2d');g.translate(S/2,S/2);const u=px/10;
+  g.fillStyle='#3b4652';g.fillRect(-9*u,-7*u,3*u,14*u);g.fillRect(-2*u,-8*u,2*u,16*u); // radiators
+  g.fillStyle='#c6d1dc';g.beginPath();g.roundRect(-8*u,-2.4*u,15*u,4.8*u,2*u);g.fill();
+  g.fillStyle='#e7f3fb';g.beginPath();g.ellipse(-3*u,0,3.2*u,2.6*u,0,0,TAU);g.fill(); // ice tank
+  g.fillStyle='#6d7a88';g.beginPath();g.moveTo(-8*u,-1.6*u);g.lineTo(-11.5*u,-3*u);g.lineTo(-11.5*u,3*u);g.lineTo(-8*u,1.6*u);g.fill(); // bell
+  g.fillStyle='#7fd1ff';g.fillRect(6*u,-.8*u,2*u,1.6*u);
+  bakes.set(key,c);return c;
+}
+const blackbody=T=>{ // a rough Planck-ish colour, black below ~650 K
+  if(T<650)return[0,0,0,0];
+  const t=T/100;let r=255,g,b;
+  g=t<=66?99.47*Math.log(t)-161.1:288.1*Math.pow(t-60,-.0755);
+  b=t>=66?255:t<=19?0:138.5*Math.log(t-10)-305;
+  const a=clamp((T-650)/900,0,1);return[r,clamp(g,0,255)|0,clamp(b,0,255)|0,a];
+};
+const rgba=([r,g,b,a],m=1)=>`rgba(${r},${g},${b},${a*m})`;
+
+// ---------- the tape ----------
+let NF=1,D,F,E,T0,T1,t=0,playing=true,speed=3600,rocks={},sites=[];
+const railPos=(rail,tt)=>{const a=rail.phase0+rail.n*tt;return[rail.radius*Math.cos(a),rail.radius*Math.sin(a)]};
+function fIdx(tt){let lo=0,hi=F.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(F[m].t<=tt)lo=m;else hi=m-1}return lo}
+function eIdx(tt){let lo=0,hi=E.length;while(lo<hi){const m=(lo+hi)>>1;if(E[m].t<=tt)lo=m+1;else hi=m}return lo} // first event after tt
+const recent=(tt,span,pred)=>{const out=[];for(let i=eIdx(tt)-1;i>=0&&E[i].t>tt-span;i--)if(!pred||pred(E[i]))out.push(E[i]);return out};
+function herm(a,b,s,dt){ // [x,y,vx,vy] at s in [0,1]
+  const s2=s*s,s3=s2*s,h00=2*s3-3*s2+1,h10=s3-2*s2+s,h01=-2*s3+3*s2,h11=s3-s2;
+  return[h00*a[1]+h10*dt*a[3]+h01*b[1]+h11*dt*b[3],h00*a[2]+h10*dt*a[4]+h01*b[2]+h11*dt*b[4]];
+}
+// Every mover at tape time tt: drones and cohorts, Hermite between frames on their own velocities.
+function movers(tt){
+  const i=fIdx(tt),A=F[i],B=F[Math.min(i+1,F.length-1)],dt=B.t-A.t||1,s=clamp((tt-A.t)/dt,0,1);
+  const pick=(la,lb)=>la.map(a=>{const b=lb.find(x=>x[0]===a[0]);const p=b?herm(a,b,s,dt):[a[1]+a[3]*(tt-A.t),a[2]+a[4]*(tt-A.t)];return{row:a,x:p[0],y:p[1]}});
+  return{A,ships:pick(A.s,B.s),cohorts:pick(A.hk,B.hk)};
+}
+
+// ---------- canvases ----------
+function cam(id){const el=$(id),cv=el.querySelector('canvas'),g=cv.getContext('2d');const o={el,cv,g,w:0,h:0};
+  const fit=()=>{const r=el.getBoundingClientRect(),d=devicePixelRatio||1;o.w=r.width;o.h=r.height;cv.width=r.width*d;cv.height=r.height*d;g.setTransform(d,0,0,d,0,0)};
+  new ResizeObserver(fit).observe(el);fit();return o}
+const SYS=cam('sys'),HIV=cam('hive'),WRK=cam('works'),FUR=cam('fur');
+let view={z:1,px:0,py:0};
+{let drag=null;const cv=SYS.cv;
+ cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect(),mx=e.clientX-r.left-SYS.w/2,my=e.clientY-r.top-SYS.h/2,k=Math.exp(-e.deltaY*.0015),nz=clamp(view.z*k,.6,400);view.px=mx-(mx-view.px)*nz/view.z;view.py=my-(my-view.py)*nz/view.z;view.z=nz},{passive:false});
+ cv.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,view.px,view.py];cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{if(drag){view.px=drag[2]+e.clientX-drag[0];view.py=drag[3]+e.clientY-drag[1]}});
+ cv.addEventListener('pointerup',()=>drag=null);
+ cv.addEventListener('dblclick',()=>view={z:1,px:0,py:0});}
+
+// ---------- system view ----------
+function drawSystem(tt,M,wall){
+  const{g,w,h}=SYS,sys=D.system,R=sys.giant.radius,Rmax=Math.max(...sys.rocks.map(r=>r.rail.radius),sys.hive.nest.rail.radius)*1.1;
+  const sc=Math.min(w,h)/(2*Rmax)*view.z,cx=w/2+view.px,cy=h/2+view.py,P=(x,y)=>[cx+x*sc,cy-y*sc];
+  g.fillStyle='#05070a';g.fillRect(0,0,w,h);
+  const st=rng(7);for(let i=0;i<220;i++){g.fillStyle=`rgba(200,215,255,${st()*.5})`;g.fillRect(st()*w,st()*h,1,1)}
+  // sunlight from +x; the giant's shadow cylinder runs to -x
+  const sg=g.createLinearGradient(w,0,w*.6,0);sg.addColorStop(0,'rgba(255,210,122,.10)');sg.addColorStop(1,'rgba(255,210,122,0)');g.fillStyle=sg;g.fillRect(0,0,w,h);
+  g.fillStyle='rgba(0,0,0,.55)';g.fillRect(0,cy-R*sc,cx,2*R*sc);
+  // rings: 1.24–2.27 giant radii, as Saturn's main rings
+  for(let k=0;k<26;k++){const r1=R*(1.24+k*.04);g.beginPath();g.arc(cx,cy,r1*sc,0,TAU);g.strokeStyle=`rgba(225,205,165,${.035+.03*Math.sin(k*1.7)**2})`;g.lineWidth=Math.max(1,R*.04*sc);g.stroke()}
+  // the giant, banded
+  g.save();g.beginPath();g.arc(cx,cy,R*sc,0,TAU);g.clip();
+  for(let k=-10;k<=10;k++){g.fillStyle=k%2?'#c9a86e':'#b8945c';g.fillRect(cx-R*sc,cy+k*R*sc/10,2*R*sc,R*sc/10+1)}
+  const lg=g.createLinearGradient(cx+R*sc,0,cx-R*sc,0);lg.addColorStop(0,'rgba(0,0,0,0)');lg.addColorStop(.55,'rgba(0,0,0,.35)');lg.addColorStop(1,'rgba(0,0,0,.92)');g.fillStyle=lg;g.fillRect(cx-R*sc,cy-R*sc,2*R*sc,2*R*sc);g.restore();
+  // rocks
+  const fr=M.A,nest=sys.hive.nest;
+  const body=(id,rail,metal,mass,col)=>{const[x,y]=railPos(rail,tt),[sx,sy]=P(x,y),px=clamp(Math.cbrt(mass/1e9)*1.6,2.2,11)*Math.sqrt(Math.min(view.z,6));
+    const sp=bakeRock(id,Math.round(px),metal,col);g.drawImage(sp,sx-sp.width/2,sy-sp.height/2);
+    if(view.z>1.4||id==='NEST'||id==='Q-1'){g.fillStyle=id==='NEST'?'#ff8a5c':'#7d8b9c';g.font='11px "IBM Plex Sans"';g.fillText(id,sx+px+3,sy+3)}return[sx,sy,px]};
+  const pos={};
+  for(const r of sys.rocks){if(fr.rm[r.id]===0)continue;pos[r.id]=body(r.id,r.rail,r.metal,fr.rm[r.id]??4e9,r.odd?'#9c8d70':null)}
+  pos.NEST=body('NEST',nest.rail,nest.metal,fr.rm.NEST??2e10,'#8a6250');
+  // RING
+  {const[x,y]=railPos(sys.station.rail,tt),[sx,sy]=P(x,y);pos.RING=[sx,sy,6];g.strokeStyle='#7fd1ff';g.lineWidth=2;g.beginPath();g.arc(sx,sy,6,0,TAU);g.stroke();g.beginPath();g.arc(sx,sy,2,0,TAU);g.fillStyle='#7fd1ff';g.fill();g.fillStyle='#7fd1ff';g.font='600 12px Saira';g.fillText('RING',sx+9,sy-6)}
+  // trails (last 8 h of frames)
+  const i0=fIdx(tt);
+  const trail=(col,which,id)=>{g.beginPath();let n=0;for(let i=Math.max(0,i0-48);i<=i0;i++){const r=F[i][which].find(x=>x[0]===id);if(!r){n=0;continue}const[sx,sy]=P(r[1],r[2]);n++?g.lineTo(sx,sy):g.moveTo(sx,sy)}g.strokeStyle=col;g.lineWidth=1;g.stroke()};
+  // cohorts: a knot of ant motes; spitters throw pellets back along -a while they burn
+  for(const c of M.cohorts){const r=c.row,[sx,sy]=P(c.x,c.y);trail('rgba(255,138,92,.28)','hk',r[0]);
+    const n=clamp(Math.round(r[11]/1e6),3,60),rr=rng(hash(r[0]));
+    if(r[7]){const am=Math.hypot(r[5],r[6])||1,ux=-r[5]/am,uy=r[6]/am;for(let k=0;k<26;k++){const ph=(wall*1.6+k/26)%1,sp=(rr()-.5)*.5;g.fillStyle=`rgba(255,${180+rr()*60|0},120,${(1-ph)*.9})`;g.fillRect(sx+(ux+uy*sp)*ph*34,sy+(uy-ux*sp)*ph*34,1.6,1.6)}}
+    for(let k=0;k<n;k++){const a=rr()*TAU+wall*(.6+rr()),d=2+rr()*7;g.fillStyle=k%5?'#d9ecf7':'#ff8a5c';g.fillRect(sx+Math.cos(a)*d,sy+Math.sin(a)*d,1.5,1.5)}
+    g.fillStyle='#ff8a5c';g.font='11px "IBM Plex Sans"';g.fillText(`${r[0]} ${r[10]} → ${r[9]}`,sx+11,sy-8)}
+  // spit flashes (the burns the probe's telescope can see)
+  for(const e of recent(tt,2*H,e=>e.kind==='spit'||e.kind==='cohort_launch')){const c=M.cohorts.find(c=>c.row[0]===e.cohort);if(!c)continue;const[sx,sy]=P(c.x,c.y),age=(tt-e.t)/(2*H);g.beginPath();g.arc(sx,sy,6+age*30,0,TAU);g.strokeStyle=`rgba(255,200,140,${(1-age)*.7})`;g.lineWidth=1.5;g.stroke()}
+  // drones: torch plume along -a, sprite turned to thrust (or velocity on the coast)
+  for(const s of M.ships){const r=s.row,[sx,sy]=P(s.x,s.y);trail('rgba(127,209,255,.35)','s',r[0]);
+    const am=Math.hypot(r[5],r[6]),ang=am>1e-6?Math.atan2(r[6],r[5]):Math.atan2(r[4],r[3]);
+    g.save();g.translate(sx,sy);g.rotate(-ang);
+    if(am>1e-6){const L=10+Math.log10(1+am*100)*14;const pg=g.createLinearGradient(-6,0,-6-L,0);pg.addColorStop(0,'rgba(220,240,255,.95)');pg.addColorStop(.3,'rgba(127,180,255,.6)');pg.addColorStop(1,'rgba(127,180,255,0)');g.fillStyle=pg;g.beginPath();g.moveTo(-6,-2);g.lineTo(-6-L,(Math.sin(wall*40)*.8));g.lineTo(-6,2);g.fill()}
+    const sp=bakeDrone(9);g.drawImage(sp,-sp.width/2,-sp.height/2);
+    if(r[12]>0){g.fillStyle='#9f927e';g.fillRect(5,-3,5,6)}
+    g.restore();
+    g.fillStyle='#7fd1ff';g.font='600 12px Saira';g.fillText(`${r[0]} ${r[8]==='haul'?'haul '+(r[9]||''):r[8]||''}${r[12]?' · '+fmtT(r[12]):''}`,sx+12,sy+14)}
+  // the probe lifting the ants' pile
+  for(const e of recent(tt,6*H,e=>e.kind==='lifted')){const p=pos[e.rock];if(!p)continue;const a=(tt-e.t)/(6*H);g.beginPath();g.arc(p[0],p[1],p[2]+8+a*20,0,TAU);g.strokeStyle=`rgba(127,209,255,${1-a})`;g.lineWidth=2;g.stroke();g.fillStyle=`rgba(127,209,255,${1-a})`;g.font='600 12px Saira';g.fillText(`probe lifted ${e.t_.toFixed(1)} t off the ants' pile`,p[0]+14,p[1]+22)}
+  g.fillStyle='#ffd27a';g.font='12px "IBM Plex Sans"';g.fillText('sun →',w-52,h-12);
+  const kmbar=1e7*sc;if(kmbar>20&&kmbar<w*.6){g.fillStyle='#7d8b9c';g.fillRect(14,h-16,kmbar,2);g.fillText('10,000 km',14,h-22)}
+}
+
+// ---------- hive camera ----------
+let hiveSite='auto';
+function pickSite(fr,M){
+  if(hiveSite!=='auto')return hiveSite;
+  const sh=M.ships.find(s=>s.row[10]&&fr.hs.some(h=>h[0]===s.row[10]));if(sh)return sh.row[10];
+  const rec=recent(t,4*H,e=>e.kind==='cohort_launch'||e.kind==='cohort_arrive'||e.kind==='lifted')[0];
+  if(rec)return rec.kind==='cohort_launch'?rec.frm:rec.kind==='lifted'?rec.rock:rec.at;
+  let best='NEST',bw=-1;for(const h of fr.hs)if(h[1]>bw){bw=h[1];best=h[0]}return best;
+}
+function drawHive(tt,M,wall){
+  const{g,w,h}=HIV,fr=M.A,id=pickSite(fr,M),site=fr.hs.find(s=>s[0]===id)||[id,0,0,0,0];
+  $('hiveT').innerHTML='';$('hiveT').append(document.createTextNode(id==='NEST'?'Hive camera · NEST':'Hive camera · '+id));
+  const sp=document.createElement('span');sp.textContent=`${fmtT(site[1])} workers · ${fmtT(site[2])} soldiers · larder ${fmtT(site[3])} · pellets ${fmtT(site[4])}`;$('hiveT').append(sp);
+  [...$('tabs').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===hiveSite));
+  g.fillStyle='#06080b';g.fillRect(0,0,w,h);const st=rng(hash(id));for(let i=0;i<120;i++){g.fillStyle=`rgba(200,215,255,${st()*.4})`;g.fillRect(st()*w,st()*h,1,1)}
+  const cx=w*.5,cy=h*.56,Rp=Math.min(w,h)*.3,sh=rockShape(id);
+  const meta=id==='NEST'?D.system.hive.nest:D.system.rocks.find(r=>r.id===id)||{};
+  const rk=bakeRock(id,Math.round(Rp),meta.metal,id==='NEST'?'#8a6250':null);g.drawImage(rk,cx-rk.width/2,cy-rk.height/2);
+  const surf=(a,lift=0)=>{const rr=Rp*sh.R(a)+lift;return[cx+rr*Math.cos(a),cy-rr*Math.sin(a)]};
+  // piles: larder (nickel kept) near the top, pellets beside the driver
+  const aL=1.25,aS=2.55;
+  const mound=(a,g_,col)=>{if(g_<=0)return;const r=clamp(Math.cbrt(g_/1e6)*4,3,Rp*.35),[x,y]=surf(a,r*.25);g.beginPath();g.arc(x,y,r,0,TAU);g.fillStyle=col;g.fill();return r};
+  mound(aL,site[3],'#b9c98f');mound(aS+.25,site[4],'#7d7468');
+  if(id==='NEST'&&fr.hb>0){const[x,y]=surf(aL-.35,6);const r=clamp(Math.cbrt(fr.hb/1e6)*4,3,Rp*.3);const gl=g.createRadialGradient(x,y,1,x,y,r*1.5);gl.addColorStop(0,'rgba(232,199,122,.95)');gl.addColorStop(1,'rgba(232,199,122,0)');g.fillStyle=gl;g.beginPath();g.arc(x,y,r*1.5,0,TAU);g.fill();g.fillStyle='#e8c77a';g.font='11px "IBM Plex Sans"';g.fillText('bank '+fmtT(fr.hb),x+r+4,y)}
+  // the spitter's mass driver: a launch rail standing off the surface
+  const[dx,dy]=surf(aS),ux=Math.cos(aS),uy=-Math.sin(aS),Lr=Rp*.55;
+  g.strokeStyle='#596574';g.lineWidth=3;g.beginPath();g.moveTo(dx,dy);g.lineTo(dx+ux*Lr,dy+uy*Lr);g.stroke();
+  for(let k=1;k<6;k++){const q=k/6;g.lineWidth=1;g.beginPath();g.moveTo(dx+ux*Lr*q-uy*5,dy+uy*Lr*q+ux*5);g.lineTo(dx+ux*Lr*q+uy*5,dy+uy*Lr*q-ux*5);g.stroke()}
+  // workers: closed-form loops from a dig face to a pile and back, so the picture is a function of time
+  const nW=Math.min(900,Math.round(site[1]/ANT)),nS=Math.min(200,Math.round(site[2]/ANT));
+  for(let i=0;i<nW;i++){const r=rng(hash(id)+i*7919);const aD=r()*TAU,toP=r()<.35,aT=toP?aS+.25:aL,v=.05+r()*.05;let dA=((aT-aD+Math.PI*3)%TAU)-Math.PI;
+    const per=2*Math.abs(dA)/v+3+r()*4,ph=((wall+r()*per)%per),go=Math.abs(dA)/v;let a,carry=0,dir;
+    if(ph<go){a=aD+dA*ph/go;carry=toP?1:2;dir=Math.sign(dA)}else if(ph<go+1.5){a=aT;dir=0}else if(ph<2*go+1.5){a=aT-dA*(ph-go-1.5)/go;dir=-Math.sign(dA)}else{a=aD;dir=0}
+    const[x,y]=surf(a,3+r()*9),fr4=dir?(Math.floor(ph*9)%4):0,sp=bakeAnt(fr4,0,carry);
+    g.save();g.translate(x,y);g.rotate(-(a+(dir>=0?Math.PI/2:-Math.PI/2)));g.drawImage(sp,-sp.width/2,-sp.height/2);g.restore()}
+  for(let i=0;i<nS;i++){const r=rng(hash(id)+i*104729+1);const dir=r()<.5?1:-1,a=r()*TAU+dir*wall*.025,[x,y]=surf(a,13+r()*6);const sp=bakeAnt(Math.floor(wall*7+i)%4,1,0);g.save();g.translate(x,y);g.rotate(-(a+dir*Math.PI/2));g.drawImage(sp,-sp.width/2,-sp.height/2);g.restore()}
+  // launches ride the rail out; arrivals fall in from the dark
+  for(const e of recent(tt,3*H,e=>(e.kind==='cohort_launch'&&e.frm===id)||(e.kind==='cohort_arrive'&&e.at===id))){
+    const q=(tt-e.t)/(3*H),n=clamp(Math.round((e.workers_t||10)*3),12,220),r=rng(hash(e.cohort||'k'));
+    for(let k=0;k<n;k++){const j=r(),sp2=(r()-.5)*.3;let d;if(e.kind==='cohort_launch')d=Lr*clamp(q*3-j*.6,0,1)+Math.max(0,q*3-1)*Rp*1.4;else d=(1-clamp(q*1.6-j*.5,0,1))*Rp*1.6;
+      const x=dx+(ux+uy*sp2)*d,y=dy+(uy-ux*sp2)*d;g.fillStyle=k%6?'#e9f6ff':'#ff8a5c';g.fillRect(x-1,y-1,3,3)}
+    if(e.kind==='cohort_launch'&&q<.6){for(let k=0;k<40;k++){const s=(wall*2+k/40)%1;g.fillStyle=`rgba(255,220,150,${(1-s)*.8})`;g.fillRect(dx-ux*s*40+(r()-.5)*8,dy-uy*s*40+(r()-.5)*8,2,2)}}
+    g.fillStyle='#ff8a5c';g.font='600 12px Saira';g.fillText(e.kind==='cohort_launch'?`${e.cohort} launching: ${e.why} → ${e.to}`:`${e.cohort} landing from ${e.frm||'the dark'}`,12,h-30)}
+  // a probe drone on this rock: articulated saw at work
+  const dr=M.ships.find(s=>s.row[10]===id);
+  if(dr){const a=.15,[x,y]=surf(a,26);const sp=bakeDrone(22);g.save();g.translate(x,y);g.rotate(Math.PI-(-a));g.drawImage(sp,-sp.width/2,-sp.height/2);g.restore();
+    const cutting=recent(tt,8*H,e=>e.kind==='cutting'&&e.rock===id&&e.ship===dr.row[0]).length&&!recent(tt,1,()=>0).length;
+    const bx=x-Math.cos(a)*10,by=y+Math.sin(a)*10,[tx,ty]=surf(a+.08*Math.sin(wall*2.2),-2);
+    const L1=22,L2=20,dd=clamp(Math.hypot(tx-bx,ty-by),1,L1+L2-1),base=Math.atan2(ty-by,tx-bx),el=Math.acos(clamp((L1*L1+dd*dd-L2*L2)/(2*L1*dd),-1,1));
+    const jx=bx+L1*Math.cos(base-el),jy=by+L1*Math.sin(base-el);
+    g.strokeStyle='#c6d1dc';g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(bx,by);g.lineTo(jx,jy);g.lineTo(tx,ty);g.stroke();
+    g.beginPath();g.arc(tx,ty,5,0,TAU);g.strokeStyle='#ffd27a';g.lineWidth=1.5;g.setLineDash([2,2]);g.lineDashOffset=wall*30;g.stroke();g.setLineDash([]);
+    if(cutting||dr.row[12]===0){const r=rng(Math.floor(wall*30));for(let k=0;k<14;k++){const an=r()*TAU,ds=r()*16;g.fillStyle=`rgba(255,${200+r()*55|0},140,${r()})`;g.fillRect(tx+Math.cos(an)*ds,ty+Math.sin(an)*ds,1.5,1.5)}}
+    g.fillStyle='#7fd1ff';g.font='600 12px Saira';g.fillText(`${dr.row[0]} (probe) ${dr.row[12]?'loaded '+fmtT(dr.row[12]):'sawing'}`,x+20,y-18)}
+  for(const e of recent(tt,8*H,e=>e.kind==='lifted'&&e.rock===id)){g.fillStyle='#7fd1ff';g.font='600 13px Saira';g.fillText(`The probe's saw lifted ${e.t_.toFixed(1)} t of the ants' metal`,12,h-12)}
+  for(const e of recent(tt,10*H,e=>e.kind==='rock_spent'&&e.rock===id)){g.fillStyle='#ffd27a';g.font='600 13px Saira';g.fillText(`${id} is spent`,12,h-48)}
+  g.fillStyle='#ffd27a';g.font='12px "IBM Plex Sans"';g.fillText('sun →',w-52,h-12);
+}
+
+// ---------- RING works overview ----------
+const STAGE={idle:'waiting for a chunk',heat:'heating under the mirror',spin:'spinning the melt',stratify:'layering: slag to the hub, metal to the rim',skim:'scooping slag off the hub',harvest:'peeling nickel-iron off the rim',cool:'cooling'};
+function ringFrame(tt){const r=D.system.station.rail,a=r.phase0+r.n*tt;return{a,sun:[Math.cos(a),-Math.sin(a)]}} // sun (+x) in RING's [radial, prograde]
+function drawWorks(tt,M,wall){
+  const{g,w,h}=WRK,fr=M.A,W=D.system.works,{sun}=ringFrame(tt),lit=fr.lit;
+  g.fillStyle='#06080b';g.fillRect(0,0,w,h);
+  const nF=Math.max(fr.f.length,1)+1,xs=[-9000,13000],ys=[-7000,W.furnace.first[1]+W.furnace.step[1]*(nF-1)+4000];
+  const sc=Math.min(w/(ys[1]-ys[0]),h*.82/(xs[1]-xs[0])),ox=(w-(ys[1]-ys[0])*sc)/2,oy=h*.12;
+  const P=([rad,pro])=>[ox+(pro-ys[0])*sc,oy+(xs[1]-rad)*sc]; // prograde → right, radial out → up
+  if(lit){const ang=Math.atan2(-sun[0],sun[1]);g.save();g.translate(w-40,28);g.rotate(ang);g.strokeStyle='#ffd27a';g.lineWidth=2;g.beginPath();g.moveTo(-14,0);g.lineTo(12,0);g.lineTo(6,-5);g.moveTo(12,0);g.lineTo(6,5);g.stroke();g.restore();g.fillStyle='#ffd27a';g.font='11px "IBM Plex Sans"';g.fillText('sun',w-50,52)}
+  else{g.fillStyle='#8a7ab8';g.font='12px "IBM Plex Sans"';g.fillText("in the giant's shadow",w-150,28)}
+  const lab=(txt,[x,y],col='#7d8b9c')=>{g.fillStyle=col;g.font='11px "IBM Plex Sans"';g.fillText(txt,x+6,y+14)};
+  // dock, yard, slag heap, skimmer
+  const dock=P(W.dock);g.strokeStyle='#7fd1ff';g.lineWidth=2;g.beginPath();g.arc(dock[0],dock[1],7,0,TAU);g.stroke();lab('dock',dock,'#7fd1ff');
+  const yard=P(W.yard);g.strokeStyle='#3a4553';g.strokeRect(yard[0]-9,yard[1]-9,18,18);lab('yard'+(fr.y?' · '+fr.y+' chunk'+(fr.y>1?'s':''):''),yard);
+  for(let k=0;k<fr.y;k++){g.fillStyle='#8f8372';g.fillRect(yard[0]-6+k*4,yard[1]-4,5,8)}
+  const sl=P(W.slag_heap),sr=clamp(Math.cbrt(fr.st.slag/1e6)*1.4,3,26);g.beginPath();g.arc(sl[0],sl[1],sr,0,TAU);g.fillStyle='#4c4640';g.fill();lab('slag '+fmtT(fr.st.slag),[sl[0]+sr-4,sl[1]-24]);
+  const sk=P(W.skimmer);g.strokeStyle='#d9ecf7';g.lineWidth=1.5;g.beginPath();g.moveTo(sk[0]-10,sk[1]);g.lineTo(sk[0]+10,sk[1]);g.moveTo(sk[0],sk[1]-10);g.lineTo(sk[0],sk[1]+10);g.stroke();lab('ice skimmer',sk);
+  // refineries (Mond loops), glowing while they run
+  fr.r.forEach(([id,busy],i)=>{const p=P([W.refinery.first[0]+W.refinery.step[0]*i,W.refinery.first[1]+W.refinery.step[1]*i]);g.fillStyle=busy?`rgba(201,228,166,${.6+.3*Math.sin(wall*4)})`:'#2b3440';g.fillRect(p[0]-5,p[1]-11,10,22);lab(id,p,busy?'#c9e4a6':'#7d8b9c')});
+  // furnaces and their 4 km dishes, a focal length down-sun, swinging as RING goes round
+  const R=D.system.furnace.mirror_r,fl=D.system.furnace.focal_m;
+  const slots=fr.f.map((f,i)=>[f,i]);const ghost=fr.b.find(b=>b[0]==='furnace'&&b[1]!=='wait');if(ghost)slots.push([null,fr.f.length]);
+  for(const[f,i]of slots){const c=[W.furnace.first[0]+W.furnace.step[0]*i,W.furnace.first[1]+W.furnace.step[1]*i],cp=P(c);
+    const dc=[c[0]-sun[0]*fl,c[1]-sun[1]*fl],perp=[-sun[1],sun[0]];
+    const e1=P([dc[0]+perp[0]*R,dc[1]+perp[1]*R]),e2=P([dc[0]-perp[0]*R,dc[1]-perp[1]*R]),mid=P([dc[0]-sun[0]*R*.25,dc[1]-sun[1]*R*.25]);
+    if(!f){g.setLineDash([4,4]);g.strokeStyle='#596574';g.beginPath();g.moveTo(e1[0],e1[1]);g.quadraticCurveTo(mid[0],mid[1],e2[0],e2[1]);g.stroke();g.setLineDash([]);lab('furnace being built',cp);continue}
+    if(lit&&f[3]>0&&f[1]!=='idle'&&f[1]!=='cool'){g.fillStyle=`rgba(255,210,122,${.10+.08*f[3]})`;g.beginPath();g.moveTo(e1[0],e1[1]);g.lineTo(cp[0],cp[1]);g.lineTo(e2[0],e2[1]);g.fill()}
+    g.strokeStyle='#c8d4e0';g.lineWidth=4;g.beginPath();g.moveTo(e1[0],e1[1]);g.quadraticCurveTo(mid[0],mid[1],e2[0],e2[1]);g.stroke();
+    const bb=blackbody(f[2]);g.beginPath();g.arc(cp[0],cp[1],5,0,TAU);g.fillStyle=bb[3]?rgba(bb):'#3a4553';g.fill();
+    if(bb[3]){const gl=g.createRadialGradient(cp[0],cp[1],1,cp[0],cp[1],18);gl.addColorStop(0,rgba(bb,.6));gl.addColorStop(1,rgba(bb,0));g.fillStyle=gl;g.beginPath();g.arc(cp[0],cp[1],18,0,TAU);g.fill()}
+    lab(`${f[0]} · ${f[1]}`,cp,'#d9e2ec')}
+  // the drone, if it is home
+  for(const s of M.ships)if(s.row[10]==='RING'){const sp=bakeDrone(12);g.drawImage(sp,dock[0]-sp.width/2+16,dock[1]-sp.height/2-14)}
+  g.fillStyle='#7d8b9c';g.fillRect(12,h-14,5000*sc,2);g.font='11px "IBM Plex Sans"';g.fillText('5 km',12,h-19);
+}
+
+// ---------- furnace close-ups ----------
+function drawFurnaces(tt,M,wall){
+  const{g,w,h}=FUR,fr=M.A,{sun}=ringFrame(tt),lit=fr.lit;g.fillStyle='#06080b';g.fillRect(0,0,w,h);
+  const n=Math.max(NF,1),cw=w/n;
+  for(let i=fr.f.length;i<n;i++){g.fillStyle='#3a4553';g.font='12px "IBM Plex Sans"';g.fillText(fr.b.some(b=>b[0]==='furnace'&&b[1]!=='wait')&&i===fr.f.length?'next furnace: in the foundry':'slot not built yet',i*cw+12,h-18);g.fillStyle='#1d2530';g.fillRect(i*cw,0,1,h)}
+  fr.f.forEach((f,i)=>{const[id,stage,T,focus,molten,discR,slag,metal]=f;const x0=i*cw,cx=x0+cw/2,cy=h*.56,mpp=Math.min(cw,h)/26; // metres → px
+    g.save();g.beginPath();g.rect(x0+1,0,cw-2,h);g.clip();
+    // beam from the dish: sunlight comes back from down-sun
+    // screen: prograde → x, radial out → up; the dish sits down-sun, so the beam comes in from there
+    if(lit&&focus>0&&stage!=='idle'&&stage!=='cool'){g.save();g.translate(cx,cy);g.rotate(Math.atan2(sun[0],-sun[1]));const bg=g.createLinearGradient(0,0,h,0);bg.addColorStop(0,`rgba(255,226,160,${.55*focus})`);bg.addColorStop(1,'rgba(255,226,160,0)');g.fillStyle=bg;g.beginPath();g.moveTo(0,0);g.lineTo(h*1.2,-h*.35);g.lineTo(h*1.2,h*.35);g.fill();g.restore()}
+    // cradle: two struts and a bearing ring
+    g.strokeStyle='#4f5b69';g.lineWidth=3;g.beginPath();g.moveTo(cx-9*mpp,cy+9*mpp);g.lineTo(cx,cy);g.lineTo(cx+9*mpp,cy+9*mpp);g.stroke();
+    g.beginPath();g.arc(cx,cy,(discR||4)*mpp+6,0,TAU);g.strokeStyle='#36404c';g.lineWidth=2;g.stroke();
+    // the melt: a lump while it heats, a spinning disc after; hub slag dark, rim metal bright
+    const bb=blackbody(T),spin=['spin','stratify','skim','harvest','cool'].includes(stage)?wall*1.36:0;
+    const loaded=stage!=='idle'&&(metal>0||slag>0);
+    if(loaded){g.save();g.translate(cx,cy);g.rotate(spin);
+      if(stage==='heat'){const sh=rockShape(f[8]||id);g.beginPath();for(let k=0;k<=40;k++){const a=k/40*TAU,rr=3.6*mpp*sh.R(a);g.lineTo(rr*Math.cos(a),rr*Math.sin(a))}g.fillStyle='#6d6458';g.fill();if(bb[3]){g.fillStyle=rgba(bb,.85);g.fill()}}
+      else{const Rd=(discR||4.6)*mpp,hubR=Rd*clamp(Math.sqrt(slag/(slag+metal+1)),.15,.6);
+        g.beginPath();g.arc(0,0,Rd,0,TAU);g.fillStyle=stage==='harvest'?'#9aa6b2':'#b8c3cf';g.fill();if(bb[3]){g.fillStyle=rgba(bb,.8);g.fill()}
+        if(slag>0){g.beginPath();g.arc(0,0,hubR,0,TAU);g.fillStyle='#3d3631';g.fill();if(bb[3]){g.fillStyle=rgba(bb,.35);g.fill()}}
+        g.strokeStyle='rgba(255,255,255,.25)';g.lineWidth=1;for(let k=0;k<6;k++){g.beginPath();g.moveTo(hubR*Math.cos(k),hubR*Math.sin(k));g.lineTo(Rd*Math.cos(k),Rd*Math.sin(k));g.stroke()}}
+      g.restore();
+      if(bb[3]){const gl=g.createRadialGradient(cx,cy,2,cx,cy,9*mpp);gl.addColorStop(0,rgba(bb,.35));gl.addColorStop(1,rgba(bb,0));g.fillStyle=gl;g.beginPath();g.arc(cx,cy,9*mpp,0,TAU);g.fill()}}
+    // the arm: two bones, solved to reach the hub (skim) or the rim (harvest), folded otherwise
+    const bx=cx-10*mpp,by=cy-7*mpp,L1=7*mpp,L2=6.5*mpp;let tx,ty,work=false;
+    if(stage==='skim'){tx=cx+Math.cos(wall*2)*mpp;ty=cy+Math.sin(wall*2)*mpp;work=true}
+    else if(stage==='harvest'){const a=-2.3+Math.sin(wall*.9)*.5,Rd=(discR||4.6)*mpp;tx=cx+Math.cos(a)*Rd;ty=cy+Math.sin(a)*Rd;work=true}
+    else{tx=bx+3*mpp;ty=by+5*mpp}
+    const dd=clamp(Math.hypot(tx-bx,ty-by),1,L1+L2-1),base=Math.atan2(ty-by,tx-bx),el=Math.acos(clamp((L1*L1+dd*dd-L2*L2)/(2*L1*dd),-1,1));
+    const jx=bx+L1*Math.cos(base-el),jy=by+L1*Math.sin(base-el);
+    g.fillStyle='#4f5b69';g.fillRect(bx-6,by-6,12,12);
+    g.strokeStyle='#c6d1dc';g.lineCap='round';g.lineWidth=5;g.beginPath();g.moveTo(bx,by);g.lineTo(jx,jy);g.stroke();g.lineWidth=3.5;g.beginPath();g.moveTo(jx,jy);g.lineTo(tx,ty);g.stroke();
+    g.fillStyle='#e7f3fb';g.beginPath();g.arc(jx,jy,3,0,TAU);g.fill();
+    g.fillStyle=stage==='skim'?'#3d3631':'#c9e4a6';g.beginPath();g.arc(tx,ty,3.5,0,TAU);g.fill();
+    if(work&&bb[3]){const r=rng(Math.floor(wall*24)+i*99);for(let k=0;k<18;k++){const an=r()*TAU,ds=r()*20;g.fillStyle=rgba(blackbody(T-200*r()),r());g.fillRect(tx+Math.cos(an)*ds,ty+Math.sin(an)*ds,1.5,1.5)}}
+    // label
+    g.fillStyle='#d9e2ec';g.font='600 13px Saira';g.fillText(`${id} · ${Math.round(T).toLocaleString('en')} K`,x0+12,h-34);
+    g.fillStyle='#7d8b9c';g.font='12px "IBM Plex Sans"';g.fillText(STAGE[stage]||stage,x0+12,h-18);
+    if(loaded){g.fillText(`metal ${fmtT(metal)} · slag ${fmtT(slag)}`,x0+12,h-52)}
+    g.fillStyle='#7d8b9c';g.fillRect(x0+cw-12-10*mpp,h-16,10*mpp,2);
+    g.restore();if(i)g.fillStyle='#1d2530',g.fillRect(x0,0,1,h)});
+}
+
+// ---------- feed ----------
+const say=e=>{const k=e.kind,s=e.ship||e.cohort||e.furnace||e.loop||'';switch(k){
+  case'depart':return`${s} departs ${e.frm} for ${e.to}`;case'arrive':return`${s} arrives at ${e.at}`;case'turnover':return`${s} turns over for ${e.to}`;
+  case'cutting':return`${s} starts sawing ${fmtT(e.chunk_t*1e6)} off ${e.rock}`;case'chunk_cut':return`${s} cut ${e.chunk} from ${e.rock} (${e.ni_t?.toFixed(1)} t Ni)`;
+  case'chunk_delivered':return`${s} delivers ${e.chunk} to the yard`;case'chunk_loaded':return`${s} takes ${e.chunk} into its cradle`;
+  case'spun_up':return`${s} spins up at ${e.rpm?.toFixed(1)} rpm`;case'melted':return`${s}: ${e.chunk} is molten`;case'disc_formed':return`${s}: the disc has formed`;
+  case'slag_scooped':return`${s} scoops ${e.slag_t?.toFixed(0)} t of slag`;case'nickel_harvested':return`${s} harvests ${e.ni_t?.toFixed(1)} t nickel`;
+  case'refined':return`${s} refines ${e.ni_t?.toFixed(1)} t nickel`;case'cohort_launch':return`${s} launches from ${e.frm} to ${e.to} (${e.why}, ${e.workers_t?.toFixed(0)} t workers)`;
+  case'cohort_arrive':return`${s} lands at ${e.at}`;case'spit':return`${s}'s spitters fire toward ${e.to}`;case'lifted':return`the probe's saw lifts ${e.t_?.toFixed(1)} t off the ants' pile at ${e.rock}`;
+  case'assembled':return`a new ${e.item} is assembled${e.furnace?' ('+e.furnace+')':''}`;case'cast':return`the foundry casts a ${e.item}`;case'rock_spent':return`${e.rock} is spent`;
+  case'grievance':return`${s} has a grievance: ${e.why}`;case'dusk':return'RING passes into shadow';case'dawn':return'RING comes back into the sun';case'bored':return`ants bore into ${e.site}`;
+  default:return`${k.replace(/_/g,' ')} ${s}`}};
+const clock=tt=>{const d=Math.floor(tt/86400)+1,hh=Math.floor(tt%86400/H),mm=Math.floor(tt%H/60);return`Day ${d} · ${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`};
+let lastFeed=-1;
+function feed(tt,fr){
+  const k=eIdx(tt);if(k===lastFeed)return;lastFeed=k;
+  const tk=$('ticker');tk.textContent='';let n=0;
+  for(let i=k-1;i>=0&&n<9;i--){const e=E[i];if(e.kind==='refining'||e.kind==='coast'||e.kind==='burn')continue;n++;const d=document.createElement('div'),em=document.createElement('em'),b=document.createElement('b');em.textContent=clock(e.t).replace('Day ','d');b.textContent=say(e);d.append(em,b);tk.append(d)}
+  for(const[seat,el]of[['P','dp'],['H','dh']]){let r=null;for(const x of D.replies)if(x.seat===seat&&x.t<=tt)r=x;const box=$(el);box.textContent='';if(!r){box.textContent='No dispatch yet.';continue}
+    const q=document.createElement('q');q.textContent=`Rouse ${r.rouse}: `+((r.log||[])[0]||'').replace(/^\{state:log\|[^}]*\}\s*/,'').replace(/^rouse \d+:\s*/i,'');box.append(q,document.createTextNode(r.note||''))}
+}
+function score(fr){const tgt=D.system.target_ni_g,ht=D.system.hive.target_bank_g;$('pn').textContent=fmtT(fr.st.ni);$('pnb').style.width=clamp(fr.st.ni/tgt*100,0,100)+'%';$('hn').textContent=fmtT(fr.hb);$('hnb').style.width=clamp(fr.hb/ht*100,0,100)+'%'}
+
+// ---------- loop ----------
+let lastWall=performance.now();
+function tick(now){
+  const dt=Math.min(.1,(now-lastWall)/1000);lastWall=now;
+  if(playing){t+=dt*speed;if(t>=T1){t=T1;playing=false;$('play').textContent='Play'}}
+  const wall=now/1000,M=movers(t);
+  drawSystem(t,M,wall);drawHive(t,M,wall);drawWorks(t,M,wall);drawFurnaces(t,M,wall);
+  feed(t,M.A);score(M.A);$('clock').textContent=clock(t);if(!scrubbing)$('scrub').value=Math.round((t-T0)/(T1-T0)*1000);
+  requestAnimationFrame(tick);
+}
+let scrubbing=false;
+$('scrub').addEventListener('input',e=>{scrubbing=true;t=T0+(T1-T0)*e.target.value/1000});
+$('scrub').addEventListener('change',()=>scrubbing=false);
+$('play').addEventListener('click',()=>{if(t>=T1)t=T0;playing=!playing;$('play').textContent=playing?'Pause':'Play'});
+$('speed').addEventListener('change',e=>speed=+e.target.value);
+
+fetch('data/350.json').then(r=>r.json()).then(d=>{
+  D=d;F=d.frames;E=d.events;NF=Math.max(...F.map(f=>f.f.length));T0=F[0].t;T1=F[F.length-1].t;t=T0;
+  const seal=$('seal');if(d.end?.verified){seal.textContent=`replay verified · rules ${d.system.rules} · seed ${d.system.seed}`}else{seal.textContent='replay not verified';seal.classList.add('bad')}
+  const ss=new Set();for(const f of F)for(const s of f.hs)ss.add(s[0]);
+  for(const s of['auto',...ss]){const b=document.createElement('button');b.type='button';b.dataset.s=s;b.textContent=s==='auto'?'Follow action':s;b.onclick=()=>hiveSite=s;$('tabs').append(b)}
+  const first=k=>E.find(k);const mom=[['First launch',first(e=>e.kind==='cohort_launch')],['Ants land at Q-1',first(e=>e.kind==='cohort_arrive'&&e.at==='Q-1')],['Probe reaches Q-1',first(e=>e.kind==='arrive'&&e.at==='Q-1')],['The poaching',first(e=>e.kind==='lifted')],['Second furnace',first(e=>e.kind==='assembled'&&e.item==='furnace')],['Q-1 spent',first(e=>e.kind==='rock_spent'&&e.rock==='Q-1')]];
+  for(const[l,e]of mom){if(!e)continue;const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=()=>{t=Math.max(T0,e.t-1.5*H);lastFeed=-1;playing=true;$('play').textContent='Pause'};$('moments').append(b)}
+  $('foot').textContent=`Everything that happens here is the verified replay of tape ${d.tape}: ${F.length} frames every 10 minutes, ${E.length} engine events. Ant legs, sparks, swirl and disc spin are drawn for the eye over that state; one ant on the hive camera stands for 250 kg of workers, and bodies on the system plot are drawn far larger than scale.`;
+  $('loading').remove();requestAnimationFrame(tick);
+}).catch(err=>{$('loading').textContent='Could not load the tape: '+err.message});
+}
+</script>
+</body>
+</html>
