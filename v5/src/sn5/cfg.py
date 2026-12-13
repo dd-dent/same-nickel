@@ -360,3 +360,14 @@ BY_RULES["5.20"] = {
         "catch": 0.25,  # the share of the gap the other crew takes on ⚑
     },
 }
+
+# -- 5.21: union axis 4, concessions I: pay (Ambi 2026-12-13, "Both, pay first"). Rounds 19-20:
+#    careful seats rest crews and never meet the union. Now a seat can push a crew past its shift
+#    and pay for it: haul ... pay[kg] spends that much banked Ni an hour past the shift, and each
+#    wage-worth an hour buys off the hour's wear. The Ni leaves the bank for good (the crews'
+#    pockets), so pushing a crew is a trade against the score.
+BY_RULES["5.21"] = {
+    "MORALE": BY_RULES["5.20"]["MORALE"] | {
+        "wage_kg": 1000,  # Ni an hour past the shift that buys off the whole hour's wear ⚑
+    },
+}
