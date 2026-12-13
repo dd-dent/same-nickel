@@ -1,0 +1,562 @@
+{
+ "game": "same-nickel",
+ "rules": "5.17",
+ "seed": 415251788,
+ "mode": "race",
+ "rouses": 8,
+ "seats": {
+  "H": "mind",
+  "P": "mind"
+ },
+ "replies": [
+  {
+   "rouse": 0,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 400,
+      "Q-1": 600
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 600,
+      "worker": 400
+     }
+    },
+    "log": [
+     "Q-1 is the richest rock in reach (0.94 of ore is metal, 0.239 of that Ni) and needs only 0.8 of 2.7 km/s. Sending most of the workers there; NEST keeps about 24 t to graze ice and bank the Ni already in the larder."
+    ],
+    "note": "Q-1 ore is about 0.225 Ni per t. With about 36 t of workers there, expect roughly 0.6 t of kept Ni per hour. Watch the first trip times and the 5 t larder trigger for carrying home.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "The rock lines give metal as a fraction of ore and Ni as a fraction of metal, so the Ni per tonne of ore has to be multiplied out by hand. A per-tonne Ni figure on each rock line would save a step. The rate of ore eaten per hour is not on the report either; I had to read it from the legend (0.1 t per t of workers per hour). Otherwise the legend is clear enough to play from."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage NEST[0.4]|forage Q-1[0.6]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.6]|brood worker[0.4]|}\nlog \u2192 Q-1 is the richest rock in reach (0.94 of ore is metal, 0.239 of that Ni) and needs only 0.8 of 2.7 km/s. Sending most of the workers there; NEST keeps about 24 t to graze ice and bank the Ni already in the larder.\nnote \u2192 Q-1 ore is about 0.225 Ni per t. With about 36 t of workers there, expect roughly 0.6 t of kept Ni per hour. Watch the first trip times and the 5 t larder trigger for carrying home.\n{branch:F} The rock lines give metal as a fraction of ore and Ni as a fraction of metal, so the Ni per tonne of ore has to be multiplied out by hand. A per-tonne Ni figure on each rock line would save a step. The rate of ore eaten per hour is not on the report either; I had to read it from the legend (0.1 t per t of workers per hour). Otherwise the legend is clear enough to play from. {branch_end:F}",
+   "eid": "1797075721871-4"
+  },
+  {
+   "rouse": 0,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-15",
+      "then": [
+       "M-06"
+      ]
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:log|SPINDLE|} rouse 0: D1 to M-15 (best known Ni per hour), furnace waits to fit before dusk. Q-1 left for later."
+    ],
+    "note": "Q-1 is the gamble (rank 1 if metal). Consider scouting once banked Ni funds a second drone.",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "Report is clear. The Q-1 survey ranges are genuinely ambiguous, which is fun. Wanted a hint of what a second drone costs vs benefit at turn 0 given 0 Ni banked.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-15 then M-06\nfurnace \u2192 start[fit]\nlog \u2192 {state:log|SPINDLE|} rouse 0: D1 to M-15 (best known Ni per hour), furnace waits to fit before dusk. Q-1 left for later.\nnote \u2192 Q-1 is the gamble (rank 1 if metal). Consider scouting once banked Ni funds a second drone.\n{branch:F} Report is clear. The Q-1 survey ranges are genuinely ambiguous, which is fun. Wanted a hint of what a second drone costs vs benefit at turn 0 given 0 Ni banked. {branch_end:F}",
+   "eid": "1797075692754-1"
+  },
+  {
+   "rouse": 1,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "Q-1": 1000
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 300,
+      "worker": 700
+     },
+     "hold": {},
+     "carry": {
+      "Q-1": 12000000
+     }
+    },
+    "log": [
+     "Brood took the first 1.8 t of Ni and bank got only 1.0 t, so the new workers came out of the score. Q-1 is the rock that pays (0.225 Ni per t ore), so I am emptying NEST into it and holding the carry trigger at 12 t so fewer carriers leave the rock."
+    ],
+    "note": "NEST's workers leave whole. NEST keeps soldiers on guard and its larder ice for brood. Check K1's arrival (about 17 h) and the Q-1 larder before the first carry.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "Brood is served before bank each hour, and the report shows bank as only 1.0 t after 24 h. I would have expected the bank line to say how much Ni brood is taking, not just the rate. Also the report omitted ten legend lines this time, so I am playing from rouse 0 notes; a short pointer to where they are would help."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage Q-1[1.0]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.3]|brood worker[0.7]|}\n{state:hold|Q-1 carry 12 t|}\nlog \u2192 Brood took the first 1.8 t of Ni and bank got only 1.0 t, so the new workers came out of the score. Q-1 is the rock that pays (0.225 Ni per t ore), so I am emptying NEST into it and holding the carry trigger at 12 t so fewer carriers leave the rock.\nnote \u2192 NEST's workers leave whole. NEST keeps soldiers on guard and its larder ice for brood. Check K1's arrival (about 17 h) and the Q-1 larder before the first carry.\n{branch:F} Brood is served before bank each hour, and the report shows bank as only 1.0 t after 24 h. I would have expected the bank line to say how much Ni brood is taking, not just the rate. Also the report omitted ten legend lines this time, so I am playing from rouse 0 notes; a short pointer to where they are would help. {branch_end:F}",
+   "eid": "1797075778007-11"
+  },
+  {
+   "rouse": 1,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-15",
+      "then": [
+       "M-06"
+      ]
+     }
+    },
+    "builds": [
+     "furnace",
+     "furnace"
+    ],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:log|SPINDLE|} rouse 1: furnace is the bottleneck (10 h cycle, yard backing up), so queue two more furnaces."
+    ],
+    "note": "Goal 1250 Ni needs about 180 Ni/day. Watch D stock (1355 kg, no column). Then consider slot/scoop.",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "Clear report. Trimmed events and legend dedup worked fine.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-15 then M-06\nfurnace \u2192 start[fit]\nbuild \u2192 furnace\nbuild \u2192 furnace\nlog \u2192 {state:log|SPINDLE|} rouse 1: furnace is the bottleneck (10 h cycle, yard backing up), so queue two more furnaces.\nnote \u2192 Goal 1250 Ni needs about 180 Ni/day. Watch D stock (1355 kg, no column). Then consider slot/scoop.\n{branch:F} Clear report. Trimmed events and legend dedup worked fine. {branch_end:F}",
+   "eid": "1797075743159-8"
+  },
+  {
+   "rouse": 2,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "Q-1": 1000
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 300,
+      "worker": 700
+     },
+     "hold": {},
+     "carry": {
+      "Q-1": 12000000
+     }
+    },
+    "log": [
+     "Q-1 is eating 3.6 t of ore an hour with the first crew and 3.7 t of Ni is piling in its larder. K2 lands in about 7 h, which takes Q-1 to about 79 t of workers and roughly 1.1 t of kept Ni an hour. The carry waits for 12 t so only one trip leaves the rock."
+    ],
+    "note": "Expect the first carry around the time K2 lands. Keep brood on workers until Q-1 holds about 100 t (its 10 t/h cap), then move the brood to bank.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "Q-1's line 'eats 3.6 of 10 t/h' and the 'larder Ni 3.7 t of 12.0 t' line are clear and useful. The felt list is long and mostly faint; it does not say which bearing is the big spitter, which is fine, but a count of how many feelings were trimmed would help me judge whether to worry."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage Q-1[1.0]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.3]|brood worker[0.7]|}\n{state:hold|Q-1 carry 12 t|}\nlog \u2192 Q-1 is eating 3.6 t of ore an hour with the first crew and 3.7 t of Ni is piling in its larder. K2 lands in about 7 h, which takes Q-1 to about 79 t of workers and roughly 1.1 t of kept Ni an hour. The carry waits for 12 t so only one trip leaves the rock.\nnote \u2192 Expect the first carry around the time K2 lands. Keep brood on workers until Q-1 holds about 100 t (its 10 t/h cap), then move the brood to bank.\n{branch:F} Q-1's line 'eats 3.6 of 10 t/h' and the 'larder Ni 3.7 t of 12.0 t' line are clear and useful. The felt list is long and mostly faint; it does not say which bearing is the big spitter, which is fine, but a count of how many feelings were trimmed would help me judge whether to worry. {branch_end:F}",
+   "eid": "1797075812745-15"
+  },
+  {
+   "rouse": 2,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-01",
+      "then": [
+       "M-18"
+      ],
+      "cruise": 25000.0
+     }
+    },
+    "builds": [
+     "column",
+     "slot"
+    ],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:log|SPINDLE|} rouse 2: switch to nearer M-01 with a cruise cap to save D; column for deuterium; slot so builds overlap."
+    ],
+    "note": "Rest D1 next rouse if the foreman sounds tired. X1/X2 warm contacts seen, unidentified. Q-1 still unvisited.",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "The attention lines (shift, slots, deuterium) were useful and well timed. Rock ranking shifts hour to hour so my standing haul order went stale (M-15 became far side); a \"nearest good rock\" order would help. I don't know what cruise[km/s] number is sensible; the report shows v 29.6 km/s for a flip-and-burn, so a hint on typical cruise values would help.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-01 then M-18 cruise[25]\nfurnace \u2192 start[fit]\nbuild \u2192 column\nbuild \u2192 slot\nlog \u2192 {state:log|SPINDLE|} rouse 2: switch to nearer M-01 with a cruise cap to save D; column for deuterium; slot so builds overlap.\nnote \u2192 Rest D1 next rouse if the foreman sounds tired. X1/X2 warm contacts seen, unidentified. Q-1 still unvisited.\n{branch:F} The attention lines (shift, slots, deuterium) were useful and well timed. Rock ranking shifts hour to hour so my standing haul order went stale (M-15 became far side); a \"nearest good rock\" order would help. I don't know what cruise[km/s] number is sensible; the report shows v 29.6 km/s for a flip-and-burn, so a hint on typical cruise values would help. {branch_end:F}",
+   "eid": "1797075817715-16"
+  },
+  {
+   "rouse": 3,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "Q-1": 1000
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 300,
+      "worker": 700
+     },
+     "hold": {},
+     "carry": {
+      "Q-1": 12000000
+     }
+    },
+    "log": [
+     "Q-1 won 20.8 t of Ni in the last day and its larder is at 11.4 of 12 t. The first carry (13.1 t of workers, 13.1 t of Ni) is on the way home and lands in about 22 h. Kept Ni is still 1.0 t, so the carry is now the limit on the score rather than the ore."
+    ],
+    "note": "Each carry takes about half the crew out of mining for a round trip of 40 to 50 h. If the next carry starts before K3 lands, the crew is short. Watch whether the larder trigger is worth raising. Brood gets Ni only after the carry arrives.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "The carry is the real bottleneck: a 13 t load takes about 22 h one way, and the mining crew is half-out for the trip. A round-trip time for each cohort on its launch line would make this easier to plan. Forage line is clear: 'Q-1 wants 78.7, has 65.6, waits' told me exactly why no cohort left."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage Q-1[1.0]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.3]|brood worker[0.7]|}\n{state:hold|Q-1 carry 12 t|}\nlog \u2192 Q-1 won 20.8 t of Ni in the last day and its larder is at 11.4 of 12 t. The first carry (13.1 t of workers, 13.1 t of Ni) is on the way home and lands in about 22 h. Kept Ni is still 1.0 t, so the carry is now the limit on the score rather than the ore.\nnote \u2192 Each carry takes about half the crew out of mining for a round trip of 40 to 50 h. If the next carry starts before K3 lands, the crew is short. Watch whether the larder trigger is worth raising. Brood gets Ni only after the carry arrives.\n{branch:F} The carry is the real bottleneck: a 13 t load takes about 22 h one way, and the mining crew is half-out for the trip. A round-trip time for each cohort on its launch line would make this easier to plan. Forage line is clear: 'Q-1 wants 78.7, has 65.6, waits' told me exactly why no cohort left. {branch_end:F}",
+   "eid": "1797075853572-23"
+  },
+  {
+   "rouse": 3,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:log|SPINDLE|} rouse 3: M-01 drifted next door, trips are short and D burn fell. Resting the crew (72 h on shift). Column is queued behind a furnace; D is the clock."
+    ],
+    "note": "After rest D1 resumes haul M-01 then M-18 cruise[25]. D stock 612: column due ~60 h out. Keep trips short. Consider Q-1 (now 1.4 h out) once D1 is fresh.",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "Q-1 is now only 1.4 h out at rank 1: the ranking swinging with orbital phase is great, but I was surprised that the build queue is strictly serial with no way to reorder, so the column I wanted early is stuck behind a furnace. A \"move #n to front\" would be kind.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 rest\nfurnace \u2192 start[fit]\nlog \u2192 {state:log|SPINDLE|} rouse 3: M-01 drifted next door, trips are short and D burn fell. Resting the crew (72 h on shift). Column is queued behind a furnace; D is the clock.\nnote \u2192 After rest D1 resumes haul M-01 then M-18 cruise[25]. D stock 612: column due ~60 h out. Keep trips short. Consider Q-1 (now 1.4 h out) once D1 is fresh.\n{branch:F} Q-1 is now only 1.4 h out at rank 1: the ranking swinging with orbital phase is great, but I was surprised that the build queue is strictly serial with no way to reorder, so the column I wanted early is stuck behind a furnace. A \"move #n to front\" would be kind. {branch_end:F}",
+   "eid": "1797075851617-22"
+  },
+  {
+   "rouse": 4,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "Q-1": 1000
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 800,
+      "worker": 200
+     },
+     "hold": {},
+     "carry": {
+      "Q-1": 12000000
+     }
+    },
+    "log": [
+     "Kept Ni is 2.8 t. K3 landed and NEST's larder now holds 10.9 t of Ni, so the bank is the thing to speed up. Income is about 0.7 t of Ni an hour, and two carriers (K4, K5) are still on the way with 12.4 t each. Moving the brood share down so the bank can clear the backlog."
+    ],
+    "note": "At Q-1 the crew is about 80 t against a 100 t cap. Carries are now the limit. Keep the larder trigger at 12 t unless a carrier arrives empty and the rock sits idle.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "The bank line only moved 1.8 t while 10.9 t of Ni sat in NEST's larder, because the bank share is a weight of the 2 t/h that brood and bank share. Worth saying in the report what the bank's current hourly cap is (weight times 2 t/h), so a player can see why it is slow."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage Q-1[1.0]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.8]|brood worker[0.2]|}\n{state:hold|Q-1 carry 12 t|}\nlog \u2192 Kept Ni is 2.8 t. K3 landed and NEST's larder now holds 10.9 t of Ni, so the bank is the thing to speed up. Income is about 0.7 t of Ni an hour, and two carriers (K4, K5) are still on the way with 12.4 t each. Moving the brood share down so the bank can clear the backlog.\nnote \u2192 At Q-1 the crew is about 80 t against a 100 t cap. Carries are now the limit. Keep the larder trigger at 12 t unless a carrier arrives empty and the rock sits idle.\n{branch:F} The bank line only moved 1.8 t while 10.9 t of Ni sat in NEST's larder, because the bank share is a weight of the 2 t/h that brood and bank share. Worth saying in the report what the bank's current hourly cap is (weight times 2 t/h), so a player can see why it is slow. {branch_end:F}",
+   "eid": "1797075890843-32"
+  },
+  {
+   "rouse": 4,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "Q-1",
+      "then": [
+       "M-18"
+      ]
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:log|SPINDLE|} rouse 4: Q-1 is 0.8 h out, so D1 goes to see what it is. Dropping the slot (no time to pay back) for a refinery; alloy backlog is 41 h."
+    ],
+    "note": "If Q-1 is stone, go back to M-18/M-20 (close). D stock near launch floor; column is next to finish.",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "Contacts X4-X8: eight heat sources now and the ranges are huge bands, so I can't act on any. Fine as flavour. Attention line on refining binding was timely.",
+    "cancel": [
+     "slot"
+    ]
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul Q-1 then M-18\nfurnace \u2192 start[fit]\ncancel \u2192 slot\nbuild \u2192 refinery\nlog \u2192 {state:log|SPINDLE|} rouse 4: Q-1 is 0.8 h out, so D1 goes to see what it is. Dropping the slot (no time to pay back) for a refinery; alloy backlog is 41 h.\nnote \u2192 If Q-1 is stone, go back to M-18/M-20 (close). D stock near launch floor; column is next to finish.\n{branch:F} Contacts X4-X8: eight heat sources now and the ranges are huge bands, so I can't act on any. Fine as flavour. Attention line on refining binding was timely. {branch_end:F}",
+   "eid": "1797075884168-29"
+  },
+  {
+   "rouse": 5,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-10": 600,
+      "M-12": 400
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 800,
+      "worker": 200
+     },
+     "hold": {},
+     "carry": {
+      "M-10": 12000000,
+      "M-12": 12000000
+     }
+    },
+    "log": [
+     "Kept Ni is now 26.0 t. Q-1 is stripped: its pile lost 13.1 t of Ni to something that docked there, and the rock's ore is gone. Redirecting the crew to M-10 (about 0.5 delta-v, next to NEST) and M-12 (about 0.4), both about 0.077 and 0.074 Ni per t of ore, and splitting them so one docking cannot take everything."
+    ],
+    "note": "K5 (12.4 t of Ni) lands at NEST in about 14 h and goes to the bank. The crew on the Q-1 road (K6) will be redirected once it lands. Remaining rouses are few, so the rate matters more than the margin.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "Q-1 went from 1,220 t of rock to 0 within one rouse under 'rock_lost', with no cause given on the works line; the lifted lines and the touch felt lines are the only clue. Please say more plainly when a rock has been stripped by something else, and how much of the lost ore was ours."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage M-10[0.6]|forage M-12[0.4]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[0.8]|brood worker[0.2]|}\n{state:hold|M-10 carry 12 t|M-12 carry 12 t|}\nlog \u2192 Kept Ni is now 26.0 t. Q-1 is stripped: its pile lost 13.1 t of Ni to something that docked there, and the rock's ore is gone. Redirecting the crew to M-10 (about 0.5 delta-v, next to NEST) and M-12 (about 0.4), both about 0.077 and 0.074 Ni per t of ore, and splitting them so one docking cannot take everything.\nnote \u2192 K5 (12.4 t of Ni) lands at NEST in about 14 h and goes to the bank. The crew on the Q-1 road (K6) will be redirected once it lands. Remaining rouses are few, so the rate matters more than the margin.\n{branch:F} Q-1 went from 1,220 t of rock to 0 within one rouse under 'rock_lost', with no cause given on the works line; the lifted lines and the touch felt lines are the only clue. Please say more plainly when a rock has been stripped by something else, and how much of the lost ore was ours. {branch_end:F}",
+   "eid": "1797075954563-37"
+  },
+  {
+   "rouse": 5,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-18",
+      "then": [
+       "M-20"
+      ],
+      "cruise": 20000.0
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:log|SPINDLE|} rouse 5: Q-1 was a metal core (95 t Ni a chunk) with warm bodies on it; now spent. D stock is zero, D1 flies on its 313 kg until the column lands. Second refinery queued."
+    ],
+    "note": "D1 must not dock at RING with under 250 kg aboard or it waits. Column is due 12 h in. Rest D1 once the column runs.",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "Q-1 paid off hugely, and \"warm bodies, tens of t of them, D1 docked among them\" is a nice reveal. Surprise: Q-1 was spent after 3 chunks (1,172 t) despite \"about 1.5 kt\", the stakes line did not warn the rock was small. The big miss for me was D: the report said 'no column yet' at rouse 0 but I only saw the cost by rouse 2. A column at rouse 0 would have been the right opening; an early hint that D is the run's real clock would help.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-18 then M-20 cruise[20]\nfurnace \u2192 start[fit]\nbuild \u2192 refinery\nlog \u2192 {state:log|SPINDLE|} rouse 5: Q-1 was a metal core (95 t Ni a chunk) with warm bodies on it; now spent. D stock is zero, D1 flies on its 313 kg until the column lands. Second refinery queued.\nnote \u2192 D1 must not dock at RING with under 250 kg aboard or it waits. Column is due 12 h in. Rest D1 once the column runs.\n{branch:F} Q-1 paid off hugely, and \"warm bodies, tens of t of them, D1 docked among them\" is a nice reveal. Surprise: Q-1 was spent after 3 chunks (1,172 t) despite \"about 1.5 kt\", the stakes line did not warn the rock was small. The big miss for me was D: the report said 'no column yet' at rouse 0 but I only saw the cost by rouse 2. A column at rouse 0 would have been the right opening; an early hint that D is the run's real clock would help. {branch_end:F}",
+   "eid": "1797075940433-36"
+  },
+  {
+   "rouse": 6,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-10": 600,
+      "M-12": 400
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 1000
+     },
+     "hold": {},
+     "carry": {
+      "M-10": 2000000,
+      "M-12": 2000000
+     }
+    },
+    "log": [
+     "Kept Ni is 38.1 t. Q-1 is gone, and the crew that was on its road (K7, K15, K16) now drifts 54 to 88 h to reach M-10 and M-12. Two cohorts (K8 and K12, about 24 t) reach the new rocks in about 18 h. I am setting every bit of NEST's Ni to the bank, no brood, and carrying home at 2 t so whatever the rocks yield reaches the score before the match ends."
+    ],
+    "note": "Kept is about 62 t short. Nothing left in the larder. Mining at M-10 and M-12 is the only source of new score. Rate is around 0.1 to 0.4 t of kept Ni an hour as the crews land.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "The arrival times on the drifting cohorts are very long (54 to 88 h from a rock I sent them to a rouse ago). A rouse is 24 h, so I cannot tell from the report how much of the match is left. A hours-remaining line would help me choose between a long trip and a short one."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage M-10[0.6]|forage M-12[0.4]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[1.0]|}\n{state:hold|M-10 carry 2 t|M-12 carry 2 t|}\nlog \u2192 Kept Ni is 38.1 t. Q-1 is gone, and the crew that was on its road (K7, K15, K16) now drifts 54 to 88 h to reach M-10 and M-12. Two cohorts (K8 and K12, about 24 t) reach the new rocks in about 18 h. I am setting every bit of NEST's Ni to the bank, no brood, and carrying home at 2 t so whatever the rocks yield reaches the score before the match ends.\nnote \u2192 Kept is about 62 t short. Nothing left in the larder. Mining at M-10 and M-12 is the only source of new score. Rate is around 0.1 to 0.4 t of kept Ni an hour as the crews land.\n{branch:F} The arrival times on the drifting cohorts are very long (54 to 88 h from a rock I sent them to a rouse ago). A rouse is 24 h, so I cannot tell from the report how much of the match is left. A hours-remaining line would help me choose between a long trip and a short one. {branch_end:F}",
+   "eid": "1797075991868-43"
+  },
+  {
+   "rouse": 6,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:log|SPINDLE|} rouse 6: refining binds (2,789 t alloy waiting), so more hauling adds nothing; D1 rests while the column rebuilds the deuterium stock."
+    ],
+    "note": "Alloy backlog is the limit; refineries finish soon. 1250 Ni will not be reached.",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "Contacts list grew to 12 per report with uselessly wide ranges; it drowns the report. Consider capping or merging. The goal of 1250 Ni felt unreachable with one refinery loop at the start and nothing in the opening hinting that refining, not hauling, binds; the attention line only appeared at rouse 4.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 rest\nfurnace \u2192 start[fit]\nlog \u2192 {state:log|SPINDLE|} rouse 6: refining binds (2,789 t alloy waiting), so more hauling adds nothing; D1 rests while the column rebuilds the deuterium stock.\nnote \u2192 Alloy backlog is the limit; refineries finish soon. 1250 Ni will not be reached.\n{branch:F} Contacts list grew to 12 per report with uselessly wide ranges; it drowns the report. Consider capping or merging. The goal of 1250 Ni felt unreachable with one refinery loop at the start and nothing in the opening hinting that refining, not hauling, binds; the attention line only appeared at rouse 4. {branch_end:F}",
+   "eid": "1797075992821-44"
+  },
+  {
+   "rouse": 7,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-10": 600,
+      "M-12": 400
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "bank": 1000
+     },
+     "hold": {},
+     "carry": {
+      "M-10": 2000000,
+      "M-12": 2000000
+     }
+    },
+    "log": [
+     "Kept Ni is 38.3 t, so the hive will not reach 100 t before the match ends. The last rouse keeps the two new rocks crewed and carries whatever reaches the larder home, so the bank gets every tonne the crews still make."
+    ],
+    "note": "Match ends after this rouse. Q-1 was stripped and its crews were lost to long drifts. The bank had 38.3 t.",
+    "register": "{state:intensity|plain|}",
+    "feedback": "Q-1 went from 1,220 t of rock to 0 in one rouse, and the report says 'rock_lost' with no cause; that single event decided the match. Also the cohort drifts from Q-1 took 54 to 88 h, so a crew sent from a rock in one rouse was out of the game for the rest of it. Arrival times that long make rock choice much more costly than the Ni per tonne suggests. The rest of the report was clear and the forage and carry lines were the most useful parts."
+   },
+   "raw": "{state:intensity|plain|}\n{state:weighted|forage M-10[0.6]|forage M-12[0.4]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|bank[1.0]|}\n{state:hold|M-10 carry 2 t|M-12 carry 2 t|}\nlog \u2192 Kept Ni is 38.3 t, so the hive will not reach 100 t before the match ends. The last rouse keeps the two new rocks crewed and carries whatever reaches the larder home, so the bank gets every tonne the crews still make.\nnote \u2192 Match ends after this rouse. Q-1 was stripped and its crews were lost to long drifts. The bank had 38.3 t.\n{branch:F} Q-1 went from 1,220 t of rock to 0 in one rouse, and the report says 'rock_lost' with no cause; that single event decided the match. Also the cohort drifts from Q-1 took 54 to 88 h, so a crew sent from a rock in one rouse was out of the game for the rest of it. Arrival times that long make rock choice much more costly than the Ni per tonne suggests. The rest of the report was clear and the forage and carry lines were the most useful parts. {branch_end:F}",
+   "eid": "1797076042679-50"
+  },
+  {
+   "rouse": 7,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-09",
+      "then": [
+       "M-06"
+      ],
+      "cruise": 20000.0
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "fit"
+    },
+    "log": [
+     "{state:log|SPINDLE|} rouse 7: D1 waits on deuterium; M-09 is next door so one short haul fits. Refining of the alloy backlog is what banks Ni now."
+    ],
+    "note": "Final rouse; nothing further to plan.",
+    "register": "{state:intensity|plain[0.8]|}",
+    "feedback": "The 250 kg launch floor stalled D1 for hours with the crew idle; that rule only bites after the stock runs dry, and column output of 8.25 kg/h felt very slow against a 43.8 kg/h burn.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|plain[0.8]|}\nD1 \u2192 haul M-09 then M-06 cruise[20]\nfurnace \u2192 start[fit]\nlog \u2192 {state:log|SPINDLE|} rouse 7: D1 waits on deuterium; M-09 is next door so one short haul fits. Refining of the alloy backlog is what banks Ni now.\nnote \u2192 Final rouse; nothing further to plan.\n{branch:F} The 250 kg launch floor stalled D1 for hours with the crew idle; that rule only bites after the stock runs dry, and column output of 8.25 kg/h felt very slow against a 43.8 kg/h burn. {branch_end:F}",
+   "eid": "1797076043503-51"
+  }
+ ],
+ "summaries": [
+  {
+   "h": 24.0,
+   "ni_t": 40.326863,
+   "drones": 1,
+   "over": null,
+   "hash": "63c6e5837908b9c0",
+   "hive_bank_t": 0.997535
+  },
+  {
+   "h": 48.0,
+   "ni_t": 101.062334,
+   "drones": 1,
+   "over": null,
+   "hash": "57235f716ff52a11",
+   "hive_bank_t": 0.997535
+  },
+  {
+   "h": 72.0,
+   "ni_t": 159.27737,
+   "drones": 1,
+   "over": null,
+   "hash": "5a8e673f2a0e4f06",
+   "hive_bank_t": 0.997535
+  },
+  {
+   "h": 96.0,
+   "ni_t": 251.065928,
+   "drones": 1,
+   "over": null,
+   "hash": "7c31960e1a5eec04",
+   "hive_bank_t": 2.797535
+  },
+  {
+   "h": 120.0,
+   "ni_t": 328.874272,
+   "drones": 1,
+   "over": null,
+   "hash": "fa71daefc492f69f",
+   "hive_bank_t": 26.02064
+  },
+  {
+   "h": 144.0,
+   "ni_t": 408.558957,
+   "drones": 1,
+   "over": null,
+   "hash": "447c090bf5920a91",
+   "hive_bank_t": 38.126657
+  },
+  {
+   "h": 168.0,
+   "ni_t": 527.855509,
+   "drones": 1,
+   "over": null,
+   "hash": "e4f44e393fa213b0",
+   "hive_bank_t": 38.309417
+  },
+  {
+   "h": 192.0,
+   "ni_t": 781.358156,
+   "drones": 1,
+   "over": null,
+   "hash": "a5ee6d53c84c8811",
+   "hive_bank_t": 38.492177
+  }
+ ],
+ "hash": "a5ee6d53c84c8811f9c35f5978e55300a4fb9587f7ed5e5efeb7f928fdd6d9c9",
+ "events": 1463,
+ "via": {
+  "transport": "sn5-bucket/1",
+  "tree": "20261212T1140Z-0a7fa726",
+  "seal_sha256": "0a7fa726f355609efa753d2ccd2b6db0030cd1b16907e4d3b71ae198ff6873e8",
+  "salt": "5b352ed8a6a7d47c2d6577fe5da78aed",
+  "match": "20261212T1140Z-0a7fa726",
+  "ledger_pages": 12,
+  "ledger_head": "5777ce01d64197399a5edc42ad0472fd8a8c3b5f91d0fee1189004675504b5f5"
+ }
+}
