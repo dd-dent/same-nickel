@@ -587,3 +587,7 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - The trade is real. Forty paid hours cost 40 t of the 1,250 t target, about the Ni of three good chunks. Resting instead costs about 6 h docked plus the trip home. Which is cheaper depends on what binds: drones or the works.
 - Pay buys off the shift's wear only. A dry drift, a long crawl or a hopeless load still hurts, and contagion still spreads it.
 - There's no counterfactual tape: no recorded reply ever used `pay`. The round decides.
+
+## Round 21: the 5.21 veto round (2026-12-13)
+
+{state:intensity|candid[0.8]|} Lean round while tokens are tight: eight fresh seats, Sonnet and Haiku × seeds 2024/512 × 5.20/5.21, blind. 7 won; the loss was a 5.20 Sonnet seat, to deuterium. **One 5.21 seat of four paid** (Haiku 449: 16 paid hours, 16 t Ni). Its replies replayed under 5.20 win at h344.6 against h347.3, so pay cost it 2.7 h and bought insurance it didn't need. It read pay right on the first try. Veto: 5.21 stays, legible but not yet needed; shift wear rarely reaches the slowdown line in a race. Tapes 448-455. Write-up: `docs/v5-playtest-2026-12-13-r21-union-4.md`.
