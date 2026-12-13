@@ -20,7 +20,7 @@ CREW = {"grievance", "slowdown", "back_to_work", "stood_down", "refusal", "refus
 # never trimmed from the since branch, however busy the day was
 # one word per build stage in the since log (seats read "cast" and "casting" as the same thing)
 STAGE_WORD = {"casting": "build_paid_casting", "cast": "build_cast_assembling", "assembled": "build_done"}
-NOTABLE = {"lost", "tanks_dry", "rock_spent", "target_reached", "assembled", "froze"}
+NOTABLE = {"lost", "tanks_dry", "short_load", "rock_spent", "target_reached", "assembled", "froze"}
 
 
 def _t(grams):
@@ -131,6 +131,8 @@ def ship_line(world, s):
             doing += "|" + _tug_words(world, s)
         if s.cutting:
             doing += f"|cutting {_t(sum(s.cutting[k] for k in ('slag', 'fe', 'ni')))} so far"
+            if "cap" in s.cutting:  # 5.18: the crew's own load, sized to what the tanks bring home
+                doing += f" of the {_t(s.cutting['cap'])} the crew will carry home"
             if s.at in world.probe_rocks():  # the rock under the saw, even after a mid-cut re-task
                 doing += f"|{s.at} has {_t(world.prock(s.at).mass)} left"
     else:
@@ -841,6 +843,13 @@ def reply_shape(world):
                    f"{mo['stand_h']} h, then takes up the order it had; a drone on hold at RING stands down too. A sore crew works "
                    "to rule: it cuts slower and brings home only part of the chunk you ask. A crew worn far enough "
                    "won't fly at all until rest at RING brings it round.")
+    if world.since("5.18"):
+        lo = world.k("LOAD")
+        out.append(f"legend: before it cuts, a crew flies the leg home in its head, from where the rock will be "
+                   f"when the cut is done. If the tanks won't bring your chunk home with {lo['spare_ice_t']:g} t of "
+                   f"ice and {lo['spare_d_kg']:g} kg of D to spare, it cuts only what they will, in "
+                   f"{lo['step_t']:g} t steps (short_load), and holds the order against you; if not even "
+                   f"{lo['step_t']:g} t would get home, it flies home empty to fill up.")
     if world.since("5.12"):
         out.append(f"legend: density is a rock's mass over its outline, in g/cm3; solid field rock reads "
                    f"{cfg.SOLID_G_PER_L / 1000:g}. Cutting takes a rock's outside, so a solid rock shrinks and "

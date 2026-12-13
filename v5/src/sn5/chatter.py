@@ -129,7 +129,7 @@ PROBE_KINDS = {
     "chunk_loaded", "spun_up", "melted", "disc_formed", "slag_scooped", "refining", "refined",
     "nickel_harvested", "loop_warm", "loop_cold", "dusk", "dawn", "casting", "cast", "assembled",
     "build_cancelled", "froze", "rock_spent", "haul_next", "target_reached", "lost", "tanks_dry",
-    "cancel_missed", "grievance", "slowdown", "back_to_work", "stood_down", "refusal", "refusal_over",
+    "cancel_missed", "short_load", "grievance", "slowdown", "back_to_work", "stood_down", "refusal", "refusal_over",
 }
 
 
@@ -273,6 +273,9 @@ def _crew(ships, ev, watch, t0, t1):
                 notes.append("ran its tanks dry in flight")
             elif k == "haul_next":
                 notes.append(f"{e['spent']} ran out; moved on to {e['to']}")
+            elif k == "short_load":  # 5.18
+                notes.append(f"crew cut {e['carry_t']:.0f} t, not the {e['ordered_t']:.0f} t ordered: "
+                             "the tanks wouldn't bring more home")
             elif k == "cancel_missed":
                 notes.append("a cancel order arrived too late to matter")
             elif k == "grievance":  # 5.9: the crew's own score, which the foreman rounds up
