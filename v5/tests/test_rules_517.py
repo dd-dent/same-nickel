@@ -110,3 +110,21 @@ def test_a_fouling_hive_against_the_rule_probe_keeps_its_books():
         books_balance(m.world)
     lifts = [e for e in m.world.events if e["kind"] == "lifted" and e["rock"] == "NEST"]
     assert lifts and any(e.get("slag_t") for e in lifts)
+
+
+def test_the_probe_cannot_tell_a_fouled_pile_until_it_assays_the_lift():
+    """Ambi 2026-12-13 ("Gofor lean"): nothing on approach says a pile is fouled; the probe learns
+    only from what comes up in its own chunk. Slag spat on the pile and slag thrown as pellets are
+    both off the rock, so the survey can't see the difference; the probe's legend never names it."""
+    reps = []
+    for fouled in (False, True):
+        w = World(404, "race", "5.17", ("P", "H"))
+        site = w.hive.sites["NEST"]
+        w.hive.nest.pool["slag"] -= 20 * T
+        if fouled:
+            site.foul += 20 * T
+        else:
+            site.pellets["slag"] += 20 * T
+        reps.append(report(w, "P"))
+    assert reps[0] == reps[1]
+    assert not HIVE_WORDS.search(reps[1]) and "spit" not in reps[1].lower()
