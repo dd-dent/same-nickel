@@ -38,7 +38,7 @@ main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:1px;b
 #sys{grid-row:span 2;min-height:560px}
 #hive{min-height:360px}
 #works{min-height:250px}
-#fur{grid-column:1/-1;min-height:250px}
+#fur{grid-column:1/-1;min-height:340px}
 .tabs{position:absolute;right:8px;top:6px;z-index:3;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 .tabs button{min-height:28px;font-size:12px;padding:0 8px;background:#0f151dcc}
 .tabs button[aria-pressed=true]{border-color:var(--hive);color:var(--hive)}
@@ -346,11 +346,41 @@ function drawWorks(tt,M,wall){
 }
 
 // ---------- furnace close-ups ----------
+// Harvest: a blade at the rim lifts a strip of nickel-iron as the disc turns, and a spool beside the cradle takes it up.
+// The coil is real-scale: strip 1 m wide (the disc's thickness), 10 cm thick (a guess), 7.9 t/m³, on a 0.6 m core.
+const STRIP_M=.1,RHO=7.9e6;
+function drawPeel(g,cx,cy,mpp,Rm,aC,coil_g,T,wall){
+  const w=1.36,Rd=Rm*mpp,r0=.6,rS=Math.sqrt(r0*r0+coil_g/RHO/1/Math.PI),Sx=cx-10.5*mpp,Sy=cy-7.5*mpp,rs=rS*mpp;
+  const Cx=cx+Math.cos(aC)*Rd,Cy=cy+Math.sin(aC)*Rd,tx=-Math.sin(aC),ty=Math.cos(aC); // rim velocity at the blade (disc turns clockwise on screen)
+  const Ex=Sx+rs,Ey=Sy; // strip meets the spool on its right side, moving up
+  // the strip: glowing where it leaves the rim, steel by the time it reaches the coil
+  const hot=blackbody(T),gr=g.createLinearGradient(Cx,Cy,Ex,Ey);gr.addColorStop(0,hot[3]?rgba(hot,1):'#b8c3cf');gr.addColorStop(.55,'#8e9aa6');gr.addColorStop(1,'#a9b4bf');
+  const path=()=>{g.beginPath();g.moveTo(Cx,Cy);g.bezierCurveTo(Cx+tx*3*mpp,Cy+ty*3*mpp,Ex,Ey+3*mpp,Ex,Ey)};
+  g.lineCap='butt';path();g.strokeStyle='#2a323c';g.lineWidth=Math.max(7,STRIP_M*mpp+3);g.stroke();
+  path();g.strokeStyle=gr;g.lineWidth=Math.max(5,STRIP_M*mpp);g.stroke();
+  path();g.setLineDash([3,9]);g.lineDashOffset=-wall*w*Rm*8;g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=1;g.stroke();g.setLineDash([]);
+  // the coil: a lap per strip thickness, turning to take up what the rim gives
+  const sg=g.createRadialGradient(Sx-rs*.3,Sy-rs*.3,1,Sx,Sy,rs);sg.addColorStop(0,'#c3ccd6');sg.addColorStop(1,'#5f6b78');
+  g.beginPath();g.arc(Sx,Sy,rs,0,TAU);g.fillStyle=sg;g.fill();
+  const laps=Math.round((rS-r0)/STRIP_M),step=Math.max(1,Math.ceil(laps/40));
+  g.strokeStyle='rgba(30,36,44,.55)';g.lineWidth=.7;for(let k=1;k<=laps;k+=step){g.beginPath();g.arc(Sx,Sy,(r0+k*STRIP_M)*mpp,0,TAU);g.stroke()}
+  const phi=-wall*w*Rm/Math.max(rS,r0);g.strokeStyle='#2a323c';g.lineWidth=2;
+  for(let k=0;k<3;k++){const a=phi+k*TAU/3;g.beginPath();g.moveTo(Sx,Sy);g.lineTo(Sx+Math.cos(a)*r0*mpp,Sy+Math.sin(a)*r0*mpp);g.stroke()}
+  g.beginPath();g.arc(Sx,Sy,r0*mpp,0,TAU);g.stroke();
+  g.fillStyle='#7d8b9c';g.font='11px "IBM Plex Sans"';g.fillText(`coil ${rS.toFixed(1)} m, ${laps} laps`,Sx-rs,Sy-rs-6);
+  // the curl where the blade lifts it off the rim
+  g.beginPath();g.moveTo(Cx,Cy);g.quadraticCurveTo(Cx-ty*4+tx*4,Cy+tx*4+ty*4,Cx+tx*7,Cy+ty*7);g.strokeStyle=hot[3]?rgba(hot,1):'#dfe6ee';g.lineWidth=2;g.stroke();
+}
 function drawFurnaces(tt,M,wall){
   const{g,w,h}=FUR,fr=M.A,{sun}=ringFrame(tt),lit=fr.lit;g.fillStyle='#06080b';g.fillRect(0,0,w,h);
-  const n=Math.max(NF,1),cw=w/n;
-  for(let i=fr.f.length;i<n;i++){g.fillStyle='#3a4553';g.font='12px "IBM Plex Sans"';g.fillText(fr.b.some(b=>b[0]==='furnace'&&b[1]!=='wait')&&i===fr.f.length?'next furnace: in the foundry':'slot not built yet',i*cw+12,h-18);g.fillStyle='#1d2530';g.fillRect(i*cw,0,1,h)}
-  fr.f.forEach((f,i)=>{const[id,stage,T,focus,molten,discR,slag,metal]=f;const x0=i*cw,cx=x0+cw/2,cy=h*.56,mpp=Math.min(cw,h)/26; // metres → px
+  const spare=NF>fr.f.length?Math.min(170,w*.2):0,cw=(w-spare)/Math.max(fr.f.length,1);
+  if(spare){g.fillStyle='#1d2530';g.fillRect(w-spare,0,1,h);g.fillStyle='#3a4553';g.font='12px "IBM Plex Sans"';g.fillText(fr.b.some(b=>b[0]==='furnace'&&b[1]!=='wait')?'next furnace: in the foundry':`${NF-fr.f.length} slot${NF-fr.f.length>1?'s':''} not built yet`,w-spare+10,h-18)}
+  const fi=fIdx(tt),FB=F[Math.min(fi+1,F.length-1)],fs=clamp((tt-F[fi].t)/((FB.t-F[fi].t)||1),0,1);
+  fr.f.forEach((f,i)=>{let[id,stage,T,focus,molten,discR,slag,metal]=f;
+    const nb=FB.f.find(x=>x[0]===id);if(nb&&nb[1]===stage){metal=lerp(metal,nb[7],fs);slag=lerp(slag,nb[6],fs);discR=lerp(discR,nb[5],fs);T=lerp(T,nb[2],fs)}
+    let m0=metal;if(stage==='harvest'){for(let j=fi;j>=0;j--){const x=F[j].f.find(x=>x[0]===id);if(!x)break;m0=x[7];if(x[1]!=='harvest')break}}
+    const coil_g=Math.max(0,m0-metal); // what the blade has peeled off this disc so far
+    const x0=i*cw,cx=x0+cw/2,cy=h*.56,mpp=Math.min(cw/30,h/24); // metres → px
     g.save();g.beginPath();g.rect(x0+1,0,cw-2,h);g.clip();
     // beam from the dish: sunlight comes back from down-sun
     // screen: prograde → x, radial out → up; the dish sits down-sun, so the beam comes in from there
@@ -370,10 +400,11 @@ function drawFurnaces(tt,M,wall){
       g.restore();
       if(bb[3]){const gl=g.createRadialGradient(cx,cy,2,cx,cy,9*mpp);gl.addColorStop(0,rgba(bb,.35));gl.addColorStop(1,rgba(bb,0));g.fillStyle=gl;g.beginPath();g.arc(cx,cy,9*mpp,0,TAU);g.fill()}}
     // the arm: two bones, solved to reach the hub (skim) or the rim (harvest), folded otherwise
-    const bx=cx-10*mpp,by=cy-7*mpp,L1=7*mpp,L2=6.5*mpp;let tx,ty,work=false;
+    const bx=cx-11*mpp,by=cy+6*mpp,L1=7*mpp,L2=6.5*mpp,aC=Math.PI+.35;let tx,ty,work=false;
     if(stage==='skim'){tx=cx+Math.cos(wall*2)*mpp;ty=cy+Math.sin(wall*2)*mpp;work=true}
-    else if(stage==='harvest'){const a=-2.3+Math.sin(wall*.9)*.5,Rd=(discR||4.6)*mpp;tx=cx+Math.cos(a)*Rd;ty=cy+Math.sin(a)*Rd;work=true}
-    else{tx=bx+3*mpp;ty=by+5*mpp}
+    else if(stage==='harvest'){const Rd=(discR||4.6)*mpp;tx=cx+Math.cos(aC)*Rd;ty=cy+Math.sin(aC)*Rd;work=true}
+    else{tx=bx+3*mpp;ty=by-5*mpp}
+    if(stage==='harvest'&&loaded)drawPeel(g,cx,cy,mpp,discR||4.6,aC,coil_g,T,wall);
     const dd=clamp(Math.hypot(tx-bx,ty-by),1,L1+L2-1),base=Math.atan2(ty-by,tx-bx),el=Math.acos(clamp((L1*L1+dd*dd-L2*L2)/(2*L1*dd),-1,1));
     const jx=bx+L1*Math.cos(base-el),jy=by+L1*Math.sin(base-el);
     g.fillStyle='#4f5b69';g.fillRect(bx-6,by-6,12,12);
@@ -384,7 +415,7 @@ function drawFurnaces(tt,M,wall){
     // label
     g.fillStyle='#d9e2ec';g.font='600 13px Saira';g.fillText(`${id} · ${Math.round(T).toLocaleString('en')} K`,x0+12,h-34);
     g.fillStyle='#7d8b9c';g.font='12px "IBM Plex Sans"';g.fillText(STAGE[stage]||stage,x0+12,h-18);
-    if(loaded){g.fillText(`metal ${fmtT(metal)} · slag ${fmtT(slag)}`,x0+12,h-52)}
+    if(stage==='harvest'){g.fillStyle='#c9e4a6';g.fillText(`nickel-iron strip: ${fmtT(coil_g)} coiled, ${fmtT(metal)} left on the rim`,x0+12,h-52)}else if(loaded){g.fillText(`metal ${fmtT(metal)} · slag ${fmtT(slag)}`,x0+12,h-52)}
     g.fillStyle='#7d8b9c';g.fillRect(x0+cw-12-10*mpp,h-16,10*mpp,2);
     g.restore();if(i)g.fillStyle='#1d2530',g.fillRect(x0,0,1,h)});
 }
@@ -433,7 +464,7 @@ fetch('data/350.json').then(r=>r.json()).then(d=>{
   const seal=$('seal');if(d.end?.verified){seal.textContent=`replay verified · rules ${d.system.rules} · seed ${d.system.seed}`}else{seal.textContent='replay not verified';seal.classList.add('bad')}
   const ss=new Set();for(const f of F)for(const s of f.hs)ss.add(s[0]);
   for(const s of['auto',...ss]){const b=document.createElement('button');b.type='button';b.dataset.s=s;b.textContent=s==='auto'?'Follow action':s;b.onclick=()=>hiveSite=s;$('tabs').append(b)}
-  const first=k=>E.find(k);const mom=[['First launch',first(e=>e.kind==='cohort_launch')],['Ants land at Q-1',first(e=>e.kind==='cohort_arrive'&&e.at==='Q-1')],['Probe reaches Q-1',first(e=>e.kind==='arrive'&&e.at==='Q-1')],['The poaching',first(e=>e.kind==='lifted')],['Second furnace',first(e=>e.kind==='assembled'&&e.item==='furnace')],['Q-1 spent',first(e=>e.kind==='rock_spent'&&e.rock==='Q-1')]];
+  const first=k=>E.find(k);const mom=[['First launch',first(e=>e.kind==='cohort_launch')],['Ants land at Q-1',first(e=>e.kind==='cohort_arrive'&&e.at==='Q-1')],['Probe reaches Q-1',first(e=>e.kind==='arrive'&&e.at==='Q-1')],['The poaching',first(e=>e.kind==='lifted')],['Nickel peeled',(()=>{const f=F.find(f=>f.f.some(x=>x[1]==='harvest'));return f&&{t:f.t+1.4*H}})()],['Second furnace',first(e=>e.kind==='assembled'&&e.item==='furnace')],['Q-1 spent',first(e=>e.kind==='rock_spent'&&e.rock==='Q-1')]];
   for(const[l,e]of mom){if(!e)continue;const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=()=>{t=Math.max(T0,e.t-1.5*H);lastFeed=-1;playing=true;$('play').textContent='Pause'};$('moments').append(b)}
   $('foot').textContent=`Everything that happens here is the verified replay of tape ${d.tape}: ${F.length} frames every 10 minutes, ${E.length} engine events. Ant legs, sparks, swirl and disc spin are drawn for the eye over that state; one ant on the hive camera stands for 250 kg of workers, and bodies on the system plot are drawn far larger than scale.`;
   $('loading').remove();requestAnimationFrame(tick);
