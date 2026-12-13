@@ -323,3 +323,19 @@ BY_RULES["5.12"] = {
 BY_RULES["5.17"] = {
     "HIVE": BY_RULES["5.12"]["HIVE"] | {"foul_eat_pct": 25},
 }
+
+# -- 5.18: union axis 1, the hopeless load. Round 17 lost or stranded drones in five of 16
+#    seats, and every one went dry on the loaded leg home: a 400 t chunk on ~37 t of ice. From
+#    5.18 a crew flies the leg home in its head before it cuts (the same flight law, from where
+#    the rock will be when the cut is done) and cuts only what its tanks will bring home with a
+#    little to spare, in STEP_T steps. Being sent out for a load the tanks can't carry home is
+#    a grievance. A crew does this whatever its morale; it is judgement, not mood. All GUESS.
+LOAD = {
+    "spare_ice_t": 2,  # ice the crew wants left in the tank at RING ⚑
+    "spare_d_kg": 20,  # and deuterium ⚑
+    "step_t": 25,  # the crew sizes a short load in these steps ⚑
+    "horizon_h": 240,  # a leg home that hasn't docked by then is one the crew won't fly loaded ⚑
+}
+BY_RULES["5.18"] = {
+    "MORALE": BY_RULES["5.10"]["MORALE"] | {"hopeless": 60},  # sent for a load the tank can't bring home ⚑
+}

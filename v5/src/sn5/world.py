@@ -8,6 +8,8 @@ out) is appended to `events` with its time, so a spectator can be shown the
 world rather than told about it.
 """
 
+import copy
+
 from . import KNOWN_RULES, RULES, cfg, flight, rules_key, senses
 from .detmath import TAU, sqrt
 from .mass import G_PER_T, take, tonnes, total
@@ -334,7 +336,7 @@ class World:
             for k, v in p.items():
                 if k in self.MASS_KEYS:
                     n += v
-                elif k not in ("left", "id", "rock", "packed", "lifted", "lifted_ni", "lifted_slag"):  # 5.13/5.15: tallies of grams already counted
+                elif k not in ("left", "id", "rock", "packed", "lifted", "lifted_ni", "lifted_slag", "cap"):  # 5.13/5.15/5.18: tallies or a limit of grams already counted
                     raise KeyError(f"unclassified key {k!r} in {where}")
         n -= self.ledger["ice_skimmed"] + self.ledger.get("ice_grazed", 0)
         if "d_sieved" in self.ledger:  # 5.4: D up from the columns in; D turned to energy out
@@ -607,7 +609,21 @@ class World:
             if rock.mass <= 0:
                 return
             ship.cutting = {"slag": 0, "fe": 0, "ni": 0}
+            if self.since("5.18") and ship.morale is not None:  # 5.18: the crew sizes the load to the tank
+                cap = self._load_home(ship, rock, want, t)
+                if cap < want:
+                    ship.cutting["cap"] = cap
+                    self.emit("short_load", ship=ship.id, rock=rock.id,
+                              ordered_t=tonnes(want), carry_t=tonnes(cap))
+                    self._gripe(ship, "hopeless load", self.k("MORALE")["hopeless"])
+                    want = cap
+                if want <= 0:  # not even a step's worth would get home: home empty, to fill the tanks
+                    ship.cutting = None
+                    self._depart(ship, HOME, t)
+                    return
             self.emit("cutting", ship=ship.id, rock=rock.id, chunk_t=tonnes(want))
+        if "cap" in ship.cutting:
+            want = min(want, ship.cutting["cap"])
         so_far = chunk_mass(ship.cutting)
         g = min(ship.cut_step * ship.pace // 4, want - so_far)
         site = self.hive.sites.get(rock.id) if self.hive and self.since("5.15") else None
@@ -650,6 +666,7 @@ class World:
             packed = chunk.pop("packed", 0)  # 5.13: metal that was stowed in the rock, not grown in it
             lifted, lifted_ni = chunk.pop("lifted", 0), chunk.pop("lifted_ni", 0)  # 5.15: of it, off a site's pile
             lifted_slag = chunk.pop("lifted_slag", 0)  # 5.17: of that, slag the ants spat on it
+            chunk.pop("cap", None)  # 5.18: the load the crew would carry home
             chunk["id"] = f"C{self.chunks_cut}"
             chunk["rock"] = rock.id
             ship.cargo, ship.cutting = chunk, None
@@ -664,6 +681,46 @@ class World:
                 self.emit("rock_spent", rock=rock.id)
                 self._gripe(ship, "stripped rock", self.k("MORALE")["strip"])
             self._depart(ship, HOME, t)
+
+    def _load_home(self, ship, rock, want, t):
+        """5.18: the biggest load, up to `want` grams, that this drone's tanks bring home from
+        `rock` with LOAD's spare left over, in whole steps; 0 if not even one step would."""
+        ok = lambda g: self._home_leg_ok(ship, rock, g, t)
+        if ok(want):
+            return want
+        step = self.k("LOAD")["step_t"] * G_PER_T
+        lo, hi = 0, (want - 1) // step  # in steps: 0 is nothing, so it stands; hi + 1 is too much
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            if ok(mid * step):
+                lo = mid
+            else:
+                hi = mid - 1
+        return lo * step
+
+    def _home_leg_ok(self, ship, rock, grams, t):
+        """5.18: fly a copy of the drone home with `grams` aboard, from where the rock will be
+        when a cut that size is done, under the flight law the real leg will use."""
+        lo = self.k("LOAD")
+        if grams <= 0:
+            return True
+        c = copy.copy(ship)
+        c.cargo, c.cutting = {"slag": grams, "fe": 0, "ni": 0}, None
+        per = ship.cut_step * ship.pace // 4
+        tt = t + -(-grams // per) * cfg.DT
+        c.x, c.y, c.vx, c.vy = self.body(rock.id).state(tt)
+        c.route, c.phase, c.phase_seen = 0.0, None, None
+        home, end = self.body(HOME), tt + lo["horizon_h"] * cfg.HOUR
+        guard, r2 = self.since("5.7"), cfg.R_GIANT * cfg.R_GIANT
+        while tt < end:
+            arrived = flight.step(c, home, tt, cfg.DT, heavy_aware=True, guard=guard)[0]
+            if arrived:
+                return c.prop >= lo["spare_ice_t"] * G_PER_T and (
+                    c.fuel is None or c.fuel >= lo["spare_d_kg"] * 1000)
+            if c.prop <= 0 or (c.fuel is not None and c.fuel <= 0) or c.x * c.x + c.y * c.y < r2:
+                return False
+            tt += cfg.DT
+        return False
 
     def _tug(self, ship, rock, t, dt):
         """5.8: drive the rock along its orbit on its own slag until its rail
