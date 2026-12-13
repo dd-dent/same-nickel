@@ -906,6 +906,11 @@ def reply_shape(world):
                    f"{mo['stand_h']} h, then takes up the order it had (D1 → rest then haul M-05 gives it a new one); a drone on hold at RING stands down too. A sore crew works "
                    "to rule: it cuts slower and brings home only part of the chunk you ask. A crew worn far enough "
                    "won't fly at all until rest at RING brings it round.")
+    if world.since("5.20"):
+        mo = world.k("MORALE")
+        out.append("legend: crews talk when a drone docks at RING. A sore crew's grievance spreads to every "
+                   "crew docked there with it, each taking on part of the gap between them; good heart doesn't "
+                   "spread. One crew run into the ground wears the fleet down at the dock.")
     if world.since("5.18"):
         lo = world.k("LOAD")
         out.append(f"legend: before it cuts, a crew flies the leg home in its head, from where the rock will be "

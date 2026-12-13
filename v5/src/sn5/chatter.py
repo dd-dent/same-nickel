@@ -81,7 +81,9 @@ def _order_text(task):
         return str(task)
     do = task.get("do", "?")
     bits = [do] + ([task["rock"]] if task.get("rock") else [])
-    if task.get("then"):
+    if isinstance(task.get("then"), dict):  # round 19: rest then haul ROCK carries a whole order
+        bits.append("then " + _order_text(task["then"]))
+    elif task.get("then"):
         bits.append("then " + " then ".join(task["then"]))
     for k in ("chunk", "cruise"):
         if task.get(k) is not None:

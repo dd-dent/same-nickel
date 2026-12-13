@@ -349,3 +349,14 @@ BY_RULES["5.18"] = {
 BY_RULES["5.19"] = {
     "MORALE": BY_RULES["5.18"]["MORALE"] | {"home": 0},  # ⚑
 }
+
+# -- 5.20: union axis 3, contagion (round 19: crews are sore only where a seat neglects one).
+#    When a drone docks at RING, its crew and every crew already docked there talk. A sore
+#    crew's grievance spreads: the better-hearted crew loses a share of the gap. Cheer doesn't
+#    spread. So one neglected drone wears the fleet down at the dock.
+BY_RULES["5.20"] = {
+    "MORALE": BY_RULES["5.19"]["MORALE"] | {
+        "catch_below": 700,  # a crew this sore talks it up at the dock ⚑
+        "catch": 0.25,  # the share of the gap the other crew takes on ⚑
+    },
+}

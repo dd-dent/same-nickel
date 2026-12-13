@@ -565,3 +565,11 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - **A part-cut reads as what it is.** Re-tasked mid-cut, a drone keeps the part-chunk aboard. It isn't unloaded at RING, and the next cut at any rock tops it up. The line now says "part-cut X t aboard: it rides along" instead of a stale "cutting X so far". A 5.20 candidate: unload a part-cut at RING. Today it rides as dead mass and mixes rocks.
 - **The price list says a drone takes 400 kg of D** from stock as it fills (about 3 seats were caught by it).
 - Not yet: D cost per trip on rock rows, the furnace cycle in the opening report, the phantom slot line, and a yard view.
+
+## Rules 5.20: union axis 3, contagion (2026-12-13, tape 348)
+
+{state:intensity|grounded[0.8]|} Round 19 showed that crews get sore only where a seat neglects one, and then only that crew pays. From 5.20, **crews talk when a drone docks at RING**. If either crew is sore (under 700), the better-hearted one loses a quarter of the gap between them (`caught it from D1`, ⚑ both numbers). Good heart doesn't spread, and nothing spreads at a rock. One crew run into the ground now wears the fleet down at the dock.
+- The sweep comes first: rounds 18 and 19's replies under 5.19, then under 5.20. Every well-rested game is untouched. In the neglect games it compounds what 5.19 started. In 419, nine catches turned 2 slowdowns into 5. In 428 (Fable, 5.18 arm), D1's slowdown at h132 spread to D2 twice. Both crews then refused at h231-232, and the target slipped from h249 (under 5.19) to h259. In 412, ten catches. Tape 348 is the 428 counterfactual.
+- The legend says crews talk at the dock. Nothing new reaches the probe: a caught grievance is a crew event like any other. The seat sees it through round 19's work-to-rule line and the foreman.
+- Also: the chatter sidecar reads `rest then haul ROCK` as a whole order (PR 88 review nit). No recorded order carried a dict `then` before PR 88, so no sidecar digest moves.
+- Veto question for round 20: does a seat see one drone's slowdown spread, and does it read the spread as the crews' doing or as noise?
