@@ -1,0 +1,703 @@
+{
+ "game": "same-nickel",
+ "rules": "5.19",
+ "seed": 2024,
+ "mode": "race",
+ "rouses": 20,
+ "seats": {
+  "P": "mind",
+  "H": "rules"
+ },
+ "replies": [
+  {
+   "rouse": 0,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 1000
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 700,
+      "bank": 300
+     }
+    },
+    "log": [
+     "&status:rules|workers 60 t|bank 0 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[1.0]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.7]|brood soldier[0.0]|bank[0.3]|}\nlog \u2192 &status:rules|workers 60 t|bank 0 t|"
+  },
+  {
+   "rouse": 0,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03",
+      "then": [
+       "M-02",
+       "M-04"
+      ]
+     }
+    },
+    "builds": [
+     "column",
+     {
+      "kind": "drone",
+      "task": {
+       "do": "haul",
+       "rock": "M-03",
+       "then": [
+        "M-02",
+        "M-04"
+       ]
+      }
+     }
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:opening|first chunk from M-03; column before second drone because D is the real clock|}"
+    ],
+    "note": "{plan|M-03 richest; D stock ~13 full-thrust trips; column first, then drone, furnace; test cruise once fuel per trip is known|}",
+    "register": "{state:intensity|eager[0.7]|counting deuterium[0.6]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|eager[0.7]|counting deuterium[0.6]|}\nD1 \u2192 haul M-03 then M-02 then M-04\nfurnace \u2192 start[now]\nbuild \u2192 column\nbuild \u2192 drone haul M-03 then M-02 then M-04\nlog \u2192 {state:opening|first chunk from M-03; column before second drone because D is the real clock|}\nnote \u2192 {plan|M-03 richest; D stock ~13 full-thrust trips; column first, then drone, furnace; test cruise once fuel per trip is known|}\n"
+  },
+  {
+   "rouse": 1,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 1000
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 700,
+      "bank": 300
+     }
+    },
+    "log": [
+     "&status:rules|workers 85 t|bank 1 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[1.0]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.7]|brood soldier[0.0]|bank[0.3]|}\nlog \u2192 &status:rules|workers 85 t|bank 1 t|"
+  },
+  {
+   "rouse": 1,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "Q-1",
+      "then": [
+       "M-03",
+       "M-02"
+      ],
+      "chunk": 100000000
+     }
+    },
+    "builds": [
+     "furnace",
+     "furnace",
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:pivot|furnace is the choke (10.5 h a chunk, drone brings 5 a day)|so furnaces before drones|yard is full, so D1 goes to knock on Q-1 with a small bite|}"
+    ],
+    "note": "{plan|furnace cycle 10.5h = 2.3 chunks/day vs drone 5/day; build F2,F3,refinery; D1 probing Q-1 with 100t chunks (stone-looking by optical/thermal); rest crew before 48h shift; D ~60kg/trip|}",
+    "register": "{state:intensity|recalibrating[0.7]|curious[0.6]|}",
+    "feedback": "The rocks table ranks by Ni per trip-hour, but after one rouse my choke is the furnace (10.5 h/chunk vs 3 h/trip), so Ni per chunk is what matters; a \"your bottleneck is X\" line in flow/capacity would have saved my first build choice (I queued a drone I didn't need). Furnace cycle length was not in the legend at all before I'd run one. Also the h0 deuterium line (\"37 full-thrust hours\") scared me into a column first; actual trips burned ~60 kg, far less than out+back hours x 43.8 suggested.",
+    "cancel": [
+     "drone"
+    ]
+   },
+   "raw": "{state:intensity|recalibrating[0.7]|curious[0.6]|}\nD1 \u2192 haul Q-1 then M-03 then M-02 chunk[100]\nfurnace \u2192 start[now]\ncancel \u2192 drone\nbuild \u2192 furnace\nbuild \u2192 furnace\nbuild \u2192 refinery\nlog \u2192 {state:pivot|furnace is the choke (10.5 h a chunk, drone brings 5 a day)|so furnaces before drones|yard is full, so D1 goes to knock on Q-1 with a small bite|}\nnote \u2192 {plan|furnace cycle 10.5h = 2.3 chunks/day vs drone 5/day; build F2,F3,refinery; D1 probing Q-1 with 100t chunks (stone-looking by optical/thermal); rest crew before 48h shift; D ~60kg/trip|}\n{branch:F} The rocks table ranks by Ni per trip-hour, but after one rouse my choke is the furnace (10.5 h/chunk vs 3 h/trip), so Ni per chunk is what matters; a \"your bottleneck is X\" line in flow/capacity would have saved my first build choice (I queued a drone I didn't need). Furnace cycle length was not in the legend at all before I'd run one. Also the h0 deuterium line (\"37 full-thrust hours\") scared me into a column first; actual trips burned ~60 kg, far less than out+back hours x 43.8 suggested. {branch_end:F}\n"
+  },
+  {
+   "rouse": 2,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 323,
+      "M-03": 677
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 700,
+      "bank": 300
+     }
+    },
+    "log": [
+     "&status:rules|workers 108 t|bank 1 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.323]|forage M-03[0.677]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.7]|brood soldier[0.0]|bank[0.3]|}\nlog \u2192 &status:rules|workers 108 t|bank 1 t|"
+  },
+  {
+   "rouse": 2,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest",
+      "then": {
+       "do": "haul",
+       "rock": "M-21",
+       "then": [
+        "M-11",
+        "M-10"
+       ],
+       "cruise": 15000.0
+      }
+     }
+    },
+    "builds": [
+     "furnace",
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:lesson|Q-1 is slag glass; my crew dutifully brought five bites of it home because I never said stop|resting them, then M-21 at an easy cruise|}"
+    ],
+    "note": "{plan|yard clogged with ~6 Q-1 slag chunks (100t each) + 1 M-03; queue F2,R2,F3,R3 (each furnace needs its own loop ~ 95 t Ni/day per pair); D tight: cruise[15] test, watch kg/trip; rest crew every 48h|}",
+    "register": "{state:intensity|rueful[0.6]|steady[0.7]|}",
+    "feedback": "Q-1: D1 read it as slag at h26 on first dock, then cut and hauled five 100 t chunks of it for the rest of the rouse, even though I had \"then M-03 then M-02\" backups. I'd expected \"the trip is the whole cost\" to mean the crew would see it's worthless and move on down the then-list (it does that for a spent rock). Now my one furnace has to cook ~6 chunks of glass and I can see no order to dump a chunk from the yard. Either a crew that balks at hauling near-zero-Ni rock when a backup is named, or a `yard \u2192 drop C#` order, or one explicit legend line (\"a crew hauls what you name, whatever it reads\") would fix it. Also the yard line gives a count only; listing chunk ids/rocks/Ni waiting would help.",
+    "cancel": [
+     "#3"
+    ]
+   },
+   "raw": "{state:intensity|rueful[0.6]|steady[0.7]|}\nD1 \u2192 rest then haul M-21 then M-11 then M-10 cruise[15]\nfurnace \u2192 start[now]\ncancel \u2192 #3\nbuild \u2192 furnace\nbuild \u2192 refinery\nlog \u2192 {state:lesson|Q-1 is slag glass; my crew dutifully brought five bites of it home because I never said stop|resting them, then M-21 at an easy cruise|}\nnote \u2192 {plan|yard clogged with ~6 Q-1 slag chunks (100t each) + 1 M-03; queue F2,R2,F3,R3 (each furnace needs its own loop ~ 95 t Ni/day per pair); D tight: cruise[15] test, watch kg/trip; rest crew every 48h|}\n{branch:F} Q-1: D1 read it as slag at h26 on first dock, then cut and hauled five 100 t chunks of it for the rest of the rouse, even though I had \"then M-03 then M-02\" backups. I'd expected \"the trip is the whole cost\" to mean the crew would see it's worthless and move on down the then-list (it does that for a spent rock). Now my one furnace has to cook ~6 chunks of glass and I can see no order to dump a chunk from the yard. Either a crew that balks at hauling near-zero-Ni rock when a backup is named, or a `yard \u2192 drop C#` order, or one explicit legend line (\"a crew hauls what you name, whatever it reads\") would fix it. Also the yard line gives a count only; listing chunk ids/rocks/Ni waiting would help. {branch_end:F}\n"
+  },
+  {
+   "rouse": 3,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 265,
+      "M-03": 735
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 700,
+      "bank": 300
+     }
+    },
+    "log": [
+     "&status:rules|workers 132 t|bank 1 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.265]|forage M-03[0.735]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.7]|brood soldier[0.0]|bank[0.3]|}\nlog \u2192 &status:rules|workers 132 t|bank 1 t|"
+  },
+  {
+   "rouse": 3,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-11",
+      "then": [
+       "M-21",
+       "M-10"
+      ],
+      "cruise": 15000.0
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:stockpiling|M-11 is next door for a day: fill the yard while the second furnace is cast|something dim burned behind the giant, noted|}"
+    ],
+    "note": "{plan|queue F2(h91),R2,F3,R3; stockpile good chunks from close rich rocks (Ni/chunk matters, furnace is choke); rest D1 by shift 48h (shift started ~h54); X1 dim burn seen h50-56 giantward; consider 2nd drone once 3 furnaces|}",
+    "register": "{state:intensity|steady[0.8]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady[0.8]|}\nD1 \u2192 haul M-11 then M-21 then M-10 cruise[15]\nfurnace \u2192 start[now]\nlog \u2192 {state:stockpiling|M-11 is next door for a day: fill the yard while the second furnace is cast|something dim burned behind the giant, noted|}\nnote \u2192 {plan|queue F2(h91),R2,F3,R3; stockpile good chunks from close rich rocks (Ni/chunk matters, furnace is choke); rest D1 by shift 48h (shift started ~h54); X1 dim burn seen h50-56 giantward; consider 2nd drone once 3 furnaces|}\n"
+  },
+  {
+   "rouse": 4,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 224,
+      "M-03": 388,
+      "M-21": 388
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 700,
+      "bank": 300
+     }
+    },
+    "log": [
+     "&status:rules|workers 156 t|bank 1 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.224]|forage M-03[0.388]|forage M-21[0.388]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.7]|brood soldier[0.0]|bank[0.3]|}\nlog \u2192 &status:rules|workers 156 t|bank 1 t|"
+  },
+  {
+   "rouse": 4,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest",
+      "then": {
+       "do": "haul",
+       "rock": "M-11",
+       "then": [
+        "M-03",
+        "M-21"
+       ],
+       "cruise": 20000.0
+      }
+     }
+    },
+    "builds": [
+     {
+      "kind": "drone",
+      "task": {
+       "do": "haul",
+       "rock": "M-03",
+       "then": [
+        "M-11",
+        "M-21"
+       ],
+       "cruise": 20000.0
+      }
+     }
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:building|two furnaces lit, second loop casting|crew stands down six hours before the long legs|another dim burn out past the giant; I see heat, not a who|}"
+    ],
+    "note": "{plan|queue R2(h115),F3(h151),R3(h175),drone; cycle \u2248 2.3h + slag/60 + rim/53 so Ni per chunk is what counts (M-21 41, M-03 38.7, M-11 36.5); est finish ~h215-230; D1 shift restarts ~h102; scoops maybe after; X2 dim burn h96|}",
+    "register": "{state:intensity|steady[0.8]|patient[0.6]|}",
+    "feedback": "The slag-glass cost me dear but in a way I could read afterwards: h72 \"last cycles 3.6 h\" and ni_t 0.2 harvests made it plain. Good. Still can't see which chunks sit in the yard. Cruise line on the drone status (\"\u22482.1 h out, full drive \u22481.4 h; coasting saves D, not time\") is helpful, but it doesn't say how much D either choice burns per trip, which is the number I need to choose.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady[0.8]|patient[0.6]|}\nD1 \u2192 rest then haul M-11 then M-03 then M-21 cruise[20]\nfurnace \u2192 start[now]\nbuild \u2192 drone haul M-03 then M-11 then M-21 cruise[20]\nlog \u2192 {state:building|two furnaces lit, second loop casting|crew stands down six hours before the long legs|another dim burn out past the giant; I see heat, not a who|}\nnote \u2192 {plan|queue R2(h115),F3(h151),R3(h175),drone; cycle \u2248 2.3h + slag/60 + rim/53 so Ni per chunk is what counts (M-21 41, M-03 38.7, M-11 36.5); est finish ~h215-230; D1 shift restarts ~h102; scoops maybe after; X2 dim burn h96|}\n{branch:F} The slag-glass cost me dear but in a way I could read afterwards: h72 \"last cycles 3.6 h\" and ni_t 0.2 harvests made it plain. Good. Still can't see which chunks sit in the yard. Cruise line on the drone status (\"\u22482.1 h out, full drive \u22481.4 h; coasting saves D, not time\") is helpful, but it doesn't say how much D either choice burns per trip, which is the number I need to choose. {branch_end:F}\n"
+  },
+  {
+   "rouse": 5,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 196,
+      "M-03": 402,
+      "M-21": 402
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 700,
+      "bank": 300
+     }
+    },
+    "log": [
+     "&status:rules|workers 180 t|bank 1 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.196]|forage M-03[0.402]|forage M-21[0.402]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.7]|brood soldier[0.0]|bank[0.3]|}\nlog \u2192 &status:rules|workers 180 t|bank 1 t|"
+  },
+  {
+   "rouse": 5,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03",
+      "then": [
+       "M-02",
+       "M-11"
+      ]
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:tuning|M-03 is swinging back in, so D1 comes off the long M-11 run|second drone dropped: it would arrive too late and drink 400 kg of D|four dim burns on the scope now; somebody is busy out there|}"
+    ],
+    "note": "{plan|F3 h151, R3 h175, no more builds unless something breaks; loops are co-choke (alloy backlog 668t); D1 on M-03 while close (shift started ~h102, rest by ~h150); contacts X2-X5 dim burns all round, X4 nearest 5-49 Mm|}",
+    "register": "{state:intensity|steady[0.8]|}",
+    "feedback": "My own slip: I left M-11 first in the then-list while it swung to the far side, so D1 flew three 8-hour round trips when M-03 was coming close. The h96 attention line did warn me (\"M-11 swings out... re-pick\") and I underweighted it. What would have helped: an order form like \"haul best-of M-03|M-11|M-21\" that lets the crew pick the nearest of my named rocks each trip. The contacts section is intriguing but I have no idea what, if anything, I can do about a contact, or whether it threatens me in a race.",
+    "cancel": [
+     "drone"
+    ]
+   },
+   "raw": "{state:intensity|steady[0.8]|}\nD1 \u2192 haul M-03 then M-02 then M-11\nfurnace \u2192 start[now]\ncancel \u2192 drone\nlog \u2192 {state:tuning|M-03 is swinging back in, so D1 comes off the long M-11 run|second drone dropped: it would arrive too late and drink 400 kg of D|four dim burns on the scope now; somebody is busy out there|}\nnote \u2192 {plan|F3 h151, R3 h175, no more builds unless something breaks; loops are co-choke (alloy backlog 668t); D1 on M-03 while close (shift started ~h102, rest by ~h150); contacts X2-X5 dim burns all round, X4 nearest 5-49 Mm|}\n{branch:F} My own slip: I left M-11 first in the then-list while it swung to the far side, so D1 flew three 8-hour round trips when M-03 was coming close. The h96 attention line did warn me (\"M-11 swings out... re-pick\") and I underweighted it. What would have helped: an order form like \"haul best-of M-03|M-11|M-21\" that lets the crew pick the nearest of my named rocks each trip. The contacts section is intriguing but I have no idea what, if anything, I can do about a contact, or whether it threatens me in a race. {branch_end:F}\n"
+  },
+  {
+   "rouse": 6,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 172,
+      "M-03": 276,
+      "M-21": 276,
+      "M-24": 276
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 204 t|bank 1 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.172]|forage M-03[0.276]|forage M-21[0.276]|forage M-24[0.276]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 204 t|bank 1 t|"
+  },
+  {
+   "rouse": 6,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest",
+      "then": {
+       "do": "haul",
+       "rock": "M-21",
+       "then": [
+        "M-03",
+        "M-02"
+       ]
+      }
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:midgame|436 of 1,250 banked; third furnace in seven hours|D1 docked among warm bodies on M-03 and came home with a little loose metal extra: neighbours, and so far good ones|}"
+    ],
+    "note": "{plan|F3 h151, R3 h175; est finish ~h228; D1 rests ~h145-151 then M-21 (closing) with M-03 backup; keep rich rocks first, re-pick each rouse by distance; X7 warm bodies on M-03 seem harmless (loose_metal bonus); D ok|}",
+    "register": "{state:intensity|steady[0.8]|curious[0.5]|}",
+    "feedback": "X7 \"warm bodies on M-03, tens of t of them, D1 docked among them\" is a lovely line and I want to know more, but the report gives me nothing to do with it: no order to look closer, hail, or avoid. The chunk_cut events from M-03 now carry loose_metal_t and a higher ni_t (40.1-40.6 vs 38.7) with no explanation; I am guessing the warm bodies pre-loosened metal. The rocks table still says \u224838.7 for M-03. Also `rest` worked exactly as the legend said last time, thanks.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady[0.8]|curious[0.5]|}\nD1 \u2192 rest then haul M-21 then M-03 then M-02\nfurnace \u2192 start[now]\nlog \u2192 {state:midgame|436 of 1,250 banked; third furnace in seven hours|D1 docked among warm bodies on M-03 and came home with a little loose metal extra: neighbours, and so far good ones|}\nnote \u2192 {plan|F3 h151, R3 h175; est finish ~h228; D1 rests ~h145-151 then M-21 (closing) with M-03 backup; keep rich rocks first, re-pick each rouse by distance; X7 warm bodies on M-03 seem harmless (loose_metal bonus); D ok|}\n{branch:F} X7 \"warm bodies on M-03, tens of t of them, D1 docked among them\" is a lovely line and I want to know more, but the report gives me nothing to do with it: no order to look closer, hail, or avoid. The chunk_cut events from M-03 now carry loose_metal_t and a higher ni_t (40.1-40.6 vs 38.7) with no explanation; I am guessing the warm bodies pre-loosened metal. The rocks table still says \u224838.7 for M-03. Also `rest` worked exactly as the legend said last time, thanks. {branch_end:F}\n"
+  },
+  {
+   "rouse": 7,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 163,
+      "M-03": 279,
+      "M-21": 279,
+      "M-24": 279
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 213 t|bank 7 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.163]|forage M-03[0.279]|forage M-21[0.279]|forage M-24[0.279]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 213 t|bank 7 t|"
+  },
+  {
+   "rouse": 7,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-21",
+      "then": [
+       "M-24",
+       "M-03"
+      ]
+     }
+    },
+    "builds": [
+     "refinery"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:pressing|three furnaces lit, 590 banked|the loops are the narrow place now, so a fourth to drain the alloy heap|the scope is crowded with dim burns; none of them has come to RING|}"
+    ],
+    "note": "{plan|R3 h175, R4 h199; loops are the choke (alloy backlog 827t); est finish ~h221; D1 M-21 while close (shift from ~h151, rest by ~h199 \u2014 or skip rest if last day); need ~9 more chunks total|}",
+    "register": "{state:intensity|steady[0.8]|pressing[0.6]|}",
+    "feedback": "A \"race\" against whom? Status says mode race, the contacts multiply every rouse (X10-X15), but nothing tells me whether anyone else is banking Ni or how close they are. If that is deliberate fog, fine, but one line saying \"you cannot see the other side's score\" would stop me wondering if I'm missing a report section.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady[0.8]|pressing[0.6]|}\nD1 \u2192 haul M-21 then M-24 then M-03\nfurnace \u2192 start[now]\nbuild \u2192 refinery\nlog \u2192 {state:pressing|three furnaces lit, 590 banked|the loops are the narrow place now, so a fourth to drain the alloy heap|the scope is crowded with dim burns; none of them has come to RING|}\nnote \u2192 {plan|R3 h175, R4 h199; loops are the choke (alloy backlog 827t); est finish ~h221; D1 M-21 while close (shift from ~h151, rest by ~h199 \u2014 or skip rest if last day); need ~9 more chunks total|}\n{branch:F} A \"race\" against whom? Status says mode race, the contacts multiply every rouse (X10-X15), but nothing tells me whether anyone else is banking Ni or how close they are. If that is deliberate fog, fine, but one line saying \"you cannot see the other side's score\" would stop me wondering if I'm missing a report section. {branch_end:F}\n"
+  },
+  {
+   "rouse": 8,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 157,
+      "M-03": 281,
+      "M-21": 281,
+      "M-24": 281
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 223 t|bank 14 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.157]|forage M-03[0.281]|forage M-21[0.281]|forage M-24[0.281]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 223 t|bank 14 t|"
+  },
+  {
+   "rouse": 8,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-05",
+      "then": [
+       "M-16",
+       "M-10"
+      ]
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:last_stretch|822 banked, a heap of alloy waiting on the loops, and two furnaces standing cold because one drone cannot feed three|I cancelled the second drone four days ago; that was the mistake of this match|asking the crew for one long shift on the short M-05 run|}"
+    ],
+    "note": "{plan|drone is the choke now (yard 0); need ~196 t Ni beyond pipeline = ~8 M-05 chunks; R4 h199; NOT resting D1 this rouse (shift 41h at h192) \u2014 watch foreman, rest at once if sore; D stock 418 watch floor 250|}",
+    "register": "{state:intensity|pressing[0.8]|a little guilty[0.4]|}",
+    "feedback": "I misjudged drone supply: one drone fed two furnaces fine, so I cancelled the second; with three furnaces and a rest stop the yard ran dry and two furnaces idle. The report's attention block nagged me about a slot every rouse (which I never needed) but never said \"yard will run dry: N furnaces eat ~7 chunks a day, D1 brings ~4\". A supply-vs-demand line in capacity would be the single most useful addition. Also: flow says \"hauled 4 chunks\" but cut says \"M-21 5 chunks cut\" \u2014 I take it one is still in flight, but it reads like a mismatch.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|pressing[0.8]|a little guilty[0.4]|}\nD1 \u2192 haul M-05 then M-16 then M-10\nfurnace \u2192 start[now]\nlog \u2192 {state:last_stretch|822 banked, a heap of alloy waiting on the loops, and two furnaces standing cold because one drone cannot feed three|I cancelled the second drone four days ago; that was the mistake of this match|asking the crew for one long shift on the short M-05 run|}\nnote \u2192 {plan|drone is the choke now (yard 0); need ~196 t Ni beyond pipeline = ~8 M-05 chunks; R4 h199; NOT resting D1 this rouse (shift 41h at h192) \u2014 watch foreman, rest at once if sore; D stock 418 watch floor 250|}\n{branch:F} I misjudged drone supply: one drone fed two furnaces fine, so I cancelled the second; with three furnaces and a rest stop the yard ran dry and two furnaces idle. The report's attention block nagged me about a slot every rouse (which I never needed) but never said \"yard will run dry: N furnaces eat ~7 chunks a day, D1 brings ~4\". A supply-vs-demand line in capacity would be the single most useful addition. Also: flow says \"hauled 4 chunks\" but cut says \"M-21 5 chunks cut\" \u2014 I take it one is still in flight, but it reads like a mismatch. {branch_end:F}\n"
+  },
+  {
+   "rouse": 9,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 151,
+      "M-03": 283,
+      "M-21": 283,
+      "M-24": 283
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 200,
+      "bank": 800
+     }
+    },
+    "log": [
+     "&status:rules|workers 232 t|bank 21 t|"
+    ],
+    "note": null,
+    "register": "{state:intensity|rules[1.0]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|rules[1.0]|}\n{state:weighted|forage NEST[0.151]|forage M-03[0.283]|forage M-21[0.283]|forage M-24[0.283]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[0.2]|brood soldier[0.0]|bank[0.8]|}\nlog \u2192 &status:rules|workers 232 t|bank 21 t|"
+  },
+  {
+   "rouse": 9,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-10",
+      "then": [
+       "M-12",
+       "M-05"
+      ]
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state:closing|1,118 banked; what is in the furnaces and the hold brings it to about 1,225|two more chunks from M-10 next door and the crew can sleep|}"
+    ],
+    "note": "{plan|finish this rouse: need ~25-50 t Ni beyond pipeline, M-10 at 13k km; if not done, rest D1 (shift 65h at h216, wear 15/1000 per h past 48)|}",
+    "register": "{state:intensity|closing[0.8]|}",
+    "feedback": "The h216 attention line finally gave the wear numbers (15 of 1000 an hour past 48 h, 40 back per docked hour). That is exactly what I needed at h192 to decide whether to skip the rest; with it I could see a 24 h overrun was cheap. Put those numbers in the legend from the start.",
+    "cancel": []
+   },
+   "raw": "{state:intensity|closing[0.8]|}\nD1 \u2192 haul M-10 then M-12 then M-05\nfurnace \u2192 start[now]\nlog \u2192 {state:closing|1,118 banked; what is in the furnaces and the hold brings it to about 1,225|two more chunks from M-10 next door and the crew can sleep|}\nnote \u2192 {plan|finish this rouse: need ~25-50 t Ni beyond pipeline, M-10 at 13k km; if not done, rest D1 (shift 65h at h216, wear 15/1000 per h past 48)|}\n{branch:F} The h216 attention line finally gave the wear numbers (15 of 1000 an hour past 48 h, 40 back per docked hour). That is exactly what I needed at h192 to decide whether to skip the rest; with it I could see a 24 h overrun was cheap. Put those numbers in the legend from the start. {branch_end:F}\n"
+  }
+ ],
+ "summaries": [
+  {
+   "h": 24.0,
+   "ni_t": 19.014956,
+   "drones": 1,
+   "over": null,
+   "hash": "b312664b6e83e821",
+   "hive_bank_t": 0.918412
+  },
+  {
+   "h": 48.0,
+   "ni_t": 116.552341,
+   "drones": 1,
+   "over": null,
+   "hash": "b03e2c5d5c28ba93",
+   "hive_bank_t": 0.918412
+  },
+  {
+   "h": 72.0,
+   "ni_t": 181.134397,
+   "drones": 1,
+   "over": null,
+   "hash": "600a8c42cadd8e99",
+   "hive_bank_t": 0.918412
+  },
+  {
+   "h": 96.0,
+   "ni_t": 165.003166,
+   "drones": 1,
+   "over": null,
+   "hash": "065b71cbb2c6040e",
+   "hive_bank_t": 0.918412
+  },
+  {
+   "h": 120.0,
+   "ni_t": 249.826517,
+   "drones": 1,
+   "over": null,
+   "hash": "377ff7718ae159f5",
+   "hive_bank_t": 0.918412
+  },
+  {
+   "h": 144.0,
+   "ni_t": 436.235575,
+   "drones": 1,
+   "over": null,
+   "hash": "379fbac56cd876fd",
+   "hive_bank_t": 0.918412
+  },
+  {
+   "h": 168.0,
+   "ni_t": 589.666118,
+   "drones": 1,
+   "over": null,
+   "hash": "f6af62c26ae2b95a",
+   "hive_bank_t": 7.464377
+  },
+  {
+   "h": 192.0,
+   "ni_t": 822.386096,
+   "drones": 1,
+   "over": null,
+   "hash": "305258d6fbaa686b",
+   "hive_bank_t": 14.089469
+  },
+  {
+   "h": 216.0,
+   "ni_t": 1117.884582,
+   "drones": 1,
+   "over": null,
+   "hash": "a7a49fdc32bf2176",
+   "hive_bank_t": 20.55744
+  },
+  {
+   "h": 236.59444444444443,
+   "ni_t": 1250.044695,
+   "drones": 1,
+   "over": {
+    "winner": "P",
+    "by": "target",
+    "t": 851740.0
+   },
+   "hash": "63c8ccf5039e6624",
+   "hive_bank_t": 21.74156
+  }
+ ],
+ "hash": "63c8ccf5039e6624022e324e8188f78f06021dcc51df634dc81385f09a59dd2e",
+ "events": 2350
+}

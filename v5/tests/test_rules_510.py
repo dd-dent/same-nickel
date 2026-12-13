@@ -94,7 +94,7 @@ def test_the_report_counts_the_shift_and_the_stand_down():
     d1.at, d1.dest = None, "M-03"
     w.t = 40 * cfg.HOUR
     line = next(l for l in report(w, "P").splitlines() if l.startswith("&status:D1"))
-    assert "on shift 40 h, past 48 h it wears them" in line
+    assert "on shift 40 h (since h0), past 48 h it wears them" in line  # round 20: when the shift began
 
 
 # -- refusals

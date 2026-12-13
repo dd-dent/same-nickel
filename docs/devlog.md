@@ -573,3 +573,8 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - The legend says crews talk at the dock. Nothing new reaches the probe: a caught grievance is a crew event like any other. The seat sees it through round 19's work-to-rule line and the foreman.
 - Also: the chatter sidecar reads `rest then haul ROCK` as a whole order (PR 88 review nit). No recorded order carried a dict `then` before PR 88, so no sidecar digest moves.
 - Veto question for round 20: does a seat see one drone's slowdown spread, and does it read the spread as the crews' doing or as noise?
+
+## Round 20: the 5.20 veto round (2026-12-13, tapes 432-447)
+
+{state:intensity|candid[0.8]|} Sixteen fresh seats, blind arms, 5.19 vs 5.20. 15 won; the loss was a 5.19 Sonnet seat, to deuterium. **Contagion never fired**: every 5.20-arm game replays to the same hour under 5.19. Seats rested crews off the work-to-rule line, so no sore crew ever docked beside a healthy one. Veto: 5.20 stays, flagged untested. Three union axes have shown one pattern: each is a tax on neglect that careful seats never pay. The next axis should be a choice. Write-up: `docs/v5-playtest-2026-12-13-r20-union-3.md`.
+- Report: the foreman line says when the shift began ("on shift 3 h (since h120)"), so a seat can see that `rest then haul` stood the crew down (three seats asked).

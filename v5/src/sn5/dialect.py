@@ -206,7 +206,8 @@ def foreman_words(world, s):
                     else "; stood down, fresh shift")
         else:
             on = (world.t - s.shift) / cfg.HOUR
-            out += f"; on shift {on:.0f} h" + (f", past {mo['shift_h']} h it wears them" if on > mo["shift_h"] * 0.75 else "")
+            # round 20: three seats couldn't tell whether `rest then haul` had stood the crew down
+            out += f"; on shift {on:.0f} h (since h{s.shift / cfg.HOUR:.0f})" + (f", past {mo['shift_h']} h it wears them" if on > mo["shift_h"] * 0.75 else "")
     return out
 
 
