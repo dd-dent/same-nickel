@@ -27,6 +27,7 @@ Because nothing fired, the two arms played the same game. The `short_load` branc
 
 - The median gap was **24 h**, and the largest was 85 h (Opus on 512).
 - The "slower in 6 of 8" pattern is noise: same rules, different minds.
+- "The same game" holds for the physics, not for what seats read: the 5.18 arm's legend carries one extra line about the crew judging the leg home, so the arms differed in what they read (review nit). The 5.18 seats did read it. Four exit notes name short loads as something they watched for and never saw. Fable on 2024 asked for the same sum at RING: "The crew already flies the leg home in its head for short loads; the launch floor could do the same sum" (a drone with 118 kg sat 8 h before a hop that burns ~25 kg). That is the first legibility signal, and a good idea for the fuel floor.
 - This matters backwards too. The lineage rounds' median gaps were 18.8 h (round 16, notes slower) and ~23 h (round 17, notes faster). **Both are inside this floor.** The lineage timing results don't survive it. The behaviour results (who built a column when, who skipped Q-1 on a note) are another kind of evidence and still stand. Future timing claims need n > 1 per cell, or a gap well past ~50 h.
 
 ## Why the axis stayed quiet
