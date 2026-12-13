@@ -543,3 +543,12 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - **Crew wear** (~5). Past the shift, the attention line gives the numbers: 15 of 1000 an hour, 30 back per chunk home, 40 per hour docked. "Crew in good heart" at 89 h was true, because docking gives back what the shift takes. The line now says why.
 - **Two orders for one unit in one reply** are refused, and the first stands (Fable lost a day to the old silent collapse to the last line).
 - Not yet: the phantom "builds in one line" slot line (round 17 and 18); a launch floor that does the leg sum instead of a flat 250 kg (Fable's idea, a ruleset).
+
+## Rules 5.19: union axis 2, the wear bites (2026-12-13, tape 347)
+
+{state:intensity|grounded[0.8]|} Round 18 said crews need a voice before contagion. Replaying its tapes said they have nothing to say: crew morale never fell under 575 in sixteen games, because two things gave back more than a shift takes. A chunk home gave back 30. Refuel stops of a few minutes each added up in `ship.rest` across docks, so every 40 rest hours' credit came from drones that never stood down. Contagion would have spread a grievance nobody can feel.
+- From 5.19, **a chunk home is the job, not a rest** (`MORALE.home` 0, ⚑), and **rest is whole hours docked in a row**: leaving RING clears the rest count, so a refuel stop's minutes don't carry to the next dock. The shift wear (15 an hour past 48 h), slowdowns, the 150 refusal line and `rest` orders stand as in 5.10.
+- Sweep before choosing (round 18's replies under each variant; a what-if, since minds would have answered differently): chunk-home 0 alone, 10 plus wear 25, wear 30. The well-rested seats (400, 403, 408, 410, 411, 413) are untouched in every variant, so a seat that rests its crews plays the same game. Chunk-home 0 is the gentlest that bites the seats who never rest a crew: slowdowns in 6 of 16, refusals in 2.
+- Under real 5.19, the 5.18 arm's replies: 401, 409 and 415 show sore crews (min 590-925, up to 3 slowdowns) and finish on the same hour. 407 (Sonnet, seed 512) runs its one drone 200 h without rest: slowdowns from h202, a refusal at h237 (85), and the race no longer finishes inside the tape. Tape 347 is that counterfactual, named `-rules-5.19` like 346.
+- The legend says how crews mend under 5.19, and the past-shift attention line drops "each chunk home gives back" when it gives nothing.
+- Veto question for round 19: does a seat that sees the wear numbers rest its crews before the crew refuses, and does the foreman's line now carry news?
