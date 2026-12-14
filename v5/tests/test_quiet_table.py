@@ -19,8 +19,8 @@ def test_the_stakes_range_holds_the_middle_and_every_ataxite():
     lo, hi, mid = map(float, re.search(r"(\d+)–(\d+) t Ni per 400 t chunk \(≈(\d+)", line).groups())
     g = cfg.ODD["ataxite"]
     t = cfg.DEFAULT_CHUNK / 1e6
-    assert lo <= mid <= hi
-    assert lo <= round(t * g["metal"][0] * g["ni"][0]) and round(t * g["metal"][1] * g["ni"][1]) <= hi
+    assert lo == round(t * g["metal"][0] * g["ni"][0]) and hi == round(t * g["metal"][1] * g["ni"][1])
+    assert mid == round(t * sum(g["metal"]) / 2 * sum(g["ni"]) / 2)
 
 
 @settings(max_examples=6, deadline=None)
@@ -66,3 +66,15 @@ def test_an_old_header_replays_loud_and_a_rematch_keeps_a_quiet_table(tmp_path):
         t2 = json.loads(dst.read_text())
         assert t2.get("feedback") is False
 
+
+
+def test_a_quiet_table_keeps_a_note_that_starts_like_feedback_and_streams_as_shown():
+    from sn5.match import strip_feedback_line
+    from sn5.stream import stream
+    text = "{branch:F} my own note\n{branch:F} <optional playtester feedback, plain words ok> {branch_end:F}"
+    assert strip_feedback_line(text) == "{branch:F} my own note"
+    m = Match(404, "race", {"P": "mind"}, rouses=2, feedback=False)
+    for _ in range(2):
+        m.submit("P", rules_reply(m.world, "P"))
+    shown = [e["text"] for e in stream(m.to_tape()) if e.get("type") == "report"]
+    assert shown and not any("<optional playtester feedback" in x for x in shown)

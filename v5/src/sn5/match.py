@@ -28,6 +28,15 @@ class Refused(Exception):
         self.refusals = refusals
 
 
+FEEDBACK_TEMPLATE = "{branch:F} <optional playtester feedback"
+
+
+def strip_feedback_line(text):
+    """A quiet table: the reply template without its playtester-feedback line. Only the
+    template's own line goes, never a seat's note that happens to start with {branch:F}."""
+    return "\n".join(x for x in text.split("\n") if not x.startswith(FEEDBACK_TEMPLATE))
+
+
 class Match:
     def __init__(self, seed, mode="race", seats=None, rouses=cfg.ROUSES, rules=RULES, hooks=False, shelf=None, ghost=None,
                  feedback=True):
@@ -65,7 +74,7 @@ class Match:
                       end_t=self.rouses * cfg.ROUSE_H * cfg.HOUR, snap=self.snap,
                       psnap=getattr(self, "psnap", None))
         if not getattr(self, "feedback", True):
-            text = "\n".join(x for x in text.split("\n") if not x.startswith("{branch:F}"))
+            text = strip_feedback_line(text)
         if self.done:  # nothing to order once the match is over (BARD, arbor tournament)
             text = drop_reply_shape(text)
         if not self.hooks or self.seats[seat] != "mind":  # deep run, PR 48: hooks speak to minds only
