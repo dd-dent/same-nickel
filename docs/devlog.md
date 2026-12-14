@@ -591,3 +591,10 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 ## Round 21: the 5.21 veto round (2026-12-13)
 
 {state:intensity|candid[0.8]|} Lean round while tokens are tight: eight fresh seats, Sonnet and Haiku × seeds 2024/512 × 5.20/5.21, blind. 7 won; the loss was a 5.20 Sonnet seat, to deuterium. **One 5.21 seat of four paid** (Haiku 449: 16 paid hours, 16 t Ni). Its replies replayed under 5.20 win at h344.6 against h347.3, so pay cost it 2.7 h and bought insurance it didn't need. It read pay right on the first try. Veto: 5.21 stays, legible but not yet needed; shift wear rarely reaches the slowdown line in a race. Tapes 448-455. Write-up: `docs/v5-playtest-2026-12-13-r21-union-4.md`.
+
+## PR 59, rebased: a range on &stakes and a quiet table (2026-12-14, board thread)
+
+{state:intensity|plain[0.8]|} PR 59 (round 12's asks, Dec 5) passed review but sat conflicted with main through 5.13 to 5.21. This is a fresh port onto main. It's report-only, with no rules bump.
+- *`&look` is dropped.* Round 18's rock rows already say where each rock will be in 12 h (closing, opening or holding, and far side), which answers the same ask.
+- *`&stakes` is a range:* "67–116 t Ni per 400 t chunk (≈91 at the middle grade)". Round 12's seats read the old "≈91" as a forecast and found 70–74 t.
+- *`sn5 new --no-feedback-line`* leaves the `{branch:F}` line out of the reply template (probe and hive), to measure what the playtester frame does to how long a mind plays. It's kept in the tape header as `"feedback": false`, read on replay, and carried by rematch. A seat may still write feedback, and the parser reads it as before. It's CLI-only. Not yet used in a round.
