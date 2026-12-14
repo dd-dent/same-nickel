@@ -28,8 +28,18 @@ class Refused(Exception):
         self.refusals = refusals
 
 
+FEEDBACK_TEMPLATE = "{branch:F} <optional playtester feedback"
+
+
+def strip_feedback_line(text):
+    """A quiet table: the reply template without its playtester-feedback line. Only the
+    template's own line goes, never a seat's note that happens to start with {branch:F}."""
+    return "\n".join(x for x in text.split("\n") if not x.startswith(FEEDBACK_TEMPLATE))
+
+
 class Match:
-    def __init__(self, seed, mode="race", seats=None, rouses=cfg.ROUSES, rules=RULES, hooks=False, shelf=None, ghost=None):
+    def __init__(self, seed, mode="race", seats=None, rouses=cfg.ROUSES, rules=RULES, hooks=False, shelf=None, ghost=None,
+                 feedback=True):
         self.seed, self.mode, self.rouses = seed, mode, rouses
         self.seats = dict(seats or {"P": "mind"})
         self.world = World(seed, mode, rules, seats=tuple(self.seats))
@@ -37,6 +47,9 @@ class Match:
         # tape header (replay ignores it), so what a seat was shown can be rebuilt
         self.hooks, self.course = bool(hooks), None
         self.ghost = bool(hooks) and bool(ghost)  # step 2: off unless asked for (coordinator, after round 8)
+        # a table whose reply template carries no playtester-feedback line, to measure what
+        # the playtester frame does to how long a mind plays (PR 59). Report-only.
+        self.feedback = bool(feedback)
         if self.hooks:
             from . import marks
             tapes = marks.shelf(shelf)
@@ -60,6 +73,8 @@ class Match:
         text = report(self.world, seat, self.notes.get(seat), self.last_refusals.get(seat),
                       end_t=self.rouses * cfg.ROUSE_H * cfg.HOUR, snap=self.snap,
                       psnap=getattr(self, "psnap", None))
+        if not getattr(self, "feedback", True):
+            text = strip_feedback_line(text)
         if self.done:  # nothing to order once the match is over (BARD, arbor tournament)
             text = drop_reply_shape(text)
         if not self.hooks or self.seats[seat] != "mind":  # deep run, PR 48: hooks speak to minds only
@@ -191,7 +206,8 @@ class Match:
                 "rouses": self.rouses, "seats": self.seats, "replies": self.replies,
                 "summaries": self.summaries, "hash": state_hash(self.world),
                 "events": len(self.world.events)} | (
-                    {"hooks": True, "ghost": self.ghost, "course": self.course} if self.hooks else {})
+                    {"hooks": True, "ghost": self.ghost, "course": self.course} if self.hooks else {}) | (
+                    {} if getattr(self, "feedback", True) else {"feedback": False})
 
     @classmethod
     def replay(cls, tape, observer=None, on_rouse=None):
@@ -212,6 +228,7 @@ class Match:
         m.snap = None
         m.hooks, m.course = bool(tape.get("hooks")), tape.get("course")
         m.ghost = bool(tape.get("ghost"))  # tapes from before step 2 had none
+        m.feedback = tape.get("feedback", True) is not False  # absent: the line was shown
         by_rouse = {}
         for r in tape["replies"]:
             by_rouse.setdefault(r["rouse"], []).append(r)

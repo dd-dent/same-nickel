@@ -40,7 +40,7 @@ from . import cfg, flight
 from .dialect import report
 from .hive import BODY, CASTES, ORE
 from .mass import total
-from .match import Match
+from .match import Match, strip_feedback_line
 from .world import World
 
 PLAN_EVERY = 120.0
@@ -266,9 +266,10 @@ def stream(tape, every_s=600.0, ledger_s=3600.0, plan_s=PLAN_EVERY):
         if m.summaries:
             out.append({"type": "rouse", "t": w.t, "rouse": m.rouse, **m.summaries[-1]})
         for r in replies:
-            out.append({"type": "report", "t": w.t, "rouse": m.rouse, "seat": r["seat"],
-                        "text": report(w, r["seat"], m.notes.get(r["seat"]), end_t=m.rouses * cfg.ROUSE_H * cfg.HOUR,
-                                          snap=m.snap)})
+            text = report(w, r["seat"], m.notes.get(r["seat"]), end_t=m.rouses * cfg.ROUSE_H * cfg.HOUR, snap=m.snap)
+            if not getattr(m, "feedback", True):  # what a quiet table's seat was shown
+                text = strip_feedback_line(text)
+            out.append({"type": "report", "t": w.t, "rouse": m.rouse, "seat": r["seat"], "text": text})
             o = r["orders"]
             out.append({"type": "reply", "t": w.t, "rouse": m.rouse, "seat": r["seat"],
                         "register": o.get("register"), "orders": {k: o.get(k) for k in
