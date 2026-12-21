@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same Nickel: watch two minds fight over a ring</title>
+<meta name="claude:search" content="A replay page for Same Nickel, a game two Claude minds play against each other: a mining probe and a hive of space ants race for nickel in the rings of a gas giant. A finished match plays on load as an orbital map with a plain-English running commentary, scores for both sides, and what each mind wrote when it woke. Like watching a recorded strategy game or an esports replay, with a glossary for every term.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0e0c14;--panel:#17141f;--line:#2b2638;--ink:#ece8f2;--dim:#a39cb2;--probe:#8fd3ff;--hive:#ff7a5c;--gold:#e8c46a;--giant:#c99a5b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+header{max-width:1240px;margin:0 auto;padding:20px 16px 8px}
+h1{font:600 clamp(30px,6vw,46px)/1.05 "Chakra Petch",sans-serif;margin:0}
+h1 small{display:block;font:500 clamp(17px,2.6vw,21px)/1.3 "Chakra Petch",sans-serif;color:var(--gold);margin-top:6px}
+.premise{color:var(--dim);max-width:68ch;margin:10px 0 0}
+.premise b{color:var(--ink);font-weight:500}
+.p{color:var(--probe)}.h{color:var(--hive)}
+main{max-width:1240px;margin:0 auto;padding:8px 16px 40px;display:grid;gap:16px}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);align-items:start}.side{position:sticky;top:12px}}
+.mapbox{position:relative;background:radial-gradient(circle at 50% 50%,#1b1726,#0e0c14 70%);border:1px solid var(--line);border-radius:12px;overflow:hidden;aspect-ratio:1/1}
+canvas{display:block;width:100%;height:100%;touch-action:manipulation}
+.clock{position:absolute;left:12px;top:10px;font:600 20px/1.1 "Chakra Petch",sans-serif;pointer-events:none}
+.clock span{display:block;font:400 13px/1.3 "IBM Plex Sans",sans-serif;color:var(--dim)}
+.tip{position:absolute;right:10px;bottom:10px;font-size:13px;color:var(--dim);pointer-events:none}
+.scores{display:grid;gap:8px;margin-top:12px}
+.bar{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px}
+.track{height:12px;background:var(--panel);border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.fill{height:100%;width:0;border-radius:6px}
+.bar.p .fill{background:var(--probe)}.bar.h .fill{background:var(--hive)}
+.bar output{font-variant-numeric:tabular-nums;color:var(--dim);font-size:13px;text-align:right}
+.controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.btn{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--panel)}
+.btn.main{background:var(--gold);color:#1a1408;border-color:var(--gold);font-weight:600;min-width:96px}
+.btn[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+.speed{display:flex;gap:4px}
+.speed .btn{padding:0 12px}
+input[type=range]{width:100%;accent-color:var(--gold);height:44px;margin:0}
+.scrubrow{display:grid;grid-template-columns:minmax(0,1fr);margin-top:4px}
+.side h2{font:600 19px/1.2 "Chakra Petch",sans-serif;margin:0 0 4px}
+.side .seats{font-size:14px;color:var(--dim);margin:0}
+#ticker{margin-top:12px;max-height:62vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
+@media(min-width:900px){#ticker{max-height:calc(100vh - 340px)}}
+.ln{padding:6px 10px;border-left:3px solid var(--line);font-size:15px;background:transparent}
+.ln i{font-style:normal;color:var(--dim);font-size:13px;margin-right:6px;font-variant-numeric:tabular-nums}
+.ln.P{border-color:var(--probe)}.ln.H{border-color:var(--hive)}
+.ln.small{font-size:13.5px;color:var(--dim);border-left-width:2px;padding-block:3px}
+.ln.new{animation:in .5s ease-out}
+@keyframes in{from{background:#2a2438}to{background:transparent}}
+.day{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.day h3{font:600 16px/1.2 "Chakra Petch",sans-serif;margin:0 0 6px;color:var(--gold)}
+.day p{margin:4px 0 0;font-size:14.5px}
+.day blockquote{margin:6px 0 0;padding:0 0 0 10px;border-left:2px solid var(--line);font-size:14.5px}
+.day blockquote.P{border-color:var(--probe)}.day blockquote.H{border-color:var(--hive)}
+.day blockquote b{font-weight:600}
+.choff{font:12.5px "IBM Plex Mono",monospace;color:var(--dim)}
+details{margin-top:6px}
+summary{font-size:13px;color:var(--dim);cursor:pointer;min-height:28px}
+pre{font:12.5px/1.45 "IBM Plex Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#0b0a10;border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0 0;color:#cfc8dc}
+.term{background:none;border:0;padding:0;border-bottom:1px dotted currentColor;color:inherit;font:inherit;line-height:inherit}
+.term:hover{color:var(--gold)}
+.endcard{background:linear-gradient(160deg,#2a2033,#17141f);border:1px solid var(--gold);border-radius:12px;padding:14px}
+.endcard h3{font:600 20px/1.2 "Chakra Petch",sans-serif;margin:0 0 6px}
+.endcard .btn{margin-top:10px;margin-right:6px}
+.matches{max-width:1240px;margin:0 auto;padding:0 16px 24px}
+.matches h2{font:600 22px/1.2 "Chakra Petch",sans-serif;margin:8px 0 10px}
+.cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.card{text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;min-height:44px}
+.card[aria-current=true]{border-color:var(--gold)}
+.card b{font:600 18px/1.2 "Chakra Petch",sans-serif;display:block;margin-bottom:4px}
+.card span{color:var(--dim);font-size:14.5px}
+.about{max-width:1240px;margin:0 auto;padding:0 16px 48px;color:var(--dim);font-size:15px}
+.about h2{font:600 22px/1.2 "Chakra Petch",sans-serif;color:var(--ink);margin:16px 0 8px}
+.about p{max-width:70ch}
+.gloss{display:grid;gap:4px 18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:10px}
+.gloss div{font-size:14.5px}.gloss b{color:var(--ink);font-weight:600}
+#pop{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);width:min(560px,calc(100% - 24px));background:#211c2c;border:1px solid var(--gold);border-radius:12px;padding:14px 44px 14px 16px;box-shadow:0 10px 40px #000a;z-index:5;display:none}
+#pop.on{display:block}
+#pop b{font:600 18px/1.2 "Chakra Petch",sans-serif;color:var(--gold)}
+#pop p{margin:4px 0 0}
+#pop button{position:absolute;right:6px;top:6px;width:36px;height:36px;border:0;background:none;font-size:22px;color:var(--dim)}
+.load{padding:20px;color:var(--dim)}
+@media(prefers-reduced-motion:reduce){.ln.new{animation:none}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Same Nickel <small>Watch two minds fight over a ring</small></h1>
+ <p class="premise">In the rings of a gas giant, a <b class="p">mining probe</b> and a <b class="h">hive of space ants</b> want the same metal. Each side is played by a Claude mind that wakes once a game day, reads a report, gives orders, and sleeps while they run. This is a finished match, replayed. Tap any <button class="term" data-k="day">underlined word</button> for what it means.</p>
+</header>
+<main>
+ <section aria-label="Map">
+  <div class="mapbox"><canvas id="map" aria-label="Orbital map of the giant planet, its ring of rocks, the probe's station and drones, and the ants' nest and swarms"></canvas>
+   <div class="clock" id="clock">Loading…<span></span></div>
+   <div class="tip">Tap a rock for its name</div>
+  </div>
+  <div class="scores">
+   <div class="bar p"><span class="p">Probe</span><div class="track"><div class="fill" id="fp"></div></div><output id="op"></output></div>
+   <div class="bar h"><span class="h">Ant hive</span><div class="track"><div class="fill" id="fh"></div></div><output id="oh"></output></div>
+  </div>
+  <div class="controls">
+   <button class="btn main" id="play" type="button">Pause</button>
+   <div class="speed" role="group" aria-label="Speed">
+    <button class="btn" type="button" data-s="0.5">Slow</button>
+    <button class="btn" type="button" data-s="1.6" aria-pressed="true">Normal</button>
+    <button class="btn" type="button" data-s="6">Fast</button>
+   </div>
+   <button class="btn" type="button" id="all" aria-pressed="false">Every small move</button>
+  </div>
+  <div class="scrubrow"><input type="range" id="scrub" min="0" max="1000" value="0" step="1" aria-label="Match time"></div>
+ </section>
+ <section class="side" aria-label="What is happening">
+  <h2 id="mtitle"></h2>
+  <p class="seats" id="mseats"></p>
+  <div id="ticker" aria-live="polite"><div class="load">Loading the match…</div></div>
+ </section>
+</main>
+<section class="matches">
+ <h2>Pick a match</h2>
+ <div class="cards" id="cards"></div>
+</section>
+<section class="about">
+ <h2>How the game works</h2>
+ <p>The <button class="term" data-k="probe">probe</button> sends <button class="term" data-k="drone">drones</button> to saw <button class="term" data-k="chunk">chunks</button> off rocks and tow them home to its station, <button class="term" data-k="RING">RING</button>. Sunlight from a giant <button class="term" data-k="mirror">mirror</button> melts each chunk in a spinning <button class="term" data-k="furnace">furnace</button>, and the metal is refined into nickel. The <button class="term" data-k="hive">ants</button> crawl between rocks by spitting <button class="term" data-k="pellets">pellets</button>, eat ore from the inside, and carry nickel home to their <button class="term" data-k="NEST">NEST</button>. Neither side was told the other exists.</p>
+ <p>Nothing on this page is made up. A match is saved as its random seed and every order the minds gave, and replaying those orders gives back the same match to the gram. The commentary is written from that replay; the quotes are the minds' own words.</p>
+ <h2>Words you'll meet</h2>
+ <div class="gloss" id="gloss"></div>
+</section>
+<div id="pop" role="dialog" aria-modal="false" aria-labelledby="popk"><button type="button" id="popx" aria-label="Close">×</button><b id="popk"></b><p id="popv"></p></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=x=>x<10?x.toFixed(1):Math.round(x).toLocaleString('en');
+let IDX=null,S=null,T=0,playing=true,speed=1.6,showAll=false,hold=0,lastRT=0,shown=-1,curId=null;
+const hot=window.claude&&window.claude.hot;
+
+// glossary words in ticker text: [[key]] or [[key|words]]
+function marks(text){return esc(text).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(m,k,w)=>`<button class="term" type="button" data-k="${k}">${w||k}</button>`)}
+function popTerm(k){const v=IDX&&IDX.glossary[k];if(!v)return;$('#popk').textContent=k;$('#popv').textContent=v;$('#pop').classList.add('on')}
+document.addEventListener('click',e=>{const b=e.target.closest('.term');if(b){popTerm(b.dataset.k);e.preventDefault()}});
+$('#popx').addEventListener('click',()=>$('#pop').classList.remove('on'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#pop').classList.remove('on')});
+
+// ---------- loading ----------
+async function getJSON(u){const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);return r.json()}
+async function boot(saved){
+ try{IDX=await getJSON('data/index.json')}catch(err){$('#ticker').innerHTML='<div class="load">Could not load the matches.</div>';return}
+ $('#gloss').innerHTML=Object.entries(IDX.glossary).map(([k,v])=>`<div><b>${esc(k)}</b> · ${esc(v)}</div>`).join('');
+ $('#cards').innerHTML=IDX.stories.map(s=>`<button class="card" type="button" data-id="${esc(s.id)}"><b>${esc(s.title)}</b><span>${esc(s.blurb)}</span></button>`).join('');
+ $('#cards').addEventListener('click',e=>{const c=e.target.closest('.card');if(c){load(c.dataset.id,0);window.scrollTo({top:0,behavior:'smooth'})}});
+ const bySlug=Object.fromEntries(IDX.stories.map(s=>[s.slug,s.id]));
+ const fromHash=bySlug[location.hash.slice(1)];
+ await load((saved&&saved.id)||fromHash||IDX.stories[0].id,(saved&&saved.t)||0);
+ addEventListener('hashchange',()=>{const id=bySlug[location.hash.slice(1)];if(id&&id!==curId)load(id,0)});
+ requestAnimationFrame(tick);
+}
+async function load(id,t){
+ curId=id;$('#ticker').innerHTML='<div class="load">Loading the match…</div>';
+ const meta=IDX.stories.find(s=>s.id===id);
+ for(const c of document.querySelectorAll('.card'))c.setAttribute('aria-current',c.dataset.id===id);
+ try{S=await getJSON('data/'+encodeURIComponent(id)+'.json')}catch(err){$('#ticker').innerHTML='<div class="load">Could not load this match.</div>';return}
+ if(curId!==id)return;
+ if(meta&&location.hash.slice(1)!==meta.slug)history.replaceState(null,'','#'+meta.slug);
+ S.byDay=Object.fromEntries(S.days.map(d=>[d.n,d]));
+ S.fi=S.frames.map(f=>f[0]);
+ $('#mtitle').textContent=S.title;
+ $('#mseats').innerHTML=`<span class="p">Probe:</span> ${esc(S.seats.P)} · <span class="h">Ants:</span> ${esc(S.seats.H)}`;
+ T=Math.max(0,Math.min(t,S.dur));shown=-1;hold=T===0?5:0;playing=true;$('#play').textContent='Pause';
+ render(true);
+}
+
+// ---------- time ----------
+function tick(rt){
+ const dt=lastRT?Math.min(.1,(rt-lastRT)/1000):0;lastRT=rt;
+ if(S&&playing){
+  if(hold>0)hold-=dt;
+  else{const prev=T;T=Math.min(S.dur,T+dt*speed*3600);
+   // pause on each new day so the minds' words can be read
+   const d0=Math.floor(prev/86400),d1=Math.floor(T/86400);
+   if(d1>d0&&speed<4&&S.byDay[d1]){T=d1*86400;hold=speed<1?7:5}
+   if(T>=S.dur){playing=false;$('#play').textContent='Replay'}}
+  render(false);
+ }
+ requestAnimationFrame(tick);
+}
+$('#play').addEventListener('click',()=>{if(!S)return;if(T>=S.dur){T=0;shown=-1;playing=true;render(true)}else playing=!playing;hold=0;$('#play').textContent=playing?'Pause':'Play'});
+for(const b of document.querySelectorAll('.speed .btn'))b.addEventListener('click',()=>{speed=+b.dataset.s;hold=0;for(const x of document.querySelectorAll('.speed .btn'))x.setAttribute('aria-pressed',x===b)});
+$('#all').addEventListener('click',e=>{showAll=!showAll;e.currentTarget.setAttribute('aria-pressed',showAll);shown=-1;render(true)});
+$('#scrub').addEventListener('input',e=>{if(!S)return;T=S.dur*e.target.value/1000;hold=0;shown=-1;render(true)});
+
+// ---------- frame lookup ----------
+function fidx(t){const a=S.fi;let lo=0,hi=a.length-1;if(t<=a[0])return 0;while(lo<hi){const m=(lo+hi+1)>>1;if(a[m]<=t)lo=m;else hi=m-1}return lo}
+function lerpList(A,B,u){const m=new Map(B.map(x=>[x[0],x]));return A.map(a=>{const b=m.get(a[0]);return b?[a[0],a[1]+(b[1]-a[1])*u,a[2]+(b[2]-a[2])*u,a[3],a[4]]:a})}
+function state(t){const i=fidx(t),A=S.frames[i],B=S.frames[Math.min(i+1,S.frames.length-1)];const u=B[0]>A[0]?Math.max(0,Math.min(1,(t-A[0])/(B[0]-A[0]))):0;
+ return{p:A[1]+(B[1]-A[1])*u,h:A[2]+(B[2]-A[2])*u,ships:lerpList(A[3],B[3],u),coh:lerpList(A[4],B[4],u),sites:A[5]}}
+const onRail=(r,t)=>{const a=r[1]+r[2]*t;return[r[0]*Math.cos(a),r[0]*Math.sin(a)]};
+
+// ---------- map ----------
+const cv=$('#map'),cx=cv.getContext('2d');let W=0,H=0,DPR=1,hits=[];
+const ro=new ResizeObserver(()=>{const r=cv.getBoundingClientRect();DPR=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*DPR;cv.height=H*DPR;if(S)drawMap(state(T))});ro.observe(cv);
+let tapped=null;
+cv.addEventListener('click',e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=26*26;for(const h of hits){const d=(h.x-x)**2+(h.y-y)**2;if(d<bd){bd=d;best=h}}tapped=best?{...best,until:performance.now()+3500}:null;if(best&&best.k)popTerm(best.k);if(S)drawMap(state(T))});
+function drawMap(st){
+ if(!W)return;const c=cx;c.setTransform(DPR,0,0,DPR,0,0);c.clearRect(0,0,W,H);
+ const R=Math.max(...S.rocks.map(r=>r[1]),S.station[0],S.nest?S.nest[0]:0)*1.08,k=Math.min(W,H)/2/R,ox=W/2,oy=H/2;
+ const P=(x,y)=>[ox+x*k,oy-y*k];
+ // the giant's shadow, away from the sun
+ const g=S.giant_km*k,sx=S.sun[0],sy=-S.sun[1],ang=Math.atan2(sy,sx);
+ c.save();c.translate(ox,oy);c.rotate(ang+Math.PI);{const L=R*k*1.1,sg=c.createLinearGradient(0,0,L,0);sg.addColorStop(0,'rgba(0,0,0,.5)');sg.addColorStop(1,'rgba(0,0,0,.08)');c.fillStyle=sg;c.fillRect(0,-g,L,2*g)}c.restore();
+ // rails
+ c.lineWidth=1;c.setLineDash([2,5]);
+ c.strokeStyle='rgba(143,211,255,.28)';c.beginPath();c.arc(ox,oy,S.station[0]*k,0,7);c.stroke();
+ if(S.nest){c.strokeStyle='rgba(255,122,92,.25)';c.beginPath();c.arc(ox,oy,S.nest[0]*k,0,7);c.stroke()}
+ c.setLineDash([]);
+ // the giant
+ const gr=c.createRadialGradient(ox-g*.35,oy-g*.35,g*.1,ox,oy,g);gr.addColorStop(0,'#e7c58f');gr.addColorStop(.6,'#b98a4f');gr.addColorStop(1,'#5d4128');
+ c.fillStyle=gr;c.beginPath();c.arc(ox,oy,g,0,7);c.fill();
+ c.save();c.beginPath();c.arc(ox,oy,g,0,7);c.clip();c.globalAlpha=.18;c.fillStyle='#3a2716';for(let i=-4;i<=4;i++){c.fillRect(ox-g,oy+i*g*.22,2*g,g*.07)}c.restore();
+ // night side of the giant
+ c.save();c.beginPath();c.arc(ox,oy,g,ang+Math.PI/2,ang+Math.PI*1.5);c.closePath();c.fillStyle='rgba(10,8,14,.55)';c.fill();c.restore();
+ hits=[];
+ const busy=new Set();for(const s of st.ships)busy.add(s[0]);
+ const small=W<480,lab=(x,y,t,col)=>{c.fillStyle=col;c.font=`${small?11:12.5}px "IBM Plex Sans",sans-serif`;c.fillText(t,x+7,y-6)};
+ // which rocks the ants are on
+ const antsOn=st.sites||{};
+ for(const r of S.rocks){const[x,y]=P(...onRail([r[1],r[2],r[3]],T));const odd=r[4],w=antsOn[r[0]]||0;
+  if(w>0){c.fillStyle='rgba(255,122,92,.22)';c.beginPath();c.arc(x,y,5+Math.min(10,Math.sqrt(w)),0,7);c.fill()}
+  c.fillStyle=odd?'#e8c46a':'#8d8799';c.beginPath();c.arc(x,y,odd?3.6:2.4,0,7);c.fill();
+  if(odd){c.strokeStyle='#e8c46a';c.setLineDash([2,2]);c.beginPath();c.arc(x,y,7,0,7);c.stroke();c.setLineDash([]);lab(x,y,r[0],'#e8c46a')}
+  hits.push({x,y,name:r[0],k:odd?'Q-1':null,note:w>0?`ants here: ${fmt(w)} t`:''});
+ }
+ // NEST
+ if(S.nest){const[x,y]=P(...onRail(S.nest,T));c.fillStyle='#ff7a5c';c.beginPath();c.moveTo(x,y-7);c.lineTo(x+6,y+4);c.lineTo(x-6,y+4);c.closePath();c.fill();lab(x,y,'NEST','#ff7a5c');hits.push({x,y,name:'NEST',k:'NEST'})}
+ // RING
+ {const[x,y]=P(...onRail(S.station,T));c.strokeStyle='#8fd3ff';c.lineWidth=2;c.beginPath();c.arc(x,y,6,0,7);c.stroke();c.lineWidth=1;lab(x,y,'RING','#8fd3ff');hits.push({x,y,name:'RING',k:'RING'})}
+ // ant swarms in flight
+ for(const a of st.coh){const[x,y]=P(a[1],a[2]);c.fillStyle='#ff7a5c';for(let i=0;i<5;i++){const q=i*1.3+T/900;c.beginPath();c.arc(x+Math.cos(q)*3,y+Math.sin(q*1.7)*3,1.4,0,7);c.fill()}
+  if(a[3]){c.strokeStyle='#e8c46a';c.beginPath();c.arc(x,y,5,0,7);c.stroke()}hits.push({x,y,name:'ant swarm '+a[0],k:'cohort'})}
+ // drones
+ for(const s of st.ships){const[x,y]=P(s[1],s[2]);c.fillStyle='#ffffff';c.shadowColor='#8fd3ff';c.shadowBlur=8;c.beginPath();c.arc(x,y,s[3]?2.6:3.2,0,7);c.fill();c.shadowBlur=0;
+  if(!s[3]||!small)lab(x,y,s[0],'#cfeeff');hits.push({x,y,name:'drone '+s[0],k:'drone'})}
+ if(tapped&&performance.now()<tapped.until){const h=hits.find(h=>h.name===tapped.name)||tapped;c.strokeStyle='#e8c46a';c.beginPath();c.arc(h.x,h.y,11,0,7);c.stroke();c.fillStyle='#ece8f2';c.font='600 13px "IBM Plex Sans",sans-serif';const txt=h.name+(h.note?' · '+h.note:'');const tw=c.measureText(txt).width;const tx=Math.min(W-tw-8,Math.max(8,h.x+12));c.fillStyle='rgba(14,12,20,.85)';c.fillRect(tx-4,h.y+10,tw+8,20);c.fillStyle='#ece8f2';c.fillText(txt,tx,h.y+24)}
+}
+
+// ---------- page ----------
+function dayHTML(d){
+ const q=(side,who)=>{const x=d[side];if(!x)return'';const log=x.log||'(wrote no diary line)',lg=esc(log).replace(/\{[^{}]*\}/g,m=>`<span class="choff">${m}</span>`);
+  return`<blockquote class="${side}"><b class="${side.toLowerCase()==='p'?'p':'h'}">${who}'s mind:</b> ${lg}<details><summary>Show exactly what it wrote, in <span class="term" data-k="CHOFF">CHOFF</span></summary><pre>${esc(x.raw||x.log)}</pre></details></blockquote>`};
+ return`<div class="day"><h3>Day ${d.n+1}</h3><p>Both minds wake up, read their reports, and give orders for the next 24 hours.</p>${q('P','The probe')}${q('H','The hive')}</div>`}
+function endHTML(){const e=S.end,ix=IDX.stories.findIndex(s=>s.id===S.id),nx=IDX.stories[(ix+1)%IDX.stories.length];
+ return`<div class="endcard"><h3>${esc(e.verdict)}</h3><p>Final count: the probe banked <b class="p">${fmt(e.P)} t</b> of its ${fmt(S.goal.P)} t goal; the ants banked <b class="h">${fmt(e.H)} t</b> of their ${fmt(S.goal.H)} t.</p>
+ <p>${e.verified?`This replay is <button class="term" type="button" data-k="verified">verified</button>: rerunning the minds' orders gives the same match, sealed as <code>${esc(e.hash.slice(0,12))}</code>.`:''}</p>
+ <button class="btn" type="button" data-act="replay">Watch it again</button>${nx&&nx.id!==S.id?`<button class="btn" type="button" data-act="next" data-id="${esc(nx.id)}">Next match: ${esc(nx.title)}</button>`:''}</div>`}
+$('#ticker').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='replay'){T=0;shown=-1;playing=true;$('#play').textContent='Pause';render(true)}else load(b.dataset.id,0)});
+const hhmm=t=>{const d=Math.floor(t/86400),h=Math.floor(t%86400/3600);return`Day ${d+1}, ${String(h).padStart(2,'0')}:00`};
+function render(force){
+ const st=state(T);drawMap(st);
+ const d=Math.floor(T/86400),h=Math.floor(T%86400/3600);
+ $('#clock').innerHTML=`Day ${d+1} <span>hour ${h} of the day${hold>0?' · the minds are thinking':''}</span>`;
+ const pp=S.goal.P?st.p/S.goal.P:0,hp=S.goal.H?st.h/S.goal.H:0;
+ $('#fp').style.width=Math.min(100,pp*100)+'%';$('#fh').style.width=Math.min(100,hp*100)+'%';
+ $('#op').textContent=`${fmt(st.p)} of ${fmt(S.goal.P)} t nickel`;$('#oh').textContent=`${fmt(st.h)} of ${fmt(S.goal.H)} t at NEST`;
+ $('#scrub').value=Math.round(T/S.dur*1000);
+ // ticker: newest first
+ let n=0;while(n<S.ticker.length&&S.ticker[n].t<=T)n++;
+ const done=T>=S.dur;
+ if(!force&&n===shown&&!(done&&!$('#ticker .endcard')))return;
+ const fresh=force?0:n-Math.max(0,shown);shown=n;
+ const out=[];let k=0;
+ for(let i=n-1;i>=0&&out.length<60;i--){const e=S.ticker[i];if(e.side==='day'){const dd=S.byDay[e.day];if(dd)out.push({h:dayHTML(dd),i});continue}
+  if(!e.big&&!showAll)continue;out.push({h:`<div class="ln ${e.side}${e.big?'':' small'}"><i>${hhmm(e.t)}</i>${marks(e.text)}</div>`,i})}
+ const html=out.map(o=>o.i>=n-fresh&&!force?o.h.replace(/^<div class="/,'<div class="new '):o.h).join('');
+ $('#ticker').innerHTML=(done?endHTML():'')+(html||'<div class="load">The match begins.</div>');
+}
+hot&&hot.snapshot&&hot.snapshot(()=>({id:curId,t:Math.round(T)}));
+if(hot&&hot.ready)hot.ready(d=>boot(d||{}));else boot((hot&&hot.data)||{});
+}
+</script>
+</body>
+</html>
