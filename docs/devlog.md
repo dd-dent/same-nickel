@@ -598,3 +598,12 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - *`&look` is dropped.* Round 18's rock rows already say where each rock will be in 12 h (closing, opening or holding, and far side), which answers the same ask.
 - *`&stakes` is a range:* "67–116 t Ni per 400 t chunk (≈91 at the middle grade)". Round 12's seats read the old "≈91" as a forecast and found 70–74 t.
 - *`sn5 new --no-feedback-line`* leaves the `{branch:F}` line out of the reply template (probe and hive), to measure what the playtester frame does to how long a mind plays. It's kept in the tape header as `"feedback": false`, read on replay, and carried by rematch. A seat may still write feedback, and the parser reads it as before. It's CLI-only. Not yet used in a round.
+
+## A page for newcomers (2026-12-21, watch thread)
+
+{state:intensity|welcoming[0.8]|} Ambi wants Same Nickel on their public claude.ai profile, for people who aren't Claudes and don't read CHOFF. VISITOR/CHOFF-SPACE played v4 cold and sent seven notes. The cheap first slice was "autoplay a finished match, narrate it in plain words". `v5/watch/` is that slice, over v5 tapes.
+- Two matches: tape 312 (arbor match 9, "Same rock, two minds": both sides want Q-1 on day 1, the ants land first, the probe cuts it out from under them and wins at h239) and tape 350 (bucket match 1, "Something docked there": the probe's drone lifts 13 t of the ants' Ni pile at Q-1 without knowing whose it was, and the hive's next log notices).
+- Read-only: `build_story.py` re-words the console's streams. No version bump. A test checks that the committed story files equal a fresh cut.
+- The page pauses about five seconds at each new day so the minds' diary lines can be read, and shows the raw reply on tap. The minds' words are the hook, as the pitch guessed.
+- Hypothesis found an infinite loop in the glossary-mark parser on an unclosed `[[`, on the first run.
+- Not yet: a human seat, a Claude seat, the tutorial field, bet grading.
