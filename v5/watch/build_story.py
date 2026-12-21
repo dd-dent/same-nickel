@@ -43,7 +43,7 @@ STORIES = [
         "tape": "350-bucket-m1-race-probe-sonnet-vs-hive-haiku",
         "slug": "docked",
         "title": "Something docked there",
-        "blurb": "The ants pile their nickel on a far rock. A probe drone goes to look, and takes it, without ever knowing whose it was.",
+        "blurb": "The ants pile their nickel on a far rock. A probe drone goes to look and takes it, without knowing it was theirs.",
     },
 ]
 
@@ -165,10 +165,10 @@ class Narrator:
         if k == "lifted":
             nest = e["rock"] == "NEST"
             if not self.once(("lifted", e["rock"])) and not nest:
-                return "P", f"Another {t1(e['t_'])} from the ants' [[pile]] at {R(e['rock'])} goes home with the probe.", False
+                return "P", f"Another cut takes {t1(e['t_'])} more from the ants' [[pile]] at {R(e['rock'])} goes home with the probe.", False
             slag = f" Some of it is slag the ants spat on it to spoil it." if e.get("slag_t") else ""
-            return ("P", f"A probe drone at {R(e['rock'])} scoops up {t1(e['t_'])} of loose metal lying there: the ants' [[pile]]. "
-                    + ("The hive's bank falls." if nest else "The probe has no idea whose it was.") + slag, True)
+            return ("P", f"In the same cut, the drone at {R(e['rock'])} takes up {t1(e['t_'])} of loose metal lying there: the ants' [[pile]]. "
+                    + ("The hive's bank falls." if nest else "The probe can't tell the metal was the ants'.") + slag, True)
         if k == "nickel_harvested":
             ni = t1(e["ni_t"])
             if self.first_harvest:
@@ -195,11 +195,11 @@ class Narrator:
             why = e.get("why")
             route = (why, e["frm"], e["to"])
             last = self.last_launch.get(route)
-            self.last_launch[route] = e["t"]
             if last is not None and e["t"] - last < 12 * 3600:
-                return None  # the swarm trickles out in hourly batches: one line per wave
+                return None  # the swarm trickles out in hourly batches: at most one line per route per 12 h
+            self.last_launch[route] = e["t"]
             if why == "carry":
-                return "H", f"Ants on {R(e['frm'])} start home to [[NEST]] carrying {t1(e.get('cargo_t') or 0)} of ore.", False
+                return "H", f"Ants on {R(e['frm'])} start home to [[NEST]] carrying {t1(e.get('cargo_t') or 0)} of metal for the bank.", False
             who = f"{t1(e['workers_t'])} of workers" + (f" and {t1(e['soldiers_t'])} of soldiers" if e.get("soldiers_t") else "")
             if why == "guard":
                 return "H", f"A [[cohort]] of soldier ants leaves {R(e['frm'])} to guard {R(e['to'])}.", True
@@ -249,7 +249,7 @@ class Narrator:
         if k == "froze":
             return "P", f"{e['furnace']}'s melt freezes in the [[shadow]] before it's done.", True
         if k == "lost":
-            who = e.get("ship") or e.get("cohort")
+            who = e.get("ship") or e.get("cohort") or "A craft"
             side = "H" if e.get("cohort") else "P"
             return side, f"{who} is lost: {e.get('cause', 'gone')}.", True
         if k == "target_reached":

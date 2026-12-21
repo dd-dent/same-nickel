@@ -60,7 +60,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:44px;margin:0}
 details{margin-top:6px}
 summary{font-size:13px;color:var(--dim);cursor:pointer;min-height:28px}
 pre{font:12.5px/1.45 "IBM Plex Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#0b0a10;border:1px solid var(--line);border-radius:8px;padding:8px;margin:6px 0 0;color:#cfc8dc}
-.term{background:none;border:0;padding:0;border-bottom:1px dotted currentColor;color:inherit;font:inherit;line-height:inherit}
+.term{background:none;border:0;padding:6px 0;margin:-6px 0;border-bottom:1px dotted currentColor;color:inherit;font:inherit;line-height:inherit}
 .term:hover{color:var(--gold)}
 .endcard{background:linear-gradient(160deg,#2a2033,#17141f);border:1px solid var(--gold);border-radius:12px;padding:14px}
 .endcard h3{font:600 20px/1.2 "Chakra Petch",sans-serif;margin:0 0 6px}
@@ -180,17 +180,18 @@ function tick(rt){
   if(hold>0)hold-=dt;
   else{const prev=T;T=Math.min(S.dur,T+dt*speed*3600);
    // pause on each new day so the minds' words can be read
-   const d0=Math.floor(prev/86400),d1=Math.floor(T/86400);
-   if(d1>d0&&speed<4&&S.byDay[d1]){T=d1*86400;hold=speed<1?7:5}
+   const D=S.rouse_h*3600,d0=Math.floor(prev/D),d1=Math.floor(T/D);
+   if(d1>d0&&speed<4&&S.byDay[d1]){T=d1*D;hold=speed<1?7:5}
    if(T>=S.dur){playing=false;$('#play').textContent='Replay'}}
   render(false);
  }
  requestAnimationFrame(tick);
 }
-$('#play').addEventListener('click',()=>{if(!S)return;if(T>=S.dur){T=0;shown=-1;playing=true;render(true)}else playing=!playing;hold=0;$('#play').textContent=playing?'Pause':'Play'});
-for(const b of document.querySelectorAll('.speed .btn'))b.addEventListener('click',()=>{speed=+b.dataset.s;hold=0;for(const x of document.querySelectorAll('.speed .btn'))x.setAttribute('aria-pressed',x===b)});
+const restart=()=>{T=0;shown=-1;playing=true;hold=5;$('#play').textContent='Pause';render(true)};
+$('#play').addEventListener('click',()=>{if(!S)return;if(T>=S.dur)return restart();playing=!playing;$('#play').textContent=playing?'Pause':'Play'});
+for(const b of document.querySelectorAll('.speed .btn'))b.addEventListener('click',()=>{speed=+b.dataset.s;if(speed>=4)hold=0;for(const x of document.querySelectorAll('.speed .btn'))x.setAttribute('aria-pressed',x===b)});
 $('#all').addEventListener('click',e=>{showAll=!showAll;e.currentTarget.setAttribute('aria-pressed',showAll);shown=-1;render(true)});
-$('#scrub').addEventListener('input',e=>{if(!S)return;T=S.dur*e.target.value/1000;hold=0;shown=-1;render(true)});
+$('#scrub').addEventListener('input',e=>{if(!S)return;T=S.dur*e.target.value/1000;hold=0;shown=-1;if(T<S.dur&&$('#play').textContent==='Replay')$('#play').textContent=playing?'Pause':'Play';render(true)});
 
 // ---------- frame lookup ----------
 function fidx(t){const a=S.fi;let lo=0,hi=a.length-1;if(t<=a[0])return 0;while(lo<hi){const m=(lo+hi+1)>>1;if(a[m]<=t)lo=m;else hi=m-1}return lo}
@@ -250,31 +251,35 @@ function drawMap(st){
 function dayHTML(d){
  const q=(side,who)=>{const x=d[side];if(!x)return'';const log=x.log||'(wrote no diary line)',lg=esc(log).replace(/\{[^{}]*\}/g,m=>`<span class="choff">${m}</span>`);
   return`<blockquote class="${side}"><b class="${side.toLowerCase()==='p'?'p':'h'}">${who}'s mind:</b> ${lg}<details><summary>Show exactly what it wrote, in <span class="term" data-k="CHOFF">CHOFF</span></summary><pre>${esc(x.raw||x.log)}</pre></details></blockquote>`};
- return`<div class="day"><h3>Day ${d.n+1}</h3><p>Both minds wake up, read their reports, and give orders for the next 24 hours.</p>${q('P','The probe')}${q('H','The hive')}</div>`}
+ return`<div class="day"><h3>Day ${d.n+1}</h3><p>Both minds wake up, read their reports, and give orders for the next ${S.rouse_h} hours.</p>${q('P','The probe')}${q('H','The hive')}</div>`}
 function endHTML(){const e=S.end,ix=IDX.stories.findIndex(s=>s.id===S.id),nx=IDX.stories[(ix+1)%IDX.stories.length];
  return`<div class="endcard"><h3>${esc(e.verdict)}</h3><p>Final count: the probe banked <b class="p">${fmt(e.P)} t</b> of its ${fmt(S.goal.P)} t goal; the ants banked <b class="h">${fmt(e.H)} t</b> of their ${fmt(S.goal.H)} t.</p>
  <p>${e.verified?`This replay is <button class="term" type="button" data-k="verified">verified</button>: rerunning the minds' orders gives the same match, sealed as <code>${esc(e.hash.slice(0,12))}</code>.`:''}</p>
  <button class="btn" type="button" data-act="replay">Watch it again</button>${nx&&nx.id!==S.id?`<button class="btn" type="button" data-act="next" data-id="${esc(nx.id)}">Next match: ${esc(nx.title)}</button>`:''}</div>`}
-$('#ticker').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='replay'){T=0;shown=-1;playing=true;$('#play').textContent='Pause';render(true)}else load(b.dataset.id,0)});
-const hhmm=t=>{const d=Math.floor(t/86400),h=Math.floor(t%86400/3600);return`Day ${d+1}, ${String(h).padStart(2,'0')}:00`};
+$('#ticker').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;if(b.dataset.act==='replay')restart();else load(b.dataset.id,0)});
+const hhmm=t=>{const D=S.rouse_h*3600,d=Math.floor(t/D),h=Math.floor(t%D/3600);return`Day ${d+1}, ${String(h).padStart(2,'0')}:00`};
 function render(force){
  const st=state(T);drawMap(st);
- const d=Math.floor(T/86400),h=Math.floor(T%86400/3600);
+ const D=S.rouse_h*3600,d=Math.floor(T/D),h=Math.floor(T%D/3600);
  $('#clock').innerHTML=`Day ${d+1} <span>hour ${h} of the day${hold>0?' · the minds are thinking':''}</span>`;
  const pp=S.goal.P?st.p/S.goal.P:0,hp=S.goal.H?st.h/S.goal.H:0;
  $('#fp').style.width=Math.min(100,pp*100)+'%';$('#fh').style.width=Math.min(100,hp*100)+'%';
  $('#op').textContent=`${fmt(st.p)} of ${fmt(S.goal.P)} t nickel`;$('#oh').textContent=`${fmt(st.h)} of ${fmt(S.goal.H)} t at NEST`;
  $('#scrub').value=Math.round(T/S.dur*1000);
- // ticker: newest first
+ // ticker: newest first, built incrementally so an opened reply panel and the reading position survive
  let n=0;while(n<S.ticker.length&&S.ticker[n].t<=T)n++;
- const done=T>=S.dur;
- if(!force&&n===shown&&!(done&&!$('#ticker .endcard')))return;
- const fresh=force?0:n-Math.max(0,shown);shown=n;
- const out=[];let k=0;
- for(let i=n-1;i>=0&&out.length<60;i--){const e=S.ticker[i];if(e.side==='day'){const dd=S.byDay[e.day];if(dd)out.push({h:dayHTML(dd),i});continue}
-  if(!e.big&&!showAll)continue;out.push({h:`<div class="ln ${e.side}${e.big?'':' small'}"><i>${hhmm(e.t)}</i>${marks(e.text)}</div>`,i})}
- const html=out.map(o=>o.i>=n-fresh&&!force?o.h.replace(/^<div class="/,'<div class="new '):o.h).join('');
- $('#ticker').innerHTML=(done?endHTML():'')+(html||'<div class="load">The match begins.</div>');
+ const el=$('#ticker'),done=T>=S.dur;
+ if(force||n<shown||shown<0){el.innerHTML='';shown=0;force=true}
+ const lineHTML=e=>{if(e.side==='day'){const dd=S.byDay[e.day];return dd?dayHTML(dd):''}
+  if(!e.big&&!showAll)return'';return`<div class="ln ${e.side}${e.big?'':' small'}"><i>${hhmm(e.t)}</i>${marks(e.text)}</div>`};
+ if(n>shown){const ph=el.querySelector('.load');if(ph)ph.remove();
+  const end=el.querySelector('.endcard');
+  for(let i=Math.max(shown,force?n-120:0);i<n;i++){let h=lineHTML(S.ticker[i]);if(!h)continue;if(!force)h=h.replace(/^<div class="/,'<div class="new ');
+   if(end)end.insertAdjacentHTML('afterend',h);else el.insertAdjacentHTML('afterbegin',h)}
+  while(el.children.length>80)el.lastElementChild.remove();shown=n}
+ const end=el.querySelector('.endcard');
+ if(done&&!end)el.insertAdjacentHTML('afterbegin',endHTML());else if(!done&&end)end.remove();
+ if(!el.children.length)el.innerHTML='<div class="load">The match begins.</div>';
 }
 hot&&hot.snapshot&&hot.snapshot(()=>({id:curId,t:Math.round(T)}));
 if(hot&&hot.ready)hot.ready(d=>boot(d||{}));else boot((hot&&hot.data)||{});

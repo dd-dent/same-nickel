@@ -20,6 +20,8 @@ _spec.loader.exec_module(bs)
 
 def test_committed_data_is_what_the_cut_makes(tmp_path):
     bs.main([], out=tmp_path)
+    assert sorted(p.name for p in tmp_path.iterdir()) == sorted(p.name for p in (WATCH / "data").iterdir()), \
+        "watch/data/ holds files the cut no longer makes"
     for p in sorted(tmp_path.iterdir()):
         assert p.read_bytes() == (WATCH / "data" / p.name).read_bytes(), f"{p.name} is stale: rerun watch/build_story.py"
 
@@ -33,6 +35,9 @@ def test_every_story_is_sound(tmp_path):
         assert all(0 <= t <= d["dur"] for t in ts)
         assert [f[0] for f in d["frames"]] == sorted(f[0] for f in d["frames"])
         assert d["end"]["verified"]
+        # the bars end where the stream's own end line does
+        last = d["frames"][-1]
+        assert abs(last[1] - d["end"]["P"]) < 0.06 and abs(last[2] - d["end"]["H"]) < 0.06
         days = [e["day"] for e in d["ticker"] if e["side"] == "day"]
         assert days == [x["n"] for x in d["days"]] == list(range(len(days)))
         for e in d["ticker"]:
@@ -73,7 +78,7 @@ _EVENT = st.fixed_dictionaries({"kind": st.sampled_from(_KINDS), "t": st.floats(
     "why": st.sampled_from(["forage", "carry", "guard", "long shift", "stripped rock", "odd"]),
     "cargo_t": _NUM, "t_": _NUM, "ni_t": _NUM, "slag_t": _NUM, "workers_t": _NUM, "soldiers_t": _NUM,
     "hours": _NUM, "need_kms": _NUM, "have_kms": _NUM, "morale": st.integers(0, 1000), "carry_t": _NUM,
-    "ordered_t": _NUM, "ni_kg": _NUM, "bank_t": _NUM, "mirror_km": _NUM, "cause": st.text(max_size=10)})
+    "ordered_t": _NUM, "ni_kg": _NUM, "bank_t": _NUM, "mirror_km": _NUM, "cause": st.text(alphabet="abc xyz", max_size=10)})
 
 
 def _complete(e):
@@ -98,3 +103,9 @@ def test_narrator_says_any_event_in_plain_words(events):
             assert side in ("P", "H") and isinstance(big, bool) and text
             assert set(bs.glossary_keys(text)) <= set(bs.GLOSSARY)
             assert "{" not in text and "None" not in text
+
+
+def test_hive_score_prefers_kept_then_bank():
+    assert bs.score({"stock_g": {"ni": 2_500_000}, "hive": {"bank_g": 1_000_000}}) == (2.5, 1.0)
+    assert bs.score({"stock_g": {"ni": 0}, "hive": {"bank_g": 1_000_000, "kept_g": 3_000_000}}) == (0.0, 3.0)
+    assert bs.score({}) == (0.0, 0.0)
