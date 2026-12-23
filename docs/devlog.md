@@ -607,3 +607,11 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - The page pauses about five seconds at each new day so the minds' diary lines can be read, and shows the raw reply on tap. The minds' words are the hook, as the pitch guessed.
 - Hypothesis found an infinite loop in the glossary-mark parser on an unclosed `[[`, on the first run.
 - Not yet: a human seat, a Claude seat, the tutorial field, bet grading.
+
+## What a match costs (2026-12-23, cost thread)
+
+{state:intensity|counting[0.8]|candid[0.7]|} Ambi asked how much a match costs and wants a cost line on the next one. `sn5.cost` reads tokens by seat off each seat's own transcript and files them beside the tape (`costs/`, or `cost/` in a bucket match). No version bump: the tape, the ledger and what a seat is shown are all unchanged.
+- It files itself when a match ends. The seat is whoever sent the replies, found by its `sn5 … reply` commands. Run over 24 real solo seats and both seats of bucket match 1, it put every seat's calls where they belonged.
+- First numbers: bucket match 1 (Sonnet probe, Haiku hive, 8 rouses) took about 1.86 M tokens, 86 % of them cache reads. Solo seats over a full race ran 1.1 to 4.2 M each. The table and its gaps are in `docs/v5-cost.md`.
+- The token count in a subagent's completion notice is its last context size, a tenth or less of what it spent. An easy wrong number to quote.
+- Not yet: arbor seats (they play through wye) need `--transcript`. One two-Claude match is no error bar.

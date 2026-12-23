@@ -18,6 +18,8 @@
     sn5 bucket tick|referee MATCH --referee OFFICE:SIGN [--start] [--every S]  # one pass, or a loop
     sn5 bucket read|wait MATCH --seat P            # your hand; wait blocks until it moves
     sn5 bucket reply MATCH --seat P --from SIGN orders.txt   # "-" reads stdin
+    sn5 bucket cost MATCH [--file]                 # tokens by seat; --file measures and files first
+    sn5 cost match.json [--file]       # the same for a local match (docs/v5-cost.md)
     sn5 chatter tape.json [--backend cli|api|dry] [--check]
                                        # the crew's gossip, a sidecar in chatter/
 """
@@ -91,7 +93,81 @@ def cmd_reply(a):
     text = sys.stdin.read() if a.reply == "-" else Path(a.reply).read_text()
     r = srv.orders(mid, a.seat, text)
     print(json.dumps(r, indent=1, ensure_ascii=False))
+    if r["ok"] and srv._get(mid).done:
+        _quietly(lambda: _cost_local(srv, mid))
     return 0 if r["ok"] else 1
+
+
+def _quietly(fn):
+    """Filing a cost must never break a game: say what went wrong on stderr and go on."""
+    try:
+        return fn()
+    except Exception as e:
+        print(f"cost not filed: {type(e).__name__}: {e}", file=sys.stderr)
+
+
+def _minds(m):
+    return [s for s, k in sorted(m.seats.items()) if k == "mind"]
+
+
+def _cost_local(srv, mid):
+    from . import cost
+    m = srv._get(mid)
+    return cost.file_local(srv._path(mid), _minds(m), m.rouse)
+
+
+def cmd_cost(a):
+    from . import cost
+    p = Path(a.file)
+    tape = json.loads(p.read_text())
+    minds = [s for s, k in sorted((tape.get("seats") or {"P": "mind"}).items()) if k == "mind"]
+    rouses = len(tape.get("summaries", []))
+    side = cost.side_path(p)
+    if a.transcript:
+        rec = _cost_given(a)
+        cost.save(side, p.stem, cost.load(side) | {rec["role"]: rec}, rouses)
+    elif a.file_it:
+        cost.file_local(p, minds, rouses)
+    print("\n".join(cost.lines(cost.load(side), minds, rouses)))
+
+
+def _cost_given(a):
+    from . import cost
+    if not a.role:
+        raise SystemExit("sn5 cost: --transcript needs --role (P, H, referee, bettor-NAME, kibitzer-NAME)")
+    try:
+        rec = cost.measure_all(cost.read_lines(a.transcript), a.role)
+    except (ValueError, OSError) as e:
+        raise SystemExit(f"sn5 cost: {e}")
+    if rec is None:
+        raise SystemExit("sn5 cost: no API calls in that transcript")
+    return rec
+
+
+def _cost_bucket(w, mid, roles):
+    """Measure these roles from the transcripts this session can read, and file what is found."""
+    from . import bucket, cost
+    ts = cost.read_lines(cost.session_transcripts())
+    found = [r for role in roles if (r := cost.measure(ts, mid, role))]
+    bucket.file_costs(w, mid, found)
+    return found
+
+
+def cmd_bucket_cost(a):
+    from . import bucket, cost
+    w = _wire()
+    try:
+        minds, rouse, _ = bucket.table(w, a.match)
+        if a.transcript:
+            bucket.file_costs(w, a.match, [_cost_given(a)])
+        elif a.file_it:
+            _cost_bucket(w, a.match, [a.role] if a.role else [*minds, "referee"])
+        roles = bucket.costs(w, a.match)
+    except (ValueError, bucket.Broken) as e:
+        raise SystemExit(f"sn5 bucket cost: {e}")
+    if a.out:
+        cost.save(cost.side_path(a.out), Path(a.out).stem, roles, rouse)
+    print("\n".join(cost.lines(roles, minds, rouse, referee=True)))
 
 
 def cmd_rules(a):
@@ -268,7 +344,11 @@ def cmd_bucket_plant(a):
 def cmd_bucket_tick(a):
     from . import bucket
     try:
-        print(json.dumps(bucket.tick(_wire(), a.match, _who(a.referee), start=a.start)))
+        w = _wire()
+        r = bucket.tick(w, a.match, _who(a.referee), start=a.start)
+        print(json.dumps(r))
+        if r["done"]:
+            _quietly(lambda: _cost_bucket(w, a.match, ["referee"]))
     except (ValueError, bucket.Broken) as e:
         raise SystemExit(f"sn5 bucket tick: {e}")
 
@@ -289,7 +369,10 @@ def cmd_bucket_referee(a):
             r = {"wrote": 0}
         if r["wrote"]:
             print(json.dumps(r), flush=True)
-        if r.get("done") or time.time() > stop:
+        if r.get("done"):
+            _quietly(lambda: _cost_bucket(w, a.match, ["referee"]))
+            return
+        if time.time() > stop:
             return
         time.sleep(a.every)
 
@@ -305,8 +388,17 @@ def _hand(w, a):
         raise SystemExit(f"sn5 bucket: {e}")
 
 
+def _show(w, a, text):
+    """Print a hand. Once the match is over, also file what this seat cost, off its own transcript."""
+    from . import bucket
+    print(text, flush=True)
+    if bucket.hand_key(text).startswith("over"):
+        _quietly(lambda: _cost_bucket(w, a.match, [a.seat]))
+
+
 def cmd_bucket_read(a):
-    print(_hand(_wire(), a))
+    w = _wire()
+    _show(w, a, _hand(w, a))
 
 
 def cmd_bucket_wait(a):
@@ -321,7 +413,7 @@ def cmd_bucket_wait(a):
     h = first
     while True:
         if bucket.moved(h, sent, first):
-            print(h)
+            _show(w, a, h)
             return
         if time.time() > stop:
             raise SystemExit(f"sn5 bucket wait: the hand did not move in {a.max_min} min "
@@ -452,6 +544,18 @@ def main(argv=None):
     q.add_argument("--seat", required=True, help="P or H")
     q.add_argument("--from", dest="sign", help="your sign (left out, the seat's path is your identity)")
     q.set_defaults(fn=cmd_bucket_reply)
+    q = bsub.add_parser("cost", help="tokens by seat (docs/v5-cost.md)")
+    q.add_argument("match")
+    q.add_argument("-o", "--out", metavar="TAPE", help="also write the sidecar for this tape file")
+    p = sub.add_parser("cost", help="tokens by seat of a local match or a tape")
+    p.add_argument("file")
+    for q, fn in ((q, cmd_bucket_cost), (p, cmd_cost)):
+        q.add_argument("--file", dest="file_it", action="store_true",
+                       help="measure from this session's transcripts (its own and its subagents') and file it first")
+        q.add_argument("--transcript", action="append", default=[],
+                       help="count these whole transcripts for --role instead of searching")
+        q.add_argument("--role", help="P, H, referee, bettor-NAME or kibitzer-NAME")
+        q.set_defaults(fn=fn)
     p = sub.add_parser("chatter")
     p.add_argument("tape")
     p.add_argument("-o", "--out")

@@ -11,6 +11,7 @@ docs/v5-bucket.md.
     games/same-nickel/<match>/seat/<SEAT>.md    the seat's hand (referee)
     games/same-nickel/<match>/table.md          the table (referee)
     games/same-nickel/<match>/tape.json         the finished tape (referee)
+    games/same-nickel/<match>/cost/<ROLE>.json  what a seat cost, in tokens (whoever holds its transcript)
 
 The pure part takes a `wire` with three verbs (list, get, put). `MemWire` is
 the bucket in memory, for tests; `HfWire` is the real one and the only
@@ -487,3 +488,42 @@ def reply(wire, mid, seat, text, sign=None, now_ms=None):
     path = f"{base(mid)}in/{seat}/{stamp}-{_sha(raw)[:8]}.md"
     wire.put({path: raw}, who=sign or seat)
     return path
+
+
+# -- what it cost (docs/v5-cost.md): beside the ledger, never in it
+
+def table(wire, mid):
+    """(mind seats, rouse, done) off the ledger."""
+    pages, _ = read_ledger(wire, mid)
+    if not pages:
+        raise Broken(f"{base(mid)} has no ledger")
+    evs = events_of(pages)
+    seal = arbor.find_seal(evs)
+    m = arbor.fold(evs, evs[0][1].get("from")).m
+    return [s for s, v in sorted(seal["seats"].items()) if v["kind"] == "mind"], m.rouse, m.done
+
+
+def costs(wire, mid):
+    """{role: cost record} filed for a match. A file that isn't a cost record is left out."""
+    from . import cost
+    b = base(mid) + "cost/"
+    out = {}
+    for p, raw in wire.get_many([p for p, _ in wire.list(b) if p.endswith(".json")]).items():
+        try:
+            r = json.loads(raw)
+        except ValueError:
+            continue
+        role = p[len(b):-len(".json")]
+        if cost.ROLE.match(role) and isinstance(r, dict) and r.get("kind") == cost.KIND and r.get("role") == role:
+            out[role] = r
+    return out
+
+
+def file_costs(wire, mid, records):
+    from . import cost
+    for r in records:
+        if not cost.ROLE.match(r["role"]):
+            raise ValueError(f"bad role {r['role']!r}")
+    if records:
+        wire.put({f"{base(mid)}cost/{r['role']}.json": (json.dumps(r, indent=1) + "\n").encode() for r in records},
+                 who="cost")
