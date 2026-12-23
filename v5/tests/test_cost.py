@@ -56,8 +56,11 @@ def test_each_seat_is_whoever_sent_its_replies():
             line("m2", side=False, tool="git status")]
     ts = [main, seat_lines("P", 3), seat_lines("H", 5)]
     p, h, r = (cost.measure(ts, MID, x) for x in ("P", "H", "referee"))
-    assert (p["models"]["m-one"]["calls"], h["models"]["m-one"]["calls"], r["models"]["m-one"]["calls"]) == (4, 6, 1)
-    assert (p["basis"], r["basis"]) == ("whole", "commands")
+    assert (p["models"]["m-one"]["calls"], h["models"]["m-one"]["calls"], r["models"]) == (4, 6, {})
+    assert (p["basis"], r["basis"]) == ("whole", "program")
+    ticks = [[line("a", tool=f"uv run sn5 bucket tick {MID} --referee a:b"), line("b", tool="ls")]]
+    r = cost.measure(ticks, MID, "referee")
+    assert r["basis"] == "commands" and r["models"]["m-one"]["calls"] == 1
     assert cost.measure(ts, "20261212T1140Z-ffffffff", "P") is None
 
 
@@ -78,6 +81,42 @@ def test_a_seat_with_other_work_is_measured_over_its_window():
 ])
 def test_local_matches_are_told_apart_by_path(cmd, hit):
     assert (cost.measure([[line("a", tool=cmd)]], "/g/r/a/match.json", "P") is not None) is hit
+
+
+@pytest.mark.parametrize("cmd,seats", [
+    ("sn5 bucket reply {m} r.txt \\\n  --seat H", "H"),
+    ("sn5 bucket reply {m} r.txt 2>&1 --seat H | tail -3", "H"),
+    ("cd /x && RS=1 uv run -q --extra bucket sn5 bucket reply '{m}' r --seat=H; ls", "H"),
+    ("$RS sn5 bucket reply {m} r --seat H", "H"),
+    ("cat > r <<'E'\nit's D1 (odd\nE\nuv run sn5 bucket reply {m} r --seat H", "H"),
+    ("sn5 bucket reply {m} r.txt", ""),                                    # refused by the CLI: no seat
+    ("cat > brief.md <<E\nuv run sn5 bucket reply {m} r --seat P\nE", ""),  # writing about it
+    ("grep -r 'sn5 bucket reply {m}' . ; echo sn5 bucket reply {m} r --seat P", ""),
+])
+def test_only_a_command_that_ran_makes_a_seat(cmd, seats):
+    ts = [[line("a", tool=cmd.format(m=MID))]]
+    assert "".join(s for s in "HP" if cost.measure(ts, MID, s)) == seats
+
+
+@given(st.text(alphabet="sn5 bucket reply'\"\\\n<>&|;()$E=", max_size=60))
+def test_no_shell_line_breaks_the_reader(text):
+    cost.measure([[line("a", tool=text or "x")]], MID, "P")
+
+
+def test_one_transcript_playing_both_seats_is_counted_once():
+    ts = [seat_lines("P", 3) + seat_lines("H", 3)]
+    roles = {s: cost.measure(ts, MID, s) for s in "HP"}
+    assert roles["P"]["shared"] == ["H", "P"] and roles["P"]["basis"] == "shared"
+    got = cost.lines(roles, ["H", "P"])
+    assert got[-1].startswith("&cost|total|8 calls|") and "shared by H and P, counted once" in got[0]
+
+
+def test_a_new_match_at_an_old_path_starts_from_nothing():
+    f = "/g/m1.json"
+    old = [line("a", tool=f"sn5 reply {f} r", at="2026-12-23T01"), line("b", at="2026-12-23T02")]
+    new = [line("c", tool=f"sn5 new {f}", at="2026-12-23T03"), line("d", tool=f"sn5 reply {f} r", at="2026-12-23T04")]
+    assert cost.measure([old, new], f, "P")["models"]["m-one"]["calls"] == 2
+    assert cost.measure([[line("z", at="2026-12-23T00")] + new], f, "P")["models"]["m-one"]["calls"] == 3
 
 
 def test_the_receipt_never_shows_a_missing_seat_as_zero():
@@ -145,7 +184,7 @@ def test_bucket_match_files_costs_outside_the_ledger(tmp_path, monkeypatch, caps
     assert cli.main(["bucket", "referee", mid, "--referee", "same-nickel:" + REF["sign"], "--every", "0"]) == 0
     b = bucket.base(mid)
     kept = {p: v for p, v in w.files.items()}
-    assert not any("/cost/" in p for p in kept)  # no transcript ran the referee here: nothing to file
+    assert [p for p in kept if "/cost/" in p] == [f"{b}cost/referee.json"]  # the loop: a program
     assert cli.main(["bucket", "read", mid, "--seat", "P"]) == 0
     assert set(w.files) - set(kept) == {f"{b}cost/P.json"}
     assert all(w.files[p] == v for p, v in kept.items())
@@ -153,7 +192,7 @@ def test_bucket_match_files_costs_outside_the_ledger(tmp_path, monkeypatch, caps
     capsys.readouterr()
     cli.main(["bucket", "cost", mid])
     got = capsys.readouterr().out
-    assert "&cost|P|m-one|4 calls|" in got and "&cost|referee|not filed|" in got and "&cost|H|" not in got
+    assert "&cost|P|m-one|4 calls|" in got and "&cost|referee|a program, no tokens|" in got and "&cost|H|" not in got
 
 
 def test_a_kibitzer_is_filed_from_a_given_transcript(tmp_path, monkeypatch, capsys):

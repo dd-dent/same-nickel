@@ -22,19 +22,21 @@ sn5 bucket cost MATCH -o v5/tapes/X.json   # and copy the receipt next to the ha
 sn5 bucket cost MATCH --transcript T.jsonl --role kibitzer-RILL   # count a whole transcript as given
 ```
 
-**It files itself.** The `sn5 reply` that ends a local match files that match's mind seats. In a bucket match, the seat's `read` or `wait` that shows the end files that seat, and the referee's last `tick` files the referee. If filing fails, one line goes to stderr and the game goes on.
+**It files itself.** The `sn5 reply` that ends a local match files that match's mind seats. In a bucket match, the seat's `read` or `wait` that shows the end files that seat, and the referee's last tick files the referee. If filing fails, one line goes to stderr and the game goes on.
 
 **File once more at the end.** A seat files itself while it is still talking, so its exit interview isn't counted yet. Whoever launched the seats should run `--file` once they have all handed back: a parent session can read its subagents' transcripts.
 
 ## How a seat is found
 
-`sn5.cost` reads the transcripts of the current Claude Code session and its subagents. A seat is whoever ran `sn5 … reply` on this match with this `--seat`. One API call spans several transcript lines that repeat its usage, so calls are counted by message id.
+`sn5.cost` reads the transcripts of the current Claude Code session and its subagents. A seat is whoever ran `sn5 … reply` on this match with this `--seat`. The command has to have run: one quoted in a briefing or searched for with grep doesn't count. One API call spans several transcript lines that repeat its usage, so calls are counted by message id.
 
 | Basis | Who | What counts |
 |---|---|---|
-| `whole` | a subagent that played only this match | everything it did, briefing to goodbye |
+| `whole` | a subagent that played only this seat of this match | everything it did, briefing to goodbye |
 | `window` | anyone else | every call from its first command on the match to its last, including other work in between |
-| `commands` | the referee | only the calls that ran a referee command |
+| `shared` | one transcript that played both seats | its calls for both, shown on each seat and counted once in the total |
+| `program` | the `sn5 bucket referee` loop | nothing: it calls no model, and the call that started it isn't charged |
+| `commands` | a referee ticking by hand | only the calls that ran `tick` |
 | `given` | `--transcript` | the whole file |
 
 Where it can't see:

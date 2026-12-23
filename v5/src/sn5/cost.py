@@ -14,17 +14,17 @@ output, cache_read, cache_write.
 import json
 import os
 import re
-import tempfile
+import shlex
 from pathlib import Path
 
 KIND = "same-nickel/cost"
 FIELDS = {"input": "input_tokens", "output": "output_tokens",
           "cache_read": "cache_read_input_tokens", "cache_write": "cache_creation_input_tokens"}
-ROLE = re.compile(r"^(P|H|referee|(?:bettor|kibitzer)-[A-Za-z0-9_]{1,40})$")
+ROLE = re.compile(r"^(P|H|referee|(?:bettor|kibitzer)-[A-Za-z0-9_]{1,40})\Z")
 PLAY = ("report", "reply", "read", "wait", "status", "rules")
-REFEREE = ("plant", "tick", "referee")
-# one sn5 command inside a shell line: its verb, then its arguments up to the next ; | & or newline
-COMMAND = re.compile(r"\bsn5\s+(?:(?:bucket|arbor)\s+)?([a-z]+)\b([^\n;|&]*)")
+HEREDOC = re.compile(r"(?<!<)<<-?[ \t]*(['\"]?)(\w+)\1([^\n]*)\n(?:.*?\n)??[ \t]*\2[ \t]*(?=\n|\Z)", re.S)
+LAUNCHERS = ("uv", "uvx", "env", "time", "timeout", "nohup", "python", "python3")
+KEYWORDS = ("do", "then", "else", "if", "while", "until", "!", "{")
 
 
 # -- reading a transcript
@@ -78,42 +78,84 @@ def _same_file(arg, target, cwd, command):
     return any(os.path.normpath(os.path.join(cwd or "/", r, arg)) == target for r in roots)
 
 
+def _segments(line):
+    """A shell line as its simple commands, each a word list. Quotes hold, heredoc bodies are
+    data, a redirect's & is no separator. A line the shell itself couldn't read gives nothing."""
+    line = HEREDOC.sub(r"\3", line).replace("\\\n", " ")
+    lex = shlex.shlex(line, posix=True, punctuation_chars=";|&()<>\n")
+    lex.whitespace, lex.commenters, lex.whitespace_split = " \t\r", "", True
+    out = [[]]
+    try:
+        for w in lex:
+            if w and not set(w) - set(";|&()\n"):
+                out.append([])
+            else:
+                out[-1].append(w)
+    except ValueError:
+        return []
+    return out
+
+
 def commands(call):
-    """(verb, args, shell line, cwd) for every sn5 command a call ran."""
+    """(group, verb, args, shell line, cwd) for every sn5 command a call ran. `sn5` has to be
+    what the shell runs (bare, by path, or through uv and the like), not a word in some text."""
     for _, (name, inp, cwd) in call["tools"]:
         line = inp.get("command") if name == "Bash" else None
-        if isinstance(line, str):
-            for verb, args in COMMAND.findall(line):
-                yield verb, args.split(), line, cwd
+        for words in _segments(line) if isinstance(line, str) else []:
+            while words and (words[0] in KEYWORDS or re.match(r"\w+=", words[0])):
+                words = words[1:]
+            at = next((i for i, w in enumerate(words) if w == "sn5" or w.endswith("/sn5")), None)
+            if at is None or (at and words[0].rsplit("/", 1)[-1] not in LAUNCHERS and words[0][:1] != "$"):
+                continue
+            rest = words[at + 1:]
+            group = rest.pop(0) if rest and rest[0] in ("bucket", "arbor") else ""
+            if rest:
+                yield group, rest[0], rest[1:], line, cwd
 
 
 def _names(match, args, line, cwd):
     if match.endswith(".json"):
         return any(_same_file(x, match, cwd, line) for x in args)
-    return match in (x.strip("'\"") for x in args)
+    return match in args
 
 
-def _seat_of(args):
+def _seat_of(group, args):
     for i, x in enumerate(args):
         if x == "--seat" and i + 1 < len(args):
-            return args[i + 1].strip("'\"")
+            return args[i + 1]
         if x.startswith("--seat="):
-            return x[7:].strip("'\"")
-    return "P"
+            return x[7:]
+    return None if group else "P"  # a bucket command must name its seat; a local one means P
 
 
-def touches(call, match, role):
-    """The sn5 verbs a call ran on this match for this role. `match` is a bucket match id or
-    the absolute path of a match file."""
-    verbs = REFEREE if role == "referee" else PLAY
-    return [v for v, args, line, cwd in commands(call)
-            if v in verbs and _names(match, args, line, cwd) and (role == "referee" or _seat_of(args) == role)]
+def played(call, match):
+    """[(verb, seat)] for the play commands a call ran on this match. `match` is a bucket match
+    id or the absolute path of a match file."""
+    return [(v, _seat_of(g, args)) for g, v, args, line, cwd in commands(call)
+            if v in PLAY and _names(match, args, line, cwd)]
+
+
+def _refereed(call, match):
+    return [v for _, v, args, line, cwd in commands(call)
+            if v in ("tick", "referee") and _names(match, args, line, cwd)]
 
 
 def _other_match(call, match):
     """Did this call play some other match?"""
     return any(v in ("reply", "report", "read", "wait") and args and not _names(match, args, line, cwd)
-               for v, args, line, cwd in commands(call))
+               for _, v, args, line, cwd in commands(call))
+
+
+def _since_new(all_calls, match):
+    """Drop play from an earlier match at the same path: everything before the newest `sn5 new`
+    (or rematch) onto it, if someone had already replied there."""
+    opened = [c["at"] for cs in all_calls for c in cs for _, v, args, line, cwd in commands(c)
+              if v in ("new", "rematch") and _names(match, args[1:] if v == "rematch" else args, line, cwd)]
+    if not opened or not match.endswith(".json"):
+        return all_calls
+    t = max(opened)
+    old = any(c["at"] < t and any(v == "reply" for v, _ in played(c, match)) for cs in all_calls for c in cs)
+    return [[c for c in cs if c["at"] >= t] for cs in all_calls] if old else all_calls
 
 
 def measure(transcripts, match, role):
@@ -121,30 +163,47 @@ def measure(transcripts, match, role):
 
     `transcripts` is a list of line lists. Whoever sent the seat's replies is the seat. What
     counts, in `basis`:
-      whole    a subagent that played only this match: everything it did, briefing to goodbye
+      whole    a subagent that played only this seat of this match: everything it did
       window   anyone else: every call from its first command on the match to its last,
                which takes in whatever else that session did in between
-      commands the referee: only the calls that ran a referee command"""
-    got, bases, game = [], set(), 0
-    for lines in transcripts:
-        cs = calls(lines)
-        hits = [i for i, c in enumerate(cs) if touches(c, match, role)]
-        if not hits:
-            continue
+      shared   one transcript played several seats: its calls on all of them, the same
+               figure on each seat's record, counted once in a total
+      commands a referee that ticks by hand: only the calls that ran `tick`
+      program  a referee loop: no tokens"""
+    got, bases, game, shared = [], set(), 0, set()
+    for cs in _since_new([calls(lines) for lines in transcripts], match):
         if role == "referee":
-            part, basis = [cs[i] for i in hits], "commands"
-        elif not any("reply" in touches(cs[i], match, role) for i in hits):
-            continue  # looked at the hand, never played it
-        elif all(c["sidechain"] for c in cs) and not any(_other_match(c, match) for c in cs):
+            ran = [(c, _refereed(c, match)) for c in cs]
+            part = [c for c, vs in ran if "tick" in vs]
+            if part:
+                bases.add("commands")
+            elif any(vs for _, vs in ran):
+                bases.add("program")
+            got += part
+            game += len(part)
+            continue
+        plays = [played(c, match) for c in cs]
+        seats = {s for p in plays for v, s in p if v == "reply" and s}
+        if role not in seats:
+            continue  # looked at the hand, or wrote about it; never played it
+        hits = [i for i, p in enumerate(plays) if any(s in seats for _, s in p)]
+        if all(c["sidechain"] for c in cs) and not any(_other_match(c, match) for c in cs):
             part, basis = cs, "whole"
         else:
             part, basis = cs[hits[0]:hits[-1] + 1], "window"
+        if len(seats) > 1:
+            basis, shared = "shared", shared | seats
         got += part
         bases.add(basis)
         game += len(hits)
-    if not got:
+    if not bases:
         return None
-    return record(role, got, "+".join(sorted(bases)), game)
+    r = record(role, got, "+".join(sorted(bases)), game)
+    return r | {"shared": sorted(shared)} if shared else r
+
+
+def program_referee():
+    return record("referee", [], "program", 0)
 
 
 def measure_all(transcripts, role):
@@ -198,10 +257,9 @@ def save(path, match, roles, rouses=None):
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     body = {"kind": KIND, "v": 1, "match": match, "rouses": rouses, "roles": dict(sorted(roles.items()))}
-    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".cost-", suffix=".tmp")
-    with os.fdopen(fd, "w") as f:
-        f.write(json.dumps(body, indent=1) + "\n")
-    os.replace(tmp, path)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(body, indent=1) + "\n")
+    tmp.replace(path)
 
 
 def file_local(match_file, minds, rouses, transcripts=None):
@@ -229,15 +287,24 @@ def lines(roles, minds, rouses=None, referee=False):
         if not r:
             out.append(f"&cost|{role}|not filed|")
             continue
+        if not r["models"]:
+            out.append(f"&cost|{role}|a program, no tokens|")
+        twice = any(o in roles and roles[o].get("shared") == r["shared"] and (_n(roles[o]), o) > (_n(r), role)
+                    for o in r.get("shared", []))
+        note = f"shared by {' and '.join(r['shared'])}, counted once" if r.get("shared") else r["basis"]
         for model, t in sorted(r["models"].items()):
-            out.append(f"&cost|{role}|{model}|{_words(t)}|{r['basis']}|")
-            for k in add:
+            out.append(f"&cost|{role}|{model}|{_words(t)}|{note}|")
+            for k in add if not twice else ():
                 add[k] += t[k]
     missing = [s for s in want if s not in roles]
     if len(missing) < len(want) or roles:
         out.append(f"&cost|total{' so far, without ' + ' and '.join(missing) if missing else ''}|{_words(add)}|"
                    + (f"{rouses} rouses|" if rouses is not None else ""))
     return out
+
+
+def _n(r):
+    return sum(t["calls"] for t in r["models"].values())
 
 
 def _words(t):

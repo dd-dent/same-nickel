@@ -166,7 +166,8 @@ def cmd_bucket_cost(a):
     except (ValueError, bucket.Broken) as e:
         raise SystemExit(f"sn5 bucket cost: {e}")
     if a.out:
-        cost.save(cost.side_path(a.out), Path(a.out).stem, roles, rouse)
+        side = cost.side_path(a.out)
+        cost.save(side, Path(a.out).stem, cost.load(side) | roles, rouse)
     print("\n".join(cost.lines(roles, minds, rouse, referee=True)))
 
 
@@ -175,6 +176,8 @@ def cmd_rules(a):
     m = srv._get(mid)
     r = srv.orders(mid, a.seat, rules_reply(m.world, a.seat))
     print(json.dumps(r, indent=1))
+    if m.done:
+        _quietly(lambda: _cost_local(srv, mid))
 
 
 def cmd_status(a):
@@ -356,7 +359,7 @@ def cmd_bucket_tick(a):
 def cmd_bucket_referee(a):
     """Attended loop: tick every --every seconds until the match ends (or --max-min passes)."""
     import time
-    from . import bucket
+    from . import bucket, cost
     w, ref, cache = _wire(), _who(a.referee), {}
     stop = time.time() + a.max_min * 60
     while True:
@@ -370,7 +373,8 @@ def cmd_bucket_referee(a):
         if r["wrote"]:
             print(json.dumps(r), flush=True)
         if r.get("done"):
-            _quietly(lambda: _cost_bucket(w, a.match, ["referee"]))
+            _quietly(lambda: _cost_bucket(w, a.match, ["referee"]) or bucket.file_costs(
+                w, a.match, [cost.program_referee()]))
             return
         if time.time() > stop:
             return
