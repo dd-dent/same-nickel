@@ -25,6 +25,7 @@ uv run sn5 reply my.json reply.txt  # send orders ("-" reads stdin)
 uv run sn5 rules my.json            # or let the rule seat answer this rouse
 uv run sn5 status my.json
 uv run sn5 stream my.json > my.jsonl  # spectator stream: system, frames, events
+uv run sn5 cost my.json               # tokens by seat: costs/my.json, never in the tape
 uv run sn5 chatter my.json            # the crew gossips (Haiku, offline): my.chatter.json
 ```
 
@@ -53,4 +54,5 @@ Tools: `match_new`, `match_list`, `report`, `orders`, `status`, `events`. There 
 | `server.py`, `mcp_server.py` | the match server and its MCP door |
 | `stream.py` | the spectator stream |
 | `chatter.py`, `chatter_voice.py` | crew chatter: per-day sheets read off a tape, voiced by Haiku into a sidecar (`docs/v5-chatter.md`) |
+| `cost.py` | tokens by seat, read off each seat's transcript into a sidecar (`docs/v5-cost.md`) |
 | `cfg.py` | every number; guesses are marked |

@@ -18,6 +18,7 @@ One match is one folder, `games/same-nickel/<match>/`, where `<match>` is `YYYYM
 | `seat/<SEAT>.md` | referee | that seat's hand: the newest referee message on its branch |
 | `table.md` | referee | the table: who sits where, rouse, who it waits on, the seal hash, the end |
 | `tape.json` | referee | the finished tape, written once at the end |
+| `cost/<ROLE>.json` | whoever holds that role's transcript | tokens spent, after the end (`docs/v5-cost.md`); no part of the ledger or the tape |
 
 A seat needs only two things: read `seat/<SEAT>.md`, write a new file under `in/<SEAT>/`. `hf buckets cp` is enough; `sn5 bucket read|reply|wait` is the comfortable door.
 
