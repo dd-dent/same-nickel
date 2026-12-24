@@ -487,19 +487,19 @@ def reply_shape(world):
         "plume, felt to about 19 Mm. It reads as kin from afar (kin? 0.8). Ants burn and coast; the longer "
         "it burns without resting, the less it reads as kin. Felt up close on a rock you hold, it is no ant."]
         if world.fog is not None and world.since("5.8") else []) + ([
-        f"legend: hollow sets how a site eats: hollow M-05[0.7] has its workers take 0.7 of their ore from "
+        f"legend: hollow sets how a site eats: {{state:weighted|hollow M-05[0.7]|}} has its workers take 0.7 of their ore from "
         f"inside, tunnelling at {world.k('HIVE')['tunnel_pct']}% of the pace, and the rest from the outside. "
         "Eaten from outside a rock shrinks; eaten from inside it keeps its shape and its crust, and weighs "
         "less for its size. Each site's share is its own and the shares need not sum to 1; a state replaces "
         "what stands, and a site left out eats from outside."]
         if hv.weights.get("hollow") is not None else []) + ([
         f"legend: foul sets how much of a site's new slag its spitters throw onto that site's loose pile "
-        f"instead of the pellet pile: foul NEST[0.5] spits half. Anything that lifts metal off a pile lifts "
+        f"instead of the pellet pile: {{state:weighted|foul NEST[0.5]|}} spits half. Anything that lifts metal off a pile lifts "
         f"the slag on it in the same bites. Slag is not Ni, so what you keep is unchanged; spitting costs "
         f"eating, up to {world.k('HIVE')['foul_eat_pct']}% less at a site fouling all its slag. Each site's "
         "share is its own and need not sum to 1; a state replaces what stands, and foul X[0] stops it."]
         if hv.weights.get("foul") is not None else []) + ([
-        "legend: stow splits every carry: stow M-05[0.5]|stow NEST[0.5] sends half of each carry home and "
+        "legend: stow splits every carry: {state:weighted|stow M-05[0.5]|stow NEST[0.5]|} sends half of each carry home and "
         "half to M-05, where the metal goes into the room its hollow leaves (a rock never holds more than "
         "was eaten out of it). What doesn't fit, and the ice, stays in that site's larder. Ants foraging a "
         "rock eat its stowed metal first" + ("; so stowed Ni counts as kept only in a rock no workers of "
