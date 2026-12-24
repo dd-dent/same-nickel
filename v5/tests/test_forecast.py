@@ -125,6 +125,42 @@ def test_a_theft_is_told_of_the_ants_own_rock():
     assert seen
 
 
+def test_a_theft_carried_on_to_another_rock_is_not_told_twice():
+    """Review of PR 101: tape 431, rouse 7, said 9.6 t by site under a flow line of 6.9 t."""
+    got = []
+
+    def on(m, *_):
+        lines = m.report("H").splitlines()
+        taken = next((x for x in lines if x.startswith("&status:taken|")), None)
+        if taken:
+            flow = next(x for x in lines if x.startswith("&status:flow|"))
+            told = _tonnes(re.search(r"taken off your piles −([\d,.]+) t", flow).group(1))
+            got.append((m.rouse, abs(told - sum(_tonnes(x) for x in re.findall(r" ([\d,.]+) t Ni", taken)))))
+    Match.replay(_tape(431), on_rouse=on)
+    assert 7 in dict(got) and all(d <= 0.25 for _, d in got), got
+
+
+@settings(max_examples=20, deadline=None)
+@given(ants=st.integers(1, 600), pile=st.integers(0, 60), stay=st.floats(0, 0.9))
+def test_ants_called_stranded_never_launch(ants, pile, stay):
+    """Review of PR 101: 500 t of ants on 30 t of pellets were written off, and 43 t left an hour later."""
+    from sn5.hive_dialect import _camps, _movable, _stranded
+    m = Match(7, "race", {"H": "mind"}, 4, rules="5.22")
+    w = m.world
+    camp, other = _camps(w)[:2]
+    for pool in (w.rocks[camp].pool, w.hive.sites[camp].pellets):
+        for k in pool:
+            pool[k] = 0
+    site = w.hive.sites[camp]
+    site.pellets["slag"] = pile * T
+    site.castes["worker"] = {k: g * ants // 20 for k, g in site.castes["worker"].items()}
+    stranded, most = _stranded(w, camp), _movable(w, camp)
+    m.submit("H", f"{{state:weighted|forage NEST[{1 - stay:.2f}]|forage {other}[{stay:.2f}]|}}")
+    left = [e for e in w.events if e["kind"] == "cohort_launch" and e["frm"] == camp]
+    assert not (stranded and left), (ants, pile, left[:1])
+    assert sum(e["workers_t"] + e["soldiers_t"] for e in left) * T <= most + T, (ants, pile, most, left)
+
+
 def test_a_drone_sent_on_mid_cut_still_robbed_the_first_rock():
     m = Match(7, "race", {"P": "rules", "H": "rules"}, 1, rules="5.22")
     w = m.world

@@ -215,7 +215,7 @@ def _trip_words(world, rid, cruise=0.0, chunk=None):
     """Round 22's most asked figure: what a round trip burns. Flown ahead from RING now."""
     r = forecast.round_trip(world, rid, cruise, chunk)
     if r is None:
-        return None, "a full tank won't bring 400 t home"
+        return None, f"no way home on one tank within {forecast.TRIP_MAX_H} h"
     return r, (f"≈{r['out_h']:.1f} h out, {r['back_h']:.1f} h back"
                + (f", ≈{r['d_kg']:,.0f} kg of D" if world.since("5.4") else ""))
 
@@ -1413,7 +1413,7 @@ def _task(world, what, line, refusals):
         if then is None:
             return None
         if then["do"] != "haul":
-            refusals.append(f"&refused|{line}|fix: only a haul follows rest, e.g. rest then haul M-03; for a drone that "
+            refusals.append(f"&refused|{line}|fix: only a haul follows rest: rest then haul ROCK ..., e.g. rest then haul M-03; for a drone that "
                             f"stays in after its rest, order hold at RING: it stands down there just the same|")
             return None
         return {"do": "rest", "then": then}

@@ -72,6 +72,11 @@ def _lifting_by(world):
     return out
 
 
+def _cut_before(world, e):
+    """The `chunk_cut` a `lifted` event follows; it names the drone, which `lifted` doesn't."""
+    return world.events[next(i for i, x in enumerate(world.events) if x is e) - 1]
+
+
 def _lifted_at(world, e):
     """Where the metal in a `lifted` event lay. The event names the rock where the chunk was
     finished; a drone sent on mid-cut finishes it elsewhere, so nine hives read of a theft at a
@@ -130,11 +135,27 @@ def _stranded(world, sid):
     crew = [g for g in (s.grams(c) for c in CASTES) if g > 0]
     if not crew:
         return False
-    pile, dry = total(s.pellets, ORE), min(crew)
+    # review of PR 101: a site sends a part of its ants when that is all another one lacks, so 30 t
+    # of pellets under 500 t of ants still launched 43 t. Ask it of a party of 1 t, not of them all.
+    dry = min(G_PER_T, *crew)
+    pile = min(total(s.pellets, ORE), dry * world.k("HIVE")["pellet_pct"] // 100)
     have = world.k("HIVE")["ve"] * log((dry + pile) / dry)
-    here = world.rocks[sid].rail.radius
-    rails = [hv.nest.rail.radius] + [r.rail.radius for rid, r in world.rocks.items() if rid != sid]
-    return have < min(flight.crawl_dv(here, r, 0.0) for r in rails)
+    return have < _least_dv(world, sid)
+
+
+def _least_dv(world, sid):
+    """m/s for the shortest crawl from a rock on its best day: the nearest rail, no phase gap."""
+    rails = [world.hive.nest.rail.radius] + [r.rail.radius for rid, r in world.rocks.items() if rid != sid]
+    return min(flight.crawl_dv(world.rocks[sid].rail.radius, r, 0.0) for r in rails)
+
+
+def _movable(world, sid):
+    """The most ants a spent rock's pellets could carry off, in one party, on that best day."""
+    x, term, ratio = _least_dv(world, sid) / world.k("HIVE")["ve"], 1.0, 0.0
+    for n in range(1, 30):  # e^x - 1 by its series: x is under 1, and detmath has no exp
+        term *= x / n
+        ratio += term
+    return total(world.hive.sites[sid].pellets, ORE) / ratio
 
 
 def _ni_cached(world):
@@ -264,11 +285,11 @@ def _flow(world, snap):
              f"|larders and carriers {_signed(held)} Ni" + (f"|taken off your piles −{_t(lifted)} Ni" if lifted else "")
              + "|"]
     if lifted:  # round 22: "taken off your piles" named no site, and seats hunted the event list for it
-        by, now = {}, _lifting_by(world)
-        for at, g in [(_lifted_at(world, e), round(e["ni_t"] * G_PER_T)) for e in thefts] + list(now.values()):
-            by[at] = by.get(at, 0) + g
-        for at, g in snap.get("lifting_by", {}).values():  # told in the last report, before its chunk was done
-            by[at] = max(0, by.get(at, 0) - g)
+        by, told = {}, {ship: g for ship, (_, g) in snap.get("lifting_by", {}).items()}
+        parts = [(_cut_before(world, e)["ship"], _lifted_at(world, e), round(e["ni_t"] * G_PER_T)) for e in thefts]
+        for ship, at, g in parts + [(ship, at, g) for ship, (at, g) in _lifting_by(world).items()]:
+            g -= told.pop(ship, 0)  # in the last report already, before this drone's chunk was done
+            by[at] = by.get(at, 0) + max(0, g)
         lines.append("&status:taken|" + "|".join(f"{at} {_t(g)} Ni" for at, g in sorted(by.items()) if g)
                      + ("|some of it is going as this is written" if under_saw else "") + "|")
     eaten_back = {rid: g for rid, g in ((rid, snap.get("stowed", {}).get(rid, 0) + stowed.get(rid, 0)
@@ -451,8 +472,11 @@ def report(world, note=None, refusals=None, snap=None):
                                                      if r.cache and total(r.cache) else ""))
             H = world.k("HIVE")
             if _stranded(world, sid):
-                bits.append(f"stranded: the rock is spent and {_t(total(s.pellets, ORE))} of pellets can't move them; "
+                bits.append(f"stranded: the rock is spent and {_t(total(s.pellets, ORE))} of pellets can't move even 1 t of them; "
                             f"only pellets left over from a cohort that lands here could")
+            elif sid != NEST and world.rocks[sid].mass <= 0 and _movable(world, sid) < sum(s.grams(c) for c in CASTES):
+                bits.append(f"the rock is spent, and {_t(total(s.pellets, ORE))} of pellets can carry off at most "
+                            f"{_t(_movable(world, sid))} of the ants here")
             elif s.grams("worker") > 0 and "carry_ni" in H:  # 5.5; 5.14 sets it per site
                 at = hv.weights.get("carry", {}).get(sid, H["carry_ni"])
                 bits.append(f"larder Ni {_t(s.larder['ni'])} of {_t(at)}: then up to "
