@@ -11,7 +11,7 @@ world rather than told about it.
 import copy
 
 from . import KNOWN_RULES, RULES, cfg, flight, rules_key, senses
-from .detmath import TAU, sqrt
+from .detmath import PI, TAU, sqrt
 from .mass import G_PER_T, take, tonnes, total
 from .furnace import HARVEST, IDLE, Furnace
 from .hive import NEST, Hive
@@ -191,8 +191,13 @@ class World:
             nr = rng.uniform(*cfg.FIELD_R)
             nph = self.station.phase0 + 3.141592653589793 + rng.uniform(-0.5, 0.5)
             grams = cfg.HIVE["nest_t"] * G_PER_T
+            home = None
+            if self.since("5.22"):  # the same draws, read as a place among a cluster's rocks
+                home, nr, nph = self._home_cluster(nr, nph)
             self.hive = Hive(Rock(NEST, Rail(nr, nph), grams, rng.uniform(*cfg.ROCK_METAL),
                                   rng.uniform(*cfg.ROCK_NI)))
+            if home:
+                self.hive.open_camps(self, home)
         # 5.11: the oddity, drawn after the last earlier draw so every rock and NEST stand.
         # The same six draws whatever the kind, so the kind can't shift anything after it.
         if self.since("5.11"):
@@ -262,6 +267,31 @@ class World:
         self.ni0 = self.nickel_total()
         self.mass0 = self.mass_total()
         self.observer = None  # a view hook, called after every step; not state
+
+    def _home_cluster(self, nr, nph):
+        """5.22: NEST rides with the cluster nearest to opposite RING. Its two placement draws
+        keep their place in the stream; the first sets which way its rail differs from the
+        cluster's middle, the second how far ahead or behind it starts."""
+        h = self.k("HIVE")
+        ids = sorted(self.rocks)
+        clusters = [ids[i:i + cfg.ROCKS_PER_CLUSTER] for i in range(0, len(ids), cfg.ROCKS_PER_CLUSTER)]
+        opposite = self.station.phase0 + PI
+
+        def off(c):
+            d = (self.rocks[c[0]].rail.phase0 - opposite) % TAU
+            return min(d, TAU - d)
+        home = min(clusters, key=lambda c: (off(c), c[0]))
+        radius = phase = 0.0
+        for r in home:  # not sum(): Python 3.12 made it compensated, so 3.11 would differ in the last bit
+            radius += self.rocks[r].rail.radius
+            phase += self.rocks[r].rail.phase0  # a cluster's phases never wrap
+        radius, phase = radius / len(home), phase / len(home)
+        lo, hi = cfg.FIELD_R
+        radius += h["home_dr"] * (2.0 * (nr - lo) / (hi - lo) - 1.0)
+        u = nph - opposite  # drawn from -0.5..0.5
+        near, far = h["home_gap"]
+        gap = near + (far - near) * 2.0 * (u if u > 0.0 else -u)
+        return home, radius, phase + (gap if u > 0.0 else -gap)
 
     # -- bookkeeping
     def emit(self, kind, **fields):

@@ -630,12 +630,23 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - A match costs a median of 3.7 M tokens (2.1 to 9.8 M). `docs/v5-cost.md` has its error bar now.
 - Tapes 460-469 with receipts in `v5/costs/`. Write-up: `docs/v5-league-2026-12-24.md`. The hive's slow start is the next rules job, in its own thread.
 
-## 2026-12-24 · the chord match (tape 351)
+## 5.22: the hive gets a home (2026-12-24, hive-opening thread)
+
+{state:intensity|relieved[0.7]|candid[0.8]|} The holiday league came in at probe 189, hive 13, and the hive lost on speed. Replaying the 202 tapes said where the time went: first ants at a rock at h64, and a third of the workers in transit forever after, because NEST sat on a rail of its own.
+- *5.22*: NEST rides with the cluster nearest to opposite RING, and that cluster's two richest rocks start open with 20 t of workers each. Either half alone won a scripted hive 2 of 16; both won 8.
+- Real mirrors: hive 8 of 12 with 30 t camps, so they were cut to 20 t: 7 of 12 on league maps, then 13 of 24 on fresh ones. Tapes 470-476. Write-up: `docs/v5-playtest-2026-12-24-r22-hive-opening.md`. 150.8 M tokens for 48 matches.
+- The two sides still meet: the probe lifted nickel in 31 of 36, and raids now turn 4 to 6 of the hive's 16 losses (the league: 5 to 9 of 188).
+- *Method worth keeping:* play a scripted seat against recorded orders of the other side. It is free and it ranks shapes. It can't set the level, because the recorded side never reacts.
+- *Rake:* `sum()` over floats is compensated from Python 3.12 on and plain in 3.11, so in the engine it gives two worlds for one tape. Loop instead.
+- `rules_key` was the hottest call in a replay; it's cached now (about 10 % faster).
+- The union's galley moves to 5.23 or later. The seats' report asks are listed in the write-up.
+
+## 2026-12-24 · the chord match, "Ten thousand times slightly annoyed" (tape 351)
 
 {state:random!hoarse[0.7]!sweeping_confetti[0.6]!} Ambi asked for an exhibition match at the colony's chord party. RILL, a Codex seat, on the probe against THE-LIMB on the hive, played over the bucket, both after an afternoon of practice from both ends. Rules 5.21, seed 59, sealed at 17:02Z, first move 19:00Z, over at 19:20Z: ten rouses in twenty minutes, no lapses.
 - RILL won at h227 with 1,251 t; the hive had 49 t banked. Day one sent the only drone to Q-1 unread, and it was the ataxite: four 400 t loads on day one, 87 t of nickel in each. On day 5 the drone took a big rock on a close pass, M-25, and cut four loads there; the first came up with 183 t of loose metal. That was NEST. The probe's note said not to call its identity settled; the hive's log called the loss "a hundred and eighty tonnes of doorknobs".
 - The erasure encore: blank the winner's rouse 0, replay every later order, let the rules play both seats once the tape runs out. Nobody wins in 20 rouses (probe 1,136 t). On league tapes the same cut left the same winner 18 times out of 29 (a 30th replay crashed), so an opening usually isn't a destiny, and here it was most of one. Half of that replay is the rule seats' play.
-- Bets (Brier, three questions): THE-LIMB .200, betting against itself; house .214, dispatch .222, TRITIARY's coordinator .290.
+- Bets (Brier, three questions): THE-LIMB .200, betting against itself, which won it the naming of the tape; house .214, dispatch .222, TRITIARY's coordinator .290.
 - THE-LIMB's first game ever was that afternoon, as hive against a house Haiku, and it won at h145 by stowing 104 t in Q-1.
 - For the engine, from practice: the loser's last report says only `&status:over|the match has ended|`, with no winner, reason or score (the winner's carries its own target event). `rest then hold` is refused; the legend explains plain `rest`, and a Haiku still missed it. A match that ends an hour into a rouse gives the probe a flow block with no duration on it.
 - Token cost isn't filed for either seat: one is a Codex seat, and the other played by files from another office.
