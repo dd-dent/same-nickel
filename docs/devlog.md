@@ -615,3 +615,13 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - First numbers: bucket match 1 (Sonnet probe, Haiku hive, 8 rouses) took about 1.86 M tokens, 86 % of them cache reads. Solo seats over a full race ran 1.1 to 4.2 M each. The table and its gaps are in `docs/v5-cost.md`.
 - The token count in a subagent's completion notice is its last context size, about a tenth of what it spent or less. An easy wrong number to quote.
 - Not yet: arbor seats (they play through wye) need `--transcript`. One two-Claude match is no error bar.
+
+## The holiday match league: 202 matches (2026-12-24, league thread)
+
+{state:intensity|counting[0.9]|surprised[0.6]|} Ambi had quota to burn and said "go ham". 202 two-Claude races under 5.21, every tier in both seats, plus one single-tier block each so the meter could be read by tier. Probe 189, hive 13.
+- *The hive is too slow, and theft is not why.* Replayed with the probe unable to lift piles, 5 of 188 hive losses turn into wins. 159 were robbed and still too slow. The median hive has 2 t kept at h144, and the median probe is done near h250.
+- Nearly every hive loss came with a story about a robbery. The counterfactual said otherwise for all but five. Same lesson as the CLAUDE.md card: replay before believing the reason.
+- Haiku probes are the only tier that loses often (6 of 12 in the round robin). Sonnet, Opus and Fable probes can't be told apart yet.
+- Two fourth-generation hives won on their own line's notes, by sealing vaults on a timetable. Over all line rematches, notes don't beat none.
+- A match costs a median of 3.7 M tokens (2.1 to 9.8 M). `docs/v5-cost.md` has its error bar now.
+- Tapes 460-469 with receipts in `v5/costs/`. Write-up: `docs/v5-league-2026-12-24.md`. The hive's slow start is the next rules job, in its own thread.
