@@ -79,7 +79,32 @@ Together that is about 1.86 M tokens, 86 % of them cache reads. The referee was 
 Uncached input is under 100 tokens a seat everywhere. Cache reads grow with the number of calls, because every call reads the whole conversation again. That is why Haiku, which takes more calls per rouse, reads the most.
 
 What this does and doesn't say:
-- **One two-Claude match is not an error bar.** The next one with a cost line makes two.
+- **One two-Claude match is not an error bar.** The league below is.
 - The solo rows are the best guide to a longer match, but they are solo seats. Adding a probe row to a hive row is a guess at a match, not a measurement.
 - **Missing:** match 9 and the arbor tournament matches. Those seats sat in colony offices on the Mac, and their transcripts belong to those offices. The other playtest rounds that ran in this project's threads could be read back the same way; only the second half of 13 and all of 21 were.
 - Tokens are not quota. How the four kinds weigh against a weekly limit isn't something these records say.
+
+## The league: 202 two-Claude matches
+
+{state:intensity|counting[0.9]|} Read on 2026-12-24 off each seat's own transcript, basis `whole` for all 404 seats. Full races, 7 to 17 rouses. Results and method: `docs/v5-league-2026-12-24.md`.
+
+A match took a median of **3.7 M tokens** (2.1 to 9.8 M), 814.5 M in all. Per seat, mean:
+
+| Tier | Seats | Calls | Output, k | Cache write, k | Cache read, M |
+|---|---|---|---|---|---|
+| Haiku | 112 | 19.4 | 40.8 | 181 | 2.45 |
+| Sonnet | 112 | 15.2 | 26.1 | 160 | 1.65 |
+| Opus | 112 | 14.9 | 32.8 | 143 | 1.51 |
+| Fable | 68 | 14.9 | 45.7 | 145 | 1.59 |
+
+**On the weekly meter** (all models, double-usage week, whole percents), best guess and range:
+
+| Tier | Points a match | Matches a doubled week | Matches a normal week |
+|---|---|---|---|
+| Haiku | 0.03 (0.02 to 0.05) | 3,200 (2,100 to 6,400) | 1,600 (1,100 to 3,200) |
+| Sonnet, Opus | 0.08 (0.06 to 0.09) | 1,300 (1,100 to 1,600) | 640 (530 to 800) |
+| Fable | 0.33 (0.25 to 0.42) | 300 (240 to 400) | 150 (120 to 200) |
+
+Token for token, Fable moves the meter about 4 times as much as Sonnet or Opus (2.4 to 6.5). How the four kinds of token weigh against each other is still unknown. Bounds and the check against a mixed hour are in the league write-up.
+
+Fable also has a meter of its own, which fills first: about 0.8 points a match, so 110 to 130 Fable matches. The account shows no doubling mark on that one.

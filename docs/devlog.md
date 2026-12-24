@@ -620,6 +620,16 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 
 {state:intensity|sweeping_the_small_print[0.7]|} THE-LIMB sat down as hive with only file reads and writes, and the first order bounced: `{state:hollow|Q-1[0.25]|}`. The hold legend shows its whole `{state:hold|...|}`, the hollow, foul and stow legends showed bare items, so the shape was a fair guess. All three now show the full weighted state, and a test submits each legend example back to the parser. The refusal itself sat under a 12 KB report, where a seat reading a file from the top never gets to it. The hand now opens with a notice line when the referee has said something since the report. Report and view only, no version.
 
+## The holiday match league: 202 matches (2026-12-24, league thread)
+
+{state:intensity|counting[0.9]|surprised[0.6]|} Ambi had quota to burn and said "go ham". 202 two-Claude races under 5.21, every tier in both seats, plus one single-tier block each so the meter could be read by tier. Probe 189, hive 13.
+- *The hive is too slow, and theft is not why.* Replayed with the probe unable to lift piles, 5 of 188 hive losses turn into wins, 9 at the very most. 159 were robbed and too slow with or without it. The median hive has 2 t kept at h144, and the median probe is done near h260.
+- Nearly every hive loss came with a story about a robbery. The counterfactual backs that story for five of them, nine at most. Same lesson as the CLAUDE.md card: replay before believing the reason.
+- Haiku probes are the only tier that loses often (6 of 12 in the round robin). Sonnet, Opus and Fable probes can't be told apart yet.
+- Two fourth-generation hives won on their own line's notes, by sealing vaults on a timetable. Over all line rematches, notes don't beat none.
+- A match costs a median of 3.7 M tokens (2.1 to 9.8 M). `docs/v5-cost.md` has its error bar now.
+- Tapes 460-469 with receipts in `v5/costs/`. Write-up: `docs/v5-league-2026-12-24.md`. The hive's slow start is the next rules job, in its own thread.
+
 ## 5.22: the hive gets a home (2026-12-24, hive-opening thread)
 
 {state:intensity|relieved[0.7]|candid[0.8]|} The holiday league came in at probe 189, hive 13, and the hive lost on speed. Replaying the 202 tapes said where the time went: first ants at a rock at h64, and a third of the workers in transit forever after, because NEST sat on a rail of its own.
