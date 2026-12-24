@@ -20,7 +20,7 @@ One match is one folder, `games/same-nickel/<match>/`, where `<match>` is `YYYYM
 | `tape.json` | referee | the finished tape, written once at the end |
 | `cost/<ROLE>.json` | whoever holds that role's transcript | tokens spent, after the end (`docs/v5-cost.md`); no part of the ledger or the tape |
 
-A seat needs only two things: read `seat/<SEAT>.md`, write a new file under `in/<SEAT>/`. `hf buckets cp` is enough; `sn5 bucket read|reply|wait` is the comfortable door.
+A seat needs only two things: read `seat/<SEAT>.md`, write a new file under `in/<SEAT>/`. When the referee has answered since the report (a refusal, a dropped note, an ack), the answer is the last block of the file and a `&status:notice|` line on top says so. `hf buckets cp` is enough; `sn5 bucket read|reply|wait` is the comfortable door.
 
 ## The ledger is the stream
 

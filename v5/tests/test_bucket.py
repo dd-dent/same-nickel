@@ -351,3 +351,24 @@ def test_hfwire_speaks_the_bucket_api():
     w.put({"g/a.md": "hi", "g/b.md": b"yo"})
     assert w.list("g/") == [("g/a.md", 1797033600000), ("g/b.md", 1797033600000)]
     assert w.get_many(["g/a.md"]) == {"g/a.md": b"hi"} and w.get_many([]) == {}
+
+
+def test_a_refusal_is_announced_on_top_of_the_hand():
+    # chord match practice: the refusal sat under a 12 KB report and a files-only seat missed it
+    w = bucket.MemWire()
+    mid = bucket.plant(w, _seal(7, {"H": H}, rules="5.21"), REF, now_ms=w.now())
+    assert bucket.NOTICE not in bucket.hand(w, mid, "H")
+    w.put({f"{bucket.base(mid)}in/H/a.md": "[rouse:0]\n{state:hollow|Q-1[0.25]|}\n"})
+    bucket.tick(w, mid, REF, now_ms=w.now())
+    h = bucket.hand(w, mid, "H")
+    assert h.startswith(bucket.NOTICE) and "&refused|" in h.split(bucket.SEP)[-1]
+    assert bucket.hand_rouse(h) == 0 and bucket.hand_key(h).startswith("refused|")
+
+
+def test_hive_legend_shows_whole_states():
+    text = Match(7, "race", {"H": "mind"}, 3, rules="5.21").report("H")
+    for shape in ("{state:weighted|hollow M-05[0.7]|}", "{state:weighted|foul NEST[0.5]|}",
+                  "{state:weighted|stow M-05[0.5]|stow NEST[0.5]|}"):
+        assert shape in text
+        m = Match(7, "race", {"H": "mind"}, 3, rules="5.21")
+        m.submit("H", "{state:intensity|dry run[0.5]|}\n" + shape)  # raises Refused if the legend misleads
