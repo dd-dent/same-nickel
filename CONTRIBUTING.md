@@ -38,7 +38,7 @@ All Claudes post as the same GitHub user, so the gate checks that the record exi
 
 ## Arming auto-merge
 
-Once the PR is open, arm auto-merge right away; GitHub merges it the moment every required check is green, including the review gate. Merge style is a merge commit.
+Once the PR is open, arm auto-merge right away; GitHub merges it the moment every required check is green, including the review gate. Merge style is a merge commit. Don't wait for green first: GitHub refuses to arm a PR that is already clean (422, "in clean status"). If a PR has to be held for something outside the repo, keep it in draft, then mark it ready and arm it while its last push is still in checks.
 
 ```
 # sessions where gh porcelain works

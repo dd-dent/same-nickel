@@ -1,9 +1,12 @@
 """Same Nickel v5."""
 
-RULES = "5.21"  # what a new match plays under
-KNOWN_RULES = ("5.0", "5.1", "5.2", "5.3", "5.4", "5.5", "5.6", "5.7", "5.8", "5.9", "5.10", "5.11", "5.12", "5.13", "5.14", "5.15", "5.16", "5.17", "5.18", "5.19", "5.20", "5.21")  # every ruleset this engine can still replay, oldest first
+from functools import lru_cache
+
+RULES = "5.22"  # what a new match plays under
+KNOWN_RULES = ("5.0", "5.1", "5.2", "5.3", "5.4", "5.5", "5.6", "5.7", "5.8", "5.9", "5.10", "5.11", "5.12", "5.13", "5.14", "5.15", "5.16", "5.17", "5.18", "5.19", "5.20", "5.21", "5.22")  # every ruleset this engine can still replay, oldest first
 
 
+@lru_cache(maxsize=None)  # asked a million times a match by World.k and World.since
 def rules_key(rules):
     """'5.1' -> (5, 1), for gates like `world.since("5.1")`."""
     return tuple(int(x) for x in rules.split("."))

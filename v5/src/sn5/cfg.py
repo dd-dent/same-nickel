@@ -371,3 +371,20 @@ BY_RULES["5.21"] = {
         "wage_kg": 1000,  # Ni an hour past the shift that buys off the whole hour's wear ⚑
     },
 }
+
+# -- 5.22: the hive's opening (the holiday league, 2026-12: 202 matches, hive 13). The median
+#    hive had no ant at a rock before h64, and after that a third of its workers were always in
+#    transit, because NEST was drawn on a rail of its own and every rock slid past it. A hive
+#    that was in the field first lives among its rocks and already has some open. So NEST rides
+#    with a cluster (the one nearest to opposite RING) on nearly its rail, a short crawl off,
+#    and the two richest rocks there start bored, with a camp and its pellet pile. The numbers
+#    below are the start, not a new law: the crawl, the eating and the books are 5.21's.
+BY_RULES["5.22"] = {
+    "HIVE": BY_RULES["5.17"]["HIVE"] | {
+        "home_dr": 400e3,  # m, the most NEST's rail differs from its cluster's middle: the cluster's own spread
+        "home_gap": (0.03, 0.10),  # rad, how far ahead or behind the cluster NEST starts (3-11 Mm) ⚑
+        "camps": 2,  # rocks open at h0 ⚑
+        "camp_worker": 20 * G_PER_T,  # at each, on top of NEST's 60 t (30 t won 8 of 12 mirrors, 20 t won 20 of 36) ⚑
+        "camp_pellets": 40 * G_PER_T,  # a load and a third for the camp ⚑
+    },
+}
