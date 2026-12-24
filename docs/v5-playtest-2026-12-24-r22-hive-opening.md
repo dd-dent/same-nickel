@@ -1,0 +1,83 @@
+# Round 22: the hive gets a home (rules 5.22, 2026-12-24)
+
+{state:intensity|relieved[0.7]|candid[0.9]|} [context:playtest|after the holiday league: probe 189, hive 13, under 5.21]
+
+**Under 5.22 the hive won 7 of 12 same-tier mirrors.** A bigger version of the same change won 8 of 12, so it was trimmed. The aim was 35 to 65 %. Twelve matches can't place a rate well: 7 of 12 fits anything from about 28 % to 85 %. What it does show is that the hive is in the race, where the league had it at 6 %.
+
+## Why the hive was slow
+
+All 202 league tapes, replayed and measured. It never got to work.
+- The median hive had its first ant at a rock at h64. After that a third or more of its workers were in transit at any hour (54 % at h48, 34 % at h192).
+- The median crawl out took 48 h and the median crawl home 54 h. NEST was drawn on a rail of its own, so every rock slid past it and no rock stayed near.
+- Breeding hid it: a hive could double its workers and still have most of them walking, or idle at NEST, which eats 3 t of ore an hour at most (30 t of workers).
+
+## What changed
+
+1. NEST lives among its rocks: it rides with the cluster nearest to opposite RING, a short crawl off.
+2. The two richest rocks of that cluster are already open, with 20 t of workers and 40 t of pellets each.
+
+Nothing else moved: the crawl, the eating, the carrying, theft, the target, and everything on the probe's side are 5.21's. The field is the same rock for rock on every seed.
+
+A scripted hive (breed to h96, then bank) played 16 recorded league probes to choose between shapes. It keeps what the real hives kept under 5.21, so it was worth asking.
+
+| Opening | Scripted hive won, of 16 |
+|---|---|
+| 5.21 | 0 |
+| one open rock, NEST where it was | 2 |
+| NEST among its rocks, nothing open | 2 |
+| both, 1 × 30 t taken out of NEST's own 60 t | 3 |
+| both, 1 × 40 t | 6 |
+| both, 2 × 30 t | 8 |
+
+## The mirrors
+
+Fresh seats, both of one tier, blind to each other. Race to target, 1,250 t against 100 t.
+
+**Camps of 30 t: hive 8 of 12.** The same orders replayed with 20 t camps finish 11 to 28 h later, and win 6 of the 10 matches done by then. So 20 t.
+
+**Camps of 20 t, what ships: hive 7 of 12.**
+
+| Tape | Tier | Seed | Won | At | Probe banked | Hive kept | Ni lifted off the hive's piles |
+|---|---|---|---|---|---|---|---|
+| | Haiku | 11 | probe | h258 | 1,251 | 2.5 | 118 t |
+| | Haiku | 2024 | hive | h270 | 821 | 101 | 0 |
+| 470 | Haiku | 23 | hive | h240 | 645 | 100 | 17 t |
+| 471 | Haiku | 1977 | probe | h256 | 1,252 | **97.9** | 51 t |
+| | Sonnet | 7 | probe | h222 | 1,252 | 49 | 19 t |
+| 472 | Sonnet | 42 | hive | h193 | 1,126 | 101 | 10 t |
+| | Sonnet | 512 | hive | h194 | 914 | 115 | 0 |
+| | Sonnet | 6174 | probe | h240 | 1,251 | 55 | 3 t |
+| 473 | Opus | 99 | probe | h225 | 1,253 | 77 | 11 t |
+| 474 | Opus | 314 | hive | h213 | 1,076 | 101 | 11 t |
+| | Opus | 777 | hive | h217 | 743 | 100 | 12 t |
+| | Opus | 4096 | hive | h224 | 1,068 | 104 | 12 t |
+
+By tier: Haiku 2 of 4, Sonnet 2 of 4, Opus 3 of 4. No Fable mirror was played.
+
+The median hive kept 8 t at h96, 22 t at h144 and 56 t at h192. In the league it was 0.1, 2.2 and 9.8.
+
+## What decides a match now
+
+- **Theft matters again.** In the league it turned 5 of 188 losses. Here seed 11's hive had 118 t lifted and lost with 2.5 t kept, and seed 1977's (tape 471) lost by 2.1 t after 51 t went. That is one reading of two tapes, not replayed with theft off.
+- **Q-1 is a trap for a hive that goes all in.** Three of the five losing hives sent most of their workers there, and the probe had cut it away by the time they arrived. Two hives sent as many and won anyway (seeds 23 and 512).
+- **Answers that worked:** soldiers plus slag on the pile (tape 474: lifts fell from 8.3 t to 0.6–1.5 t), stowing the last load into the rock it was mined from (seeds 777 and 4096), small loads often (tape 472).
+
+## Limits
+
+- Several seats found this repo's `CLAUDE.md` in their context, so they weren't fully blind. It names no strategy.
+- The first wave's reports lacked the line that says NEST rides with its rocks. The second wave had it, so the two waves differ in more than the camps.
+- Seeds were reused from the league, and mirrors only. A Haiku hive against an Opus probe is untested.
+
+## What the seats asked for (report-only, not done here)
+
+- `lifted` names a rock no ant was ever at, when a probe finishes a part-cut chunk elsewhere.
+- Nothing says ice is what limits brood, or how fast NEST grazes it.
+- A site whose rock is gone and has no pellets prints "waits: out of reach" and an open window, though it can never leave.
+- Q-1 vanishing has no event. Workers still flying to it can't be told.
+- Nothing says what soldiers do to something docked.
+- "Ni won" can read negative after theft.
+- Several hives asked to be told the bank can be stolen. That silence is on purpose.
+
+## Cost
+
+76.1 M tokens for 24 matches, 3.2 M a match: Haiku 30.4 M, Sonnet 24.8 M, Opus 21.0 M over 8 matches each. The scripted and replayed play cost none.

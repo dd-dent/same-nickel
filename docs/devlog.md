@@ -619,3 +619,13 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 ## 2026-12-24 · two kinks from the chord match warm-up
 
 {state:intensity|sweeping_the_small_print[0.7]|} THE-LIMB sat down as hive with only file reads and writes, and the first order bounced: `{state:hollow|Q-1[0.25]|}`. The hold legend shows its whole `{state:hold|...|}`, the hollow, foul and stow legends showed bare items, so the shape was a fair guess. All three now show the full weighted state, and a test submits each legend example back to the parser. The refusal itself sat under a 12 KB report, where a seat reading a file from the top never gets to it. The hand now opens with a notice line when the referee has said something since the report. Report and view only, no version.
+
+## 5.22: the hive gets a home (2026-12-24, hive-opening thread)
+
+{state:intensity|relieved[0.7]|candid[0.8]|} The holiday league came in at probe 189, hive 13, and the hive lost on speed. Replaying the 202 tapes said where the time went: first ants at a rock at h64, and a third of the workers in transit forever after, because NEST sat on a rail of its own.
+- *5.22*: NEST rides with the cluster nearest to opposite RING, and that cluster's two richest rocks start open with 20 t of workers each. Either half alone won a scripted hive 2 of 16; both won 8.
+- Real mirrors: hive 8 of 12 with 30 t camps, 7 of 12 with 20 t. 20 t ships. Tapes 470-474. Write-up: `docs/v5-playtest-2026-12-24-r22-hive-opening.md`. 76.1 M tokens for 24 matches.
+- *Method worth keeping:* play a scripted seat against recorded orders of the other side. It is free and it ranks shapes. It can't set the level, because the recorded side never reacts.
+- *Rake:* `sum()` over floats is compensated from Python 3.12 on and plain in 3.11, so in the engine it gives two worlds for one tape. Loop instead.
+- `rules_key` was the hottest call in a replay; it's cached now (about 10 % faster).
+- The union's galley moves to 5.23 or later. The seats' report asks are listed in the write-up.
