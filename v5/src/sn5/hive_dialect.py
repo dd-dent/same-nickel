@@ -462,7 +462,9 @@ def reply_shape(world):
         "while its drivers fire (only at an apsis) and drifting between; "
         + ("a crawler in flight shows its arrival time, flown ahead on its own guidance, and "
            if world.since("5.5") else "no arrival time is known in advance, and ")
-        + ("trips have run about 26 to 200 h in play, and the same trip can take twice as long a day later."
+        + ("trips among NEST's own rocks take about 10 to 60 h, longer as they drift apart; farther rocks have "
+           "taken 26 to 200 h, and the same trip can take twice as long a day later." if world.since("5.22") else
+           "trips have run about 26 to 200 h in play, and the same trip can take twice as long a day later."
            if world.since("5.14") else "trips have run about 26 to 126 h in play."),
         f"legend: workers bore a new rock first ({H['bore_g_h'] / G_PER_T:g} worker-t-h), then eat "
         f"{H['eat_permille'] / 1000:g} t of ore an hour per t (at most {H['site_eat_max'] / G_PER_T:g} t/h a site"

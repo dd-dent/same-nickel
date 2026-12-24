@@ -138,6 +138,19 @@ class Hive:
         self.stuck = []  # [from, to] pairs reported out of reach today; cleared each rouse so it is said again
         self.clock = 0  # steps since the last hourly tick
         self.hours = 0  # hourly ticks so far
+        self.home = []  # 5.22: the rocks NEST rides with
+
+    def open_camps(self, world, home):
+        """5.22: the richest rocks of the home cluster are open at h0, each with a camp of
+        workers and a pellet pile. Forage starts at the split that stands."""
+        h = world.k("HIVE")
+        self.home = list(home)  # for the report; drawn, so not in to_json
+        rich = sorted(home, key=lambda r: (-world.rocks[r].metal * world.rocks[r].ni, r))[:h["camps"]]
+        for rid in rich:
+            s = self.sites[rid] = Site(rid, bored=True)
+            s.castes["worker"] = body_of(h["camp_worker"])
+            s.pellets = body_pellets(h["camp_pellets"])
+        self.weights["forage"] = shares(1000, {sid: s.grams("worker") // cfg.G_PER_T for sid, s in self.sites.items()})
 
     # -- bookkeeping
     def holdings(self):
