@@ -483,7 +483,7 @@ def reply_shape(world):
         + " Bodies are 50% Fe, 10% Ni, 40% ice; NEST broods "
         f"{H['brood_g_h'] / G_PER_T:g} t an hour.",
     ] + ([
-        f"legend: NEST rides with {', '.join(r if world.rocks[r].mass > 0 else r + ' (eaten)' for r in hv.home)} on nearly the same rail, so they slide past it slowly; "
+        f"legend: NEST rides with {', '.join(r if world.rocks[r].mass > 0 else r + ' (spent)' for r in hv.home)} on nearly the same rail, so they slide past it slowly; "
         "every other rock comes and goes. Your workers opened the two richest of them before the match began."]
         if hv.home else []) + ([
         "legend: the ring is not only yours. Your sites feel heat on the ring: a burn far brighter than any "

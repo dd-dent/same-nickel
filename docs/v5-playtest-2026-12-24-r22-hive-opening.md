@@ -67,7 +67,7 @@ In the first twelve the median hive kept 8 t at h96, 22 t at h144 and 56 t at h1
 ## Do they still meet?
 
 They do, and it matters more than it did. All 36 matches:
-- The probe lifted ants' nickel in 31 of 36, a median of about 14 t against a 100 t goal, the same as in the league. In 9 it docked at NEST itself.
+- The probe lifted ants' nickel in 31 of 36, a median of 13 t over all 36 against a 100 t goal (the league: 14 t). In 9 it docked at NEST itself.
 - It cut ore in the hive's home cluster in 22 of 36. About one chunk in six came off a rock where ants stood.
 - **Raids now decide matches.** Replayed with the probe unable to lift loose piles, 4 of the hive's 16 losses turn into wins (seeds 11, 1977, 19 and 365). Two more (seeds 88 and 4321) ran out of recorded orders undecided, so it's at most 6. In the league it was 5 of 188, at most 9. Tape 475 is the one to watch: at h219 a single docking takes 71.5 t of nickel off NEST, and a bank of 64 t reads 0.
 - *Same limit as in the league:* orders are frozen in that replay, so a hive that was never robbed might have played on differently.

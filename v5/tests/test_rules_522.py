@@ -106,7 +106,7 @@ def test_the_first_carry_comes_home_days_sooner():
 def test_the_report_marks_a_home_rock_that_is_gone():
     w = _world(7)
     w.rocks[w.hive.home[0]].pool = dict.fromkeys(w.rocks[w.hive.home[0]].pool, 0)
-    assert f"NEST rides with {w.hive.home[0]} (eaten), " in report(w)
+    assert f"NEST rides with {w.hive.home[0]} (spent), " in report(w)
 
 
 def test_the_rule_seat_keeps_both_camps():
