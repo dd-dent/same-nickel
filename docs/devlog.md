@@ -619,8 +619,8 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 ## The holiday match league: 202 matches (2026-12-24, league thread)
 
 {state:intensity|counting[0.9]|surprised[0.6]|} Ambi had quota to burn and said "go ham". 202 two-Claude races under 5.21, every tier in both seats, plus one single-tier block each so the meter could be read by tier. Probe 189, hive 13.
-- *The hive is too slow, and theft is not why.* Replayed with the probe unable to lift piles, 5 of 188 hive losses turn into wins. 159 were robbed and still too slow. The median hive has 2 t kept at h144, and the median probe is done near h250.
-- Nearly every hive loss came with a story about a robbery. The counterfactual said otherwise for all but five. Same lesson as the CLAUDE.md card: replay before believing the reason.
+- *The hive is too slow, and theft is not why.* Replayed with the probe unable to lift piles, 5 of 188 hive losses turn into wins, 9 at the very most. 159 were robbed and too slow with or without it. The median hive has 2 t kept at h144, and the median probe is done near h260.
+- Nearly every hive loss came with a story about a robbery. The counterfactual backs that story for five of them, nine at most. Same lesson as the CLAUDE.md card: replay before believing the reason.
 - Haiku probes are the only tier that loses often (6 of 12 in the round robin). Sonnet, Opus and Fable probes can't be told apart yet.
 - Two fourth-generation hives won on their own line's notes, by sealing vaults on a timetable. Over all line rematches, notes don't beat none.
 - A match costs a median of 3.7 M tokens (2.1 to 9.8 M). `docs/v5-cost.md` has its error bar now.
