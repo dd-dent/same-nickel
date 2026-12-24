@@ -88,7 +88,7 @@ def test_at_nest_the_saw_takes_the_bank_first():
     assert abs(w.ships["D1"].cargo["ni"] / T - lifted["ni_t"]) < 1e-3  # every gram of Ni came off the pile
     rep = report(w, "P")
     assert "loose_metal_t 40.0|" in rep and not HIVE_WORDS.search(rep)
-    assert "lifted|rock NEST|" in hive_report(w)
+    assert "lifted|NEST|40.0 t of metal" in hive_report(w)
 
 
 def test_a_site_pile_goes_before_the_rock():

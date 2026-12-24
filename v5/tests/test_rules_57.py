@@ -144,7 +144,7 @@ def test_a_choff_frame_line_is_not_refused(probe, hive):
 
 def test_the_report_says_when_refining_binds():
     w = World(7, "race", "5.7")
-    w.stock["alloy_fe"] += 500 * G_PER_T  # a report-only check; the books are not asked
+    w.stock["alloy_fe"] += 5_000 * G_PER_T  # a report-only check; the books are not asked
     text = report(w, "P", end_t=w.t + 48 * cfg.HOUR)
     line = next(l for l in text.splitlines() if "refining binds" in l)
     assert "refines before the match ends" in line and "build → refinery" in line

@@ -140,7 +140,8 @@ def test_one_slot_and_a_queue_points_at_the_slot():
     w.queue_build("drone")
     w.queue_build("refinery")
     line = next(x for x in report(w, "P").split("\n") if "builds wait in one line" in x)
-    assert "h of work end to end|build → slot runs two at once" in line
+    # round 22: 14 seats took "runs two at once" for today; a slot is a 36 h build at the end of the same line
+    assert "h of work end to end|build → slot" in line and "waits its turn in this one: ordered now it stands in about 78 h" in line
 
 
 def test_the_hive_rule_seat_wins_under_5_5():

@@ -272,6 +272,25 @@ def course_line(st):
     return "".join(bits)
 
 
+def _lost_line(world, seat, tag):
+    mine, target = ((world.stock["ni"], world.k("TARGET_NI")) if seat == "P" else
+                    (world.hive.kept(world), cfg.HIVE["target_bank"]))
+    return (f"{tag}|you lost|something else in this field reached its own target first, at "
+            f"h{world.over['t'] / cfg.HOUR:.0f}; you had {mine / cfg.G_PER_T:,.1f} t of the "
+            f"{target / cfg.G_PER_T:,.1f} t you needed|")
+
+
+def result_line(world, seat):
+    """One line for a last report: who won and why. The chord match's loser read only
+    "the match has ended", with no winner, reason or score."""
+    if _won(world, seat):
+        return f"&status:result|you won|{SIDE[seat]} reached its target at h{world.over['t'] / cfg.HOUR:.0f}|"
+    if world.over:
+        return _lost_line(world, seat, "&status:result")
+    return f"&status:result|time ran out at h{world.t / cfg.HOUR:.0f}|" + (
+        "nobody reached the target|" if world.mode == "race" else "a sandbox has no winner|")
+
+
 def close_lines(world, seat, st, offer, new_offer=None):
     """After the whistle: the result, the time against the record, the marks, and an offer:
     the same course again, and (round 10) a new course."""
@@ -286,7 +305,7 @@ def close_lines(world, seat, st, offer, new_offer=None):
     if won:
         lines.append(f"&close|you won|{side} reached its target at h{h:.0f}|")
     elif world.over:
-        lines.append(f"&close|you lost|the race was decided at h{h:.0f}, not in your favour|")
+        lines.append(_lost_line(world, seat, "&close"))
     elif world.mode == "race":
         lines.append(f"&close|time ran out at h{h:.0f}|nobody reached the target|")
     else:

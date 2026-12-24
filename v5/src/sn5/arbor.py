@@ -104,6 +104,9 @@ def _key_of(content):
     return None
 
 
+EARLIER = "the earlier reports here have them, rouse 0 most of all"
+
+
 def legend_lines(text):
     return [ln for ln in text.split("\n") if ln.startswith("legend:")]
 
@@ -339,7 +342,7 @@ class Table:
         new = len(legend) - len(known)
         k = len(known)
         pointer = (f"legend: {k} legend line{'s' if k != 1 else ''} you were already shown on this branch "
-                   f"{'are' if k != 1 else 'is'} left out; the earlier reports here have them, rouse 0 most of all"
+                   f"{'are' if k != 1 else 'is'} left out; {EARLIER}"
                    + (f", and the {new} line{'s' if new != 1 else ''} below {'are' if new != 1 else 'is'} new or changed."
                       if new else "."))
         drop = set(known)

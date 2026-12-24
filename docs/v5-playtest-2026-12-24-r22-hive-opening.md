@@ -90,6 +90,8 @@ So the hive's cluster is worth a visit: it is where the ore is already bored and
 
 ## What the seats asked for (report-only, not done here)
 
+*Done the same evening, all but the two on soldiers and the bank, which stay silent on purpose: `docs/devlog.md`, "Clearer reports".*
+
 - `lifted` names a rock no ant was ever at, when a probe finishes a part-cut chunk elsewhere.
 - Nothing says ice is what limits brood, or how fast NEST grazes it.
 - A site whose rock is gone and has no pellets prints "waits: out of reach" and an open window, though it can never leave.

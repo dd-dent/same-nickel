@@ -38,7 +38,7 @@ def test_a_cruise_order_says_its_hours():
     w = _w()
     w.ships["D1"].task = {"do": "haul", "rock": "M-03", "cruise": 10_000.0}
     rep = report(w, "P")
-    assert "cruise[10]" in rep and ("h out to M-03 at today's range" in rep or "doesn't bind" in rep)
+    assert "cruise[10]" in rep and ("a round trip from RING to M-03 now" in rep or "doesn't bind" in rep)
 
 
 def test_the_d_forecast_counts_a_queued_drones_fill():
