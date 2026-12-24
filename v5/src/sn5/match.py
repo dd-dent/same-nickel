@@ -77,6 +77,9 @@ class Match:
             text = strip_feedback_line(text)
         if self.done:  # nothing to order once the match is over (BARD, arbor tournament)
             text = drop_reply_shape(text)
+        if self.done and not (self.hooks and self.seats[seat] == "mind"):  # the debrief below says it otherwise
+            from .marks import result_line
+            text = result_line(self.world, seat) + "\n" + text
         if not self.hooks or self.seats[seat] != "mind":  # deep run, PR 48: hooks speak to minds only
             return text
         if self.done:

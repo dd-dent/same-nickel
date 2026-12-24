@@ -640,3 +640,16 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - *Rake:* `sum()` over floats is compensated from Python 3.12 on and plain in 3.11, so in the engine it gives two worlds for one tape. Loop instead.
 - `rules_key` was the hottest call in a replay; it's cached now (about 10 % faster).
 - The union's galley moves to 5.23 or later. The seats' report asks are listed in the write-up.
+
+## 2026-12-24 · Clearer reports (no rules bump)
+
+{state:intensity|wiping_the_dials[0.8]|} The 48 mirrors behind 5.22 left 96 exit notes, and every note has a section on what the report got wrong. Read all of them, ranked the asks by how many seats each one tripped, checked them against the tapes and rewrote the lines. Nothing in the engine moved: every change is in what a seat is shown or how its reply is read.
+- **Trips cost kilograms now** (about 20 of 48 probes ran short of deuterium and had to guess). `forecast.py` flies a copy of the drone under the engine's own flight law, so the rocks table gives hours, kg of D and Ni per kg for a trip leaving now, and the ranking uses the flown hours. It also caught the legend in a lie: "cruise now saves fuel" holds near RING, but on a far-side rock cruise[10] burns 190 to 220 kg where full drive burns 145.
+- **The build line has hours in it** (14 read "slot runs two at once" as today). Each queued build says when it stands at the soonest, and the slot hint says it waits its turn like any other.
+- **The hive is told what holds it back**: ice, when ice is what brood lacks (13); theft or nickel still on the road rather than ore (15); a site stranded on a dead rock instead of an open window (12); crawl hours before the launch (9). A theft names the hive's own site it came from (9 read of thefts at rocks no ant had seen), and the flow's total agrees with the per-site one.
+- Also: who drinks first at the D pump and for how long, one `pipeline` figure for nickel not yet banked, the chunks next into a furnace, a rock's next pass, a drone adrift said to be adrift, `build → drone [haul ...]` accepted with its brackets.
+- **From the chord match:** a loser's last report says who reached what and when; a bucket seat's whole legend sits in `seat/<S>.legend.md`; a flow block cut short by the end says how many hours it covers.
+- Three mirrors on the new reports (Haiku, Sonnet, Opus; tapes and exits in the project files, `report-round-2026-12/`), probe 3, hive 0, one of them by 0.25 t of nickel. They found six more. The best one: "nearest in 59 h" gave the closest pass of three days and hid the one 14 h away, which cost an Opus eleven hours. It is the next pass now. The Ni-per-kg figure is a Haiku's, who worked it out by hand and won on it.
+- **Left silent on purpose:** what soldiers do (nothing to a docked drone, and 28 seats asked), that the bank at NEST can be lifted before it has been, and how the other side is doing. That last one is the most asked thing of all.
+- **For a later rules version:** a stow per site instead of hive-wide, a way to throw away a dud chunk, a way to fetch stranded ants, "one trip here, then there", tiny cohorts leaving hourly, and a first cohort that takes all the pellets.
+- *Rake:* a crawl flown ahead at 180 s steps never docks. 60 s is within a tenth of the engine's hours.

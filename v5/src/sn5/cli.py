@@ -384,7 +384,7 @@ def cmd_bucket_referee(a):
 def _hand(w, a):
     from . import bucket
     try:
-        return bucket.hand(w, a.match, a.seat)
+        return bucket.hand(w, a.match, a.seat, legend=getattr(a, "legend", False))
     except (FileNotFoundError, KeyError):
         raise SystemExit(f"sn5 bucket: no hand for seat {a.seat} in match {a.match} "
                          f"(is it a mind seat, and is the match id right?)")
@@ -537,6 +537,8 @@ def main(argv=None):
         q = bsub.add_parser(name)
         q.add_argument("match")
         q.add_argument("--seat", required=True, help="P or H")
+        if name == "read":
+            q.add_argument("--legend", action="store_true", help="every legend line shown so far, not the report")
         if name == "wait":
             q.add_argument("--every", type=float, default=20.0)
             q.add_argument("--max-min", type=float, default=9.0)

@@ -372,3 +372,27 @@ def test_hive_legend_shows_whole_states():
         assert shape in text
         m = Match(7, "race", {"H": "mind"}, 3, rules="5.21")
         m.submit("H", "{state:intensity|dry run[0.5]|}\n" + shape)  # raises Refused if the legend misleads
+
+
+def test_a_bucket_seat_can_still_read_its_whole_legend():
+    """The chord match: a hand said "the earlier reports here have them" of a file overwritten each rouse."""
+    said = ["⟦report|H|0⟧\nlegend: one thing about ice and shares and more\nlegend: two things about nickel, 1 slot now",
+            f"⟦report|H|1⟧\nlegend: 1 legend line you were already shown is left out; {arbor.EARLIER}\n"
+            "legend: two things about nickel, 1 slot now, and then some"]
+    assert bucket._legend(said) == ["legend: one thing about ice and shares and more",
+                                    "legend: two things about nickel, 1 slot now, and then some"]
+
+
+def test_both_last_reports_say_who_won_and_why():
+    from sn5.marks import result_line
+    from sn5.match import Match
+    m = Match(7, "race", {"P": "mind", "H": "mind"}, 1, rules="5.22")
+    m.world.run_hours(3)
+    m.world.over = {"winner": "P", "by": "target", "t": m.world.t}
+    m.done = True
+    assert m.report("P").startswith("&status:result|you won|")
+    lost = m.report("H").split("\n")[0]
+    assert lost.startswith("&status:result|you lost|something else in this field reached its own target first")
+    assert "probe" not in lost and "RING" not in lost
+    m.world.over = None
+    assert "nobody reached the target" in result_line(m.world, "H")

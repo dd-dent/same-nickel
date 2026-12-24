@@ -30,7 +30,7 @@ from . import arbor
 VIA = "sn5-bucket/1"
 BUCKET = os.environ.get("SN5_BUCKET", "ambi-smiles/colony-mail")
 ROOT = os.environ.get("SN5_BUCKET_ROOT", "games/same-nickel")
-REF_PATHS = re.compile(r"^(log/\d{6}\.json|log/head\.json|seat/[A-Z]\.md|table\.md|tape\.json)$")
+REF_PATHS = re.compile(r"^(log/\d{6}\.json|log/head\.json|seat/[A-Z](\.legend)?\.md|table\.md|tape\.json)$")
 SEAT_PATH = re.compile(r"^in/([A-Z])/[A-Za-z0-9_.-]{1,120}$")
 MATCH_RX = re.compile(r"^\d{8}T\d{4}Z-[0-9a-f]{8}$")
 FROM = re.compile(r"^from:[ \t]*(\S[^\n]{0,95})$")
@@ -400,6 +400,16 @@ def _branch(pages, branch):
     return out
 
 
+def _legend(said):
+    """Every legend line a seat has been shown, a reworded line in place of its older self."""
+    out = {}
+    for text in said:
+        for ln in arbor.legend_lines(text):
+            if arbor.EARLIER not in ln:
+                out[ln[:32]] = ln
+    return list(out.values())
+
+
 def _views(mid, pages, referee_sign=None):
     """seat/<S>.md: the newest report on that seat's branch and everything the referee said
     after it. table.md: everything said on TABLE."""
@@ -424,14 +434,18 @@ def _views(mid, pages, referee_sign=None):
         hand_ = said[start:]
         if len(hand_) > 1:  # a refusal under a long report is easy to miss for a seat that only reads files
             hand_.insert(0, NOTICE)
-        files[f"{b}seat/{br['id']}.md"] = SEP.join(hand_) + "\n"
+        # the hand is overwritten each rouse, so the legend it no longer repeats gets its own file
+        files[f"{b}seat/{br['id']}.md"] = SEP.join(hand_).replace(
+            arbor.EARLIER, f"they are all in seat/{br['id']}.legend.md (`sn5 bucket read ... --legend`)") + "\n"
+        if rules := _legend(said):
+            files[f"{b}seat/{br['id']}.legend.md"] = "\n".join(rules) + "\n"
     return files
 
 
 # -- the seat's side
 
-def hand(wire, mid, seat):
-    p = f"{base(mid)}seat/{seat}.md"
+def hand(wire, mid, seat, legend=False):
+    p = f"{base(mid)}seat/{seat}{'.legend' if legend else ''}.md"
     return wire.get_many([p])[p].decode()
 
 

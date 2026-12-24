@@ -108,7 +108,7 @@ def test_the_slot_hint_says_the_queue_not_a_pitch():
     w.queue_build("furnace")
     text = report(w, "P")
     assert "ran a day ahead" not in text
-    assert "builds wait in one line, about" in text and "h to build)" in text
+    assert "builds wait in one line, about" in text and "ordered now it stands in about" in text
 
 
 # -- round 7b: the report fixes seats asked for

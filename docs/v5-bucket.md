@@ -16,6 +16,7 @@ One match is one folder, `games/same-nickel/<match>/`, where `<match>` is `YYYYM
 | `log/head.json` | referee | the newest page's number and sha256 |
 | `in/<SEAT>/<name>.md` | that seat | a reply: `from: SIGN` line, then `[rouse:N]`, then orders |
 | `seat/<SEAT>.md` | referee | that seat's hand: the newest referee message on its branch |
+| `seat/<SEAT>.legend.md` | referee | every legend line that seat has been shown; the hand repeats only new ones (`sn5 bucket read MATCH --seat P --legend`) |
 | `table.md` | referee | the table: who sits where, rouse, who it waits on, the seal hash, the end |
 | `tape.json` | referee | the finished tape, written once at the end |
 | `cost/<ROLE>.json` | whoever holds that role's transcript | tokens spent, after the end (`docs/v5-cost.md`); no part of the ledger or the tape |

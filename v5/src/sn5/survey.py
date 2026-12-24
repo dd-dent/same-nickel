@@ -88,15 +88,19 @@ def stakes(world, rid, ranked_scores):
     """What the body would be worth if it is the rich kind, so a seat can price the trip.
     Uses the rich kind's grade ranges' middles, never the body's own draw."""
     from .dialect import CUT_H, trip_estimate
+    from .forecast import round_trip
     g = cfg.ODD["ataxite"]
     metal = sum(g["metal"]) / 2
     ni = sum(g["ni"]) / 2
     per = cfg.DEFAULT_CHUNK * metal * ni / G_PER_T
     lo = cfg.DEFAULT_CHUNK * g["metal"][0] * g["ni"][0] / G_PER_T
     hi = cfg.DEFAULT_CHUNK * g["metal"][1] * g["ni"][1] / G_PER_T
-    d, out, back, far = trip_estimate(world, rid)
+    _, out, back, _ = trip_estimate(world, rid)
+    trip = round_trip(world, rid)  # the ranking's hours are flown ahead, so these are too
+    if trip:
+        out, back = trip["out_h"], trip["back_h"]
     score = per / (out + back + CUT_H)
     rank = 1 + sum(1 for s in ranked_scores if s > score)
     return (f"&stakes|{rid}|if a metal core: {lo:.0f}–{hi:.0f} t Ni per 400 t chunk (≈{per:.0f} at the middle grade), "
             f"≈{score:.1f} t Ni per trip-hour at the middle, "
-            f"rank {rank} of {len(ranked_scores) + 1}|if stone: almost no metal, the trip is the whole cost|")
+            f"rank {rank} of {len(ranked_scores) + 1}|if stone: almost no metal, for the trip and a furnace's turn per chunk cut|")

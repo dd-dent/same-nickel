@@ -63,7 +63,7 @@ def test_a_poacher_lifts_the_slag_with_the_metal():
     assert s.cargo["slag"] >= lifted["slag_t"] * T - 1
     rep = report(w, "P")
     assert not HIVE_WORDS.search(rep)  # the probe sees slag in a chunk and nothing else
-    assert "slag_t" in hive_report(w)
+    assert f"{lifted['slag_t']:,.1f} t of slag with it" in hive_report(w)
 
 
 def test_516_never_fouls_and_refuses_the_verb():

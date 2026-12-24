@@ -85,7 +85,7 @@ def test_nest_says_when_more_workers_add_nothing():
     nest = next(x for x in m.report("H").split("\n") if x.startswith(f"&status:{NEST}|"))
     w = m.world.hive.sites[NEST].grams("worker")
     full = cfg.HIVE["site_eat_max"] * 1000 // cfg.HIVE["eat_permille"]
-    assert ("add nothing here" in nest) == (w > full)
+    assert ("eat nothing more here" in nest) == (w > full)
 
 
 def test_probe_flow_counts_cuts_per_rock_and_builds_say_one_word_per_stage():
