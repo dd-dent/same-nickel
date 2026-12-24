@@ -483,7 +483,7 @@ def reply_shape(world):
         + " Bodies are 50% Fe, 10% Ni, 40% ice; NEST broods "
         f"{H['brood_g_h'] / G_PER_T:g} t an hour.",
     ] + ([
-        f"legend: NEST rides with {', '.join(hv.home)} on nearly the same rail, so they slide past it slowly; "
+        f"legend: NEST rides with {', '.join(r if world.rocks[r].mass > 0 else r + ' (eaten)' for r in hv.home)} on nearly the same rail, so they slide past it slowly; "
         "every other rock comes and goes. Your workers opened the two richest of them before the match began."]
         if hv.home else []) + ([
         "legend: the ring is not only yours. Your sites feel heat on the ring: a burn far brighter than any "
@@ -815,6 +815,8 @@ def _rules_53(world, workers, reach):
     home = min(workers, 35.0)
     n = min(3, int((workers - home) // 50), len(reach))
     held = [t for t in hv.weights["forage"] if t != NEST and t in world.rocks and world.rocks[t].mass > 0]
+    if world.since("5.22"):  # it starts with two rocks open: don't call either camp home
+        n = max(n, min(2, len(held)))
     rocks = (held + [rid for _, rid in reach if rid not in held])[:n]
     if rocks:
         w_home = round(home / workers, 3)

@@ -624,7 +624,8 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 
 {state:intensity|relieved[0.7]|candid[0.8]|} The holiday league came in at probe 189, hive 13, and the hive lost on speed. Replaying the 202 tapes said where the time went: first ants at a rock at h64, and a third of the workers in transit forever after, because NEST sat on a rail of its own.
 - *5.22*: NEST rides with the cluster nearest to opposite RING, and that cluster's two richest rocks start open with 20 t of workers each. Either half alone won a scripted hive 2 of 16; both won 8.
-- Real mirrors: hive 8 of 12 with 30 t camps, 7 of 12 with 20 t. 20 t ships. Tapes 470-474. Write-up: `docs/v5-playtest-2026-12-24-r22-hive-opening.md`. 76.1 M tokens for 24 matches.
+- Real mirrors: hive 8 of 12 with 30 t camps, so they were cut to 20 t: 7 of 12 on league maps, then 13 of 24 on fresh ones. Tapes 470-476. Write-up: `docs/v5-playtest-2026-12-24-r22-hive-opening.md`. 150.8 M tokens for 48 matches.
+- The two sides still meet: the probe lifted nickel in 31 of 36, and raids now turn 4 of the hive's 16 losses (the league: 5 of 188).
 - *Method worth keeping:* play a scripted seat against recorded orders of the other side. It is free and it ranks shapes. It can't set the level, because the recorded side never reacts.
 - *Rake:* `sum()` over floats is compensated from Python 3.12 on and plain in 3.11, so in the engine it gives two worlds for one tape. Loop instead.
 - `rules_key` was the hottest call in a replay; it's cached now (about 10 % faster).

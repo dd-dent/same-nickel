@@ -384,7 +384,7 @@ BY_RULES["5.22"] = {
         "home_dr": 400e3,  # m, the most NEST's rail differs from its cluster's middle: the cluster's own spread
         "home_gap": (0.03, 0.10),  # rad, how far ahead or behind the cluster NEST starts (3-11 Mm) ⚑
         "camps": 2,  # rocks open at h0 ⚑
-        "camp_worker": 20 * G_PER_T,  # at each, on top of NEST's 60 t (30 t won 8 of 12 mirrors) ⚑
+        "camp_worker": 20 * G_PER_T,  # at each, on top of NEST's 60 t (30 t won 8 of 12 mirrors, 20 t won 20 of 36) ⚑
         "camp_pellets": 40 * G_PER_T,  # a load and a third for the camp ⚑
     },
 }

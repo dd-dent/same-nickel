@@ -94,11 +94,27 @@ def test_any_hive_orders_keep_the_books_and_replay_bit_for_bit(data, seed):
 
 
 def test_the_first_carry_comes_home_days_sooner():
-    """What the change is for: nickel mined off a rock reaches NEST inside four days, unprompted."""
+    """What the change is for: a full load off a rock reaches NEST inside four days, unprompted; under 5.21 none does."""
     for seed in (7, 404, 2049):
-        w = _world(seed, seats=("H",))
-        w.run_hours(96)
-        assert any(e["kind"] == "cohort_arrive" and e["at"] == NEST and e["cargo_t"] >= 5.0 for e in w.events), seed
+        for rules, came in (("5.22", True), ("5.21", False)):
+            w = _world(seed, rules, seats=("H",))
+            w.run_hours(96)
+            home = [e for e in w.events if e["kind"] == "cohort_arrive" and e["at"] == NEST and e["cargo_t"] >= 5.0]
+            assert bool(home) is came, (seed, rules)
+
+
+def test_the_report_marks_a_home_rock_that_is_gone():
+    w = _world(7)
+    w.rocks[w.hive.home[0]].pool = dict.fromkeys(w.rocks[w.hive.home[0]].pool, 0)
+    assert f"NEST rides with {w.hive.home[0]} (eaten), " in report(w)
+
+
+def test_the_rule_seat_keeps_both_camps():
+    for seed in (7, 23, 404):
+        w = _world(seed)
+        camps = [sid for sid, s in w.hive.sites.items() if sid != NEST and s.grams("worker") > 0]
+        assert len(camps) == 2
+        assert all(f"forage {c}[" in rules_reply(w) for c in camps)
 
 
 def test_the_report_names_home_and_older_rules_do_not():
