@@ -462,7 +462,8 @@ def reply_shape(world):
         "while its drivers fire (only at an apsis) and drifting between; "
         + ("a crawler in flight shows its arrival time, flown ahead on its own guidance, and "
            if world.since("5.5") else "no arrival time is known in advance, and ")
-        + ("trips among NEST's own rocks take about 10 to 60 h, longer as they drift apart; farther rocks have "
+        + ("trips among NEST's own rocks take about 10 to 60 h (an hour or less as one "
+           "passes close), longer as they drift apart; farther rocks have "
            "taken 26 to 200 h, and the same trip can take twice as long a day later." if world.since("5.22") else
            "trips have run about 26 to 200 h in play, and the same trip can take twice as long a day later."
            if world.since("5.14") else "trips have run about 26 to 126 h in play."),
