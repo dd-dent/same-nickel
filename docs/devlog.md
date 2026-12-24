@@ -615,3 +615,7 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - First numbers: bucket match 1 (Sonnet probe, Haiku hive, 8 rouses) took about 1.86 M tokens, 86 % of them cache reads. Solo seats over a full race ran 1.1 to 4.2 M each. The table and its gaps are in `docs/v5-cost.md`.
 - The token count in a subagent's completion notice is its last context size, about a tenth of what it spent or less. An easy wrong number to quote.
 - Not yet: arbor seats (they play through wye) need `--transcript`. One two-Claude match is no error bar.
+
+## 2026-12-24 · two kinks from the chord match warm-up
+
+{state:intensity|sweeping_the_small_print[0.7]|} THE-LIMB sat down as hive with only file reads and writes, and the first order bounced: `{state:hollow|Q-1[0.25]|}`. The hold legend shows its whole `{state:hold|...|}`, the hollow, foul and stow legends showed bare items, so the shape was a fair guess. All three now show the full weighted state, and a test submits each legend example back to the parser. The refusal itself sat under a 12 KB report, where a seat reading a file from the top never gets to it. The hand now opens with a notice line when the referee has said something since the report. Report and view only, no version.

@@ -387,6 +387,9 @@ def tape(pages, mid, referee_sign):
 
 # -- views
 
+NOTICE = "&status:notice|the referee has answered you since this report|its answer is at the very bottom of this file|"
+
+
 def _branch(pages, branch):
     out = []
     for _, ev in events_of(pages):
@@ -418,7 +421,10 @@ def _views(mid, pages, referee_sign=None):
             continue
         start = max((i for i, c in enumerate(said)
                      if (arbor._key_of(c) or "").split("|")[0] in ("report", "over")), default=0)
-        files[f"{b}seat/{br['id']}.md"] = SEP.join(said[start:]) + "\n"
+        hand_ = said[start:]
+        if len(hand_) > 1:  # a refusal under a long report is easy to miss for a seat that only reads files
+            hand_.insert(0, NOTICE)
+        files[f"{b}seat/{br['id']}.md"] = SEP.join(hand_) + "\n"
     return files
 
 
