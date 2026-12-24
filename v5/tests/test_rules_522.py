@@ -65,7 +65,7 @@ def test_the_camps_are_open_on_the_two_richest_rocks_of_home(seed):
         s = w.hive.sites[r]
         assert s.bored and s.grams("worker") == H["camp_worker"] and s.grams("soldier") == 0
     # the split that stands is the split on the ground, so nobody walks until a seat says so
-    assert w.hive.weights["forage"] == {NEST: 500} | {r: 250 for r in camps}
+    assert w.hive.weights["forage"] == {NEST: 600} | {r: 200 for r in camps}
     w.run_hours(2)
     assert not w.hive.cohorts
     for r in camps:

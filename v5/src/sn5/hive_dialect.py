@@ -482,6 +482,9 @@ def reply_shape(world):
         + " Bodies are 50% Fe, 10% Ni, 40% ice; NEST broods "
         f"{H['brood_g_h'] / G_PER_T:g} t an hour.",
     ] + ([
+        f"legend: NEST rides with {', '.join(hv.home)} on nearly the same rail, so they slide past it slowly; "
+        "every other rock comes and goes. Your workers opened the two richest of them before the match began."]
+        if hv.home else []) + ([
         "legend: the ring is not only yours. Your sites feel heat on the ring: a burn far brighter than any "
         "spitter, from a bearing, faint or bright or blinding, never how many. Ants at a rock feel touch when "
         "something hard settles among them."] if world.fog is not None else []) + ([
