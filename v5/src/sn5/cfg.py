@@ -388,3 +388,35 @@ BY_RULES["5.22"] = {
         "camp_pellets": 40 * G_PER_T,  # a load and a third for the camp ⚑
     },
 }
+
+# -- 5.23: rocks worth dying for (Ambi 2026-12-25, the fight plan's first step). With one rich
+#    rock on the map nobody comes to fight; with a few of them it is a choice. So the hive's home
+#    cluster is the rich family: its rocks' grades, the same draws, land in a richer band. A probe
+#    on 40 maps then finds its best trip at the hive's doorstep half the time (it was 23 %), and
+#    two or more home rocks nearly as good as the best foreign one on 55 % of days (16 %).
+BY_RULES["5.23"] = {
+    "HIVE": BY_RULES["5.22"]["HIVE"] | {
+        "home_metal": (0.60, 0.90),  # where a field rock draws ROCK_METAL ⚑
+        "home_ni": (0.12, 0.18),  # where a field rock draws ROCK_NI ⚑
+        "camp_worker": 10 * G_PER_T,  # half of 5.22's: richer rocks feed the hive too ⚑
+        "target_bank": 150 * G_PER_T,  # and it digs nickel about half as fast again: 100 t fell at h140 to h169 ⚑
+    },
+}
+
+# -- 5.24: teeth and saws (Ambi 2026-12-25; the sums are in docs/v5-fight-plan.md). Soldiers at a
+#    rock spit slag on whatever docks there; a drone told to stand turns its saw on them. About
+#    16 t of soldiers beat one drone that stands to the end, 32 t beat two. Beaten drones limp
+#    home: `nerve` is the hull at which a drone runs when its order names none, and 0 here would
+#    make every beaten drone a wreck.
+BY_RULES["5.24"] = {
+    "HIVE": BY_RULES["5.23"]["HIVE"] | {
+        "soldier_cohort_g": 5 * G_PER_T,  # soldiers walk in smaller gangs than the 25 t workers need ⚑
+    },
+    "FIGHT": {
+        "spit_permille": 250,  # t of pellets a t of soldiers spits an hour, per mille ⚑
+        "hull_slag": 3_125_000,  # g of slag that use up a whole hull: with the above, 0.08 hulls an hour per t ⚑
+        "saw_g_h": 10 * G_PER_T,  # ants one saw gets through in an hour ⚑
+        "nerve": 500_000,  # of 1,000,000 hull points ⚑
+        "mend_h": 10,  # hours at RING to make good a whole hull ⚑
+    },
+}

@@ -10,7 +10,7 @@ world rather than told about it.
 
 import copy
 
-from . import KNOWN_RULES, RULES, cfg, flight, rules_key, senses
+from . import KNOWN_RULES, RULES, cfg, fight, flight, rules_key, senses
 from .detmath import PI, TAU, sqrt
 from .mass import G_PER_T, take, tonnes, total
 from .furnace import HARVEST, IDLE, Furnace
@@ -26,6 +26,7 @@ class Rock:
         self.id, self.rail = rid, rail
         self.odd = odd  # 5.11: "ataxite" or "dud" for the body the survey couldn't explain
         self.hollow = None  # 5.12: grams eaten from inside, so the outline keeps their room
+        self.debris = None  # 5.24: slag spat, ants sawn and wrecks, lying on the rock; not part of `mass`
         self.cache = None  # 5.13: metal stowed in that room, {"slag": 0, "fe", "ni"} grams
         m = int(grams * metal)
         n = int(m * ni)
@@ -80,7 +81,8 @@ class Rock:
         return {"id": self.id, "rail": self.rail.to_json(), "pool": self.pool,
                 "metal": self.metal, "ni": self.ni} | ({"odd": self.odd} if self.odd else {}) | (
             {"hollow": self.hollow} if self.hollow is not None else {}) | (
-            {"cache": self.cache} if self.cache is not None else {})
+            {"cache": self.cache} if self.cache is not None else {}) | (
+            {"debris": self.debris} if self.debris is not None else {})
 
 
 def chunk_mass(c):
@@ -121,6 +123,8 @@ class Ship:
         self.stood = 0  # 5.10: steps docked at RING in a row
         self.out = False  # 5.10: the crew refuses to fly
         self.warned = False  # 5.10: this shift's "long shift" has been said
+        self.hull = None  # 5.24: points of fight.HULL; None where nothing can wear it
+        self.sawn = None  # 5.24: where the chunk being cut came from, {rock: {place: {component: grams}}}
 
     @property
     def pace(self):
@@ -148,7 +152,8 @@ class Ship:
              "dry_fuel": self.dry_fuel}
             if self.fuel is not None else {}) | (
             {"morale": self.morale, "heard": self.heard, "rest": self.rest} if self.morale is not None else {}) | (
-            {"shift": self.shift, "stood": self.stood, "out": self.out, "warned": self.warned} if self.shift is not None else {})
+            {"shift": self.shift, "stood": self.stood, "out": self.out, "warned": self.warned} if self.shift is not None else {}) | (
+            {"hull": self.hull, "sawn": self.sawn} if self.hull is not None else {})
 
     @property
     def defect(self):
@@ -194,6 +199,8 @@ class World:
             home = None
             if self.since("5.22"):  # the same draws, read as a place among a cluster's rocks
                 home, nr, nph = self._home_cluster(nr, nph)
+                if self.since("5.23"):
+                    self._enrich(home)
             self.hive = Hive(Rock(NEST, Rail(nr, nph), grams, rng.uniform(*cfg.ROCK_METAL),
                                   rng.uniform(*cfg.ROCK_NI)))
             if home:
@@ -224,6 +231,12 @@ class World:
             self.hive.weights["carry"] = {}  # site: grams of larder Ni that start a carry home
         if self.since("5.17") and self.hive:  # the hive can foul its own piles (Ambi, 2026-12-07)
             self.hive.weights["foul"] = {}  # site: permille of its slag spat onto the loose pile
+        self.fights = None  # 5.24: {rock: what the fight there has cost so far}
+        if fight.armed(self):
+            self.fights = {}
+            self.hive.slain = {"worker": 0, "soldier": 0}
+            for r in [*self.rocks.values(), self.hive.nest]:
+                r.debris = dict.fromkeys(fight.DEBRIS, 0)
         self.ships = {}
         self.lost = []  # the giant keeps their nickel; the ledger still counts it
         for i in range(self.k("START")["drones"] if self.probe else 0):
@@ -293,6 +306,18 @@ class World:
         gap = near + (far - near) * 2.0 * (u if u > 0.0 else -u)
         return home, radius, phase + (gap if u > 0.0 else -gap)
 
+    def _enrich(self, home):
+        """5.23: the hive settled the rich family. Each home rock keeps its mass, its rail and its
+        standing in the field's bands; the bands themselves are richer. No new draw."""
+        h = self.k("HIVE")
+
+        def lift(x, old, new):
+            return new[0] + (new[1] - new[0]) * (x - old[0]) / (old[1] - old[0])
+        for rid in home:
+            r = self.rocks[rid]
+            self.rocks[rid] = Rock(rid, r.rail, r.mass, lift(r.metal, cfg.ROCK_METAL, h["home_metal"]),
+                                   lift(r.ni, cfg.ROCK_NI, h["home_ni"]))
+
     # -- bookkeeping
     def emit(self, kind, **fields):
         ev = {"t": self.t, "kind": kind}
@@ -327,6 +352,9 @@ class World:
             yield r.id, r.pool
             if r.cache is not None:
                 yield f"{r.id}:cache", r.cache
+        if self.fights is not None:
+            for r in [*self.rocks.values(), self.hive.nest]:
+                yield f"{r.id}:debris", r.debris
         for c in self.yard:
             yield "yard", c
         for s in list(self.ships.values()) + self.lost:
@@ -470,6 +498,8 @@ class World:
             return
         for sid in sorted(self.ships):
             self._ship(self.ships[sid], t, dt)
+        if self.fights is not None:
+            fight.step(self)
         if self.spare and not any(sh.kind == "drone" for sh in self.ships.values()):
             self._roll_spare()
         lit = sunlit(*self.station.pos(t))
@@ -601,6 +631,8 @@ class World:
                     if ship.out and ship.morale >= mo["refuse_until"]:
                         ship.out = False
                         self.emit("refusal_over", ship=ship.id, morale=ship.morale)
+            if ship.hull is not None and ship.hull < fight.HULL:
+                fight.mend(self, ship)
             if ship.prop < ship.tank and self.stock["ice"] > 0:
                 g = min(cfg.REFUEL_STEP, ship.tank - ship.prop, self.stock["ice"])
                 ship.prop += g
@@ -623,6 +655,8 @@ class World:
                 rock = self.prock(task["rock"])
                 if rock.mass <= 0:
                     return
+                if ship.hull is not None and ship.hull < fight.HULL:  # 5.24: not out again until it's mended
+                    return
                 if ship.shift is not None and self._refuses(ship):
                     return
                 if ship.prop >= cfg.RESERVE_PROP and (ship.fuel is None or ship.fuel >= cfg.D_RESERVE):
@@ -642,6 +676,8 @@ class World:
             self._tug(ship, self.prock(ship.at), t, dt)
             return
         rock = self.prock(ship.at)
+        if self.fights is not None and fight.fighting(self, ship):  # 5.24: the saw is busy with ants
+            return
         want = int(task.get("chunk", cfg.DEFAULT_CHUNK))
         if ship.shift is not None and ship.pace < 4:  # 5.10: work-to-rule, the rated chunk and no more
             want = min(want, self.k("CHUNK_MAX") * ship.pace // 4)
@@ -678,6 +714,9 @@ class World:
             site.larder["ni"] -= lifted["ni"]
             self.hive.bank -= lifted["bank"]
             site.foul -= lifted.get("slag", 0)
+            fight.note(ship, rock.id, "larder", {"fe": lifted["fe"], "ni": lifted["ni"]})
+            fight.note(ship, rock.id, "bank", {"ni": lifted["bank"]})
+            fight.note(ship, rock.id, "foul", {"slag": lifted.get("slag", 0)})
             lifted = {"fe": lifted["fe"], "ni": lifted["ni"] + lifted["bank"], "slag": lifted.get("slag", 0)}
             n = lifted["fe"] + lifted["ni"] + lifted["slag"]
             if n:
@@ -692,11 +731,16 @@ class World:
         if g <= 0 and self.since("5.15"):  # nothing left to cut this step (older rules cut a negative g, kept for their tapes)
             got = {}
         elif rock.cache is not None:  # 5.13: a saw takes what was stowed in the rock too
+            had = dict(rock.cache)
             got, packed = rock.cut(g)
+            stowed = {k: had[k] - rock.cache[k] for k in had}
+            fight.note(ship, rock.id, "cache", stowed)
+            fight.note(ship, rock.id, "pool", {k: v - stowed.get(k, 0) for k, v in got.items()})
             if packed:
                 ship.cutting["packed"] = ship.cutting.get("packed", 0) + packed
         else:
             got = take(rock.pool, g)
+            fight.note(ship, rock.id, "pool", got)
         for k, v in got.items():
             ship.cutting[k] += v
         rock.emptied()  # 5.12: cutting is from outside, so the outline shrinks with the mass
@@ -709,7 +753,7 @@ class World:
             chunk.pop("cap", None)  # 5.18: the load the crew would carry home
             chunk["id"] = f"C{self.chunks_cut}"
             chunk["rock"] = rock.id
-            ship.cargo, ship.cutting = chunk, None
+            ship.cargo, ship.cutting, ship.sawn = chunk, None, None
             self.emit("chunk_cut", ship=ship.id, rock=rock.id, chunk=chunk["id"],
                       moves=[[rock.id, ship.id, chunk_mass(chunk)]],
                       t_=tonnes(chunk_mass(chunk)), ni_t=tonnes(chunk["ni"]),
@@ -1017,6 +1061,8 @@ class World:
 
     def _crew(self, ship):
         """5.9: a new drone comes with a crew in good heart, and the foreman has met them."""
+        if self.fights is not None:
+            ship.hull = fight.HULL
         if self.since("5.9") and ship.kind == "drone":
             ship.morale = cfg.MORALE["max"]
             ship.heard = [cfg.MORALE["max"], int(self.t / cfg.HOUR)]
@@ -1139,7 +1185,8 @@ class World:
             {"slots": self.slots, "coupled": self.coupled} if self.since("5.3") else {}) | (
             {"columns": self.columns} if self.since("5.4") else {}) | (
             {"fog": self.fog} if self.fog is not None else {}) | (
-            {"spare": self.spare} if self.since("5.7") else {})
+            {"spare": self.spare} if self.since("5.7") else {}) | (
+            {"fights": self.fights} if self.fights is not None else {})
 
     def summary(self):
         import hashlib

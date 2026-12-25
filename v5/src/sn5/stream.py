@@ -85,7 +85,7 @@ def system_header(world):
         "rouse_h": cfg.ROUSE_H, "dt": cfg.DT,
         "probe": world.probe,
     } | ({"hive": {"nest": world.hive.nest.to_json(), "seat": "H",
-                   "target_bank_g": cfg.HIVE["target_bank"]}} if world.hive else {})
+                   "target_bank_g": world.k("HIVE")["target_bank"]}} if world.hive else {})
 
 
 def hive_frame(world):
@@ -123,7 +123,7 @@ def frame(world, since=None):
                       "ax": s.thrust_a[0], "ay": s.thrust_a[1], "lit": sunlit(x, y),
                       "at": s.at, "to": s.dest, "phase": s.phase, "route": s.route,
                       "cruise": s.cruise, "task": s.task,
-                      "cargo_g": s.cargo_mass, "prop_g": s.prop})
+                      "cargo_g": s.cargo_mass, "prop_g": s.prop, **({"hull": s.hull} if s.hull is not None else {})})
         if s.fuel is not None:  # 5.4: deuterium aboard
             ships[-1]["fuel_g"] = s.fuel
         if s.kind != "drone":  # 5.8: a tug, drawn as one
