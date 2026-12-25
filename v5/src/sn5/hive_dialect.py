@@ -124,8 +124,11 @@ def _soldiers_at(world, sid, t):
             now += e["soldiers_t"]
         elif e["t"] > t and e["kind"] == "cohort_arrive" and e["at"] == sid:
             now -= e["soldiers_t"]
-        elif e["t"] > t and e["kind"] == "fought" and e["at"] == sid:  # 5.24
-            now += e["soldiers_lost_t"]
+        elif e["kind"] == "fought" and e["at"] == sid and e["t"] - e["hours"] * cfg.HOUR >= t:
+            now += e["soldiers_lost_t"]  # 5.24: a saw takes the soldiers first, so a theft mid-fight came after them
+    rec = (world.fights or {}).get(sid)
+    if rec is not None and rec["t0"] >= t:
+        now += rec["soldier"] / G_PER_T
     return max(0.0, now)
 
 

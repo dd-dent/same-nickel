@@ -124,6 +124,7 @@ class Ship:
         self.out = False  # 5.10: the crew refuses to fly
         self.warned = False  # 5.10: this shift's "long shift" has been said
         self.hull = None  # 5.24: points of fight.HULL; None where nothing can wear it
+        self.sawn = None  # 5.24: where the chunk being cut came from, {rock: {place: {component: grams}}}
 
     @property
     def pace(self):
@@ -152,7 +153,7 @@ class Ship:
             if self.fuel is not None else {}) | (
             {"morale": self.morale, "heard": self.heard, "rest": self.rest} if self.morale is not None else {}) | (
             {"shift": self.shift, "stood": self.stood, "out": self.out, "warned": self.warned} if self.shift is not None else {}) | (
-            {"hull": self.hull} if self.hull is not None else {})
+            {"hull": self.hull, "sawn": self.sawn} if self.hull is not None else {})
 
     @property
     def defect(self):
@@ -713,6 +714,9 @@ class World:
             site.larder["ni"] -= lifted["ni"]
             self.hive.bank -= lifted["bank"]
             site.foul -= lifted.get("slag", 0)
+            fight.note(ship, rock.id, "larder", {"fe": lifted["fe"], "ni": lifted["ni"]})
+            fight.note(ship, rock.id, "bank", {"ni": lifted["bank"]})
+            fight.note(ship, rock.id, "foul", {"slag": lifted.get("slag", 0)})
             lifted = {"fe": lifted["fe"], "ni": lifted["ni"] + lifted["bank"], "slag": lifted.get("slag", 0)}
             n = lifted["fe"] + lifted["ni"] + lifted["slag"]
             if n:
@@ -727,11 +731,16 @@ class World:
         if g <= 0 and self.since("5.15"):  # nothing left to cut this step (older rules cut a negative g, kept for their tapes)
             got = {}
         elif rock.cache is not None:  # 5.13: a saw takes what was stowed in the rock too
+            had = dict(rock.cache)
             got, packed = rock.cut(g)
+            stowed = {k: had[k] - rock.cache[k] for k in had}
+            fight.note(ship, rock.id, "cache", stowed)
+            fight.note(ship, rock.id, "pool", {k: v - stowed.get(k, 0) for k, v in got.items()})
             if packed:
                 ship.cutting["packed"] = ship.cutting.get("packed", 0) + packed
         else:
             got = take(rock.pool, g)
+            fight.note(ship, rock.id, "pool", got)
         for k, v in got.items():
             ship.cutting[k] += v
         rock.emptied()  # 5.12: cutting is from outside, so the outline shrinks with the mass
@@ -744,7 +753,7 @@ class World:
             chunk.pop("cap", None)  # 5.18: the load the crew would carry home
             chunk["id"] = f"C{self.chunks_cut}"
             chunk["rock"] = rock.id
-            ship.cargo, ship.cutting = chunk, None
+            ship.cargo, ship.cutting, ship.sawn = chunk, None, None
             self.emit("chunk_cut", ship=ship.id, rock=rock.id, chunk=chunk["id"],
                       moves=[[rock.id, ship.id, chunk_mass(chunk)]],
                       t_=tonnes(chunk_mass(chunk)), ni_t=tonnes(chunk["ni"]),

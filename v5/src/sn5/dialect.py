@@ -124,7 +124,7 @@ def _fire_words(world, e):
     hours = (e["t"] - t0 + cfg.DT) / cfg.HOUR
     per_t = f["spit_permille"] / 1000 * G_PER_T / f["hull_slag"]  # hulls an hour that a tonne of them wears away
     saw = f["saw_g_h"] / G_PER_T
-    s = (100 - e["hull_pct"]) / 100 * mates / hours / per_t
+    s = e["wear"] / fight.HULL * mates / hours / per_t
     left = {n: 1 - per_t * s * s / (2 * saw * n * n) for n in (1, 2)}  # of each hull, once n saws are through them
     eg = f"haul {e['rock']} nerve[0], the share of its hull at which it runs, 0 to 0.9"
     ends = (f"one whole drone told to stand ({eg}) would clear them with about {left[1] * 100:.0f}% of its hull left"
@@ -171,6 +171,8 @@ def ship_line(world, s):
             doing += f"|cutting {_t(sum(s.cutting[k] for k in ('slag', 'fe', 'ni')))} so far"
             if "cap" in s.cutting:  # 5.18: the crew's own load, sized to what the tanks bring home
                 doing += f" of the {_t(s.cutting['cap'])} the crew will carry home"
+        if world.fights is not None and fight.fighting(world, s):  # 5.24
+            doing += "|its saw is on what lives there, not on the rock"
         if s.cutting and s.at in world.probe_rocks():  # the rock under the saw, even after a mid-cut re-task
             doing += f"|{s.at} has {_t(world.prock(s.at).mass)} left"
     else:
@@ -949,7 +951,7 @@ def _probe_report(world, seat, note, refusals, end_t, snap, psnap):
         lines.append(f"&status:trimmed|{len(shown_ev) - len(keep)} routine events not shown|"
                      f"losses, dry tanks, spent rocks and finished builds always are|")
     for e in (shown_ev[i] for i in sorted(keep)):
-        rest = "|".join(f"{k} {_fmt(v)}" for k, v in e.items() if k not in ("t", "kind", "moves"))
+        rest = "|".join(f"{k} {_fmt(v)}" for k, v in e.items() if k not in ("t", "kind", "moves", "wear"))
         lines.append(f"h{e['t'] / cfg.HOUR:.1f} {STAGE_WORD.get(e['kind'], e['kind'])}|{rest}|")
     lines.append("{branch_end:since}")
     if note:
@@ -1045,7 +1047,7 @@ def reply_shape(world):
                    f"e.g. D1 → haul M-03 then M-05 chunk[{eg}]. "
                    f"chunk default 400 t, at most {top:g} t; no cruise = flip-and-burn at full drive. "
                    + ("When a hauled rock is spent, or the drone has to run from it, it moves on to the next rock after then "
-                      if world.fights is not None else
+                      if world.fights is not None and _fired_on(world) else
                       "When a hauled rock is spent the drone moves on to the next rock after then ") +
                    f"(up to {cfg.THEN_MAX}); with none left it idles at RING until you re-task it. "
                    "hold stays where the drone is; a cut in progress pauses. Any other order mid-cut keeps the part-cut "

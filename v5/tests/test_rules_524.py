@@ -231,3 +231,83 @@ def test_two_unruly_seats_keep_the_books_and_replay_bit_for_bit(data, seed):
         books_balance(m.world)
     again, problems = Match.replay(json.loads(json.dumps(m.to_tape())))
     assert problems == [] and again.world.to_json() == m.world.to_json()
+
+
+def held(w, rid):
+    """Every pool a saw can draw on at a rock, by name."""
+    r, s = w.prock(rid), w.hive.sites[rid]
+    return {"pool": dict(r.pool), "cache": dict(r.cache) if r.cache else None, "bank": w.hive.bank,
+            "larder": dict(s.larder), "foul": s.foul}
+
+
+def load(w, ni, fe, bank=0, foul=0, cache=0, rid=None):
+    """Put a hoard on the table; the books start again from here."""
+    r, s = w.prock(rid), w.hive.sites[rid]
+    s.larder["ni"], s.larder["fe"], s.foul = int(ni * T), int(fe * T), int(foul * T)
+    if rid == NEST:
+        w.hive.bank = int(bank * T)
+    if r.cache is not None:
+        r.hollow, r.cache["ni"] = int(cache * T) + 50 * T, int(cache * T)
+    w.mass0, w.ni0 = w.mass_total(), w.nickel_total()
+
+
+@settings(max_examples=25)
+@given(soldiers=st.integers(20, 40), drones=st.integers(1, 2), nest=st.booleans(), ni=st.integers(0, 60),
+       fe=st.integers(0, 30), bank=st.integers(0, 60), foul=st.integers(0, 10), cache=st.integers(0, 80),
+       carried=st.booleans(), wrecked=st.booleans())
+def test_a_drive_off_puts_every_gram_back_where_it_was(soldiers, drones, nest, ni, fe, bank, foul, cache, carried, wrecked):
+    """Review of PR 104: bank came back as larder, stowed metal as ore, and another rock's chunk as this one's."""
+    w, rid, s = table(soldiers, drones, rid=NEST if nest else None)
+    load(w, ni, fe, bank, foul, cache, rid)
+    aboard = {}
+    if carried:
+        d, other = w.ships["D1"], w.rocks[next(r for r in sorted(w.rocks) if r not in w.hive.home)]
+        d.cutting = {k: v // 1000 for k, v in other.pool.items()}
+        got = dict(d.cutting)
+        for k, v in got.items():
+            other.pool[k] -= v
+        fight.note(d, other.id, "pool", got)
+        aboard = {"D1": got}
+    w.hive.step = lambda *a: None  # nobody digs, eats or breeds: only the saw and the slag move anything
+    before = held(w, rid)
+    if wrecked:  # so worn that the first shower is the end of it
+        for d in w.ships.values():
+            d.hull, d.task = 1, dict(d.task, nerve=0)
+    for _ in range(3):
+        w.run_hours(1)
+    balance(w)
+    assert not kinds(w, "chunk_cut", "lifted")
+    after = held(w, rid)
+    assert after == before
+    for d in w.ships.values():
+        got = aboard.get(d.id)
+        assert d.cutting is None if got is None else {k: d.cutting[k] for k in got} == got
+
+
+@pytest.mark.parametrize("hull", [0.6, 0.45])
+def test_a_drone_that_comes_worn_still_counts_them_right(hull):
+    w, rid, s = table(5)
+    w.ships["D1"].hull = int(hull * fight.HULL)
+    w.run_hours(3)
+    n = int(dialect._fire_words(w, kinds(w, "driven_off")[0]).split("about ")[1].split(" t")[0])
+    assert abs(n - 5) <= 1
+
+
+def test_how_a_fight_ended_is_said_as_it_was():
+    w, rid, s = table(5)
+    w.run_hours(0.2)
+    s.castes["soldier"] = {k: 0 for k in s.castes["soldier"]}  # they went for a walk
+    fight.step(w)
+    assert kinds(w, "fought")[0]["end"] == "your soldiers had left the rock"
+    w, rid, s = table(5, pellets=0.5)
+    w.ships["D1"].task = {"do": "hold"}
+    w.run_hours(4)
+    assert kinds(w, "fought")[0]["end"] == "your soldiers there have nothing left to spit"
+
+
+def test_nothing_is_said_of_running_before_the_first_shot_and_a_busy_saw_is():
+    m = Match(7, "race", {"P": "mind", "H": "mind"}, rules="5.24")
+    assert "has to run" not in m.report("P")
+    w, rid, s = table(0, nerve=0.0, workers=40, bored=False)
+    w.run_hours(1)
+    assert "its saw is on what lives there, not on the rock" in dialect.report(w, "P")

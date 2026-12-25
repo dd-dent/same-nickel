@@ -83,15 +83,16 @@ def _exchange(world, f, rid, site, ships):
         return
     rec = world.fights.get(rid)
     if rec is None:
-        rec = world.fights[rid] = {"t0": world.t, "last": world.t, "ships": [], "shot": 0, "soldier": 0, "worker": 0,
+        rec = world.fights[rid] = {"t0": world.t, "last": world.t, "ships": [], "hulls": {}, "shot": 0, "soldier": 0, "worker": 0,
                                    "ended": None}
     rec["last"] = world.t
     rock = world.prock(rid)
     for s in ships:
         if s.id not in rec["ships"]:
             rec["ships"].append(s.id)
-            if shot > 0:
-                world.emit("under_fire", ship=s.id, rock=rid)
+        if shot > 0 and s.id not in rec["hulls"]:
+            rec["hulls"][s.id] = s.hull
+            world.emit("under_fire", ship=s.id, rock=rid)
     if shot > 0:
         for k, g in take(site.pellets, shot).items():
             rock.debris[k] += g
@@ -119,23 +120,54 @@ def _exchange(world, f, rid, site, ships):
                 _break_off(world, s, rock, site)
 
 
-def _drop(world, ship, rock, site):
-    """A chunk not yet free stays part of the rock, and metal off the ants' pile goes back on it."""
-    c, ship.cutting = ship.cutting, None
-    if not c:
+def note(ship, rid, place, grams):
+    """5.24: remember where each gram under the saw came from, so a drive-off can put it back there."""
+    if ship.hull is None or not any(grams.values()):
         return
-    slag, ni, n = c.get("lifted_slag", 0), c.get("lifted_ni", 0), c.get("lifted", 0)
-    site.larder["fe"] += n - ni - slag
-    site.larder["ni"] += ni
-    site.foul += slag
-    rock.pool["fe"] += c["fe"] - (n - ni - slag)
-    rock.pool["ni"] += c["ni"] - ni
-    rock.pool["slag"] += c["slag"] - slag
+    if ship.sawn is None:
+        ship.sawn = {}
+    book = ship.sawn.setdefault(rid, {}).setdefault(place, {})
+    for k, g in grams.items():
+        book[k] = book.get(k, 0) + g
+
+
+def _drop(world, ship, rock, site):
+    """What was cut here isn't free yet, so it stays, each gram where the saw found it. What was
+    cut at another rock and carried here is aboard, and stays aboard."""
+    book = (ship.sawn or {}).pop(rock.id, None)
+    if book is None:
+        return
+    for place, grams in sorted(book.items()):
+        if place == "bank":
+            world.hive.bank += grams["ni"]
+        elif place == "foul":
+            site.foul += grams["slag"]
+        else:
+            to = {"larder": site.larder, "cache": rock.cache, "pool": rock.pool}[place]
+            if place == "cache" and total(grams) > rock.room:  # someone filled or finished the hollow meanwhile
+                to = rock.pool
+            for k, g in grams.items():
+                to[k] += g
+        for k, g in grams.items():
+            ship.cutting[k] -= g
+    if not ship.sawn:
+        ship.cutting = ship.sawn = None
+        return
+    left = {p: [b[p] for b in ship.sawn.values() if p in b] for p in ("larder", "bank", "foul", "cache")}
+    grams = {p: sum(sum(g.values()) for g in left[p]) for p in left}
+    tally = {"packed": grams["larder"] + grams["bank"] + grams["cache"],
+             "lifted": grams["larder"] + grams["bank"] + grams["foul"], "lifted_slag": grams["foul"],
+             "lifted_ni": sum(g.get("ni", 0) for p in ("larder", "bank") for g in left[p])}
+    for k, g in tally.items():
+        ship.cutting.pop(k, None)
+        if g:
+            ship.cutting[k] = g
 
 
 def _break_off(world, ship, rock, site):
     _drop(world, ship, rock, site)
-    world.emit("driven_off", ship=ship.id, rock=rock.id, hull_pct=ship.hull * 100 // HULL)
+    came = world.fights[rock.id]["hulls"][ship.id]  # it may have come with a hull already worn
+    world.emit("driven_off", ship=ship.id, rock=rock.id, hull_pct=ship.hull * 100 // HULL, wear=came - ship.hull)
     task = ship.task
     if task["do"] == "haul" and task.get("then"):  # its next rock now, this one last
         rocks = [*task["then"], task["rock"]]
@@ -145,7 +177,12 @@ def _break_off(world, ship, rock, site):
 
 def _wreck(world, ship, rock):
     _drop(world, ship, rock, world.hive.sites[rock.id])
-    metal = ship.dry
+    metal, aboard = ship.dry, ship.cutting
+    if aboard:  # cut elsewhere and carried here
+        for k in ("slag", "fe", "ni"):
+            rock.debris[k] += aboard[k]
+        metal += sum(aboard[k] for k in ("slag", "fe", "ni"))
+        ship.cutting = ship.sawn = None
     rock.debris["fe"] += ship.dry_fe
     rock.debris["ni"] += ship.dry_ni
     ship.dry_fe = ship.dry_ni = 0
@@ -158,7 +195,9 @@ def _wreck(world, ship, rock):
 def _over(world, rid, rec, still):
     """Tell the hive how it went. The probe was told ship by ship."""
     del world.fights[rid]
-    end = rec["ended"] or ("your soldiers there have nothing left to spit" if still else "it left on its own")
+    end = rec["ended"] or ("it left on its own" if not still else
+                           "your soldiers there have nothing left to spit" if world.hive.sites[rid].grams("soldier") else
+                           "your soldiers had left the rock" if rec["shot"] else "nobody was left outside the rock")
     world.emit("fought", at=rid, hours=(rec["last"] - rec["t0"]) / cfg.HOUR + cfg.DT / cfg.HOUR,
                soldiers_lost_t=tonnes(rec["soldier"]), workers_lost_t=tonnes(rec["worker"]),
                slag_spat_t=tonnes(rec["shot"]), end=end,

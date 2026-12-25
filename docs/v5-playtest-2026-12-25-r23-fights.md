@@ -23,10 +23,12 @@ Hive target still 100 t. The hives won at h140, h146, h156 and h169; under 5.22 
 |---|---|---|---|---|---|---|---|
 | 477 | 5535 | iron core | hive | h170 | 805 t | 162 t | none: driven off 3 times in a day |
 | 478 | 3175 | iron core | hive | h190 | 1,158 | 159 | one, 10.6 t of soldiers sawn |
-| 479 | 28361 | iron core | probe | h215 | 1,250 | 157, two hours short by its own count | none: driven off twice, went elsewhere |
+| 479 | 28361 | iron core | probe | h215 | 1,252 | 157, two hours short by its own count | none: driven off twice, went elsewhere |
 | 480 | 53770 | slag glass | probe | h231 | 1,250 | 150, ten hours short | three; 14.7 t of soldiers sawn, 45 t of nickel taken |
 
 "All told" counts nickel lying in larders and on the road, which isn't score until it is banked or stowed.
+
+The review of PR 104 then found that a drive-off put some of what was on the saw back in the wrong place (banked nickel as loose, stowed metal as ore). That is fixed, and the four tapes were recorded again from the same orders. 477, 478 and 480 come out as they were played; 479 ends 6 minutes later, with 2 t more for the probe.
 
 **480 is the match this was built for.** The probe was driven off M-20 three times in one day, read the sum, and sent the drone back with `nerve[0.25]`. It cut down the 5 t of guards in half an hour, and the next two gangs as they arrived, 5 t at a time. M-20 gave it nine full chunks and 45 t of the hive's hoard. The hive lost by ten hours.
 
