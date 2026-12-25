@@ -1,0 +1,92 @@
+# Ants that fight for a rock: the plan
+
+{state:intensity|war_room[0.6]|showing_the_sums[0.8]|} [context:design|proposal, nothing built|2026-12-25, balance thread, for Planchet and Ambi]
+
+Ambi, 2026-12-25: ants spit on drones they spot by their glow; soldiers go first and workers are committed behind them; "the bet is u committed enough soldiers to take rock, otherwise soldiers are stranded, and drones can chew thru workers maybe"; several engagements a match, maybe in parallel; maybe several seats a side, who talk freely in line of sight and are silent with the giant between them.
+
+## First: does 5.22 already fix the balance?
+
+**Yes, on what we can measure. No balance fix is needed.** Practised players on both sides, 5.22: **hive 5, probe 3.** Eight Opus mirrors on fresh random maps; every seat read the same file first, exit notes from the best 5.22 winners on both sides.
+
+| Match | Seed | Q-1 | Won | At | Probe banked | Hive kept |
+|---|---|---|---|---|---|---|
+| Z01 | 30920 | iron core | hive | h217 | 973 t | 101.3 t |
+| Z02 | 87731 | iron core | hive | h193 | 1,116 | 101.8 |
+| Z03 | 5316 | iron core | probe | h191 | 1,253 | 25.9 |
+| Z04 | 31828 | iron core | probe | h162 | 1,252 | 68.1 |
+| Z05 | 12466 | iron core | hive | h217 | 1,182 | 101.4 |
+| Z06 | 53856 | slag glass | hive | h183 | 843 | 101.2 |
+| Z07 | 82241 | iron core | hive | h171 | 1,128 | 100.5 |
+| Z08 | 4630 | iron core | probe | h193 | 1,250 | 69.1 |
+
+- With round 22's 36 and the three on the new reports, the hive has won **25 of 47** under 5.22 as shipped (53 %, with a band of about 39 to 67). Under 5.21 it was 13 of 202.
+- THE-LIMB's h186 is what a practised probe does: these three won at h162 to h193. The hives now finish in the same stretch, h171 to h217. THE-LIMB's guess that a 5.21 hive was two days behind looks right, and 5.22 is where those two days went.
+- **Free cross-play, a warning label.** All 357 pairings of a recorded league probe with a recorded 5.22 hive on its map, both playing their old orders blind: hive 38 %. A hive that can't react to being robbed loses more, so this reads low, by an unknown amount. It's 34 % where Q-1 is iron and 51 % where it is glass.
+- **What is left is an asymmetry, not a gap.** The practised probes were cutting an iron Q-1 by h5 in all seven matches that had one, and took 340 to 557 t of nickel from it. No hive got there first. It has to win without it, and it does so about half the time.
+
+- **Limits.** Eight matches, one tier. Seven of the eight maps had an iron Q-1 where six in ten is the draw, which if anything favours the probe. Seats had this repo's `CLAUDE.md` in context, so nobody was blind. Cost: 21.0 M tokens.
+
+So the fighting below is there because it is a better game, not to repair the score. It will move the score, and the model can't say how far or even which way: on three rocks it runs from 7 h for the probe to 18 h for the hive with prices I had to guess (what a tonne of soldiers costs, whether a beaten drone limps home, whether a wreck feeds anyone). So each step has to be weighed again with real matches. If it tips to the hive, the first dial is the camps' 20 t.
+
+## What the tapes say about fighting
+
+39 finished 5.22 matches (round 22 and the three on the new reports), replayed.
+
+- **The glow doesn't win the race for Q-1.** Q-1 was an iron core in 31 of them and the probe went there in 28. In 25 no ants stood there yet. A cohort launched the very hour the drone docked would have landed before the last cut in **one** of those 25. The probe is done with Q-1 in a day or two; the crawl there takes 50 to 105 h, when it can be made at all.
+- **It does matter on ordinary rocks.** A probe works about 6 rocks a match and keeps coming back to the same one for 36 h (median). Counting rocks where ants already stood, or could have arrived in time after half a day's wait for the seat's next turn, a match offers a median of **2 fights** (0 to 6), and 18 of 39 matches had two open at once.
+- **They meet already.** A median of 2 meetings a match, one drone in ants up to its hull for 13 h. Nothing happens at any of them except theft.
+- **Neighbours are close, everything else is far.** Among the hive's home rocks a walk takes 27 h (5 to 37) and 0.37 km/s. Soldiers land with 1.2 t of slag per tonne of ant and need 0.13 to walk back. To Q-1 or a foreign cluster it is 1.7 km/s: they land with 0.4 and need 0.8. So **a far sortie is usually stranded the moment it lands**, unless the workers come (about one crossing in ten is short enough to walk back from, and 15 to 18 % can't be made at all). A near one is only stranded if it spits itself dry. The gambit is already in the physics.
+- **The braking shower, taken literally, almost never hits.** 27 of 1,479 cohort landings had a drone under them. The spitting has to come from ants standing on the rock.
+- **The hive sees too much already.** Its report lists the exact tonnage of every rock in the field, behind the giant included, so it can tell where the probe is cutting to the tonne. A glow with a range is less than it has now, and more honest. The engine gives a saw no heat yet; my guess for one at 200 t/h is some 30 to 110 MW, which ants would feel out to roughly 50 to 90 Mm: neighbours always, the far side never.
+
+## Is the bet a real one?
+
+A paper model, in hours of race time: `/mnt/project-files/hive-fight-2026-12/`. It solves for how two sensible players would mix their choices. The rates and prices are guesses; what it is good for is shape.
+
+One saw chews 10 t of ants an hour; it takes about 16 t of soldiers to beat one drone and about 29 t to beat two.
+
+| Soldiers sent | 10 t | 15 t | 20 t | 30 t | 40 t |
+|---|---|---|---|---|---|
+| beat one drone | 3 % | 40 % | 80 % | 99 % | 100 % |
+| beat two | 0 % | 1 % | 9 % | 61 % | 91 % |
+
+{branch:MODEL|what it said}
+→ **Teeth alone kill the game.** Without the saw biting back, 5 t of soldiers scare off anything and the bet is gone. The first version needs both.
+→ **One prize rock is a bad war.** The probe stays home about 9 times in 10, because the hive can put everything it has there.
+→ **Three rocks make it a bet.** Guarding one bares another. The hive wins 46 to 55 % of the fights and the probe shows up most of the time once the rocks are worth it. What does it is the choice between rocks, not fights going on at once: with two drones the probe mostly sends both to one rock, and two fights at the same moment stay rare.
+→ **The column is not a bet yet.** With these prices the hive sends the workers behind before it knows the result nearly every time (100 % in most runs, 61 to 77 % when soldiers are dear or drones limp home). Ambi's gamble needs early workers to be worth holding back sometimes, so the march has to make a lost column hurt more, or a late one cost less, than I assumed.
+→ **Army size is the price.** Sensible hives want 40 to 60 t of soldiers. They start with 10 and today have 18 by day 6. If a tonne of soldiers costs more in unbred workers, the hive's share of fights drops to 36 %.
+→ **Two at once needs drones.** With 2 drones the probe pairs them up, and two fights at once happen in about 9 % of matches; and on four rocks with 3 drones 22 %, with 4 drones 34 %.
+→ **Fights don't breed fights, but each one is heavy.** When a wreck is replaced in a day or so, the next fight is near even whoever won the last (53 % after a win, 52 % after a loss). The match is another thing: the side that wins the first fight goes on to win about 7 in 10. That is more than we'd like (one early win shouldn't settle a match), so a beaten drone should mostly limp home, and be wrecked only if it was told to stand. In the model that brings the 7 in 10 down to about 6 in 10, and on four rocks with three drones it makes for more fights too (3.4 a match, up from 2.5). It also costs the hive fights, which is one of the prices above. A hive that can't breed soldiers back hardly ever wins a second one.
+{branch_end:MODEL}
+
+About 2 to 3 fights a match is what fits. More needs shorter walks or longer matches, not more anger.
+
+## The order
+
+One axis at a time, each its own rules number, each played before the next. The rich rocks were last in the first draft. Planchet moved them to the front, and the model agrees: with one rock worth having nobody fights, so teeth on today's map would be tested where there is little to fight over. 5.23 and 5.24 are built back to back and share one small round, with 5.23 as the control.
+
+**5.23 Rocks worth dying for.** The hive's home cluster becomes the rich family of the field: the same rocks in the same places with better metal and more nickel, three or four of them within a day's walk of each other and worth a probe's trip. With metal 0.60 to 0.90 and nickel 0.12 to 0.18 of it (the field draws 0.35 to 0.85 and 0.06 to 0.14), a home rock is the probe's best trip on about half of all days, up from 23 %, and on 55 % of days two or more home rocks are nearly as good as the best foreign one, up from 16 % (40 maps, `lure.py`). *Fun alone:* the probe has a reason to come to the ants' doorstep, and there is more than one door. *Watch:* the score (both sides get richer rocks, in the hive's yard), and how many meetings a match it makes. If the fights need them, extra or cheaper drones come here or with the teeth.
+
+**5.24 Teeth and saws.** Soldiers at a rock spit slag on a docked drone; the slag comes out of their pellet pile. A drone gets a hull that wears, and RING mends it in hours. A drone told to stand turns its saw on the ants. One standing order a side: `D1 → haul M-05 nerve[0.5]` (run at half a hull), and for the hive a line at which a guard goes home. A beaten drone limps home for mending; only one that was told to stand and lost its hull is a wreck (one switch, easy to turn if Ambi wants it the other way): its metal and chunk stay on the rock, on the books, inedible for now. *Fun alone:* every guarded rock is a dare, or we hope so; on a single rock without loot the model's probe runs 7 times in 10. *Watch:* whether probes still dock among ants, and how many of the 2 meetings a match become fights.
+
+**5.25 Glow and the march.** The hive feels a saw within range and line of sight, and loses the exact tonnage of rocks it can't see. One order sends soldiers, with workers so many hours behind and a line at which the column turns back. The soldiers' cohort floor drops from 25 t to about 5, so small gangs can walk. *Fun alone:* this is Ambi's bet, once holding the column back is worth something. *Watch:* how often the column leaves before the result, and how often that is regretted.
+
+**5.26 The wreck is dinner.** Workers eat wrecks and the slag stuck in the rock, which becomes pellets and the way home; a drone can cut a wreck too and take its metal back. The slug has to be slow: at the driver's 3 km/s slag arrives with 4.5 MJ a kilo, enough to melt it, so the soft shot is a separate, slower one. *Fun alone:* the same nickel changing hands. *Watch:* snowballing, since a wreck is about 10 h of nickel to a hive and one hour to a probe.
+
+**Later, maybe: several seats a side.** See below.
+
+What stays out: killing NEST or RING. Losing should sting.
+
+## Several seats a side
+
+What works today: a table can seat any number of probe seats next to one `H`, and each gets the whole probe report. That's all there is. Every probe seat commands every drone, spends the one bank, and if two of them order the same drone the last seat by letter wins. There is only one hive seat. Teammates have no way to talk.
+
+What it needs:
+- **Who commands what.** Drones and builds belong to a seat; on the hive side, sites and the cohorts that leave them. Giving one away is an order.
+- **One purse, with an allowance.** One bank decides the match, so it stays one bank; each seat gets a share it may spend without asking.
+- **What each sees.** Its own bodies' senses, plus whatever a teammate in line of sight passes on.
+- **Talk.** Ambi's call: freely in line of sight, silence behind the giant. Lag is no factor (0.8 s across the whole field). Two bodies lose each other when they are more than about 100 to 125° apart, depending on their orbits (107 to 118° with RING on one end). From RING to the field's edges a blackout lasts 16 to 18 h and comes every two days; between the innermost and outermost rocks 9 h, every 23 h; between near neighbours in radius, days. At one turn a day that means some turns a team is mute, on a timetable both sides can work out.
+- **Cost.** A two-seat match runs about 3 M tokens, so about 1.5 M more for each seat, plus the talking.
+
+&pattern:the_ammo_is_the_ticket_home|closed_loop|
