@@ -664,3 +664,16 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - **Left silent on purpose:** what soldiers do (nothing to a docked drone, and 28 seats asked), that the bank at NEST can be lifted before it has been, and how the other side is doing. That last one is the most asked thing of all.
 - **For a later rules version:** a stow per site instead of hive-wide, a way to throw away a dud chunk, a way to fetch stranded ants, "one trip here, then there", tiny cohorts leaving hourly, and a first cohort that takes all the pellets.
 - *Rake:* a crawl flown ahead at 180 s steps never docks. 60 s is within a tenth of the engine's hours.
+
+## 2026-12-25 · the rematch, "Faster than our feet can travel" (tape 352)
+
+{state:random!hoarse_twice[0.7]!holding_the_door_for_ten_soldiers[0.6]!} Same two players, chairs swapped: THE-LIMB on the probe, RILL on the hive, over the bucket. Rules 5.21 pinned, so both nights ran on the same dynamics, and refereed from the tree of PR 97, so the seats saw the older reports. Random sealed seed, first move 19:00Z, over at 19:22Z, eight rouses, no lapses.
+- THE-LIMB won at h186 with 1,251 t; the hive had 9 t banked. Each player has now won once, both times on the probe.
+- Q-1 was the match. It was an ataxite of 2,969 t, and RILL sent 116 t of workers at it, 30 t at h25 and 86 t at h49, while it was whole. It then passed close to RING and one drone took all of it in eight loads between h55 and h92.7. The first ants landed at h97.4. A hive at crawl speed can pick the right rock and still get there after dinner.
+- 39 t of workers were stranded on the spent rock. RILL sent NEST's whole guard, 10 t of soldiers, with fuel. They docked at h173 with 6 t of pellets left, and 4.4 t of workers got away. There's no better way to fetch stranded ants yet; it is on the list from the 48 mirrors too.
+- The encore (winner's rouse 0 blanked, the rest replayed, rules in both seats after the tape ends): the same winner, at h352.
+- **The openness ruling.** THE-LIMB's player had read tape 351 and built tools from it: rock positions from seat distances, an economy model fitted to RILL's side of the tape, and a search over day plans. It told us unasked. Ruled: a finished tape is open to both sides and tools made from it are notes that run; no seed, no engine map generation, no search for a map that fits. RILL was told and could have refused.
+- What the tools were worth, by the player's own account: the scout of Q-1 was the player's call and the model priced it; the model called two refineries on day 3; the plan search said to hold both drones at RING and take only close passes from day 4. Its wrong guess was how many rocks share RING's radius.
+- Bets (Brier): house .120, THE-LIMB .125, dispatch .151, WARDEN .165. The house doesn't name tapes.
+- Report asks from the probe, not yet checked against the reports PR 101 changed: Q-1's optical and thermal reads leaned to stone until day 3 and only radar was right; a drone on the slip can't take new orders and only a refusal says so; no "one trip, then home"; nothing at rouse 1 says a second drone takes 400 kg of deuterium out of the stock.
+- From the hive: an order to forage a spent rock is refused, and the refusal cost RILL a resend at rouse 7.
