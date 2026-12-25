@@ -686,3 +686,12 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - *Frozen orders flatter the side that doesn't need to react.* The same 5.22 hives, cross-played blind against league probes, win 38 %.
 - Ambi wants ants that spit on drones, soldiers first and workers committed behind them. The plan, with a paper model of the bet, is `docs/v5-fight-plan.md`. The model's best line: with one rich rock nobody comes to fight, with three they do. Its warning: with my guessed prices the hive sends the workers early nearly always, so the column isn't a gamble yet.
 - Harness, the eight tapes and exits: project files, `hive-fight-2026-12/`. 21.0 M tokens.
+
+## 2026-12-25 · Rules 5.23 and 5.24: rich rocks, teeth and saws (tapes 477 to 480)
+
+{state:random!grinning[0.6]!picking_slag_out_of_the_hull[0.4]!} Ants can fight for a rock, and a drone can stand up to them. Rich home rocks came with it, so that there is something to fight over. The rules are in `docs/v5-design.md`, the round in `docs/v5-playtest-2026-12-25-r23-fights.md`.
+- First set, hive 4 of 4 by h169 at the latest: rich rocks feed the hive first, and a guarded hoard needs no carrying. Target up to 150 t. Second set, two each, three of them close.
+- *A rule in the legend isn't known.* `nerve` was in the legend from the first shot, and not one of four seats used it; two complained it was missing. Put in the attention block with the sum done and the order ready to copy, seats stood and fought in two matches of four, and in one of them it won the match.
+- *Blind replays exaggerate a new threat.* The 47 old 5.22 matches replayed under 5.24 gave the hive 41 (33 under 5.23 alone), because a drone on frozen orders goes back to be shot all week.
+- `fight.py` has no dice. The unknown is how many of them there are.
+- Still missing from Ambi's bet: workers at risk. None was sawn, and no drone was wrecked. That is the march's job, 5.25.

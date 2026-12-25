@@ -1,0 +1,170 @@
+"""Rules 5.24, teeth and saws: what happens when ants and a drone want the same rock.
+
+{state:intensity|braced[0.7]|plain[0.7]|} Ambi, 2026-12-25: "the bet is u committed enough soldiers
+to take rock". docs/v5-fight-plan.md has the sums behind the numbers in cfg.FIGHT.
+
+Soldiers standing at a rock spit slag from the site's pellet pile at any ship docked there, and
+its hull wears. A drone goes on cutting under fire and breaks off when its hull is down to its
+nerve, half unless its order says otherwise. A drone ordered with nerve[x] turns its saw on the
+ants instead: soldiers first, then workers who haven't got into the rock. While such a drone
+stands there nobody bores. Workers at a rock that is bored, and at NEST, are inside it and safe.
+A drone that breaks off flies home and RING mends it. One that stands until its hull is gone is a
+wreck: its metal, its chunk and all the slag spat stay on the rock as debris, on the books and
+inedible (food is a later rules version). Its ice and deuterium are lost with it.
+
+No dice. Neither side is told the other's numbers; that is where the bet is. Whole grams and
+whole hull points only, every physics step, so a fight replays bit for bit.
+"""
+
+from . import cfg
+from .mass import take, tonnes, total
+
+HULL = 1_000_000  # a whole hull, in points
+BODY = ("fe", "ni", "ice")
+DEBRIS = ("slag", "fe", "ni", "ice")
+QUIET_H = 2  # hours without a bite or a shot, both still there, before a fight counts as over
+
+
+def armed(world):
+    """Do hulls wear in this world? Only from 5.24, and only where there are ants."""
+    return world.since("5.24") and world.hive is not None
+
+
+def line_of(world, ship):
+    """The hull at which this ship breaks off."""
+    return ship.task.get("nerve", world.k("FIGHT")["nerve"])
+
+
+def prey(site):
+    """Grams of ants a saw can reach at a site: soldiers, and workers not yet in the rock."""
+    return site.grams("soldier") + (0 if site.bored else site.grams("worker"))
+
+
+def fighting(world, ship):
+    """Is this drone, docked at a rock, turning its saw on ants rather than on the rock?"""
+    if ship.kind != "drone" or ship.task["do"] != "haul" or "nerve" not in ship.task or ship.at != ship.task["rock"]:
+        return False
+    site = world.hive.sites.get(ship.at)
+    return site is not None and prey(site) > 0
+
+
+def pinned(world, sid):
+    """Nobody bores under a saw that is after them."""
+    return world.probe and any(s.at == sid and fighting(world, s) for s in world.ships.values())
+
+
+def step(world):
+    """One physics step of every fight in the field."""
+    hive, there = world.hive, {}
+    for sid in sorted(world.ships):
+        s = world.ships[sid]
+        if s.at in hive.sites and not s.cargo:  # a drone with its chunk free is already leaving
+            there.setdefault(s.at, []).append(s)
+    if not there and not world.fights:
+        return
+    f = world.k("FIGHT")
+    for rid in sorted(there):
+        _exchange(world, f, rid, hive.sites[rid], there[rid])
+    for rid in sorted(world.fights):
+        rec = world.fights[rid]
+        still = [s for s in rec["ships"] if s in world.ships and world.ships[s].at == rid]
+        idle = hive.sites[rid].grams("soldier") == 0 and not any(fighting(world, world.ships[s]) for s in still)
+        if not still or idle or world.t - rec["last"] >= QUIET_H * cfg.HOUR:
+            _over(world, rid, rec, bool(still))
+
+
+def _exchange(world, f, rid, site, ships):
+    soldiers = site.grams("soldier")
+    shot = min(soldiers * f["spit_permille"] // (1000 * cfg.STEPS_PER_H), total(site.pellets))
+    saws = [s for s in ships if fighting(world, s)]
+    bite = sum(f["saw_g_h"] * s.pace // (4 * cfg.STEPS_PER_H) for s in saws)
+    bite = min(bite, prey(site))
+    if shot <= 0 and bite <= 0:
+        return
+    rec = world.fights.get(rid)
+    if rec is None:
+        rec = world.fights[rid] = {"t0": world.t, "last": world.t, "ships": [], "shot": 0, "soldier": 0, "worker": 0,
+                                   "ended": None}
+    rec["last"] = world.t
+    rock = world.prock(rid)
+    for s in ships:
+        if s.id not in rec["ships"]:
+            rec["ships"].append(s.id)
+            if shot > 0:
+                world.emit("under_fire", ship=s.id, rock=rid)
+    if shot > 0:
+        for k, g in take(site.pellets, shot).items():
+            rock.debris[k] += g
+        rec["shot"] += shot
+    if bite > 0:
+        for caste in ("soldier", "worker"):
+            g = min(bite, site.grams(caste))
+            if g > 0:
+                for k, v in take(site.castes[caste], g, BODY).items():
+                    rock.debris[k] += v
+                rec[caste] += g
+                world.hive.slain[caste] += g
+                bite -= g
+        if soldiers > 0 and site.grams("soldier") == 0:
+            rec["ended"] = "your last soldier there fell"
+            world.emit("rock_quiet", rock=rid, ships=",".join(s.id for s in saws))
+    if shot > 0:
+        for s in ships:  # the fire is spread over whoever is there
+            s.hull -= shot * HULL // (f["hull_slag"] * len(ships))
+            if s.hull <= 0:
+                rec["ended"] = "it broke up, and what is left of it lies on the rock"
+                _wreck(world, s, rock)
+            elif s.hull <= line_of(world, s):
+                rec["ended"] = "it broke off and ran"
+                _break_off(world, s, rock, site)
+
+
+def _drop(world, ship, rock, site):
+    """A chunk not yet free stays part of the rock, and metal off the ants' pile goes back on it."""
+    c, ship.cutting = ship.cutting, None
+    if not c:
+        return
+    slag, ni, n = c.get("lifted_slag", 0), c.get("lifted_ni", 0), c.get("lifted", 0)
+    site.larder["fe"] += n - ni - slag
+    site.larder["ni"] += ni
+    site.foul += slag
+    rock.pool["fe"] += c["fe"] - (n - ni - slag)
+    rock.pool["ni"] += c["ni"] - ni
+    rock.pool["slag"] += c["slag"] - slag
+
+
+def _break_off(world, ship, rock, site):
+    _drop(world, ship, rock, site)
+    world.emit("driven_off", ship=ship.id, rock=rock.id, hull_pct=ship.hull * 100 // HULL)
+    task = ship.task
+    if task["do"] == "haul" and task.get("then"):  # its next rock now, this one last
+        rocks = [*task["then"], task["rock"]]
+        ship.task = dict(task, rock=rocks[0], then=rocks[1:])
+    world._depart(ship, "RING", world.t)
+
+
+def _wreck(world, ship, rock):
+    _drop(world, ship, rock, world.hive.sites[rock.id])
+    metal = ship.dry
+    rock.debris["fe"] += ship.dry_fe
+    rock.debris["ni"] += ship.dry_ni
+    ship.dry_fe = ship.dry_ni = 0
+    ship.hull = 0
+    world.lost.append(world.ships.pop(ship.id))
+    world.emit("lost", ship=ship.id, cause=f"its hull gave out at {rock.id}",
+               moves=[[ship.id, f"{rock.id}:debris", metal], [ship.id, "space", ship.prop + (ship.fuel or 0)]])
+
+
+def _over(world, rid, rec, still):
+    """Tell the hive how it went. The probe was told ship by ship."""
+    del world.fights[rid]
+    end = rec["ended"] or ("your soldiers there have nothing left to spit" if still else "it left on its own")
+    world.emit("fought", at=rid, hours=(rec["last"] - rec["t0"]) / cfg.HOUR + cfg.DT / cfg.HOUR,
+               soldiers_lost_t=tonnes(rec["soldier"]), workers_lost_t=tonnes(rec["worker"]),
+               slag_spat_t=tonnes(rec["shot"]), end=end,
+               moves=[[rid, f"{rid}:debris", rec["shot"] + rec["soldier"] + rec["worker"]]])
+
+
+def mend(world, ship):
+    """At RING: a worn hull is made good, so much an hour, while the tanks fill."""
+    ship.hull = min(HULL, ship.hull + HULL // (world.k("FIGHT")["mend_h"] * cfg.STEPS_PER_H))

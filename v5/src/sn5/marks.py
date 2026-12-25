@@ -274,7 +274,7 @@ def course_line(st):
 
 def _lost_line(world, seat, tag):
     mine, target = ((world.stock["ni"], world.k("TARGET_NI")) if seat == "P" else
-                    (world.hive.kept(world), cfg.HIVE["target_bank"]))
+                    (world.hive.kept(world), world.k("HIVE")["target_bank"]))
     return (f"{tag}|you lost|something else in this field reached its own target first, at "
             f"h{world.over['t'] / cfg.HOUR:.0f}; you had {mine / cfg.G_PER_T:,.1f} t of the "
             f"{target / cfg.G_PER_T:,.1f} t you needed|")

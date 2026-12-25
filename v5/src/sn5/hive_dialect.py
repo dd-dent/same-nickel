@@ -49,7 +49,8 @@ def snapshot(world):
             "worker": hv.caste_total("worker"), "soldier": hv.caste_total("soldier"),
             "rock": rock, "ni_held": _ni_held(hv), "lost": len(hv.lost), "sawn": _sawn(world),
             "cached": _ni_cached(world), "lifting": _lifting(world), "lifting_by": _lifting_by(world),
-            "stowed": {rid: total(r.cache) for rid, r in world.rocks.items() if r.cache}}
+            "stowed": {rid: total(r.cache) for rid, r in world.rocks.items() if r.cache},
+            "slain": dict(hv.slain) if hv.slain else {}}
 
 
 HOURS_SHOWN = 10  # rocks that get their crawl flown ahead; each costs about 30 ms
@@ -123,6 +124,8 @@ def _soldiers_at(world, sid, t):
             now += e["soldiers_t"]
         elif e["t"] > t and e["kind"] == "cohort_arrive" and e["at"] == sid:
             now -= e["soldiers_t"]
+        elif e["t"] > t and e["kind"] == "fought" and e["at"] == sid:  # 5.24
+            now += e["soldiers_lost_t"]
     return max(0.0, now)
 
 
@@ -268,8 +271,9 @@ def _flow(world, snap):
     gone = hv.lost[snap["lost"]:]  # cohorts lost to the giant today: their bodies and cargo were kept, then lost
     lost_w = sum(total(k.castes["worker"], BODY) for k in gone)
     lost_s = sum(total(k.castes["soldier"], BODY) for k in gone)
-    dw = hv.caste_total("worker") + lost_w - snap["worker"]
-    ds = hv.caste_total("soldier") + lost_s - snap["soldier"]
+    slain = {c: (hv.slain or {}).get(c, 0) - snap.get("slain", {}).get(c, 0) for c in CASTES}  # 5.24
+    dw = hv.caste_total("worker") + lost_w + slain["worker"] - snap["worker"]
+    ds = hv.caste_total("soldier") + lost_s + slain["soldier"] - snap["soldier"]
     bodies_ni = (dw + ds) * h["body_ni"] // 1000
     held = _ni_held(hv) + sum(k.cargo["ni"] for k in gone) - snap["ni_held"]
     cached = _ni_cached(world) - snap.get("cached", _ni_cached(world))
@@ -306,6 +310,9 @@ def _flow(world, snap):
         lines.append("&status:lost|" + "|".join(
             f"{k.id} fell into the giant with {_t(total(k.castes['worker'], BODY) + total(k.castes['soldier'], BODY))}"
             f" of bodies and {_t(k.cargo_mass)} of cargo (counted above as kept, then lost)" for k in gone) + "|")
+    if any(slain.values()):
+        lines.append("&status:slain|a saw got " + " and ".join(f"{_t(g)} of {c}s" for c, g in slain.items() if g)
+                     + " (counted above as made, then lost)|")
     lines.extend(_pace(world, h, hours, banked, bodies_ni, dw + ds, held, cached, lifted))
     return lines
 
@@ -392,6 +399,8 @@ def _why_waits(world, caste, tgt, short, spare, coming, want):
     the donor's share is 0 and it holds HIVE_ZERO_MIN); a launch can still be out of reach."""
     hv = world.hive
     floor = world.k("HIVE")["cohort_g"]
+    if caste == "soldier":  # 5.24
+        floor = world.k("HIVE").get("soldier_cohort_g", floor)
     donors = [sid for sid, d in spare.items() if sid != tgt and d > 0 and not _stranded(world, sid)]
     movers = [sid for sid in donors if min(spare[sid], short) >= floor
               or (min(spare[sid], short) >= hv.sites[sid].grams(caste)
@@ -424,11 +433,11 @@ def report(world, note=None, refusals=None, snap=None):
              + (f"|hollowed {nest.hollow / G_PER_T:,.0f} t inside" if nest.hollow else "") + "]"]
     if world.since("5.15"):  # poachers: what counts is Ni the hive keeps, at NEST or stowed in a rock
         kept = hv.kept(world)
-        goal = (f"keep {_t(cfg.HIVE['target_bank'])} Ni" if world.mode == "race" else "sandbox: keep all the Ni you can")
+        goal = (f"keep {_t(world.k('HIVE')['target_bank'])} Ni" if world.mode == "race" else "sandbox: keep all the Ni you can")
         lines.append(f"&status:goal|{goal}, banked at NEST or stowed in rocks|kept {_t(kept)}"
                      f" (banked {_t(hv.bank)}, stowed {_t(kept - hv.bank)})|")
     elif world.mode == "race":
-        lines.append(f"&status:goal|bank {_t(cfg.HIVE['target_bank'])} Ni at NEST|banked {_t(hv.bank)}|")
+        lines.append(f"&status:goal|bank {_t(world.k('HIVE')['target_bank'])} Ni at NEST|banked {_t(hv.bank)}|")
     else:
         lines.append(f"&status:goal|sandbox: bank all the Ni you can at NEST|banked {_t(hv.bank)}|")
     if refusals:
@@ -470,6 +479,8 @@ def report(world, note=None, refusals=None, snap=None):
                                                      + ("" if hv.sealed(world, sid) else
                                                         ", not kept while your workers eat here, and eaten back before any new ore") + ")"
                                                      if r.cache and total(r.cache) else ""))
+            if r.cache is not None and r.room >= G_PER_T:
+                bits.append(f"room hollowed for {_t(r.room)} of metal")
             H = world.k("HIVE")
             if _stranded(world, sid):
                 bits.append(f"stranded: the rock is spent and {_t(total(s.pellets, ORE))} of pellets can't move even 1 t of them; "
@@ -702,8 +713,16 @@ def reply_shape(world):
         + " Bodies are 50% Fe, 10% Ni, 40% ice; NEST broods "
         f"{H['brood_g_h'] / G_PER_T:g} t an hour.",
     ] + ([
+        "legend: soldiers fight for the rock they stand on. They spit slag from its pellet pile at anything that "
+        f"docks there, {world.k('FIGHT')['spit_permille'] / 1000:g} t an hour per t of soldiers, until it runs, breaks up or the "
+        "pile is gone; what they spit is not there for the walk home. It can turn its saw on them. Workers inside a bored "
+        "rock are out of its reach; workers landing on a rock it holds are not, and can't bore while it is after them. "
+        f"Soldiers walk in gangs of {H['soldier_cohort_g'] / G_PER_T:g} t or more."]
+        if world.fights is not None else []) + ([
         f"legend: NEST rides with {', '.join(r if world.rocks[r].mass > 0 else r + ' (spent)' for r in hv.home)} on nearly the same rail, so they slide past it slowly; "
-        "every other rock comes and goes. Your workers opened the two richest of them before the match began."]
+        "every other rock comes and goes. "
+        + ("They are one family and richer than most of the field, which is why you settled here. " if world.since("5.23") else "")
+        + "Your workers opened the two richest of them before the match began."]
         if hv.home else []) + ([
         "legend: the ring is not only yours. Your sites feel heat on the ring: a burn far brighter than any "
         "spitter, from a bearing, faint or bright or blinding, never how many. Ants at a rock feel touch when "

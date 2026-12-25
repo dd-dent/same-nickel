@@ -6,7 +6,7 @@ a replay never re-reads a reply. Show the shape you want; minds copy it.
 
 import re
 
-from . import cfg
+from . import cfg, fight
 from .flight import blocked, brachistochrone_h
 from . import forecast
 from .furnace import HEAT, IDLE, SPIN, STRATIFY
@@ -21,7 +21,7 @@ CREW = {"grievance", "slowdown", "back_to_work", "stood_down", "refusal", "refus
 # never trimmed from the since branch, however busy the day was
 # one word per build stage in the since log (seats read "cast" and "casting" as the same thing)
 STAGE_WORD = {"casting": "build_paid_casting", "cast": "build_cast_assembling", "assembled": "build_done"}
-NOTABLE = {"lost", "tanks_dry", "short_load", "rock_spent", "target_reached", "assembled", "froze"}
+NOTABLE = {"lost", "under_fire", "driven_off", "rock_quiet", "tanks_dry", "short_load", "rock_spent", "target_reached", "assembled", "froze"}
 
 
 def _t(grams):
@@ -103,7 +103,36 @@ def order_words(task):
         bits.append(f"cruise[{task['cruise'] / 1000:g}]")
     if task.get("pay"):  # 5.21
         bits.append(f"pay[{task['pay'] / 1000:g}]")
+    if "nerve" in task:  # 5.24
+        bits.append(f"nerve[{task['nerve'] / fight.HULL:g}]")
     return " ".join(bits)
+
+
+def _fired_on(world):
+    """5.24: has anything ever spat at a ship of ours?"""
+    return any(e["kind"] == "under_fire" for e in world.events)
+
+
+def _fire_words(world, e):
+    """5.24: what a drive-off says about whoever did it, and what standing up to them would take.
+    Read off the hull and the clock, as the crew could: it is what stood there then, no more."""
+    f = world.k("FIGHT")
+    t0 = max((x["t"] for x in world.events if x["kind"] == "under_fire" and x["ship"] == e["ship"]
+              and x["rock"] == e["rock"] and x["t"] <= e["t"]), default=e["t"])
+    mates = len({x["ship"] for x in world.events if x["kind"] in ("under_fire", "driven_off")
+                 and x["rock"] == e["rock"] and t0 <= x["t"] <= e["t"]})
+    hours = (e["t"] - t0 + cfg.DT) / cfg.HOUR
+    per_t = f["spit_permille"] / 1000 * G_PER_T / f["hull_slag"]  # hulls an hour that a tonne of them wears away
+    saw = f["saw_g_h"] / G_PER_T
+    s = (100 - e["hull_pct"]) / 100 * mates / hours / per_t
+    left = {n: 1 - per_t * s * s / (2 * saw * n * n) for n in (1, 2)}  # of each hull, once n saws are through them
+    eg = f"haul {e['rock']} nerve[0], the share of its hull at which it runs, 0 to 0.9"
+    ends = (f"one whole drone told to stand ({eg}) would clear them with about {left[1] * 100:.0f}% of its hull left"
+            if left[1] > 0 else
+            f"one drone told to stand ({eg}) would be wrecked first" + (
+                f", two together would clear them with about {left[2] * 100:.0f}% left each" if left[2] > 0 else ", and so would two"))
+    return (f"something there spat slag at it, by the wear about {s:.0f} t of them; a saw turned on them gets through "
+            f"{saw:g} t an hour, so if no more have come {ends}")
 
 
 def _backup(world, task):
@@ -167,6 +196,11 @@ def ship_line(world, s):
             fuel += ", dry: ballistic"
         elif s.at == "RING" and s.fuel < cfg.D_RESERVE and task["do"] == "haul":
             fuel += f", waits for {cfg.D_RESERVE / 1000:,.0f} kg to leave" + _floor_wait(world, s)
+    if s.hull is not None and s.hull == fight.HULL and _fired_on(world):  # 5.24
+        fuel += "|hull whole"
+    elif s.hull is not None and s.hull < fight.HULL:
+        left = -(-(fight.HULL - s.hull) * world.k("FIGHT")["mend_h"] // fight.HULL)
+        fuel += f"|hull {s.hull * 100 // fight.HULL}%" + (f", mending, whole in about {left} h" if s.at == "RING" else "")
     crew = f"|foreman: {foreman_words(world, s)}" if s.heard is not None else ""
     if s.shift is not None and task.get("pay") and world.since("5.21"):
         mo = world.k("MORALE")
@@ -259,7 +293,8 @@ def foreman_words(world, s):
         if s.at == "RING" and s.stood:
             done = min(s.stood * cfg.DT / cfg.HOUR, mo["stand_h"])
             leaving = s.task["do"] in ("haul", "tug") and done < mo["stand_h"]
-            out += (f"; docked {done:.1f} h: its order flies it as soon as it's fuelled, stood down or not" if leaving else
+            out += (f"; docked {done:.1f} h: its order flies it as soon as it's fuelled"
+                    + (" and its hull mended" if s.hull is not None and s.hull < fight.HULL else "") + ", stood down or not" if leaving else
                     f"; standing down {done:.1f} of {mo['stand_h']} h" if done < mo["stand_h"]
                     else "; stood down, fresh shift")
         else:
@@ -464,6 +499,18 @@ def _attention(world, end_t, to_dusk, shade, since=(), psnap=None):
     for e in since:
         if e["kind"] == "chunk_cut":
             pace[e["rock"]] = pace.get(e["rock"], 0) + 1
+    ran = {}
+    for e in since:  # 5.24
+        if e["kind"] == "driven_off":
+            ran.setdefault(e["ship"], []).append(e)
+    for sid, es in sorted(ran.items()):
+        if sid in world.ships:
+            e = es[-1]
+            out.append(f"&status:attention|{sid} was driven off {e['rock']} at h{e['t'] / cfg.HOUR:.0f} with {e['hull_pct']}% of its "
+                       f"hull" + (f", {len(es)} times this rouse" if len(es) > 1 else "")
+                       + f"|{_fire_words(world, e)}|"
+                       + ("" if world.ships[sid].task.get("then") else "with no `then` rock in its order it goes back there "
+                          "each time it is mended; with one it would go there instead|") + f"standing: {order_words(world.ships[sid].task)}|")
     for sid in sorted(world.ships, key=lambda k: int(k[1:])):
         s = world.ships[sid]
         t = s.task
@@ -838,6 +885,9 @@ def _probe_report(world, seat, note, refusals, end_t, snap, psnap):
         left_n = -(-rock.mass // cfg.DEFAULT_CHUNK)
         dens = f"density {rock.density:.1f}|" if rock.hollow is not None else ""  # 5.12: mass over outline
         flag += "|" + _look_words(world, rid, d)
+        ran = [e for e in world.events if e["kind"] == "driven_off" and e["rock"] == rid]
+        if ran:  # 5.24, round 23: the table went on ranking first the rock that had just driven a drone off
+            flag += f"|drove {ran[-1]['ship']} off at h{ran[-1]['t'] / cfg.HOUR:.0f}"
         last = rock.mass % cfg.DEFAULT_CHUNK
         trip, words = _trip_words(world, rid)
         if trip and world.since("5.4"):  # what a cruise saves near RING it loses on the far side; say which
@@ -994,7 +1044,9 @@ def reply_shape(world):
         out.append(f"legend: haul ROCK [then ROCK ...] [chunk[t]] [cruise[km/s]] | home | hold, "
                    f"e.g. D1 → haul M-03 then M-05 chunk[{eg}]. "
                    f"chunk default 400 t, at most {top:g} t; no cruise = flip-and-burn at full drive. "
-                   f"When a hauled rock is spent the drone moves on to the next rock after then "
+                   + ("When a hauled rock is spent, or the drone has to run from it, it moves on to the next rock after then "
+                      if world.fights is not None else
+                      "When a hauled rock is spent the drone moves on to the next rock after then ") +
                    f"(up to {cfg.THEN_MAX}); with none left it idles at RING until you re-task it. "
                    "hold stays where the drone is; a cut in progress pauses. Any other order mid-cut keeps the part-cut "
                    "chunk aboard: a haul tops it up at the next rock, rest or home brings it along to RING and out again. "
@@ -1091,6 +1143,14 @@ def reply_shape(world):
                    f"{mo['shift_h']} h shift, out of the bank for good; {mo['wage_kg']:g} kg an hour buys off the "
                    f"hour's wear ({mo['tired_per_h']} of {mo['max']}), less buys off its share. No Ni in the "
                    "bank, no pay. Pay buys off the shift's wear, not a grievance.")
+    if world.fights is not None and _fired_on(world):  # learned by meeting it: the brief says nobody else is here
+        f = world.k("FIGHT")
+        out.append(f"legend: whatever lives on some rocks spits slag at a ship docked there, and the hull wears. A drone "
+                   f"goes on cutting and breaks off at {f['nerve'] / fight.HULL:g} of its hull, its part-cut chunk left "
+                   f"in the rock; RING mends a whole hull in {f['mend_h']} h, then it takes up its order, starting with "
+                   "its next `then` rock if it has one. haul ... nerve[x] stands and fights: while anything is at its hull "
+                   "the saw goes to that and not to the rock, until it is gone or the hull is down to x. nerve[0] stands to "
+                   "the end, and a hull at 0 is a wreck.")
     if world.since("5.20"):
         mo = world.k("MORALE")
         out.append("legend: crews talk when a drone docks at RING. A sore crew's grievance spreads to every "
@@ -1474,6 +1534,11 @@ def _task(world, what, line, refusals):
                                 f"the shift ({top:g} buys off the whole hour's wear)|")
                 return None
             task["pay"] = int(round(x * 1000))
+        elif k == "nerve" and world.since("5.24"):
+            if not 0.0 <= x <= 0.9:
+                refusals.append(f"&refused|{line}|fix: nerve between 0 and 0.9 of a hull, e.g. nerve[0.3]|")
+                return None
+            task["nerve"] = int(round(x * fight.HULL))
         else:
             refusals.append(f"&refused|{line}|fix: options are chunk[t] and cruise[km/s]"
                             + (" and pay[kg]" if world.since("5.21") else "") + "|")

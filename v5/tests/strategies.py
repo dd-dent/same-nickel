@@ -37,6 +37,8 @@ def task_line(world, data):
         opts += f" chunk[{data.draw(CHUNK)}]"
     if data.draw(st.booleans()):
         opts += f" cruise[{data.draw(CRUISE)}]"
+    if world.since("5.24") and data.draw(st.booleans()):
+        opts += f" nerve[{data.draw(_num(0.0, 1.0))}]"
     then = ""
     if world.since("5.3") and data.draw(st.booleans()):
         # backups, sometimes repeating a rock or running past THEN_MAX: the door must say so

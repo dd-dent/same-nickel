@@ -17,7 +17,7 @@ NEST's bank. Pellets thrown in flight go to the cohort's exhaust.
 Economy ticks once an hour of sim time; cohorts fly every step.
 """
 
-from . import cfg, flight
+from . import cfg, fight, flight
 from .detmath import atan2, log, sqrt
 from .mass import take, tonnes, total
 
@@ -139,6 +139,7 @@ class Hive:
         self.clock = 0  # steps since the last hourly tick
         self.hours = 0  # hourly ticks so far
         self.home = []  # 5.22: the rocks NEST rides with
+        self.slain = None  # 5.24: grams of each caste a saw has got
 
     def open_camps(self, world, home):
         """5.22: the richest rocks of the home cluster are open at h0, each with a camp of
@@ -176,7 +177,8 @@ class Hive:
         return {"nest": self.nest.to_json(), "sites": [self.sites[s].to_json() for s in sorted(self.sites)],
                 "bank": self.bank, "thrown": self.thrown, "cohorts": [k.to_json() for k in self.cohorts],
                 "lost": [k.to_json() for k in self.lost], "next_cohort": self.next_cohort,
-                "weights": self.weights, "clock": self.clock, "stuck": self.stuck, "hours": self.hours}
+                "weights": self.weights, "clock": self.clock, "stuck": self.stuck, "hours": self.hours} | (
+            {"slain": self.slain} if self.slain is not None else {})
 
     def foul_eat(self, world, sid, ore):
         """5.17: ore a site eats this hour once its spitters' time on the pile is taken out."""
@@ -262,6 +264,8 @@ class Hive:
                 continue
             rock = self.nest if sid == NEST else world.rocks[sid]
             if not s.bored:
+                if fight.armed(world) and fight.pinned(world, sid):  # 5.24
+                    continue
                 s.bore += w
                 if s.bored:
                     world.emit("bored", site=sid)
@@ -457,6 +461,8 @@ class Hive:
                 if t == NEST or (t in world.rocks and (kind == "guard" or world.rocks[t].mass > 0))}
         want = shares(self.caste_total(caste), live)
         floor = world.k("HIVE")["cohort_g"]  # 5.7 lowers it; the same 50 t before
+        if caste == "soldier":  # 5.24: soldiers walk in smaller gangs
+            floor = world.k("HIVE").get("soldier_cohort_g", floor)
         have = {sid: self.sites[sid].grams(caste) if sid in self.sites else 0 for sid in set(want) | set(self.sites)}
         deficit = {}
         for tgt in sorted(want):
@@ -540,7 +546,7 @@ class Hive:
 # own side's events only; the arbor tournament found cohort_launch lines, purpose and all,
 # in the probe's report. Report text is free under the tape rule, so this needs no gate.
 HIVE_KINDS = frozenset({"spit", "cohort_arrive", "cohort_launch", "bored", "hive_target", "out_of_reach",
-                        "stowed", "lifted"})
+                        "stowed", "lifted", "fought"})
 
 
 def hive_event(e):

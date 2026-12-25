@@ -92,7 +92,7 @@ class Match:
             w = self.world
             mine = tonnes(w.stock["ni"] if seat == "P" else w.hive.kept(w))
             rec = (st or {}).get("record")
-            target = tonnes(w.k("TARGET_NI")) if seat == "P" else tonnes(cfg.HIVE["target_bank"])
+            target = tonnes(w.k("TARGET_NI")) if seat == "P" else tonnes(w.k("HIVE")["target_bank"])
             line = ghost_line(st, self.rouse, mine, rec["h"] if rec else 0.0, target)
         if line:
             lines = text.split("\n")
