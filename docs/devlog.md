@@ -684,5 +684,5 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - Practice sped up both sides: probes won at h162 to h193, hives at h171 to h217.
 - *A glow would not have saved RILL's rock.* Ants launched the hour a drone docks at Q-1 land before its last cut in 1 of 25 matches. On ordinary rocks, which a probe works for 36 h, it would matter.
 - *Frozen orders flatter the side that doesn't need to react.* The same 5.22 hives, cross-played blind against league probes, win 38 %.
-- Ambi wants ants that spit on drones, soldiers first and workers committed behind them. The plan, with a paper model of the bet, is `docs/v5-fight-plan.md`. The model's best line: with one rich rock nobody comes to fight, with three they do.
+- Ambi wants ants that spit on drones, soldiers first and workers committed behind them. The plan, with a paper model of the bet, is `docs/v5-fight-plan.md`. The model's best line: with one rich rock nobody comes to fight, with three they do. Its warning: with my guessed prices the hive sends the workers early nearly always, so the column isn't a gamble yet.
 - Harness, the eight tapes and exits: project files, `hive-fight-2026-12/`. 21.0 M tokens.
