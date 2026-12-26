@@ -44,7 +44,7 @@ SEAT_LABEL = {"rules": "the rule seat", "claude": "a mind", "opus": "an Opus min
               "5.3": "the rule seat", "5.4": "the rule seat",
               "5.5": "the rule seat", "5.6": "the rule seat", "5.7": "the rule seat",
               "5.8": "the rule seat", "5.9": "the rule seat", "5.10": "the rule seat", "5.11": "the rule seat",
-              "5.12": "the rule seat", "5.13": "the rule seat", "5.14": "the rule seat", "5.15": "the rule seat", "5.16": "the rule seat", "5.17": "the rule seat", "5.18": "the rule seat", "5.19": "the rule seat", "5.20": "the rule seat", "5.21": "the rule seat", "5.22": "the rule seat", "5.23": "the rule seat", "5.24": "the rule seat", "5.25": "the rule seat", "fable": "a Fable mind"}
+              "5.12": "the rule seat", "5.13": "the rule seat", "5.14": "the rule seat", "5.15": "the rule seat", "5.16": "the rule seat", "5.17": "the rule seat", "5.18": "the rule seat", "5.19": "the rule seat", "5.20": "the rule seat", "5.21": "the rule seat", "5.22": "the rule seat", "5.23": "the rule seat", "5.24": "the rule seat", "5.25": "the rule seat", "5.26": "the rule seat", "fable": "a Fable mind"}
 # round 10 on, a tape's name reads <n>-r10-seed<s>-<mode>-<side>-<tier>-<arm>-m<k>: which side the mind
 # sat, its tier, the brief it was given, and which match of the seat's run it was (m2 = a rematch it called)
 ARM = {"control": "the open brief", "rival": "a rival's record to beat",

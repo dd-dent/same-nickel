@@ -88,7 +88,7 @@ The paper model said early was right nearly always, so 5.25 makes digging in tak
 ← *Limits.* The gang and the column were given, not bred, so what they'd have earned elsewhere is not in it. The probe flies its old orders and doesn't react. "Stands" was forced on it (`nerve[0.25]`).
 {branch_end:COLUMN}
 
-**5.26 The wreck is dinner.** Workers eat wrecks and the slag stuck in the rock, which becomes pellets and the way home; a drone can cut a wreck too and take its metal back. The slug has to be slow: at the driver's 3 km/s slag arrives with 4.5 MJ a kilo, enough to melt it, so the soft shot is a separate, slower one. *Fun alone:* the same nickel changing hands. *Watch:* snowballing, since a wreck is about 10 h of nickel to a hive and one hour to a probe.
+**5.27 The wreck is dinner.** (It was to be 5.26; that number went to a repair of the march.) Workers eat wrecks and the slag stuck in the rock, which becomes pellets and the way home; a drone can cut a wreck too and take its metal back. The slug has to be slow: at the driver's 3 km/s slag arrives with 4.5 MJ a kilo, enough to melt it, so the soft shot is a separate, slower one. *Fun alone:* the same nickel changing hands. *Watch:* snowballing, since a wreck is about 10 h of nickel to a hive and one hour to a probe.
 
 **Later, maybe: several seats a side.** See below.
 
