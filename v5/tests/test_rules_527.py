@@ -349,9 +349,10 @@ def test_the_probe_is_told_what_a_rig_would_bring_and_what_it_brings():
     assert NEST not in text
 
 
-def test_the_offer_says_when_the_first_chunk_lands():
+@pytest.mark.parametrize("seed", [1, 2, 3, 7, 11, 31])
+def test_the_offer_says_when_the_first_chunk_lands(seed):
     """Round 26: two probes passed on the rig because the offer didn't say when it would pay."""
-    w = World(7, "race", seats=("P",))
+    w = World(seed, "race", seats=("P",))
     w.stock["ni"], w.stock["fe"] = 30 * T, 120 * T
     line = next(x for x in dialect.report(w, "P").splitlines() if "no rig yet" in x)
     rid, h = re.search(r"chunk from (\S+) is at RING about h(\d+)", line).groups()
@@ -360,6 +361,13 @@ def test_the_offer_says_when_the_first_chunk_lands():
         w.run_hours(1)
     late = w.t / cfg.HOUR - int(h)
     assert -6 <= late <= 6, late
+
+
+def test_a_probe_with_no_drone_to_carry_it_gets_no_hour():
+    w = World(7, "race", seats=("P",))
+    w.stock["d"], w.ships["D1"].fuel = 0, 100_000
+    line = next(x for x in dialect.report(w, "P").splitlines() if "no rig yet" in x)
+    assert "none has the 250 kg of D" in line and "about h" not in line
 
 
 def test_a_lost_rig_is_said_to_have_been_shot():

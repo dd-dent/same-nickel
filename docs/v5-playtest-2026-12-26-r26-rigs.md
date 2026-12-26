@@ -13,25 +13,27 @@ Same brief and notes as rounds 24 and 25, fresh random seeds. Afterwards six of 
 
 **Does a probe build a rig?** Two of four did, both with their very first order, both on the richest rock of the hive's home cluster. Each also queued a second one and cancelled it for a refinery.
 
-**Does a hive march on it?** Both hives that had one did, the first marches by any seat. Each took the offer at h48, its first report after the rig went up: breed, gather 25 t, workers once it holds. Both gangs won in under an hour and a half and lost 13 to 13.5 t of soldiers, which is what the sum had told them.
+**Does a hive march on it?** Both hives that had one did, the first marches by any seat. Each took the offer at h48, its first report after the rig went up: breed, gather 25 t, workers once it holds. Both gangs won in under an hour and a half and lost 13 to 13.5 t of soldiers.
 
 **Who wins?** Hive 3, probe 1. Four matches can't tell that from even. All four had an iron Q-1, which favours the probe if it favours anyone.
 
 ## Was the march worth it?
 
-The same orders again, with only the march taken out (its soldiers stay at NEST), or only the rig. Hour each side reaches its goal:
+The same orders again with the march taken out, twice: once with the army still bred and kept at NEST, once with workers bred in its place. And once with no rig built. The hour each side reaches its goal, and what the hive has kept at h188:
 
-| | As played | No march | No rig built |
-|---|---|---|---|
-| 490 | **hive h188**, probe not by h264 | **probe h167**, hive h188 | hive h188, probe not by h264 |
-| 492 | **hive h178**, probe not by h264 | hive h178, probe h232 | hive h178, probe not by h264 |
+| | As played | No march, army stays home | No march, workers instead | No rig built |
+|---|---|---|---|---|
+| 490 | **hive h188**, probe not by h264 | **probe h167**, hive h188 | **probe h167**, hive h188 | hive h188, probe not by h264 |
+| 490, hive's nickel | 119.8 t | 121.7 | 132.3 | |
+| 492 | **hive h178**, probe not by h264 | hive h178, probe h232 | **probe h189**, hive not by h264 | hive h178, probe not by h264 |
+| 492, hive's nickel | 119.3 t | 119.2 | 79.1 | |
 
-- **In 490 the march won the match**, if both sides had otherwise done the same. Left alone, that rig would have brought in 475 t of nickel by the end, not 203.
-- In 492 it cost the probe a great deal and changed nothing: that hive was quick enough anyway.
-- **It didn't slow the hive in either.** Its goal comes at the same hour with the march or without. So the wreck seems to pay for the army and not much more. One hive reckoned the same afterwards ("the direct score gain was small, possibly less than the cost"); the other put it down to getting its best rock back.
-- *Limits:* frozen orders. A probe with a live rig would have spent and hauled differently, and so would a hive with one on its doorstep.
+- **In 490 the march won the match,** in both versions, if everyone had otherwise given the same orders. It cost the hive about 12 t of nickel against breeding workers, and it cost the probe the match.
+- **In 492 it depends on what the army would have been.** Kept at home, the hive wins anyway. Never bred, the hive is robbed and sawn at its own door and the probe wins at h189. So there the soldiers mattered, and the march itself may not have.
+- The hives' hours say little about a few tonnes either way: both finished by stowing a whole larder in one go.
+- *Limits:* two matches and frozen orders. A probe with a live rig would have spent and hauled differently, and so would a hive with one on its doorstep.
 
-So Ambi's bet is there: soldiers enough to take the rock, workers after them, a wreck for dinner. What isn't there yet is anyone sending too few. The report gives the number, both hives added a margin, and nobody was stranded or sawn on the way in.
+So Ambi's bet is there: soldiers to take the rock, workers after them, a wreck for dinner. What isn't there yet is anyone sending too few. The report hands over an order with a gang that is big enough (22 t needed, 25 t written), and both hives copied it as it stood. Nobody had to choose a size, and nobody was stranded or sawn on the way in.
 
 ## What the players said
 
@@ -45,14 +47,14 @@ So Ambi's bet is there: soldiers enough to take the rock, workers after them, a 
 
 ## Next, one thing
 
-**Let a drone stand guard over a rig, and say so when warm bodies are seen on its rock**, with the sum: a guard's saw beside the rig's gets through 20 t of ants an hour, so the gang must be bigger, and the hive can't see how many saws are waiting. That's what would make sending too few possible. Parts of it exist (`haul M-24 nerve[0.3]` already fights beside a rig and draws its fire), so most of it may be report work. Measure it on old orders before building anything.
+**Let a drone stand guard over a rig, and say so when warm bodies are seen on its rock**, with the sum: while a drone saws beside the rig the ants lose 20 t an hour, so the gang must be bigger, and the hive can't see how many saws are waiting. That's what would make sending too few possible. Half of it exists. In a trial, a drone hauling there with `nerve[0.3]` saved the rig from gangs of 25 and 28 t and not from 30 t. But it leaves once its chunk is cut, so an order to stay is missing, and so is anyone telling the probe. Measure it on old orders before building anything.
 
 The hive's goal of 115 t is a second thing to watch, not to touch on four matches: three hives got there between h178 and h209.
 
 ## Fixed in the reports
 
-- The probe's offer says when the first chunk would be at RING, and that it needs no skimming.
-- A lost rig is said to have been shot, on which rock and from when. That rock is marked in the table for good. One probe hauled to the rock where its rig had died, taking it for quiet, and was driven off twice.
+- The probe's offer says when the first chunk would be at RING (within 6 h on six maps), that it needs no skimming, and when no drone has the fuel to carry a rig out.
+- A lost rig is said to have been shot, on which rock and from when. That rock is marked in the table. One probe hauled to the rock where its rig had died, taking it for quiet, and was driven off twice.
 - `(counted above as made, then lost)` was wrong when the soldiers were bred on an earlier day. It was on round 25's list too.
 - The hive's offer keeps the workers a rock already has.
 

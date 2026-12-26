@@ -707,8 +707,9 @@ def _rig_first(world, rid, spec):
     rock, on = world.prock(rid), rig.day(world, rid)[1]
     metal = (rock.pool["fe"] + rock.pool["ni"]) / rock.mass * world.k("RIG")["saw_step"] * cfg.STEPS_PER_H * on  # g an hour, night and day
     out = forecast.round_trip(world, rid)
-    return (world.t / cfg.HOUR + spec["cast_h"] + spec["assemble_h"] + (out["out_h"] if out else 3.0)
-            + world.k("RIG")["bundle_g"] / max(1.0, metal) + rig.flight_h(world, rid))
+    sent = (world.t / cfg.HOUR + spec["cast_h"] + spec["assemble_h"] + (out["out_h"] if out else 3.0)
+            + world.k("RIG")["bundle_g"] / max(1.0, metal))
+    return sent + rig.flight_h(world, rid, sent * cfg.HOUR)  # where the rock will be by then, not where it is
 
 
 def _rig_attention(world, since):
@@ -742,12 +743,14 @@ def _rig_attention(world, since):
         spec = world.k("BUILDS")["rig"]
         live = [r for r, rock in world.probe_rocks().items() if rock.mass >= 2000 * G_PER_T and (not rock.odd or world.odd_read(r))]
         best = sorted(live, key=lambda r: (-rig.day(world, r)[0], r))[:3]
+        carrier = any(s.kind == "drone" and (s.fuel is None or s.fuel + world.stock.get("d", 0) >= cfg.D_RESERVE) for s in world.ships.values())
         if best:
             out.append(f"&status:offer|no rig yet: build → rig ROCK (Ni {_t(spec['ni'])} Fe {_t(spec['fe'])}, "
                        f"{spec['cast_h'] + spec['assemble_h']:g} h) slings a rock's metal to RING with no drone and no deuterium|"
                        + "; ".join(_rig_day(world, r) for r in best)
-                       + f"|paid for now and taken straight out, its first {_t(world.k('RIG')['bundle_g'])} chunk from {best[0]} is at RING "
-                       f"about h{_rig_first(world, best[0], spec):.0f}; all metal, so nothing to skim|")
+                       + (f"|paid for now and taken straight out by a drone, its first {_t(world.k('RIG')['bundle_g'])} chunk from {best[0]} is at "
+                          f"RING about h{_rig_first(world, best[0], spec):.0f}; all metal, so nothing to skim|" if carrier else
+                          f"|but a drone has to carry it out once, and none has the {cfg.D_RESERVE // 1000} kg of D to leave RING|"))
     return out
 
 
