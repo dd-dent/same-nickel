@@ -250,7 +250,9 @@ def test_ore_cut_out_of_sight_is_not_ore_eaten():
     w.fog["H"]["rocks"][rid] = [1, w.rocks[rid].mass + 2000 * T]
     snap = hive_dialect.snapshot(w)
     hv.sites[rid].castes["worker"] = ants
+    w.emit("cohort_arrive", at=rid)
     w.run_hours(1)
+    assert f"(not counting {rid}, out of sight when the rouse began)" in hive_dialect.report(w, snap=snap)
     flow = next(x for x in hive_dialect.report(w, snap=snap).splitlines() if x.startswith("&status:flow|"))
     assert float(flow.split("|ate ")[1].split(" t")[0].replace(",", "")) < 100
 

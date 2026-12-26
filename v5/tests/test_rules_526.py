@@ -48,6 +48,15 @@ def test_a_column_has_left_when_all_of_it_has(rules, both):
     assert (NEST in [e["frm"] for e in left(w, rid, "workers_t")]) is both
 
 
+def test_workers_too_few_to_walk_do_not_hold_the_column_open():
+    """PR 106's review: 5 t left at NEST, under the floor, and the next column went with no wait."""
+    w, rid, other = owed("5.26", nest=5, camp=30)
+    w.hive.weights["hold"] = {}
+    w.run_hours(23)
+    assert [e["frm"] for e in left(w, rid, "workers_t")] == [other]
+    assert rid not in w.hive.sent  # gone, and its gang with it: the next one waits for the next gang
+
+
 def test_an_offer_keeps_the_marches_that_stand():
     w, rid, other = owed("5.26")
     w.hive.sites[NEST].castes["soldier"], w.hive.sites[other].castes["soldier"] = body_of(40 * T), body_of(2 * T)

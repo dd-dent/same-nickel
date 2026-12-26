@@ -281,7 +281,8 @@ def _flow(world, snap):
     sawn = {sid: max(0, min(shrank[sid], took.get(sid, 0))) for sid in shrank
             if sid != NEST or world.since("5.15")}  # round 15: from 5.15 the stranger cuts NEST too
     ate = sum(shrank.values()) - sum(sawn.values())
-    blind = [sid for sid in snap.get("unseen", ()) if sid in hv.sites and _seen(world, sid)[0] >= int(world.t / cfg.HOUR) and hv.sites[sid].bored]
+    came = {e["at"] for e in world.events if e["t"] >= snap["t"] and e["kind"] == "cohort_arrive"}
+    blind = [sid for sid in snap.get("unseen", ()) if sid in came and hv.sites[sid].bored]
     blind = f" (not counting {', '.join(blind)}, out of sight when the rouse began)" if blind else ""
     banked = hv.bank - snap["bank"]
     gone = hv.lost[snap["lost"]:]  # cohorts lost to the giant today: their bodies and cargo were kept, then lost
@@ -448,7 +449,7 @@ def _march_offer(world):
     """Round 24: the march was in the legend, and none of four hives ever wrote one. So say it where
     it is wanted: a rock a saw was felt on this rouse, or one the hive is about to dig into."""
     hv = world.hive
-    if hv.weights.get("march") is None or world.fog is None or any(hv.gathering(r) for r in hv.weights["march"]):
+    if hv.weights.get("march") is None or world.fog is None or any(hv.gathering(r) and hv.weights["guard"].get(r) for r in hv.weights["march"]):
         return []  # one gang at a time: the guard state offered would starve the one that is gathering
     since = world.t / cfg.HOUR - cfg.ROUSE_H
     saw = {}

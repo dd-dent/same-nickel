@@ -531,6 +531,7 @@ class Hive:
             gang = self.gathering(tgt) if caste == "soldier" else 0
             if caste == "worker" and self.column_waits(world, tgt):
                 continue
+            went = refused = False
             for sid in sorted(surplus, key=lambda k: (-surplus[k], k)):
                 if sid == tgt or deficit[tgt] <= 0:
                     continue
@@ -559,11 +560,16 @@ class Hive:
                             self.sent[tgt] = [self.hours, False]
                         gang = 0
                     elif caste == "worker" and self.sent and tgt in self.sent:
-                        # 5.26: gone when all who are wanted there have gone, not when the first site let its own go
-                        self.sent[tgt][1] = deficit[tgt] <= 0 or not world.since("5.26")
+                        went = True
+                        if not world.since("5.26"):
+                            self.sent[tgt][1] = True
                 else:
+                    refused = True
                     for key in BODY:
                         site.castes[caste][key] += castes[caste][key]
+
+            if went and not refused:  # 5.26: a column has left when no site was kept from sending its share
+                self.sent[tgt][1] = True
 
     def _launch(self, world, site, dest, castes, cargo, why):
         """Load pellets (up to PELLET_RATIO of dry, less if the pile is short)
