@@ -801,7 +801,7 @@ def _guard_attention(world, since):
                 f"and if anything comes for the rig, the saw turns on that: {f['saw_g_h'] / G_PER_T:g} t of it an hour")
         out.append(f"&status:offer|nobody stands by the rig for {rid}|a drone told guard {rid} stays there and its saw feeds the rig, about "
                    f"{_t(rig.day(world, rid)[0] * world.k('RIG')['feed_step'] // world.k('RIG')['saw_step'])} of Ni a day more while its crew is fresh, on no ice and no D|{risk}|"
-                   f"past {world.k('MORALE')['shift_h']} h on shift the crew wears, and in time saws at a quarter of the pace until it has rested: D2 → rest then guard {rid}|"
+                   f"past {world.k('MORALE')['shift_h']} h on shift the crew wears, and in time saws at a quarter of the pace until it has rested: rest then guard {rid}|"
                    f"it hauls nothing meanwhile; a new one is build → drone guard {rid} (Ni {_t(spec['ni'])} Fe {_t(spec['fe'])}, "
                    f"{spec['cast_h'] + spec['assemble_h']:g} h, and {cfg.D_RESERVE // 1000} kg of D before it can leave)|")
     return out
