@@ -331,7 +331,7 @@ def _flow(world, snap):
             f" of bodies and {_t(k.cargo_mass)} of cargo (counted above as kept, then lost)" for k in gone) + "|")
     if any(slain.values()):
         lines.append("&status:slain|a saw got " + " and ".join(f"{_t(g)} of {c}s" for c, g in slain.items() if g)
-                     + " (counted above as made, then lost)|")
+                     + "; what was made this rouse is counted above|")
     lines.extend(_pace(world, h, hours, banked, bodies_ni, dw + ds, held, cached, lifted))
     return lines
 

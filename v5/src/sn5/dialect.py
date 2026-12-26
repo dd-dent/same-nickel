@@ -702,6 +702,15 @@ def _rig_day(world, rid):
             f"rock enough for {days:.0f} days)")
 
 
+def _rig_first(world, rid, spec):
+    """The hour a rig ordered now would have its first bundle at RING: built, carried out, sawn, flown."""
+    rock, on = world.prock(rid), rig.day(world, rid)[1]
+    metal = (rock.pool["fe"] + rock.pool["ni"]) / rock.mass * world.k("RIG")["saw_step"] * cfg.STEPS_PER_H * on  # g an hour, night and day
+    out = forecast.round_trip(world, rid)
+    return (world.t / cfg.HOUR + spec["cast_h"] + spec["assemble_h"] + (out["out_h"] if out else 3.0)
+            + world.k("RIG")["bundle_g"] / max(1.0, metal) + rig.flight_h(world, rid))
+
+
 def _rig_attention(world, since):
     """5.27: a rig that needs something, or what one would bring while there is none."""
     if world.rigs is None:
@@ -709,7 +718,9 @@ def _rig_attention(world, since):
     out = []
     for e in since:
         if e["kind"] == "rig_lost":
-            out.append(f"&status:attention|{e['rig']} is gone: {e['cause']}|what it had slung is still on its way; "
+            shot = next((x for x in reversed(world.events) if x["kind"] == "rig_under_fire" and x["rig"] == e["rig"]), None)
+            why = f"something on {shot['rock']} spat slag at it from h{shot['t'] / cfg.HOUR:.0f} until its hull gave out" if shot else e["cause"]
+            out.append(f"&status:attention|{e['rig']} is gone: {why}|what it had slung is still on its way; "
                        f"its metal lies there, and a drone that hauls from that rock picks it up before it cuts|")
     for q in world.rigs.values():
         if q.at == "RING":
@@ -734,7 +745,9 @@ def _rig_attention(world, since):
         if best:
             out.append(f"&status:offer|no rig yet: build → rig ROCK (Ni {_t(spec['ni'])} Fe {_t(spec['fe'])}, "
                        f"{spec['cast_h'] + spec['assemble_h']:g} h) slings a rock's metal to RING with no drone and no deuterium|"
-                       + "; ".join(_rig_day(world, r) for r in best) + "|")
+                       + "; ".join(_rig_day(world, r) for r in best)
+                       + f"|paid for now and taken straight out, its first {_t(world.k('RIG')['bundle_g'])} chunk from {best[0]} is at RING "
+                       f"about h{_rig_first(world, best[0], spec):.0f}; all metal, so nothing to skim|")
     return out
 
 
@@ -968,6 +981,9 @@ def _probe_report(world, seat, note, refusals, end_t, snap, psnap):
         ran = [e for e in world.events if e["kind"] == "driven_off" and e["rock"] == rid]
         if ran:  # 5.24, round 23: the table went on ranking first the rock that had just driven a drone off
             flag += f"|drove {ran[-1]['ship']} off at h{ran[-1]['t'] / cfg.HOUR:.0f}"
+        broke = [e for e in world.events if e["kind"] == "rig_under_fire" and e["rock"] == rid and e["rig"] not in world.rigs]
+        if broke:  # 5.27, round 26: a probe read the rock as quiet two days after its rig was broken there
+            flag += f"|something there broke {broke[-1]['rig']} after h{broke[-1]['t'] / cfg.HOUR:.0f}"
         last = rock.mass % cfg.DEFAULT_CHUNK
         trip, words = _trip_words(world, rid)
         if trip and world.since("5.4"):  # what a cruise saves near RING it loses on the far side; say which

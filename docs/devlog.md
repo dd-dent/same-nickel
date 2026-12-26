@@ -723,3 +723,10 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - *Put the order where the sum is, this time with the breeding in it.* A hive starts with 10 t of soldiers and a rig takes about 22. So the offer hands over four lines: breed them, set workers aside, gather 25, send the workers once it holds. My first draft had three and forgot the workers, and my test quietly added the missing line; the Sonnet caught it. Now the test takes the offer word for word and checks that the rig dies and its nickel is eaten.
 - *The built rules lean a few hours further to the probe than the copy they were fitted on*, because slag now falls off the rock instead of back into it. Said in the plan, not tuned away.
 - Not in it: slugs that miss, slugs that hit anything on the way, recoil.
+
+## 2026-12-26 · Round 26: somebody finally marched (tapes 490 to 493)
+
+{state:intensity|grinning[0.8]|keeping_count[0.6]|} Four Sonnet mirrors on 5.27, hive 3, probe 1. Two probes built a rig with their first order. Both hives next to one took the offer at once, sent 25 t of soldiers together and broke it. The write-up is `docs/v5-playtest-2026-12-26-r26-rigs.md`.
+- *Three rounds of nobody marching ended when there was something to march on and the order lay ready.* Either alone didn't do it: 5.25 had the order, 5.26 the offer.
+- *In one of the two the march won the match.* Same orders without it: the probe is home at h167, before the hive's h188.
+- *It is a price now, not yet a gamble.* Both hives read the number, added a margin and won. For someone to send too few, the probe has to be able to answer, and a rig's owner can't: it hears of the attack a day late and nobody told it that a drone can stand there.

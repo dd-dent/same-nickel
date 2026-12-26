@@ -349,6 +349,28 @@ def test_the_probe_is_told_what_a_rig_would_bring_and_what_it_brings():
     assert NEST not in text
 
 
+def test_the_offer_says_when_the_first_chunk_lands():
+    """Round 26: two probes passed on the rig because the offer didn't say when it would pay."""
+    w = World(7, "race", seats=("P",))
+    w.stock["ni"], w.stock["fe"] = 30 * T, 120 * T
+    line = next(x for x in dialect.report(w, "P").splitlines() if "no rig yet" in x)
+    rid, h = re.search(r"chunk from (\S+) is at RING about h(\d+)", line).groups()
+    dialect.apply(w, parse(w, f"D1 → haul {rid}\nbuild → rig {rid}")[0])
+    while not kinds(w, "bundle_caught"):
+        w.run_hours(1)
+    late = w.t / cfg.HOUR - int(h)
+    assert -6 <= late <= 6, late
+
+
+def test_a_lost_rig_is_said_to_have_been_shot():
+    w, q, rid, s = stand(soldiers=26)
+    w.run_hours(5)
+    w.ships["D1"].task = {"do": "haul", "rock": rid}  # so the rocks table shows it, wherever it ranks
+    text = dialect.report(w, "P")
+    assert f"S1 is gone: something on {rid} spat slag at it from h" in text
+    assert "something there broke S1 after h" in text
+
+
 def test_a_days_worth_is_what_a_day_brings():
     w, q, rid, s = stand()
     ni, on = rig.day(w, rid)
