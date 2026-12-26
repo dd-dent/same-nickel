@@ -516,6 +516,7 @@ def _march_offer(world):
         guard = sorted(({k: g for k, g in shares(10, old).items() if g} | {rid: 90}).items())
         fed = {k: g for k, g in hv.weights["forage"].items() if k != rid and g > 0} or {NEST: 1}
         crew = max(25, min(60, -int(-3000 * G_PER_T // max(1, hv.caste_total("worker")))))  # 30 t of them, a cohort and a bit
+        crew = max(crew, hv.weights["forage"].get(rid, 0) * 100 // (sum(hv.weights["forage"].values()) or 1))
         forage = sorted(({k: g for k, g in shares(100 - crew, fed).items() if g} | {rid: crew}).items())
         return [say + f"no site can spare that many of your {_t(army)} yet. To breed them and go when there are enough, with workers "
                 "for the wreck and the rock, write these four: "
