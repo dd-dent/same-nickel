@@ -367,7 +367,10 @@ def test_a_probe_with_no_drone_to_carry_it_gets_no_hour():
     w = World(7, "race", seats=("P",))
     w.stock["d"], w.ships["D1"].fuel = 0, 100_000
     line = next(x for x in dialect.report(w, "P").splitlines() if "no rig yet" in x)
-    assert "none has the 250 kg of D" in line and "about h" not in line
+    assert "on 250 kg of D or more, and none here has it" in line and "about h" not in line
+    w.ships["D1"].at, w.ships["D1"].fuel = min(w.rocks), 255_000  # out, with enough aboard now but not once it's home
+    line = next(x for x in dialect.report(w, "P").splitlines() if "no rig yet" in x)
+    assert "what the ones away bring home" in line and "about h" not in line
 
 
 def test_a_lost_rig_is_said_to_have_been_shot():

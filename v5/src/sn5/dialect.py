@@ -743,14 +743,18 @@ def _rig_attention(world, since):
         spec = world.k("BUILDS")["rig"]
         live = [r for r, rock in world.probe_rocks().items() if rock.mass >= 2000 * G_PER_T and (not rock.odd or world.odd_read(r))]
         best = sorted(live, key=lambda r: (-rig.day(world, r)[0], r))[:3]
-        carrier = any(s.kind == "drone" and (s.fuel is None or s.fuel + world.stock.get("d", 0) >= cfg.D_RESERVE) for s in world.ships.values())
+        # A drone that is away burns some of its tank on the way home, so only a docked one's counts as sure.
+        drones, stock = [s for s in world.ships.values() if s.kind == "drone"], world.stock.get("d", 0)
+        carrier = any(s.fuel is None or stock + (s.fuel if s.at == "RING" else 0) >= cfg.D_RESERVE for s in drones)
+        need = f"|but a drone has to carry it out once, on {cfg.D_RESERVE // 1000} kg of D or more, and "
         if best:
             out.append(f"&status:offer|no rig yet: build → rig ROCK (Ni {_t(spec['ni'])} Fe {_t(spec['fe'])}, "
                        f"{spec['cast_h'] + spec['assemble_h']:g} h) slings a rock's metal to RING with no drone and no deuterium|"
                        + "; ".join(_rig_day(world, r) for r in best)
                        + (f"|paid for now and taken straight out by a drone, its first {_t(world.k('RIG')['bundle_g'])} chunk from {best[0]} is at "
                           f"RING about h{_rig_first(world, best[0], spec):.0f}; all metal, so nothing to skim|" if carrier else
-                          f"|but a drone has to carry it out once, and none has the {cfg.D_RESERVE // 1000} kg of D to leave RING|"))
+                          need + ("that hangs on what the ones away bring home in their tanks|" if any(s.at != "RING" for s in drones) else
+                                  "none here has it|")))
     return out
 
 

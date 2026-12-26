@@ -19,7 +19,7 @@ Same brief and notes as rounds 24 and 25, fresh random seeds. Afterwards six of 
 
 ## Was the march worth it?
 
-The same orders again with the march taken out, twice: once with the army still bred and kept at NEST, once with workers bred in its place. And once with no rig built. The hour each side reaches its goal, and what the hive has kept at h188:
+The same orders again with the march taken out, twice: once with the army still bred and kept at NEST, once with workers bred in its place on the days a march was ordered. And once with no rig built. The hour each side reaches its goal, and what the hive has kept at h188:
 
 | | As played | No march, army stays home | No march, workers instead | No rig built |
 |---|---|---|---|---|
@@ -29,7 +29,7 @@ The same orders again with the march taken out, twice: once with the army still 
 | 492, hive's nickel | 119.3 t | 119.2 | 79.1 | |
 
 - **In 490 the march won the match,** in both versions, if everyone had otherwise given the same orders. It cost the hive about 12 t of nickel against breeding workers, and it cost the probe the match.
-- **In 492 it depends on what the army would have been.** Kept at home, the hive wins anyway. Never bred, the hive is robbed and sawn at its own door and the probe wins at h189. So there the soldiers mattered, and the march itself may not have.
+- **In 492 it depends on what the army would have been.** Kept at home, the hive wins anyway. Bred as workers on the two days the march was ordered, the hive is robbed of 20 t more and the probe wins at h189. So there the soldiers bred for it mattered, and the march itself may not have.
 - The hives' hours say little about a few tonnes either way: both finished by stowing a whole larder in one go.
 - *Limits:* two matches and frozen orders. A probe with a live rig would have spent and hauled differently, and so would a hive with one on its doorstep.
 
