@@ -453,3 +453,12 @@ BY_RULES["5.27"] = {
         "target_bank": 115 * G_PER_T,  # ⚑
     },
 }
+
+# -- 5.28: the guard (Planchet 2026-12-26). A drone told to stand by a rig. One that only stands cost
+#    the probe some 20 h in 16 replays, more than the march it stops, so its saw feeds the rig while
+#    nothing else wants it. That came out even, and which gang pays for the hive then hangs on it.
+BY_RULES["5.28"] = {
+    "RIG": BY_RULES["5.27"]["RIG"] | {
+        "feed_step": per_step(30),  # of rock: what a guard's saw adds to what the rig casts, as much as its own ⚑
+    },
+}

@@ -730,3 +730,11 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - *Two rounds of nobody marching ended when there was something to march on and the order lay ready.* Either alone didn't do it: 5.25 had the order, 5.26 the offer.
 - *In one of the two the march won the match.* Same orders without it: the probe is home at h167, before the hive's h188. In the other it was the soldiers bred for it that mattered, marching or not. My draft showed only the version where the army is bred anyway; the Sonnet found the other one in my own output.
 - *It is a price now, not yet a gamble.* Both hives copied the offered order, 25 t for a job that takes 22, and won. For someone to send too few, the probe has to be able to answer, and a rig's owner can't: it hears of the attack a day late and nobody told it that a drone can stand there.
+
+## 2026-12-26 · Rules 5.28: the guard, and no more number to copy
+
+{state:intensity|loitering[0.7]|armed[0.6]|} Planchet asked for the thing round 26 was missing: someone at the rig when the ants arrive. `D2 → guard M-07` stands a drone there, its saw feeds the rig, and turns on whatever comes. The replays and their limits are in `docs/v5-fight-plan.md`, branch GUARD.
+- *My first guard was a bad deal.* One that only stood there cost the probe 20 h, more than the march it was meant to stop. Nobody would have built it, and I'd have found out in a round of matches. It earns its keep now and comes out about even.
+- *The report stopped telling the hive how many.* It says what breaks what, what has been felt there, and what the last fight cost an hour. The order comes with an N where the number was. The ready number was there because hives with no ready order never marched, so if marches stop, this is the first suspect.
+- *An idle saw is dark.* The hive can feel a second saw at work beside a rig, not how many, and not one that waits in the giant's shadow.
+- *A bug the replays caught:* a drone already at the rock when its rig came off the line stood there for good, waiting for a rig that sat at RING waiting for it. It goes and fetches it now, and there is a test.

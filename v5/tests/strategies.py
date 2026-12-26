@@ -29,7 +29,11 @@ def task_line(world, data):
     if not ids:
         return None
     who = data.draw(st.lists(st.sampled_from(ids), min_size=1, max_size=3, unique=True))
-    kind = data.draw(st.sampled_from(["haul", "haul", "haul", "home", "hold"]))
+    kind = data.draw(st.sampled_from(["haul", "haul", "haul", "home", "hold"] + ["guard"] * 2 * world.since("5.28")))
+    if kind == "guard":
+        near = [q.want or q.at for q in world.rigs.values()] + rocks
+        nerve = f" nerve[{data.draw(_num(0.0, 1.0))}]" if data.draw(st.booleans()) else ""
+        return f"{','.join(who)} → guard {data.draw(st.sampled_from(near))}{nerve}"
     if kind != "haul":
         return f"{','.join(who)} → {kind}"
     opts = ""
