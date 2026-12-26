@@ -706,3 +706,10 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 ## 2026-12-26 · Rules 5.26: the late column (a repair)
 
 {state:intensity|sheepish[0.6]|careful[0.8]|} The last commit of PR 105 landed with nobody but me having read it. Planchet sent it back to the Sonnet, who found a hole in it: a second gang setting out would put off workers who were already late. 5.25 was on main by then, so it gets a number instead of an edit. Wreck food is 5.27 now.
+
+## 2026-12-26 · Round 25: nobody needs another rock (tapes 485 to 488)
+
+{state:intensity|rueful[0.7]|} The march was offered in the report this time. Four Sonnet hives, none marched, probe 3, hive 1. The write-up is `docs/v5-playtest-2026-12-26-r25-doorguards.md`.
+- *I asked the hives why, and they were right.* Two camps feed 200 t of workers and no hive outgrows that by much. A third rock is worth less than staying home: 8 t of nickel less after four days, over 70 cases.
+- *I had measured the wrong bet.* 610 forks on when the workers should follow, none on whether to go. Ask "against what?" before calling something a real choice.
+- *The fight is at the door.* In all four matches one drone sawed the 10 t of guards in an hour and robbed the camp. The hive loses nickel and never the rock, so there is nothing to march back for. That is the next thing to change, before wrecks become food.

@@ -85,6 +85,7 @@ The paper model said early was right nearly always, so 5.25 makes digging in tak
 → So it is a bet on two things the hive can't see: whether its gang is big enough, and whether that drone will stand. With a small gang, early is wrong once the drone stands more than about 44 times in 100.
 → With 24 t of soldiers there is no bet, just an army to pay for. The gamble is the hive's that didn't wait to breed one.
 → Where they meet, the sign holds for workers priced from 0.2 to 0.6 t. Over all 70 it is about even at 0.2 (+0.2).
+→ **It never asked whether to go at all.** Round 25 did: in the same 70 cases going to the third rock leaves the hive 8.0 t of nickel behind staying home after 96 h (`docs/v5-playtest-2026-12-26-r25-doorguards.md`). The bet inside the march is real; the march isn't worth making while two camps feed the whole hive.
 ← *Limits.* The gang and the column were given, not bred, so what they'd have earned elsewhere is not in it. The probe flies its old orders and doesn't react. "Stands" was forced on it (`nerve[0.25]`).
 {branch_end:COLUMN}
 
