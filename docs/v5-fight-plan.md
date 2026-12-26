@@ -1,6 +1,6 @@
 # Ants that fight for a rock: the plan
 
-{state:intensity|war_room[0.6]|showing_the_sums[0.8]|} [context:design|5.23 and 5.24 built, the rest a proposal|2026-12-25, balance thread, for Planchet and Ambi]
+{state:intensity|war_room[0.6]|showing_the_sums[0.8]|} [context:design|5.23 to 5.25 built, the rest a proposal|2026-12-25, balance thread, for Planchet and Ambi]
 
 Ambi, 2026-12-25: ants spit on drones they spot by their glow; soldiers go first and workers are committed behind them; "the bet is u committed enough soldiers to take rock, otherwise soldiers are stranded, and drones can chew thru workers maybe"; several engagements a match, maybe in parallel; maybe several seats a side, who talk freely in line of sight and are silent with the giant between them.
 
@@ -70,7 +70,23 @@ One axis at a time, each its own rules number, each played before the next. The 
 
 **5.24 Teeth and saws (built).** Soldiers at a rock spit slag on a docked drone; the slag comes out of their pellet pile. A drone gets a hull that wears, and RING mends it in hours. A drone told to stand turns its saw on the ants. The probe's standing order is `D1 → haul M-05 nerve[0.5]` (stand, and run at half a hull); the hive's, a line at which a guard goes home, moved to 5.25 with the march. A beaten drone limps home for mending; only one that was told to stand and lost its hull is a wreck (one switch, easy to turn if Ambi wants it the other way): its metal stays on the rock, on the books, inedible for now. *Fun alone:* every guarded rock is a dare, or we hope so; on a single rock without loot the model's probe runs 7 times in 10. *Watch:* whether probes still dock among ants, and how many of the 2 meetings a match become fights.
 
-**5.25 Glow and the march.** The hive feels a saw within range and line of sight, and loses the exact tonnage of rocks it can't see. One order sends soldiers, with workers so many hours behind and a line at which the column turns back. The soldiers' cohort floor drops from 25 t to about 5, so small gangs can walk. *Fun alone:* this is Ambi's bet, once holding the column back is worth something. *Watch:* how often the column leaves before the result, and how often that is regretted.
+**5.25 Glow and the march (built; branch COLUMN below, `docs/v5-playtest-2026-12-26-r24-march.md`).** The hive feels a saw within range and line of sight, and loses the exact tonnage of rocks it can't see. One order sends soldiers, with workers so many hours behind and a line at which the column turns back. The soldiers' cohort floor drops from 25 t to about 5, so small gangs can walk. *Fun alone:* this is Ambi's bet, once holding the column back is worth something. *Watch:* how often the column leaves before the result, and how often that is regretted.
+
+{branch:COLUMN|is sending the workers early ever wrong?}
+The paper model said early was right nearly always, so 5.25 makes digging in take ten times as long (8 h for 30 t of workers) and a lost column hurt. Checked without players: 70 real cases from 71 old tapes where the probe was working a rock within the hive's reach. Each is forked there and given a gang of soldiers and 30 t of workers for that rock, and run 96 h more, once with the workers 6 h behind and once held until the rock is won. 610 runs, a tonne of workers priced at 0.4 t of nickel.
+
+| Gang | The drone | Early minus held, all 70 | Where they met | Early was worse by 1 t or more | Workers sawn |
+|---|---|---|---|---|---|
+| 12 t | runs at half a hull | +2.9 t | +3.1 t | 5 of 70 | never |
+| 12 t | told to stand | **−0.9** | **−3.9** | **23 of 70** | in 22, 8.8 t on average over all 70 |
+| 24 t | runs | +3.1 | +3.4 | 4 of 70 | never |
+| 24 t | told to stand | +3.1 | +3.4 | 5 of 70 | in 4 |
+
+→ So it is a bet on two things the hive can't see: whether its gang is big enough, and whether that drone will stand. With a small gang, early is wrong once the drone stands more than about 44 times in 100.
+→ With 24 t of soldiers there is no bet, just an army to pay for. The gamble is the hive's that didn't wait to breed one.
+→ The sign holds for workers priced from 0.2 to 0.6 t.
+← *Limits.* The gang and the column were given, not bred, so what they'd have earned elsewhere is not in it. The probe flies its old orders and doesn't react. "Stands" was forced on it (`nerve[0.25]`).
+{branch_end:COLUMN}
 
 **5.26 The wreck is dinner.** Workers eat wrecks and the slag stuck in the rock, which becomes pellets and the way home; a drone can cut a wreck too and take its metal back. The slug has to be slow: at the driver's 3 km/s slag arrives with 4.5 MJ a kilo, enough to melt it, so the soft shot is a separate, slower one. *Fun alone:* the same nickel changing hands. *Watch:* snowballing, since a wreck is about 10 h of nickel to a hive and one hour to a probe.
 

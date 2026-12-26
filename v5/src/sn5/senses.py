@@ -34,6 +34,7 @@ KEEP = 60  # entries a book keeps; older ones drop (the report shows the last da
 TAN_22_5 = 0.41421356237309503  # tan(pi/8), for compass bins without atan2
 # 5.8 kin: what a driver's steady heat looks like from a site with ants ⚑
 KIN_FAR, KIN_TRUST_H, KIN_DECAY, KIN_FLOOR = 0.8, 4, 0.05, 0.2
+GLOW_GAP_H = 14  # 5.25: a drone hauls its chunk home and comes back; that is still one saw at one rock ⚑
 KIN_REST_H = 3  # a gap this short is a rest in shadow, not the end of the burn
 TUG_THRUST = cfg.TUG_G_PER_STEP / 1000.0 / cfg.DT * cfg.TUG["ve"]  # N, from the slag it throws
 
@@ -157,6 +158,32 @@ def _felt(book, h, kind, site, bearing_, strength):
                  "first_h": h, "last_h": h})
 
 
+def _glow(world, book, h, sites):
+    """5.25: a saw at work runs hot. The ants near enough to feel it can place it, rock by rock,
+    and near enough to feel a saw is near enough to tell how much of a rock is left: `rocks`
+    keeps each rock's mass as a site last had it in sight, and the hour."""
+    power, seen = world.k("GLOW_W"), book["H"].setdefault("rocks", {})
+    near = {}  # rock -> the first site that has it in sight and in reach
+    for rid in sorted(world.rocks):
+        x, y = world.rocks[rid].rail.pos(world.t)
+        near[rid] = next((s for s, sx, sy in sites if s == rid or signals.sees("ant", power, sx, sy, x, y)), None)
+        if near[rid] is not None or rid not in seen:  # everyone knows what the field weighed at h0
+            seen[rid] = [h, world.rocks[rid].mass]
+    live = {s for s, _, _ in sites}
+    felt = book["H"]["felt"]
+    for sid in sorted(world.ships, key=lambda k: int(k[1:])):
+        s = world.ships[sid]
+        if s.at not in near or near[s.at] is None or s.at in live or s.kind != "drone" or not s.cutting \
+                or s.task["do"] != "haul" or s.task["rock"] != s.at:
+            continue
+        e = next((e for e in reversed(felt) if e["kind"] == "glow" and e["rock"] == s.at and h - GLOW_GAP_H <= e["last_h"]), None)
+        if e is None:
+            felt.append({"kind": "glow", "site": near[s.at], "rock": s.at, "bearing": None, "strength": None,
+                         "first_h": h, "last_h": h, "hours": 1})
+        elif e["last_h"] != h:
+            e["last_h"], e["hours"] = h, e["hours"] + 1
+
+
 def sense(world):
     """The hourly tick: both seats' senses, written to `world.fog`."""
     book, h = world.fog, _hour(world)
@@ -188,6 +215,8 @@ def sense(world):
                 f = signals.flux(power, sqrt(dx * dx + dy * dy))
                 _felt(book, h, kind, site, bearing(sx, sy, x, y), _strength(f))
                 break
+    if world.since("5.25"):
+        _glow(world, book, h, sites)
     # touch: a drone docked at a rock where ants live
     live = {sid for sid, _, _ in sites if sid != "NEST" or world.since("5.15")}  # 5.15: a poacher can dock at NEST
     for sid in sorted(world.ships, key=lambda k: int(k[1:])):
@@ -280,6 +309,8 @@ def hive_lines(world, since_h):
             k = kin(e)
             out.append(f"&felt|a big spitter burning|{e['bearing']} of {e['site']}|{e['strength']}|kin? {k:.1f}"
                        + ("|it has not rested: no ant burns like that" if k <= 0.4 else "") + f"|{when}|")
+        elif e["kind"] == "glow":
+            out.append(f"&felt|glow|a saw at work on {e['rock']}, felt from {e['site']} in {e['hours']} of the hours {when}|")
         elif e["kind"] == "noant":
             out.append(f"&felt|touch|something hard and humming among the workers at {e['site']}, "
                        f"throwing the rock's slag: that's no ant|{when}|")

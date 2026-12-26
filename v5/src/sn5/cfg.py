@@ -420,3 +420,14 @@ BY_RULES["5.24"] = {
         "mend_h": 10,  # hours at RING to make good a whole hull ⚑
     },
 }
+
+# -- 5.25: the march (Ambi 2026-12-25: "commit soldiers, commit workers behind"). Weights still say
+#    how many go where; a march says how they go: a gang gathered first, the workers so many hours
+#    behind it or not before it holds the rock. A new rock takes longer to dig into, so a column
+#    that lands under a saw stands in the open for hours.
+BY_RULES["5.25"] = {
+    "HIVE": BY_RULES["5.24"]["HIVE"] | {
+        "bore_g_h": 240 * G_PER_T,  # worker-gram-hours to bore a rock: 8 h for 30 t of them ⚑
+    },
+    "GLOW_W": 50e6,  # W a saw sheds while it cuts: ants feel it to about 63 Mm, neighbours always, the far side never ⚑
+}

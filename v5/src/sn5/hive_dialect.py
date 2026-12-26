@@ -19,6 +19,8 @@ BROOD = ("worker", "soldier", "bank")
 _BARE = re.compile(r"^\{state:(forage|guard|raid|brood|bank|hollow|stow|foul|carry)(?=[|\s}\[])", re.I)
 _W = re.compile(r"^(forage|guard|raid|brood|bank|hollow|stow|foul)(?:\s+([A-Za-z][\w-]*))?\s*\[\s*([^\]]*)\]$", re.I)
 _HOLD = re.compile(r"^([A-Za-z][\w-]*)\s+until\s+h?\s*(\d+)$", re.I)
+_MARCH = re.compile(r"^([A-Za-z][\w-]*)\s+gather\s+(\d+(?:\.\d+)?)\s*t?\s*,\s*workers\s+"
+                    r"(?:(\d+)\s*h\s+behind|(once\s+it\s+holds))(?:\s*,\s*back\s+at\s+(\d+(?:\.\d+)?)\s*t?)?$", re.I)
 _CARRY = re.compile(r"^([A-Za-z][\w-]*)\s+carry\s+(\d+(?:\.\d+)?)\s*t?$", re.I)
 _ORDER = re.compile(r"^(log|note)\s*(?:→|->)\s*(.*)$", re.I)
 
@@ -43,7 +45,7 @@ def snapshot(world):
     """What the hive held as a rouse began, so the next report can say what
     the day did. Report-side only: kept on the Match, never hashed."""
     hv = world.hive
-    rock = {rid: r.mass for rid, r in world.rocks.items()}
+    rock = {rid: r.mass if rid in hv.sites else _seen(world, rid)[1] for rid, r in world.rocks.items()}
     rock[NEST] = hv.nest.mass
     return {"t": world.t, "bank": hv.bank,
             "worker": hv.caste_total("worker"), "soldier": hv.caste_total("soldier"),
@@ -51,6 +53,12 @@ def snapshot(world):
             "cached": _ni_cached(world), "lifting": _lifting(world), "lifting_by": _lifting_by(world),
             "stowed": {rid: total(r.cache) for rid, r in world.rocks.items() if r.cache},
             "slain": dict(hv.slain) if hv.slain else {}}
+
+
+def _seen(world, rid):
+    """5.25: (the hour it was last in sight of a site, its mass then). Exact and now before that."""
+    book = (world.fog or {}).get("H", {}).get("rocks")
+    return book[rid] if book and rid in book else [int(world.t / cfg.HOUR + 0.5), world.rocks[rid].mass]
 
 
 HOURS_SHOWN = 10  # rocks that get their crawl flown ahead; each costs about 30 ms
@@ -307,7 +315,7 @@ def _flow(world, snap):
                      + ", ".join(f"{rid} {_t(g)}" for rid, g in sorted(eaten_back.items())) + "|")
     lost_rock = {sid: g for sid, g in sawn.items() if g > 0}
     if lost_rock:  # a rock can be weighed; who cut it is not said
-        lines.append("&status:rock_lost|ore gone from rocks you hold now that your ants did not eat; something cut it away|" + "|".join(
+        lines.append("&status:rock_lost|ore gone from rocks you have dug into that your ants did not eat; something cut it away|" + "|".join(
             f"{sid} {_t(g)}" for sid, g in sorted(lost_rock.items())) + "|")
     if gone:
         lines.append("&status:lost|" + "|".join(
@@ -401,6 +409,8 @@ def _why_waits(world, caste, tgt, short, spare, coming, want):
     if that is a cohort's worth or the donor's whole (never NEST's since 5.4; 5.7: or
     the donor's share is 0 and it holds HIVE_ZERO_MIN); a launch can still be out of reach."""
     hv = world.hive
+    if hv.sent is not None and (hv.gathering(tgt) if caste == "soldier" else hv.column_waits(world, tgt)):
+        return ", waits: see its march"
     floor = world.k("HIVE")["cohort_g"]
     if caste == "soldier":  # 5.24
         floor = world.k("HIVE").get("soldier_cohort_g", floor)
@@ -423,6 +433,75 @@ def _why_waits(world, caste, tgt, short, spare, coming, want):
     if all([sid, tgt] in hv.stuck for sid in movers):
         return f", waits: out of reach from {', '.join(movers)} (pellets or phase); tried each hour"
     return ""
+
+
+OFFER_KMS = 1.2  # a march worth offering is a walk among neighbours
+OFFER_T = 1000
+
+
+def _march_offer(world):
+    """Round 24: the march was in the legend, and none of four hives ever wrote one. So say it where
+    it is wanted: a rock a saw was felt on this rouse, or one the hive is about to dig into."""
+    hv = world.hive
+    if hv.weights.get("march") is None or world.fog is None:
+        return []
+    since = world.t / cfg.HOUR - cfg.ROUSE_H
+    saw = {}
+    for e in world.fog["H"]["felt"]:
+        if e["kind"] in ("glow", "touch") and e["last_h"] >= since:
+            saw[e["rock"] if e["kind"] == "glow" else e["site"]] = e["last_h"]
+    army, out = hv.caste_total("soldier"), []
+    for rid in sorted(world.rocks):
+        s = hv.sites.get(rid)
+        if rid in hv.weights["march"] or (s is not None and s.bored) or _seen(world, rid)[1] < OFFER_T * G_PER_T:
+            continue
+        wanted = hv.weights["forage"].get(rid, 0) > 0
+        if not wanted and rid not in saw or reach_kms(world, NEST, rid)[0] > OFFER_KMS:
+            continue
+        hours = crawl_h(world, NEST, rid)
+        out.append((rid not in saw, hours or 999, rid, wanted))
+    if not out:
+        return []
+    cold, hours, rid, wanted = min(out)
+    why = (f"your workers are bound for {rid} and have yet to dig in" if cold else
+           f"a saw was at work on {rid} at h{saw[rid]}, and none of your ants has dug in there")
+    dig = world.k("HIVE")["bore_g_h"] / G_PER_T
+    site, most = max(((sid, s.grams("soldier")) for sid, s in hv.sites.items()), key=lambda x: (x[1], x[0]))
+    gang = max(10, most // (5 * G_PER_T) * 5)
+    return [f"&status:offer|{why}|a crawl there from NEST is {hours_words(hours if hours < 999 else float('inf'))}, and workers "
+            f"stand in the open until they have dug in, {dig / 30:g} h for 30 t of them; a saw that turns on them gets through "
+            f"{world.k('FIGHT')['saw_g_h'] / G_PER_T:g} t an hour|to send soldiers first, give {rid} a share of guard and of forage "
+            f"and write {{state:march|{rid} gather {gang} t, workers 6 h behind|}}: both are committed before you know how it went. "
+            f"With `workers once it holds` in place of `6 h behind` they wait to see. You have {_t(army)} of soldiers, the most at "
+            f"one site {_t(most)} at {site}|"]
+
+
+def _march_lines(world):
+    """5.25: how each march stands, and what keeps it."""
+    hv, out = world.hive, []
+    for rid, m in sorted((hv.weights.get("march") or {}).items()):
+        want = {c: shares(hv.caste_total(c), hv.weights[k]).get(rid, 0) for c, k in (("soldier", "guard"), ("worker", "forage"))}
+        gang = hv.gathering(rid)
+        if gang:
+            site, most = max(((sid, s.grams("soldier")) for sid, s in hv.sites.items()), key=lambda x: (x[1], x[0]))
+            bit = f"gathering {_t(gang)} of soldiers, the most at one site is {_t(most)} at {site}"
+            if want["soldier"] < gang:
+                bit += f", and guard wants only {_t(want['soldier'])} at {rid}: too few for this gang ever to leave"
+        else:
+            bit = f"{_t(hv.standing(rid))} of soldiers stand there" + (
+                f", {_t(hv.inbound('soldier', rid))} on the way" if hv.inbound("soldier", rid) else "")
+        if not want["worker"]:
+            col = "forage sends no workers there"
+        elif not hv.column_waits(world, rid):
+            col = "the way is open for its workers"
+        elif m["behind"] is None:
+            col = "its workers wait until it holds"
+        elif rid in hv.sent:
+            col = f"its workers may leave from h{hv.sent[rid] + m['behind']}"
+        else:
+            col = f"its workers wait for the gang, then {m['behind']} h more"
+        out.append(f"&status:march|{rid}|{bit}|{col}|")
+    return out
 
 
 def report(world, note=None, refusals=None, snap=None):
@@ -462,7 +541,7 @@ def report(world, note=None, refusals=None, snap=None):
                         + (f", spitting {_pct(world.hive.weights['foul'][sid])} of new slag on it"
                            if world.hive.weights.get("foul", {}).get(sid) else ""))
         if not s.bored:
-            bits.append(f"boring {s.bore / cfg.HIVE['bore_g_h'] * 100:.0f}%")
+            bits.append(f"boring {s.bore / s.depth * 100:.0f}%")
         elif s.grams("worker") > 0:
             eat = _eat_h(world, sid)
             cap = _cap(world, sid)
@@ -493,8 +572,15 @@ def report(world, note=None, refusals=None, snap=None):
                             f"{_t(_movable(world, sid))} of the ants here")
             elif s.grams("worker") > 0 and "carry_ni" in H:  # 5.5; 5.14 sets it per site
                 at = hv.weights.get("carry", {}).get(sid, H["carry_ni"])
-                bits.append(f"larder Ni {_t(s.larder['ni'])} of {_t(at)}: then up to "
-                            f"{H['carry_keep_pct']}% of its workers carry it home and the rest keep mining")
+                own = (hv.weights.get("stow") or {}).get(sid, 0)
+                if _held_until(world, sid):  # round 24: "then half its workers carry it home", of a held site
+                    bits.append(f"larder Ni {_t(s.larder['ni'])}, carry line {_t(at)}: no carry leaves while the hold stands")
+                elif own >= 1000:
+                    bits.append(f"larder Ni {_t(s.larder['ni'])} of {_t(at)}: then it is stowed here, in the rock")
+                else:
+                    bits.append(f"larder Ni {_t(s.larder['ni'])} of {_t(at)}: then up to "
+                                f"{H['carry_keep_pct']}% of its workers carry it home and the rest keep mining"
+                                + (f", less the {own / 10:g}% you stow in this rock" if own else ""))
                 home = crawl_h(world, sid, NEST, max(at, G_PER_T))
                 if home is not None:  # round 22: the trip home was the pace for days, and nothing said how long it was
                     bits.append(f"a carry leaving now crawls {hours_words(home)} to NEST")
@@ -510,6 +596,8 @@ def report(world, note=None, refusals=None, snap=None):
             bits.append(f"held: nothing leaves for here or from here before h{until}")
         lines.append(f"&status:{sid}|" + "|".join(bits) + "|")
     lines.extend(_forage(world))
+    lines.extend(_march_lines(world))
+    lines.extend(_march_offer(world))
     for k in hv.cohorts:
         cargo = (f"carrying {_t(k.cargo_mass)} (Ni {_t(k.cargo['ni'])})" if k.cargo_mass else "carrying 0.0 t")
         lines.append(f"&status:{k.id}|{k.frm} to {k.dest} ({k.why})|workers {_body_t(k.castes['worker'])}"
@@ -523,11 +611,12 @@ def report(world, note=None, refusals=None, snap=None):
     lines.append("{branch:rocks|from NEST now (positions drift as both orbit): delta-v a crawl needs, "
                  "against what a full pellet load buys, and, for the "
                  f"{HOURS_SHOWN} easiest, the hours it would take from NEST leaving now (the way home is its own crawl: see the works)}}")
-    reach = {rid: reach_kms(world, NEST, rid) for rid in world.rocks if world.rocks[rid].mass > 0}
+    reach = {rid: reach_kms(world, NEST, rid) for rid in world.rocks if _seen(world, rid)[1] > 0}
     timed = sorted((rid for rid, (need, full) in reach.items() if need <= full), key=lambda k: (reach[k][0], k))[:HOURS_SHOWN]
     for rid in sorted(world.rocks):
         r = world.rocks[rid]
-        if r.mass <= 0:
+        at_h, mass = _seen(world, rid)
+        if mass <= 0:
             continue
         need, full = reach[rid]
         gap = gap_to(world, NEST, rid)
@@ -535,7 +624,7 @@ def report(world, note=None, refusals=None, snap=None):
         lines.append(f"&rock|{rid}|r {r.rail.radius / 1e3:,.0f} km|{abs(gap):.2f} rad {side}"
                      f"|needs {need:.1f} of {full:.1f} km/s{'' if need <= full else ' (out of reach)'}"
                      + (f"|{hours_words(crawl_h(world, NEST, rid))}" if rid in timed else "")
-                     + f"|metal {r.metal:.2f} of ore, Ni {r.ni:.3f} of metal|{r.mass / G_PER_T:,.0f} t|"
+                     + f"|metal {r.metal:.2f} of ore, Ni {r.ni:.3f} of metal|{mass / G_PER_T:,.0f} t{'' if at_h >= int(world.t / cfg.HOUR) else f" when last in sight, h{at_h}"}|"
                      + (f"hollowed {r.hollow / G_PER_T:,.0f} t inside|" if r.hollow else "")
                      + (f"stowed {total(r.cache) / G_PER_T:,.1f} t, room for {r.room / G_PER_T:,.1f} t|"
                         if r.cache is not None and (r.hollow or total(r.cache)) else "")
@@ -543,7 +632,7 @@ def report(world, note=None, refusals=None, snap=None):
                         else "")
                      + (f"held until h{_held_until(world, rid)}|" if _held_until(world, rid) else ""))
     if snap:  # round 22: a rock eaten or cut to nothing just dropped off this list
-        gone = [rid for rid in sorted(world.rocks) if snap["rock"].get(rid, 0) > 0 and world.rocks[rid].mass <= 0]
+        gone = [rid for rid in sorted(world.rocks) if snap["rock"].get(rid, 0) > 0 and _seen(world, rid)[1] <= 0]
         if gone:
             lines.append(f"&status:gone|spent since the last rouse, nothing left to eat: {', '.join(gone)}|")
     lines.extend(_windows(world))
@@ -669,7 +758,8 @@ def reply_shape(world):
     ] + ([f"{{state:weighted|{_echo('hollow', w['hollow'])}|}}"] if w.get("hollow") else []) + (
         [f"{{state:weighted|{_echo('foul', w['foul'])}|}}"] if w.get("foul") else []) + (
         [f"{{state:weighted|{_echo('stow', w['stow'])}|}}"] if w.get("stow") else []) + (
-        [_hold_echo(world)] if _hold_echo(world) else []) + [
+        [_hold_echo(world)] if _hold_echo(world) else []) + (
+        [_march_echo(world)] if w.get("march") else []) + [
         "log → <CHOFF for the spectator>",
         "note → <CHOFF for your next waking self>",
         "{branch:F} <optional playtester feedback, plain words ok> {branch_end:F}",
@@ -722,12 +812,20 @@ def reply_shape(world):
         "rock are out of its reach; workers landing on a rock it holds are not, and can't bore while it is after them. "
         f"Soldiers walk in gangs of {H['soldier_cohort_g'] / G_PER_T:g} t or more."]
         if world.fights is not None else []) + ([
+        "legend: weights say how many go to a rock, march says how they go. {state:march|M-05 gather 20 t, workers 6 h behind, "
+        "back at 5 t|} keeps the soldiers guard wants at M-05 where they are until 20 t of them can leave one site "
+        "together, sends the workers forage wants there from 6 h after they left, whatever they met, and walks the soldiers home "
+        "if a saw gets them down to 5 t (leave that part out and they stay). `workers once it holds` in place of `6 h behind` "
+        "keeps the workers until at least half the gang stands there and nothing is docked. Nobody can be called back on the "
+        "way, and workers who land under a saw can't dig in and die in the open. A march state replaces all the marches that "
+        "stand, and none clears them; a gang that is wiped out has to be gathered again before anyone else goes."]
+        if w.get("march") is not None else []) + ([
         f"legend: NEST rides with {', '.join(r if world.rocks[r].mass > 0 else r + ' (spent)' for r in hv.home)} on nearly the same rail, so they slide past it slowly; "
         "every other rock comes and goes. "
         + ("They are one family and richer than most of the field, which is why you settled here. " if world.since("5.23") else "")
         + "Your workers opened the two richest of them before the match began."]
         if hv.home else []) + ([
-        "legend: the ring is not only yours. Your sites feel heat on the ring: a burn far brighter than any "
+        "legend: the ring is not only yours. " + ("A saw at work glows: a site within about 63 Mm, and not behind the giant, can tell which rock it is on. The same sites tell you what a rock weighs; for one out of sight the list gives its weight when last seen. " if world.since("5.25") else "") + "Your sites feel heat on the ring: a burn far brighter than any "
         "spitter, from a bearing, faint or bright or blinding, never how many. Ants at a rock feel touch when "
         "something hard settles among them."] if world.fog is not None else []) + ([
         "legend: sometimes the ring holds a big spitter that is not one of yours: radiator heat and no "
@@ -750,7 +848,7 @@ def reply_shape(world):
         "half to M-05, where the metal goes into the room its hollow leaves (a rock never holds more than "
         "was eaten out of it). What doesn't fit, and the ice, stays in that site's larder. Ants foraging a "
         "rock eat its stowed metal first, whole, before any new ore. The split is one for the hive: every site's "
-        "carry follows it, wherever it stands. A share for the site's own rock goes in on the spot, with no crawl, and "
+        "carry follows it, wherever it stands. A share for the site's own rock goes in on the spot, with no crawl, once its larder reaches the same carry line, and "
         "within an hour carries and stows go before ants move out" + ("; so stowed Ni counts as kept only in a rock no workers of "
         "yours are eating, and a hold on a site stops it stowing into its own rock too"
         if world.since("5.16") else "") + ". Weights sum to 1; omit the state to keep what stands, and "
@@ -764,6 +862,15 @@ def reply_shape(world):
         "items, and a carry line runs from 1 to 100 t. &window lines give the "
         "delta-v a crawl needs now and in 6 h steps, for each held rock and each crawl that waits."]
         if hv.weights.get("hold") is not None else [])
+
+
+def _march_echo(world):
+    """5.25: the marches that stand, as a state to send back unchanged."""
+    items = [f"{k} gather {m['gather'] / G_PER_T:g} t, workers "
+             + ("once it holds" if m["behind"] is None else f"{m['behind']} h behind")
+             + (f", back at {m['back'] / G_PER_T:g} t" if m["back"] else "")
+             for k, m in sorted(world.hive.weights["march"].items())]
+    return f"{{state:march|{'|'.join(items)}|}}"
 
 
 def _hold_echo(world):
@@ -821,6 +928,9 @@ def parse(world, text):
             continue
         if line.startswith("{state:weighted|"):
             _weighted(world, line, orders, refusals)
+            continue
+        if line.startswith("{state:march|"):
+            _march(world, line, orders, refusals)
             continue
         if line.startswith("{state:hold|"):
             _hold(world, line, orders, refusals)
@@ -920,6 +1030,49 @@ def _hold(world, line, orders, refusals):
     orders["hive"]["carry"] = carry
 
 
+BEHIND_MAX_H = 96  # 5.25: a column this far behind its gang is another march
+
+
+def _march(world, line, orders, refusals):
+    """5.25: {state:march|M-05 gather 20 t, workers 6 h behind, back at 5 t|}, one item a rock."""
+    eg = "M-05 gather 20 t, workers 6 h behind, back at 5 t"
+    if world.hive.weights.get("march") is None:
+        refusals.append(f"&refused|{line}|fix: march arrives in rules 5.25; this match is {world.rules}|")
+        return
+    body = line[len("{state:march|"):]
+    if not body.endswith("}"):
+        refusals.append(f"&refused|{line}|fix: close the state with |}}|")
+        return
+    got = {}
+    for item in [x.strip() for x in body[:-1].split("|") if x.strip()]:
+        if item.lower() == "none":
+            continue
+        m = _MARCH.match(item)
+        if not m:
+            refusals.append(f"&refused|{item}|fix: {eg}; or `workers once it holds`; `back at` may be left out; none clears them all|")
+            return
+        rid, gather = m.group(1).upper(), int(round(float(m.group(2)) * G_PER_T))
+        behind = None if m.group(4) else int(m.group(3))
+        back = int(round(float(m.group(5) or 0) * G_PER_T))
+        least = world.k("HIVE")["soldier_cohort_g"]
+        if rid not in world.rocks:
+            why = "a march goes to a rock" + (", not NEST" if rid == NEST else f" id ({min(world.rocks)} to {max(world.rocks)})")
+        elif rid in got:
+            why = f"{rid} has two marches in one state"
+        elif gather < least:
+            why = f"a gang is at least {least / G_PER_T:g} t"
+        elif back >= gather:
+            why = "the line to turn back at is below what was gathered"
+        elif behind is not None and behind > BEHIND_MAX_H:
+            why = f"workers follow at most {BEHIND_MAX_H} h behind"
+        else:
+            got[rid] = {"gather": gather, "behind": behind, "back": back}
+            continue
+        refusals.append(f"&refused|{item}|fix: {why}|")
+        return
+    orders["hive"]["march"] = got
+
+
 def _weighted(world, line, orders, refusals):
     body = line[len("{state:weighted|"):]
     if not body.endswith("}"):
@@ -1013,7 +1166,7 @@ def _weighted(world, line, orders, refusals):
 
 
 def apply(world, orders):
-    for verb in ("forage", "guard", "brood", "hollow", "foul", "stow", "hold", "carry"):
+    for verb in ("forage", "guard", "brood", "hollow", "foul", "stow", "hold", "carry", "march"):
         if verb in orders["hive"]:
             world.hive.set_weights(verb, orders["hive"][verb])
 
