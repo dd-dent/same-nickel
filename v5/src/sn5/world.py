@@ -832,7 +832,7 @@ class World:
         """5.28: a drone told to stand by a rig. It cuts no further, so what it has goes home first, unless the rig
         is right there: then it stays and brings the part cut home when it leaves. It flies to the rock only
         behind its rig or with it aboard, else to RING, where the rig is or will be."""
-        stays = ship.at == ship.task["rock"] and rig.gone_out(self, ship.at)
+        stays = ship.at == ship.task["rock"] and rig.post(self, ship.at) and rig.gone_out(self, ship.at)
         if ship.cutting is not None and not stays:
             if any(ship.cutting[k] for k in ("slag", "fe", "ni")):
                 robbed = (r for r, book in (ship.sawn or {}).items() if not {"larder", "bank", "foul"}.isdisjoint(book))

@@ -142,7 +142,8 @@ def test_told_to_guard_a_rig_it_has_yet_to_build_it_comes_home_and_waits(where):
     balance(w)
 
 
-def test_told_to_guard_the_rig_beside_it_a_drone_stays_and_brings_its_part_cut_home_later():
+@pytest.mark.parametrize("end", ["rig lost", "rock spent"])
+def test_told_to_guard_the_rig_beside_it_a_drone_stays_and_brings_its_part_cut_home_later(end):
     w, q, rid = yard(rules="5.28")
     q.at, q.up = rid, True
     d = w.ships["D1"]
@@ -154,7 +155,10 @@ def test_told_to_guard_the_rig_beside_it_a_drone_stays_and_brings_its_part_cut_h
     w.run_hours(5)
     assert d.at == rid and rig.feeding(w, d) and sum(d.cutting[k] for k in ("slag", "fe", "ni")) == part > 0
     assert "it comes home when the drone does" in dialect.ship_line(w, d)
-    del w.rigs["S1"]
+    if end == "rig lost":
+        del w.rigs["S1"]
+    else:
+        w.rocks[rid].cut(w.rocks[rid].mass)
     w.mass0, w.ni0 = w.mass_total(), w.nickel_total()
     w.run_hours(30)
     assert d.at == "RING" and d.task["do"] == "hold" and d.cutting is None and len(kinds(w, "chunk_delivered")) == 1
