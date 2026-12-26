@@ -24,12 +24,13 @@ so the last part-hour of its braking burn goes unseen.
 Exact ops only (+ - * / sqrt, comparisons), so a book replays bit for bit.
 """
 
-from . import cfg, signals
+from . import cfg, rig, signals
 from .detmath import sqrt
 
 TRACK_GAP_H = 6  # hours unseen before a contact's label lapses ⚑
 P_CLASS = (1e5, 1e7)  # W: the power class the probe assumes for a dim burn (0.1-10 MW) ⚑
 SPIT_EFFICIENCY = 0.9  # ⚑ GIVEN in the hive design: 1.6 MW of waste heat from a 100 t cohort
+NEST_ = "NEST"
 KEEP = 60  # entries a book keeps; older ones drop (the report shows the last day)
 TAN_22_5 = 0.41421356237309503  # tan(pi/8), for compass bins without atan2
 # 5.8 kin: what a driver's steady heat looks like from a site with ants ⚑
@@ -171,6 +172,15 @@ def _glow(world, book, h, sites):
             seen[rid] = [h, world.rocks[rid].mass]
     live = {s for s, _, _ in sites}
     felt = book["H"]["felt"]
+    for q in (world.rigs or {}).values():  # 5.27: a rig glows as long as it works, and it doesn't leave
+        if not q.up or q.at != NEST_ and near[q.at] is None or not rig.lit(world, q.at) or q.why == "the rock is spent":
+            continue
+        e = next((e for e in reversed(felt) if e["kind"] == "rig" and e["rock"] == q.at and h - GLOW_GAP_H <= e["last_h"]), None)
+        if e is None:
+            felt.append({"kind": "rig", "site": near.get(q.at) or q.at, "rock": q.at, "bearing": None, "strength": None,
+                         "first_h": h, "last_h": h, "hours": 1})
+        elif e["last_h"] != h:
+            e["last_h"], e["hours"] = h, e["hours"] + 1
     for sid in sorted(world.ships, key=lambda k: int(k[1:])):
         s = world.ships[sid]
         if s.at not in near or near[s.at] is None or s.at in live or s.kind != "drone" or not s.cutting \
@@ -311,6 +321,10 @@ def hive_lines(world, since_h):
                        + ("|it has not rested: no ant burns like that" if k <= 0.4 else "") + f"|{when}|")
         elif e["kind"] == "glow":
             out.append(f"&felt|glow|a saw at work on {e['rock']}, felt from {e['site']} in {e['hours']} of the hours {when}|")
+        elif e["kind"] == "rig":
+            where = "under your ants' feet" if e["site"] == e["rock"] else f"felt from {e['site']}"
+            out.append(f"&felt|glow|something is bolted to {e['rock']}, {where} in {e['hours']} of the hours {when}: it saws in "
+                       f"sunlight, throws metal off the rock and doesn't leave|")
         elif e["kind"] == "noant":
             out.append(f"&felt|touch|something hard and humming among the workers at {e['site']}, "
                        f"throwing the rock's slag: that's no ant|{when}|")

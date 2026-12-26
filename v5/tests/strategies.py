@@ -54,6 +54,8 @@ def build_item(world, data):
     if kind in ("scoop", "coupled"):
         fids = [f.id for f in world.furnaces] + ["F9"]
         return f"{kind} {data.draw(st.sampled_from(fids))}"
+    if kind == "rig" and data.draw(st.integers(0, 3)):
+        return f"rig {data.draw(st.sampled_from(sorted(world.rocks)))}"
     if kind == "drone" and data.draw(st.booleans()) and world.ships:
         line = task_line(world, data)
         return "drone " + line.split("→", 1)[1].strip()
@@ -63,6 +65,8 @@ def build_item(world, data):
 def reply(world, data):
     """A plausible reply: may or may not parse; must never crash anything."""
     lines = ["{state:intensity|testing[0.9]|}"]
+    if world.since("5.27") and data.draw(st.booleans()):
+        lines.append(f"{data.draw(st.sampled_from([*world.rigs, 'S9']))} → plant {data.draw(st.sampled_from(sorted(world.rocks)))}")
     for _ in range(data.draw(st.integers(0, 4))):
         line = task_line(world, data)
         if line:

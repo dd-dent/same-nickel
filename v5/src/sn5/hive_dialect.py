@@ -7,11 +7,11 @@ each replacing what stands for that verb.
 
 import re
 
-from . import cfg, flight
+from . import cfg, flight, rig
 from .hive import BODY, CASTES, NEST, ORE, reach_kms, gap_to, hive_event, shares
 from . import senses
 from .forecast import crawl_h, hours_words
-from .detmath import log
+from .detmath import log, sqrt
 from .mass import G_PER_T, total
 
 VERBS = {"forage": "worker", "guard": "soldier"}
@@ -189,7 +189,8 @@ def _sawn(world):
         if s.cutting:
             # round 15: metal lifted off an ant pile never was rock, so it isn't the rock's loss
             out[s.id] = [_begun_at(world, s.id),
-                         sum(s.cutting[k] for k in ("slag", "fe", "ni")) - s.cutting.get("lifted", 0)]
+                         sum(s.cutting[k] for k in ("slag", "fe", "ni")) - s.cutting.get("lifted", 0)
+                         - s.cutting.get("salvage", 0)]
     return out
 
 
@@ -219,6 +220,7 @@ def _probe_took(world, snap):
             rock, before = begun.pop(sid, (e["rock"], 0))
             nxt = evs[i + 1] if i + 1 < len(evs) else None  # 5.15: `lifted` follows its chunk_cut
             pile = round(nxt["t_"] * G_PER_T) if nxt and nxt["kind"] == "lifted" and nxt["t"] == e["t"] else 0
+            pile += round(e.get("salvage_t", 0) * G_PER_T)  # 5.27: a wreck's metal never was rock either
             took[rock] = took.get(rock, 0) + e["moves"][0][2] - pile - before
     for sid, (rock, g) in _sawn(world).items():
         before = begun.get(sid, (rock, 0))[1]
@@ -441,6 +443,34 @@ def _why_waits(world, caste, tgt, short, spare, coming, want):
     return ""
 
 
+def _hard(world, sid):
+    """Does anything of the probe's stand on this site's rock? The ants there would know."""
+    return world.probe and (any(s.at == sid for s in world.ships.values()) or bool(rig.at(world, sid)))
+
+
+def _rig_gang(world):
+    """The smallest gang, in tonnes, whose spit outlasts a rig's hull while its saw eats them in sunlight."""
+    f, r = world.k("FIGHT"), world.k("RIG")
+    return sqrt(2.0 * f["saw_g_h"] * r["hulls"] * f["hull_slag"] * 1000.0 / f["spit_permille"]) / G_PER_T
+
+
+def _rig_sum(world, rid):
+    """5.27: what it takes to break a rig, by the engine's own rates, and what it is worth."""
+    f, r = world.k("FIGHT"), world.k("RIG")
+    saw = f["saw_g_h"] / G_PER_T
+    hull = r["hulls"] * f["hull_slag"] / (f["spit_permille"] / 1000) / G_PER_T  # t of soldiers times hours that use it up
+    need = _rig_gang(world)
+    ni, army = r["dry_ni"] / G_PER_T, world.hive.caste_total("soldier") / G_PER_T
+    short = need - army
+    brood = world.k("HIVE")["brood_g_h"] / G_PER_T
+    day, on = _rock(world, rid).rail.period / cfg.HOUR, rig.day(world, rid)[1]
+    return (f"in sunlight its saw gets through {saw:g} t of ants an hour and its hull wears out under {hull:.0f} t-hours of soldiers, "
+            f"so about {need:.0f} t arriving together break it and {need / 2:.0f} t all die; in the giant's shadow, {(1 - on) * day:.1f} h of every {day:.1f} there, it can't saw at all. Its wreck is "
+            f"{(r['dry_fe'] + r['dry_ni']) / G_PER_T:.0f} t of metal, {ni:g} t of it Ni, and workers dug in there keep "
+            f"{ni * world.k('HIVE')['ni_keep_pct'] / 100:g} t of that. You have {army:.1f} t of soldiers"
+            + (f"; {short:.0f} t more is {short / brood:.0f} h of all NEST's brood and {short * world.k('HIVE')['body_ni'] / 1000:.1f} t of Ni" if short > 0 else ""))
+
+
 OFFER_KMS = 1.2  # a march worth offering is a walk among neighbours
 OFFER_T = 1000
 
@@ -454,30 +484,45 @@ def _march_offer(world):
     since = world.t / cfg.HOUR - cfg.ROUSE_H
     saw = {}
     for e in world.fog["H"]["felt"]:
-        if e["kind"] in ("glow", "touch") and e["last_h"] >= since:
-            saw[e["rock"] if e["kind"] == "glow" else e["site"]] = e["last_h"]
+        if e["kind"] in ("glow", "touch", "rig") and e["last_h"] >= since:
+            saw[e["site"] if e["kind"] == "touch" else e["rock"]] = e["last_h"]
+    bolted = {e["rock"]: e["first_h"] for e in world.fog["H"]["felt"] if e["kind"] == "rig" and e["last_h"] >= since}
     army, out = hv.caste_total("soldier"), []
     for rid in sorted(world.rocks):
         s = hv.sites.get(rid)
         if hv.standing(rid) or hv.inbound("soldier", rid):
             continue  # soldiers are there or on their way already
-        if rid in hv.weights["march"] or (s is not None and s.bored) or _seen(world, rid)[1] < OFFER_T * G_PER_T:
+        if rid in hv.weights["march"] or (s is not None and s.bored and rid not in bolted) or _seen(world, rid)[1] < OFFER_T * G_PER_T:
             continue
         wanted = hv.weights["forage"].get(rid, 0) > 0
         if not wanted and rid not in saw or reach_kms(world, NEST, rid)[0] > OFFER_KMS:
             continue
         hours = crawl_h(world, NEST, rid)
-        out.append((rid not in saw, hours or 999, rid, wanted))
+        out.append((rid not in bolted, rid not in saw, hours or 999, rid, wanted))
     if not out:
         return []
-    cold, hours, rid, wanted = min(out)
-    why = (f"your workers are bound for {rid} and have yet to dig in" if cold else
+    _, cold, hours, rid, wanted = min(out)
+    why = (f"something bolted to {rid} saws there since h{bolted[rid]} and doesn't leave: {_rig_sum(world, rid)}" if rid in bolted else
+           f"your workers are bound for {rid} and have yet to dig in" if cold else
            f"a saw was at work on {rid} at h{saw[rid]}, and none of your ants has dug in there")
     dig = world.k("HIVE")["bore_g_h"] / G_PER_T
     say = (f"&status:offer|{why}|a crawl there from NEST is {hours_words(hours if hours < 999 else float('inf'))}, and workers "
            f"stand in the open until they have dug in, {dig / 30:g} h for 30 t of them; a saw that turns on them gets through "
            f"{world.k('FIGHT')['saw_g_h'] / G_PER_T:g} t an hour|")
     gang, guard = _gang_for(hv, rid)
+    if rid in bolted and gang < _rig_gang(world):  # 5.27: too few to break it, so say how to get there
+        old = {k: g for k, g in hv.weights["guard"].items() if k != rid and g > 0} or {NEST: 1}
+        gang = -int(-_rig_gang(world) // 5) * 5
+        guard = sorted(({k: g for k, g in shares(10, old).items() if g} | {rid: 90}).items())
+        fed = {k: g for k, g in hv.weights["forage"].items() if k != rid and g > 0} or {NEST: 1}
+        crew = max(25, min(60, -int(-3000 * G_PER_T // max(1, hv.caste_total("worker")))))  # 30 t of them, a cohort and a bit
+        forage = sorted(({k: g for k, g in shares(100 - crew, fed).items() if g} | {rid: crew}).items())
+        return [say + f"no site can spare that many of your {_t(army)} yet. To breed them and go when there are enough, with workers "
+                "for the wreck and the rock, write these four: "
+                "{state:weighted|brood soldier[0.6]|brood worker[0.3]|bank[0.1]|}, {state:weighted|"
+                + "".join(f"forage {k}[{g / 100:g}]|" for k, g in forage) + "}, {state:weighted|"
+                + "".join(f"guard {k}[{g / 100:g}]|" for k, g in guard) + f"}} and {_march_echo(world, f'{rid} gather {gang} t, workers once it holds')}. "
+                f"The gang gathers at home and leaves by itself once one site can spare {gang} t, at about {gang / 0.9:.0f} t of soldiers in all|"]
     if not gang:
         return [say + f"soldiers can go first and workers behind them, but no site can spare a gang of {OFFER_GANGS_T} t of your "
                 f"{_t(army)} yet|"]
@@ -591,6 +636,11 @@ def report(world, note=None, refusals=None, snap=None):
                         + (f", workers past {_t(full)} " + (f"eat nothing more here, they only graze ice ({_t(idle)} now)"
                                                             if sid == NEST else f"add nothing here ({_t(idle)} now)")
                            if idle > 0 else ""))
+        dead = _rock(world, sid).debris if world.since("5.27") else None
+        if dead and dead["fe"] + dead["ni"] >= G_PER_T // 10:
+            keep = dead["ni"] * world.k("HIVE")["ni_keep_pct"] // 100
+            bits.append(f"a wreck lies here: {_t(dead['fe'] + dead['ni'])} of metal, Ni {_t(dead['ni'])}, of which workers dug in here keep "
+                        f"{_t(keep)}; they eat it before any ore" + (", once nothing hard stands on the rock" if _hard(world, sid) else ""))
         if sid != NEST:
             r = world.rocks[sid]
             at_h, mass = _seen(world, sid)
@@ -850,6 +900,10 @@ def reply_shape(world):
         "rock are out of its reach; workers landing on a rock it holds are not, and can't bore while it is after them. "
         f"Soldiers walk in gangs of {H['soldier_cohort_g'] / G_PER_T:g} t or more."]
         if world.fights is not None else []) + ([
+        "legend: dead metal is dinner. A wreck lies on the rock where it broke up; workers dug in there eat it before any ore, over and "
+        f"above what the faces of the bore give, and keep {H['ni_keep_pct']}% of its nickel. They gather loose slag there back onto the pellet pile "
+        "too. None of it while something hard stands on the rock. Whatever cuts that rock takes a wreck's metal first as well."]
+        if world.since("5.27") else []) + ([
         "legend: weights say how many go to a rock, march says how they go. {state:march|M-05 gather 20 t, workers 6 h behind, "
         "back at 5 t|} keeps the soldiers guard wants at M-05 where they are until one site can spare 20 t of them to leave "
         "together, sends the workers forage wants there 6 h after they left, whatever they met (if the gang is gone and something keeps them, they try for a day), and walks the soldiers home "
@@ -863,7 +917,7 @@ def reply_shape(world):
         f"legend: NEST rides with {', '.join(r if _seen(world, r)[1] > 0 else r + ' (spent)' for r in hv.home)} on nearly the same rail, so they slide past it slowly; "
         "every other rock comes and goes. "
         + ("They are one family and richer than most of the field, which is why you settled here. " if world.since("5.23") else "")
-        + "Your workers opened the two richest of them before the match began."]
+        + f"Your workers opened the {'richest' if H.get('camps') == 1 else 'two richest'} of them before the match began."]
         if hv.home else []) + ([
         "legend: the ring is not only yours. " + ("A saw at work glows: a site within about 63 Mm, and not behind the giant, can tell which rock it is on. The same sites tell you what a rock weighs; for one out of sight the list gives its weight when last seen. " if world.since("5.25") else "") + "Your sites feel heat on the ring: a burn far brighter than any "
         "spitter, from a bearing, faint or bright or blinding, never how many. Ants at a rock feel touch when "

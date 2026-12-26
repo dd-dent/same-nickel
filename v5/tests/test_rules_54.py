@@ -118,7 +118,7 @@ def test_the_rule_seat_still_finishes_a_race():
 def test_the_report_names_the_fuel():
     m = Match(7, "race", {"P": "mind"}, rouses=2)
     text = m.report("P")
-    assert "&status:deuterium|" in text and "D 400/400 kg" in text and "|column>" in text
+    assert "&status:deuterium|" in text and "D 400/400 kg" in text and "|column|" in text
 
 
 @settings(max_examples=10, deadline=None)

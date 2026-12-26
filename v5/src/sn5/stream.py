@@ -19,6 +19,9 @@ Line types, in time order after the header:
              position, thrust vector, pellets left. The `spit` event marks
              only the start; this line carries both ends so a viewer can
              draw the plume for exactly as long as it burned.
+- `frame.rigs`, `frame.sling`, `frame.track_g` (rules 5.27) the probe's rigs,
+             each hour's slugs in flight with the time they are `due` at RING,
+             and what its track holds.
 - `frame.fog` (rules 5.6, both seats on the map) each seat's book of what
              it sensed: `P` contacts (label, kind burn|touch, bearing, range
              band in Mm, first_h/last_h, by; `src` is the true source, for the
@@ -158,6 +161,10 @@ def frame(world, since=None):
         bodies = list(world.rocks.values()) + ([world.hive.nest] if world.hive else [])
         frame["rocks"] = [{"id": r.id, "mass_g": r.mass, "hollow_g": r.hollow or 0, "outline_l": r.outline_l}
                           | ({"cache_g": total(r.cache)} if getattr(r, "cache", None) else {}) for r in bodies]
+    if world.rigs is not None:  # 5.27: rigs, and each hour's slugs on their way to RING's track
+        frame["rigs"] = [q.to_json() | {"whole": q.whole} for q in world.rigs.values()]
+        frame["sling"] = [{**b, "from": world.body(b["rock"]).pos(world.t)} for b in world.sling]
+        frame["track_g"] = sum(b["fe"] + b["ni"] for b in world.track.values())
     if world.since("5.4"):
         frame["columns"] = [{"id": c["id"], "made_g": c["made"]} for c in world.columns]
     if world.since("5.3"):

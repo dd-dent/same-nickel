@@ -5,7 +5,7 @@ double as a parser test. Use them to check a mode terminates, not to judge
 balance: rule-seat win rates have never predicted what minds do.
 """
 
-from . import cfg
+from . import cfg, rig
 from .dialect import trip_estimate
 from .mass import G_PER_T
 
@@ -96,6 +96,9 @@ def _builds_53(world, best):
         drones = _drones(world) + kinds.count("drone")
         if cols < drones + 1 and "column" not in kinds:
             return ["build → column"]
+    if world.rigs is not None and best and world.next_rig == 1 and "rig" not in kinds:  # 5.27: one, on the richest rock
+        rich = max(best, key=lambda r: (rig.day(world, r)[0], r))
+        return [f"build → rig {rich}"]
     coupled = sum(1 for c in world.coupled if c["furnace"] == f1.id) + kinds.count("coupled")
     if alloy > 400 * G_PER_T and "coupled" not in kinds and coupled < cfg.COUPLED_MAX:
         return ["build → coupled F1"]

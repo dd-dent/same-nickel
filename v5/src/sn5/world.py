@@ -10,7 +10,7 @@ world rather than told about it.
 
 import copy
 
-from . import KNOWN_RULES, RULES, cfg, fight, flight, rules_key, senses
+from . import KNOWN_RULES, RULES, cfg, fight, flight, rig, rules_key, senses
 from .detmath import PI, TAU, sqrt
 from .mass import G_PER_T, take, tonnes, total
 from .furnace import HARVEST, IDLE, Furnace
@@ -237,6 +237,12 @@ class World:
             self.hive.slain = {"worker": 0, "soldier": 0}
             for r in [*self.rocks.values(), self.hive.nest]:
                 r.debris = dict.fromkeys(fight.DEBRIS, 0)
+        self.rigs = None  # 5.27: {id: Rig} still in one piece
+        if self.since("5.27"):
+            self.rigs, self.sling, self.track = {}, [], {}  # and its slugs in flight, and caught ones by rig
+            self.next_rig = 1
+            for r in self.rocks.values():  # a rig drops its slag here, ants or no ants
+                r.debris = r.debris or dict.fromkeys(fight.DEBRIS, 0)
         if self.since("5.25") and self.hive:  # soldiers first, workers behind
             self.hive.weights["march"] = {}  # rock: {"gather": g, "behind": hours or None, "back": g}
             self.hive.sent = {}
@@ -355,9 +361,18 @@ class World:
             yield r.id, r.pool
             if r.cache is not None:
                 yield f"{r.id}:cache", r.cache
-        if self.fights is not None:
-            for r in [*self.rocks.values(), self.hive.nest]:
+        for r in [*self.rocks.values()] + ([self.hive.nest] if self.hive else []):
+            if r.debris is not None:
                 yield f"{r.id}:debris", r.debris
+        if self.rigs is not None:
+            for q in self.rigs.values():
+                if q.at not in self.ships and not any(q.at == s.id for s in self.lost):  # aboard, it's in the drone's hull
+                    yield q.id, {"fe": q.fe, "ni": q.ni}
+                yield q.id, q.slugs
+            for b in self.sling:
+                yield "sling", {"fe": b["fe"], "ni": b["ni"]}
+            for b in self.track.values():
+                yield "track", {"fe": b["fe"], "ni": b["ni"]}
         for c in self.yard:
             yield "yard", c
         for s in list(self.ships.values()) + self.lost:
@@ -397,7 +412,7 @@ class World:
             for k, v in p.items():
                 if k in self.MASS_KEYS:
                     n += v
-                elif k not in ("left", "id", "rock", "packed", "lifted", "lifted_ni", "lifted_slag", "cap"):  # 5.13/5.15/5.18: tallies or a limit of grams already counted
+                elif k not in ("left", "id", "rock", "packed", "lifted", "lifted_ni", "lifted_slag", "cap", "salvage"):  # 5.13/5.15/5.18: tallies or a limit of grams already counted
                     raise KeyError(f"unclassified key {k!r} in {where}")
         n -= self.ledger["ice_skimmed"] + self.ledger.get("ice_grazed", 0)
         n += self.ledger.get("wages_ni", 0)  # 5.21: Ni paid to crews left the books, not the world
@@ -422,7 +437,7 @@ class World:
             if task["do"] in ("home", "rest"):
                 ship.dest = HOME
             elif task["do"] == "haul" and ship.cargo is None and ship.dest != HOME:
-                ship.dest = task["rock"]
+                ship.dest = self._bound(ship, task["rock"])
             elif task["do"] == "tug":
                 ship.dest = task["rock"]
         elif ship.kind == "tug":
@@ -454,6 +469,11 @@ class World:
         if task is not None:
             b["task"] = dict(task)
         self.builds.append(b)
+
+    def _bound(self, ship, rock):
+        """Where an outbound drone goes: 5.27, with a rig aboard, to the rig's rock first."""
+        q = rig.aboard(self, ship)
+        return q.want if q else rock
 
     def furnace(self, fid):
         for f in self.furnaces:
@@ -503,6 +523,8 @@ class World:
             self._ship(self.ships[sid], t, dt)
         if self.fights is not None:
             fight.step(self)
+        if self.rigs is not None and (self.rigs or self.sling or self.track):
+            rig.step(self)
         if self.spare and not any(sh.kind == "drone" for sh in self.ships.values()):
             self._roll_spare()
         lit = sunlit(*self.station.pos(t))
@@ -554,7 +576,7 @@ class World:
     def _ship(self, ship, t, dt):
         if self.since("5.3") and self._next_haul(ship):
             if ship.at is None and ship.cargo is None and ship.dest != HOME:
-                ship.dest = ship.task["rock"]
+                ship.dest = self._bound(ship, ship.task["rock"])
         task = ship.task
         if ship.shift is not None and ship.at != HOME and self.t % cfg.HOUR == 0:  # 5.10: the shift
             mo = self.k("MORALE")
@@ -607,6 +629,11 @@ class World:
                     kind = "coast" if phase == flight.COAST else "burn"
                 self.emit(kind, ship=ship.id, to=ship.dest, d_km=d / 1000.0, v_kms=v / 1000.0)
                 ship.phase = phase
+            return
+
+        q = rig.aboard(self, ship)
+        if q and (not rig.set_down(self, ship, q) or ship.at != HOME and task.get("rock") != ship.at):
+            self._depart(ship, HOME, t)  # the rig's rock is spent, or its own is another: home first, to fill up
             return
 
         if ship.at == HOME:
@@ -663,7 +690,7 @@ class World:
                 if ship.shift is not None and self._refuses(ship):
                     return
                 if ship.prop >= cfg.RESERVE_PROP and (ship.fuel is None or ship.fuel >= cfg.D_RESERVE):
-                    self._depart(ship, rock.id, t)
+                    self._depart(ship, (self.rigs and rig.pick_up(self, ship, t)) or rock.id, t)
             return
 
         # at a rock
@@ -731,6 +758,15 @@ class World:
                 ship.cutting["lifted"] = ship.cutting.get("lifted", 0) + n
                 ship.cutting["lifted_ni"] = ship.cutting.get("lifted_ni", 0) + lifted["ni"]
                 g -= n
+        if self.rigs is not None and g > 0 and (rock.debris["fe"] or rock.debris["ni"]):  # 5.27: wrecks lie on top
+            metal = take(rock.debris, min(g, rock.debris["fe"] + rock.debris["ni"]), ("fe", "ni"))
+            fight.note(ship, rock.id, "debris", metal)
+            n = metal["fe"] + metal["ni"]
+            for k, v in metal.items():
+                ship.cutting[k] += v
+            ship.cutting["packed"] = ship.cutting.get("packed", 0) + n
+            ship.cutting["salvage"] = ship.cutting.get("salvage", 0) + n
+            g -= n
         if g <= 0 and self.since("5.15"):  # nothing left to cut this step (older rules cut a negative g, kept for their tapes)
             got = {}
         elif rock.cache is not None:  # 5.13: a saw takes what was stowed in the rock too
@@ -753,6 +789,7 @@ class World:
             packed = chunk.pop("packed", 0)  # 5.13: metal that was stowed in the rock, not grown in it
             lifted, lifted_ni = chunk.pop("lifted", 0), chunk.pop("lifted_ni", 0)  # 5.15: of it, off a site's pile
             lifted_slag = chunk.pop("lifted_slag", 0)  # 5.17: of that, slag the ants spat on it
+            salvage = chunk.pop("salvage", 0)  # 5.27: of the loose metal, what was a wreck
             chunk.pop("cap", None)  # 5.18: the load the crew would carry home
             chunk["id"] = f"C{self.chunks_cut}"
             chunk["rock"] = rock.id
@@ -760,7 +797,8 @@ class World:
             self.emit("chunk_cut", ship=ship.id, rock=rock.id, chunk=chunk["id"],
                       moves=[[rock.id, ship.id, chunk_mass(chunk)]],
                       t_=tonnes(chunk_mass(chunk)), ni_t=tonnes(chunk["ni"]),
-                      **({"loose_metal_t": tonnes(packed)} if packed else {}))
+                      **({"loose_metal_t": tonnes(packed)} if packed else {}),
+                      **({"salvage_t": tonnes(salvage)} if salvage else {}))
             if lifted:  # 5.15: the ants feel their pile go; the probe's own line says only "loose metal"
                 self.emit("lifted", rock=rock.id, t_=tonnes(lifted), ni_t=tonnes(lifted_ni),
                           **({"slag_t": tonnes(lifted_slag)} if lifted_slag else {}))
@@ -1039,6 +1077,15 @@ class World:
             self.coupled.append({"id": lid, "furnace": fid, "batch": None, "cold": True})
             self.emit("assembled", item="coupled", loop=lid, furnace=fid, moves=moves)
             return
+        if b["kind"] == "rig":  # 5.27: it stands at RING until a drone takes it out
+            q = rig.Rig(f"S{self.next_rig}", self.k("RIG"), b.get("target"))
+            self.next_rig += 1
+            self.rigs[q.id] = q
+            ni, fe = b["ni"] - q.ni, b["fe"] - q.fe
+            self.stock_built["ni"] += ni
+            self.stock_built["fe"] += fe
+            self.emit("assembled", item="rig", rig=q.id, moves=[["foundry", q.id, q.fe + q.ni], ["foundry", "built", ni + fe]])
+            return
         if b["kind"] == "tug":  # 5.8: its own numbering, T1.., and a heavier hull
             n = sum(1 for x in list(self.ships.values()) + self.lost if x.kind == "tug")
             s = Ship(f"T{n + 1}", "tug")
@@ -1189,7 +1236,9 @@ class World:
             {"columns": self.columns} if self.since("5.4") else {}) | (
             {"fog": self.fog} if self.fog is not None else {}) | (
             {"spare": self.spare} if self.since("5.7") else {}) | (
-            {"fights": self.fights} if self.fights is not None else {})
+            {"fights": self.fights} if self.fights is not None else {}) | (
+            {"rigs": [q.to_json() for q in self.rigs.values()], "sling": self.sling, "track": self.track}
+            if self.rigs is not None else {})
 
     def summary(self):
         import hashlib

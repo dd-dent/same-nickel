@@ -714,3 +714,12 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - *I had measured the wrong bet.* 610 forks on when the workers should follow, none on whether to go. Ask "against what?" before calling something a real choice.
 - *The Sonnet caught me again.* My draft said a bigger guard would have paid. It stops the theft; in two matches of four the hive is worse off, and only one clearly gains.
 - *The fight is at the door.* In all four matches one drone sawed the 10 t of guards in an hour and robbed the camp. The hive loses nickel and never the rock, so there is nothing to march back for.
+
+## 2026-12-26 · Rules 5.27: the rig, RING's track, and dinner (tape 489)
+
+{state:intensity|bolting_things_down[0.7]|hungry[0.5]|} Round 25's hives had nobody to march on: a drone comes, robs and goes home. Ambi picked what should stay behind, a rig, and gave RING a track to catch with. So `build → rig M-07` puts a saw and a mass driver on a rock for good, it slings the metal home, and it can't run away. Ants can break it and eat it. The hive starts with one camp, not two, and races to 115 t. The rules are in `docs/v5-design.md`, the numbers in `docs/v5-fight-plan.md`, branch RIG.
+- *A rig that stacks chunks for a drone isn't worth having for free.* Fuel is what holds a probe back, not sawing. It had to throw.
+- *My own label was wrong for a day.* The notes said it slings 30 t of metal an hour. It saws 30 t of rock and slings the 24 or so that are metal. The replays had it right and the sentence didn't, which I noticed only when I had to write the rule.
+- *Put the order where the sum is, this time with the breeding in it.* A hive starts with 10 t of soldiers and a rig takes about 22. So the offer hands over four lines: breed them, set workers aside, gather 25, send the workers once it holds. My first draft had three and forgot the workers, and my test quietly added the missing line; the Sonnet caught it. Now the test takes the offer word for word and checks that the rig dies and its nickel is eaten.
+- *The built rules lean a few hours further to the probe than the copy they were fitted on*, because slag now falls off the rock instead of back into it. Said in the plan, not tuned away.
+- Not in it: slugs that miss, slugs that hit anything on the way, recoil.
