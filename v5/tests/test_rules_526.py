@@ -58,11 +58,18 @@ def test_workers_too_few_to_walk_do_not_hold_the_column_open():
 
 
 def test_a_column_filled_past_a_site_on_hold_has_left():
-    """PR 106's second review: NEST was refused, the camp sent all that were wanted, and it still counted as owed."""
-    w, rid, other = owed("5.26", nest=60, camp=50)
-    w.hive.weights["forage"] = {NEST: 700, rid: 300}
-    w.run_hours(23)
-    assert sum(e["workers_t"] for e in left(w, rid, "workers_t")) > 30 and rid not in w.hive.sent
+    """PR 106's reviews: one camp was refused, the other sent all that were wanted, and it still counted as owed."""
+    w, rid, a = owed("5.26")
+    hv = w.hive
+    b = next(s for s in sorted(hv.sites) if s not in (NEST, a, rid))
+    for s in (NEST, a, b):
+        hv.sites[s].castes["worker"] = body_of(0)
+    hv.weights["forage"], hv.weights["hold"] = {NEST: 800, rid: 200}, {a: 200}
+    w.run_hours(19)
+    for s, g in ((NEST, 100), (a, 60), (b, 50)):
+        hv.sites[s].castes["worker"], hv.sites[s].pellets = body_of(g * T), body_pellets(500 * T)
+    w.run_hours(4)
+    assert [e["frm"] for e in left(w, rid, "workers_t")] == [b] and rid not in hv.sent
 
 
 def test_an_offer_keeps_the_marches_that_stand():
