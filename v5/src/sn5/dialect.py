@@ -173,8 +173,9 @@ def ship_line(world, s):
             doing += "|" + _tug_words(world, s)
         cutting_here = task["do"] == "haul" and s.at == task["rock"]
         if s.cutting and not cutting_here:  # round 19: "cutting 55 t so far" at RING read as a stale line
-            doing += (f"|part-cut {_t(sum(s.cutting[k] for k in ('slag', 'fe', 'ni')))} aboard: it rides along, "
-                      f"isn't unloaded at RING, and the next cut tops it up to the chunk")
+            doing += f"|part-cut {_t(sum(s.cutting[k] for k in ('slag', 'fe', 'ni')))} aboard: " + (
+                "it comes home when the drone does" if task["do"] == "guard" else
+                "it rides along, isn't unloaded at RING, and the next cut tops it up to the chunk")
         elif s.cutting:
             doing += f"|cutting {_t(sum(s.cutting[k] for k in ('slag', 'fe', 'ni')))} so far"
             if "cap" in s.cutting:  # 5.18: the crew's own load, sized to what the tanks bring home
@@ -1553,10 +1554,10 @@ def _parse(world, text):
                         continue
                     orders["tasks"][sid] = task
     for line, rid in guards:  # 5.28: whatever this reply builds, plants or cancels, will there be a rig?
-        sent, gone = orders.get("rigs", {}), {"rig", "all"} & set(orders["cancel"])
+        sent = orders.get("rigs", {})
         if not (any(isinstance(b, dict) and b["kind"] == "rig" and b["target"] == rid for b in orders["builds"])
                 or any((q.at if q.up else sent.get(q.id, q.want)) == rid for q in world.rigs.values())
-                or any(b["kind"] == "rig" and b.get("target") == rid and not (gone and b["stage"] == "wait") for b in world.builds)):
+                or any(b["kind"] == "rig" and b.get("target") == rid for b in _uncancelled(world, orders["cancel"]))):
             refusals.append(f"&refused|{line}|fix: no rig stands on {rid} or is meant for it, so there is nothing to guard; "
                             f"build → rig {rid} in the same reply makes one|")
     if fb:
@@ -1613,6 +1614,16 @@ def _guarded(line, task):
     """5.28: [(the seat's line, rock)] if this order is to guard, now or after a rest."""
     task = task.get("then") if task["do"] == "rest" else task
     return [(line, task["rock"])] if isinstance(task, dict) and task["do"] == "guard" else []
+
+
+def _uncancelled(world, items):
+    """The queued builds that will be left once `apply` has cancelled these."""
+    left = [b for i, b in enumerate(world.builds, 1) if f"#{i}" not in items or b["stage"] != "wait"]
+    for kind in (x for x in items if not x.startswith("#")):
+        waiting = [b for b in left if b["stage"] == "wait" and kind in ("all", b["kind"])]
+        for b in waiting if kind == "all" else waiting[-1:]:
+            left = [x for x in left if x is not b]
+    return left
 
 
 def _plant(world, qid, what, line, orders, refusals):

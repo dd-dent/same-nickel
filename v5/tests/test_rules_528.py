@@ -142,6 +142,25 @@ def test_told_to_guard_a_rig_it_has_yet_to_build_it_comes_home_and_waits(where):
     balance(w)
 
 
+def test_told_to_guard_the_rig_beside_it_a_drone_stays_and_brings_its_part_cut_home_later():
+    w, q, rid = yard(rules="5.28")
+    q.at, q.up = rid, True
+    d = w.ships["D1"]
+    d.at, d.task, d.fuel, d.prop = rid, {"do": "haul", "rock": rid}, cfg.D_TANK, d.tank
+    w.mass0, w.ni0 = w.mass_total(), w.nickel_total()
+    w.step()
+    part = sum(d.cutting[k] for k in ("slag", "fe", "ni"))
+    order(w, f"D1 → guard {rid}")
+    w.run_hours(5)
+    assert d.at == rid and rig.feeding(w, d) and sum(d.cutting[k] for k in ("slag", "fe", "ni")) == part > 0
+    assert "it comes home when the drone does" in dialect.ship_line(w, d)
+    del w.rigs["S1"]
+    w.mass0, w.ni0 = w.mass_total(), w.nickel_total()
+    w.run_hours(30)
+    assert d.at == "RING" and d.task["do"] == "hold" and d.cutting is None and len(kinds(w, "chunk_delivered")) == 1
+    balance(w)
+
+
 def test_a_theft_cut_short_is_still_felt():
     w, q, rid = yard(rules="5.28")
     q.want = None
@@ -172,6 +191,10 @@ def test_the_check_reads_the_whole_reply_and_echoes_it():
     w.rigs.clear()
     w.queue_build("rig", target=rid)
     assert not parse(w, f"D1 → guard {rid}")[1] and parse(w, f"D1 → guard {rid}\ncancel → rig")[1]
+    assert parse(w, f"D1 → guard {rid}\ncancel → #1")[1]
+    w.queue_build("rig", target=other)  # a kind drops the newest only
+    assert not parse(w, f"D1 → guard {rid}\ncancel → rig")[1] and parse(w, f"D1 → guard {rid}\ncancel → rig, rig")[1]
+    assert parse(w, f"D1 → guard {rid}\ncancel → #1")[1] and not parse(w, f"D1 → guard {rid}\ncancel → #2")[1]
 
 
 def test_ordered_in_flight_it_comes_home_for_the_rig_first():
