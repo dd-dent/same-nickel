@@ -49,6 +49,7 @@ def snapshot(world):
     rock[NEST] = hv.nest.mass
     return {"t": world.t, "bank": hv.bank,
             "worker": hv.caste_total("worker"), "soldier": hv.caste_total("soldier"),
+            "unseen": sorted(r for r in world.rocks if _seen(world, r)[0] < int(world.t / cfg.HOUR)),
             "rock": rock, "ni_held": _ni_held(hv), "lost": len(hv.lost), "sawn": _sawn(world),
             "cached": _ni_cached(world), "lifting": _lifting(world), "lifting_by": _lifting_by(world),
             "stowed": {rid: total(r.cache) for rid, r in world.rocks.items() if r.cache},
@@ -275,7 +276,7 @@ def _flow(world, snap):
         if e["t"] >= snap["t"] and e["kind"] == "stowed" and e.get("t_"):
             stowed[e["rock"]] = stowed.get(e["rock"], 0) + round(e["t_"] * G_PER_T)
     shrank = {sid: snap["rock"][sid] - (_rock(world, sid).mass if sid == NEST else _seen(world, sid)[1]) + stowed.get(sid, 0)
-              for sid in hv.sites if sid in snap["rock"]}
+              for sid in hv.sites if sid in snap["rock"] and sid not in snap.get("unseen", ())}
     took = _probe_took(world, snap) if world.probe else {}
     sawn = {sid: max(0, min(shrank[sid], took.get(sid, 0))) for sid in shrank
             if sid != NEST or world.since("5.15")}  # round 15: from 5.15 the stranger cuts NEST too
@@ -529,7 +530,7 @@ def _march_lines(world):
             if not gang and 2 * want["soldier"] < m["gather"]:
                 col += f", which takes {_t((m['gather'] + 1) // 2)} standing there, and guard wants only {_t(want['soldier'])}"
         elif rid in hv.sent:
-            col = f"its workers may leave from h{hv.sent[rid] + m['behind']}"
+            col = f"its workers may leave from h{hv.sent[rid][0] + m['behind']}"
         else:
             col = f"its workers wait for the gang, then {m['behind']} h more"
         out.append(f"&status:march|{rid}|{bit}|{col}|")
@@ -850,7 +851,7 @@ def reply_shape(world):
         "back at 5 t|} keeps the soldiers guard wants at M-05 where they are until one site can spare 20 t of them to leave "
         "together, sends the workers forage wants there 6 h after they left, whatever they met, and walks the soldiers home "
         "if a saw gets them down to 5 t (leave that part out and they stay; a hold on the rock, or too few pellets for the way, keeps "
-        "them there too). Soldiers already there or on the way count as the gang. `workers once it holds` in place of `6 h behind` "
+        "them there too). Soldiers already there or on the way count as the gang, however few. `workers once it holds` in place of `6 h behind` "
         "keeps the workers until at least half the gang stands there and nothing is docked. Nobody can be called back on the "
         "way, and workers who land under a saw can't dig in and die in the open. A march state replaces all the marches that "
         "stand, and none clears them. A gang that is wiped out or walks home is gathered again and goes again for as long as guard "

@@ -227,6 +227,34 @@ def test_a_column_goes_when_it_was_promised_whatever_the_gang_met(back):
     assert abs(gap - 60) <= 1
 
 
+def test_a_column_owed_to_a_dead_gang_waits_out_a_hold_but_not_for_ever():
+    """PR 105's second review: one closed hour and the workers never went."""
+    for until, goes in ((40, True), (70, False)):
+        w, rid = camp(10, workers=40, gather=10, behind=30)
+        while not w.hive.standing(rid):
+            w.run_hours(1)
+        w.hive.sites[rid].castes["soldier"] = {k: 0 for k in w.hive.sites[rid].castes["soldier"]}
+        w.hive.weights["hold"] = {rid: until}
+        w.run_hours(90 - w.t / cfg.HOUR)
+        assert bool(left(w, rid, "workers_t")) is goes
+        assert rid not in w.hive.sent
+
+
+def test_ore_cut_out_of_sight_is_not_ore_eaten():
+    w = World(7, "race", "5.25", seats=("P", "H"))
+    w.mode = "sandbox"
+    w.run_hours(30)
+    hv = w.hive
+    rid = next(r for r in sorted(hv.sites) if r != NEST)
+    ants, hv.sites[rid].castes["worker"] = hv.sites[rid].castes["worker"], {k: 0 for k in hv.sites[rid].castes["worker"]}
+    w.fog["H"]["rocks"][rid] = [1, w.rocks[rid].mass + 2000 * T]
+    snap = hive_dialect.snapshot(w)
+    hv.sites[rid].castes["worker"] = ants
+    w.run_hours(1)
+    flow = next(x for x in hive_dialect.report(w, snap=snap).splitlines() if x.startswith("&status:flow|"))
+    assert float(flow.split("|ate ")[1].split(" t")[0].replace(",", "")) < 100
+
+
 def test_a_gang_no_one_site_can_spare_says_so():
     w, rid = camp(20, gather=25, behind=0, workers=40)
     other = next(s for s in w.hive.sites if s != NEST)
@@ -235,16 +263,17 @@ def test_a_gang_no_one_site_can_spare_says_so():
     assert "no site can spare that many, the most is 20.0 t" in hive_dialect.report(w)
 
 
-@given(seed=SEEDS, army=st.floats(0, 90), away=st.floats(0, 1), home=st.integers(0, 1000))
-def test_the_march_on_offer_is_one_that_leaves(seed, army, away, home):
+@given(seed=SEEDS, army=st.floats(0, 90), away=st.floats(0, 1), guard=st.lists(st.integers(0, 1000), min_size=5, max_size=5))
+def test_the_march_on_offer_is_one_that_leaves(seed, army, away, guard):
     """Round 24: four hives read of the march in the legend, and none gave one. PR 105's review: the
     first offer named gangs that could never go."""
     w = Match(seed, "race", {"P": "mind", "H": "mind"}, rules="5.25").world
     w.fog, hv = senses.new_book(), w.hive
     camp_ = next(s for s in hv.sites if s != NEST)
     hv.sites[NEST].castes["soldier"], hv.sites[camp_].castes["soldier"] = body_of(int(army * (1 - away) * T)), body_of(int(army * away * T))
-    hv.weights["guard"] = {k: g for k, g in {NEST: home, camp_: 1000 - home}.items() if g}
     near = next(r for r in hv.home if r not in hv.sites)
+    others = [r for r in sorted(w.rocks) if r != near][:2] + [r for r in hv.home if r not in hv.sites and r != near][:1]
+    hv.weights["guard"] = {k: g for k, g in zip((NEST, camp_, *others), guard) if g} or {NEST: 1000}
     assert not hive_dialect._march_offer(w)
     w.fog["H"]["felt"].append({"kind": "glow", "site": NEST, "rock": near, "hours": 1, "first_h": 0, "last_h": 0})
     line, = hive_dialect._march_offer(w)

@@ -140,7 +140,7 @@ class Hive:
         self.clock = 0  # steps since the last hourly tick
         self.hours = 0  # hourly ticks so far
         self.home = []  # 5.22: the rocks NEST rides with
-        self.sent = None  # 5.25: {rock: the hour its gang left}, while any of that gang lives
+        self.sent = None  # 5.25: {rock: [the hour its gang left, has its column left?]}, see _muster
         self.slain = None  # 5.24: grams of each caste a saw has got
 
     def open_camps(self, world, home):
@@ -468,16 +468,17 @@ class Hive:
         return m["gather"] if m and not self.standing(rid) and not self.inbound("soldier", rid) else 0
 
     def _muster(self):
-        """Keep `sent`: the hour a march's gang left, which is what its column counts from. Soldiers
-        already there or on the way when the march is given are its gang. A gang that is gone, sawn or
-        turned back, still draws its column at the hour it was promised; after that hour the next
-        column waits for the next gang."""
+        """Keep `sent`: rock -> [the hour a march's gang left, has its column left?]. Soldiers already
+        there or on the way when the march is given are its gang, however few. A gang that is gone, sawn
+        or turned back, is still owed its column, from the hour promised until a day after it (a hold or
+        an empty pellet pile may stand in the way); then the next column waits for the next gang."""
         march = self.weights.get("march") or {}
         for rid in sorted(march):
             if rid not in self.sent and not self.gathering(rid):
-                self.sent[rid] = self.hours
-        self.sent = {r: h for r, h in self.sent.items() if self.standing(r) + self.inbound("soldier", r) > 0
-                     or (r in march and march[r]["behind"] is not None and self.hours <= h + march[r]["behind"])}
+                self.sent[rid] = [self.hours, False]
+        self.sent = {r: v for r, v in self.sent.items() if self.standing(r) + self.inbound("soldier", r) > 0
+                     or (r in march and march[r]["behind"] is not None and not v[1]
+                         and self.hours < v[0] + march[r]["behind"] + 24)}
 
     def spare(self, rid):
         """(grams, site): the most soldiers one site could give a gang for this rock, as guard stands."""
@@ -491,7 +492,7 @@ class Hive:
         if not m:
             return False
         if m["behind"] is not None:  # so many hours behind the gang, whatever has become of it by then
-            return rid not in self.sent or self.hours < self.sent[rid] + m["behind"]
+            return rid not in self.sent or self.hours < self.sent[rid][0] + m["behind"]
         docked = world.probe and any(s.at == rid for s in world.ships.values())
         return docked or rid in (world.fights or {}) or 2 * self.standing(rid) < m["gather"]
 
@@ -525,7 +526,8 @@ class Hive:
             d = have[sid] - want.get(sid, 0)
             if d > 0:
                 surplus[sid] = d
-        for tgt in sorted(deficit):
+        # 5.25: a gang is filled before the guards elsewhere are, or they would nibble it short
+        for tgt in sorted(deficit, key=lambda k: (not (caste == "soldier" and self.gathering(k)), k)):
             gang = self.gathering(tgt) if caste == "soldier" else 0
             if caste == "worker" and self.column_waits(world, tgt):
                 continue
@@ -550,9 +552,12 @@ class Hive:
                 if self._launch(world, site, tgt, castes, empty(BODY), kind):
                     surplus[sid] -= g
                     deficit[tgt] -= g
-                    if gang:
-                        self.sent.setdefault(tgt, self.hours)  # a column still owed to the last gang goes on time
+                    if gang:  # a column still owed to the last gang goes on time; one that is late goes with this gang's
+                        if tgt not in self.sent or self.hours >= self.sent[tgt][0] + (self.weights["march"][tgt]["behind"] or 0):
+                            self.sent[tgt] = [self.hours, False]
                         gang = 0
+                    elif caste == "worker" and self.sent and tgt in self.sent:
+                        self.sent[tgt][1] = True
                 else:
                     for key in BODY:
                         site.castes[caste][key] += castes[caste][key]
