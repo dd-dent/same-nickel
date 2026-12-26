@@ -174,7 +174,8 @@ def ship_line(world, s):
         cutting_here = task["do"] == "haul" and s.at == task["rock"]
         if s.cutting and not cutting_here:  # round 19: "cutting 55 t so far" at RING read as a stale line
             doing += (f"|part-cut {_t(sum(s.cutting[k] for k in ('slag', 'fe', 'ni')))} aboard: it rides along, "
-                      f"isn't unloaded at RING, and the next cut tops it up to the chunk")
+                      + ("and is unloaded when it is next at RING" if task["do"] == "guard" else
+                         "isn't unloaded at RING, and the next cut tops it up to the chunk"))
         elif s.cutting:
             doing += f"|cutting {_t(sum(s.cutting[k] for k in ('slag', 'fe', 'ni')))} so far"
             if "cap" in s.cutting:  # 5.18: the crew's own load, sized to what the tanks bring home
@@ -745,7 +746,7 @@ def _rig_attention(world, since):
                        f"its metal lies there, and a drone that hauls from that rock picks it up before it cuts|")
     for q in world.rigs.values():
         if q.at == "RING":
-            hauler = any(s.kind == "drone" and (s.task["do"] == "haul" or s.task["do"] == "guard" and s.task["rock"] == q.want)
+            hauler = any(s.kind == "drone" and (s.task["do"] == "haul" or s.task["do"] == "guard" and s.task["rock"] == q.want and s.at != q.want)
                          for s in world.ships.values())
             why = (f"it has no rock|{q.id} → plant ROCK names one, and the next drone that leaves RING on a haul takes it out|"
                    if q.want is None else f"{q.why}|{q.id} → plant ROCK names another|" if q.why else
@@ -795,11 +796,12 @@ def _guard_attention(world, since):
     for rid in sorted(r for r in spots if r and r not in kept and world.prock(r).mass > 0):
         met = world.fog is not None and any(c["kind"] == "touch" for c in world.fog["P"]["contacts"]) or _fired_on(world)
         risk = (f"what spits slag out there needs about {rig.gang_t(world):.0f} t of bodies landing together to break a rig in sunlight, "
-                f"{rig.gang_t(world, 1):.0f} t with one guard beside it (nerve[0]: {rig.gang_t(world, 1, 0):.0f} t, and a wreck if they are more) "
+                f"{rig.gang_t(world, 1):.0f} t with one fresh guard beside it (nerve[0]: {rig.gang_t(world, 1, 0):.0f} t, and a wreck if they are more) "
                 f"and {rig.gang_t(world, 2):.0f} t with two" if met else
                 f"and if anything comes for the rig, the saw turns on that: {f['saw_g_h'] / G_PER_T:g} t of it an hour")
         out.append(f"&status:offer|nobody stands by the rig for {rid}|a drone told guard {rid} stays there and its saw feeds the rig, about "
-                   f"{_t(rig.day(world, rid)[0] * world.k('RIG')['feed_step'] // world.k('RIG')['saw_step'])} of Ni a day more, on no ice and no D while it stands|{risk}|"
+                   f"{_t(rig.day(world, rid)[0] * world.k('RIG')['feed_step'] // world.k('RIG')['saw_step'])} of Ni a day more while its crew is fresh, on no ice and no D|{risk}|"
+                   f"past {world.k('MORALE')['shift_h']} h on shift the crew wears, and in time saws at a quarter of the pace until it has rested: D2 → rest then guard {rid}|"
                    f"it hauls nothing meanwhile; a new one is build → drone guard {rid} (Ni {_t(spec['ni'])} Fe {_t(spec['fe'])}, "
                    f"{spec['cast_h'] + spec['assemble_h']:g} h, and {cfg.D_RESERVE // 1000} kg of D before it can leave)|")
     return out
@@ -1290,7 +1292,7 @@ def reply_shape(world):
                    f"stands at RING. While the rig works the guard's saw feeds it, {r['feed_step'] * cfg.STEPS_PER_H / G_PER_T:.0f} t of rock an hour more to cast and "
                    "sling, and burns no ice and no D. If anything comes for the rig, the saw turns on that, and the fire goes to the drone before the rig. "
                    f"It runs for RING at {world.k('FIGHT')['nerve'] / fight.HULL if world.fights is not None else 0.5:g} of its hull, or at guard M-07 nerve[x], and goes back when it's mended. Its crew's shift "
-                   "runs on out there. When the rig is gone it comes home and holds.")
+                   "runs on out there, and nothing sends it home: a worn crew saws slower, for the rig and at ants, down to a quarter, until it has rested (D2 → rest then guard M-07). When the rig is gone it comes home and holds.")
     if world.since("5.9"):
         mend = ("Only rest makes up for it: whole hours docked at RING in a row, so a refuel stop's minutes "
                 "don't count, and a chunk brought home is the job, not a rest." if world.since("5.19") else
@@ -1531,6 +1533,9 @@ def _parse(world, text):
             elif tugs and what.strip().lower() == "rest":  # 5.10: a tug has no crew to stand down
                 refusals.append(f"&refused|{line}|fix: a tug has no crew to rest: {tugs[0]} → hold, or home|")
                 continue
+            elif tugs and what.lower().startswith("guard") and world.since("5.28"):
+                refusals.append(f"&refused|{line}|fix: a tug has no saw to guard with; a drone does: D1 → guard M-03|")
+                continue
             elif tugs and what.lower().startswith("haul"):
                 refusals.append(f"&refused|{line}|fix: a tug moves rocks, it doesn't cut them: "
                                 f"{tugs[0]} → tug M-03 r[100000] (km), or home, or hold|")
@@ -1545,6 +1550,13 @@ def _parse(world, text):
                                         f"earlier stands|")
                         continue
                     orders["tasks"][sid] = task
+    if world.since("5.28"):
+        meant = set(orders.get("rigs", {}).values()) | {b["target"] for b in orders["builds"] if isinstance(b, dict) and b["kind"] == "rig"}
+        for who, task in [*sorted(orders["tasks"].items()), *(("build → drone", b["task"]) for b in orders["builds"] if isinstance(b, dict) and "task" in b)]:
+            task = task.get("then") if task["do"] == "rest" and isinstance(task.get("then"), dict) else task
+            if task["do"] == "guard" and not (task["rock"] in meant or rig.post(world, task["rock"]) or rig.expected(world, task["rock"])):
+                refusals.append(f"&refused|{who}: {order_words(task)}|fix: no rig stands on {task['rock']} or is meant for it, so there is nothing to "
+                                f"guard; build → rig {task['rock']} in the same reply makes one|")
     if fb:
         orders["feedback"] = "\n".join(fb).strip()
     return orders, refusals

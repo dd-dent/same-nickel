@@ -124,9 +124,9 @@ The same 16 probes and the same scripted hive, a drone bought right behind the r
 | 35 t | 16 | 16 | +2 | **+11** | −36 | −1 |
 | 50 t | 16 | 16 | −7 | +1 | −27 | 0 |
 
-→ **A guard that only stands isn't worth it**: 12 t of nickel, 30 of iron and a tank of D cost more than the march it stops. Those probes nearly all fly one drone, and fuel is what they are short of. So its saw feeds the rig, as fast as the rig's own (at half that it still cost 8 h).
+→ **A guard that only stands isn't worth it**: 12 t of nickel, 30 of iron and a tank of D cost it 20 h in the middle case, and a march of 25 t cost it 9. Against 35 t it stops nothing. Those probes nearly all fly one drone, and fuel is what they are short of. So its saw feeds the rig, as fast as the rig's own (at half that it still cost 8 h with nobody marching).
 → **Then it is about even for the probe, and the best gang depends on it**: 25 t if nobody stands there, 35 t if somebody does. That is the bet. 50 t is safe and too dear.
-→ **A probe's only drone shouldn't do it**: 18 to 40 h worse, because nothing hauls.
+→ **A probe's only drone shouldn't do it**: 16 to 41 h worse, because nothing hauls.
 ← *Limits.* Frozen orders, a scripted hive, 16 cases with wide spreads (a guard helped the probe in 5 or 6 of them and hurt it in 6 to 8 whatever the gang). It says the choice isn't silly, not that seats will find it.
 {branch_end:GUARD}
 

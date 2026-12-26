@@ -100,12 +100,12 @@ def post(world, rid):
 
 def beside(world, rid):
     """5.28: the guards at a rock, whose saws feed the rig there while nothing else wants them."""
-    return [s for s in world.ships.values() if s.at == rid and s.task["do"] == "guard" and s.task["rock"] == rid and not s.cargo]
+    return [s for s in world.ships.values() if s.kind == "drone" and s.at == rid and s.task["do"] == "guard" and s.task["rock"] == rid and not s.cargo]
 
 
 def feeding(world, ship):
     """5.28: is this guard's saw at work for the rig? An idle one is dark."""
-    return ship.task["do"] == "guard" and ship.at == ship.task["rock"] and any(not q.why for q in at(world, ship.at))
+    return ship.kind == "drone" and ship.task["do"] == "guard" and ship.at == ship.task["rock"] and any(not q.why for q in at(world, ship.at))
 
 
 def gone_out(world, rid):
@@ -126,6 +126,19 @@ def gang_t(world, guards=0, nerve=None):
 def expected(world, rid):
     """5.28: a rig still being built for this rock. Its guard waits at RING for it."""
     return any(b["kind"] == "rig" and b.get("target") == rid for b in world.builds)
+
+
+def unload(world, ship):
+    """5.28: a guard back at RING with a chunk it never finished. The yard takes it as it is."""
+    c, rock = ship.cutting, next(iter(ship.sawn or ()), ship.task["rock"])
+    ship.cutting = ship.sawn = None
+    g = {k: c[k] for k in ("slag", "fe", "ni")}
+    if not any(g.values()):
+        return
+    world.chunks_cut += 1
+    chunk = g | {"id": f"C{world.chunks_cut}", "rock": rock}
+    world.yard.append(chunk)
+    world.emit("chunk_delivered", ship=ship.id, chunk=chunk["id"], moves=[[ship.id, "yard", sum(g.values())]])
 
 
 def stand_easy(world, ship):

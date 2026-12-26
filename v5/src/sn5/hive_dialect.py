@@ -460,15 +460,17 @@ def _rig_sum(world, rid):
     return (f"in sunlight its saw gets through {saw:g} t of ants an hour and its hull wears out under {hull:.0f} t-hours of soldiers, "
             f"so alone it takes about {need:.0f} t arriving together to break it; in the giant's shadow, {(1 - on) * day:.1f} h of every {day:.1f} there, it can't saw at all. "
             f"A drone that stands by it saws as fast, sun or no sun, and is spat at first: one of them makes it {one[0]:.0f} to {one[1]:.0f} t, two {two[0]:.0f} to {two[1]:.0f} t, "
-            f"by how long they stand before they run. A gang too small dies there. Its wreck is "
+            f"by how long they stand before they run, and less if they are hurt or worn out. A gang too small dies there. Its wreck is "
             f"{(r['dry_fe'] + r['dry_ni']) / G_PER_T:.0f} t of metal, {ni:g} t of it Ni, and workers dug in there keep "
             f"{ni * world.k('HIVE')['ni_keep_pct'] / 100:g} t of that")
 
 
 def _rig_seen(world, rid, since):
     """5.28: what the hive has felt of drones beside a rig, and what the last fight there says. Never a count."""
-    glow = [e for e in world.fog["H"]["felt"] if e["kind"] == "glow" and e["rock"] == rid and e["last_h"] >= since]
-    out = (f"felt there besides: another saw at work, last at h{glow[-1]['last_h']}, one or more, and a drone's can leave" if glow else
+    felt = [e for e in world.fog["H"]["felt"] if e["last_h"] >= since]
+    glow, touch = [e for e in felt if e["kind"] == "glow" and e["rock"] == rid], [e for e in felt if e["kind"] == "touch" and e["site"] == rid]
+    out = (f"felt there besides, by the ants on it: something else hard, last at h{touch[-1]['last_h']}, one drone or more, and a drone can leave" if touch else
+           f"felt there besides: another saw at work, last at h{glow[-1]['last_h']}, one or more, and a drone's can leave" if glow else
            "felt there besides: no other saw since the last rouse. A drone whose saw is idle is dark, so that isn't proof")
     last = next((e for e in reversed(world.events) if e["kind"] == "fought" and e["at"] == rid and e["soldiers_lost_t"] > 0), None)
     if last:
@@ -524,7 +526,7 @@ def _march_offer(world):
         forage = sorted(({k: g for k, g in shares(100 - crew, fed).items() if g} | {rid: crew}).items())
         brood = world.k("HIVE")["brood_g_h"] / G_PER_T
         return [say + f"{_rig_seen(world, rid, since)}|you have {_t(army)} of soldiers; 10 t more is {10 / brood:.0f} h of all NEST's brood and "
-                f"{world.k('HIVE')['body_ni'] / 100:.1f} t of Ni|how many to send is yours to judge. To go, put your own tonnes for N and write: "
+                f"{world.k('HIVE')['body_ni'] / 100:.1f} t of Ni|how many to send is yours to judge. To go, put your own tonnes for N (5 or more) and write: "
                 "{state:weighted|" + "".join(f"forage {k}[{g / 100:g}]|" for k, g in forage) + "}, {state:weighted|"
                 + "".join(f"guard {k}[{g / 100:g}]|" for k, g in guard) + f"}} and {_march_echo(world, f'{rid} gather N t, workers once it holds')}; "
                 "if you have too few, also {state:weighted|brood soldier[0.6]|brood worker[0.3]|bank[0.1]|}. The gang gathers at home and leaves by itself once one site can spare "

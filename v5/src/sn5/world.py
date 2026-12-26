@@ -442,8 +442,8 @@ class World:
                 ship.dest = task["rock"]
             elif task["do"] == "guard" and ship.cargo is None and ship.dest != HOME:  # 5.28
                 q = rig.aboard(self, ship)
-                if q or rig.post(self, task["rock"]):
-                    ship.dest = q.want if q else task["rock"]
+                if q or rig.post(self, task["rock"]):  # with its rig still on the stand, home first to fetch it
+                    ship.dest = q.want if q else task["rock"] if rig.gone_out(self, task["rock"]) else HOME
         elif ship.kind == "tug":
             ship.phase = None  # a fresh order speaks afresh: drive or idle, said once
 
@@ -649,6 +649,8 @@ class World:
                           moves=[[ship.id, "yard", chunk_mass(c)]])
                 if self.k("MORALE")["home"]:  # 5.19: a chunk home is the job, not a rest
                     self._gripe(ship, "home with a chunk", -self.k("MORALE")["home"])
+            if ship.cutting is not None and task["do"] == "guard":  # 5.28: it won't cut on, so the yard has it
+                rig.unload(self, ship)
             if ship.morale is not None:  # 5.9: rest by time docked; the foreman is here to see them
                 mo = self.k("MORALE")
                 ship.rest += 1

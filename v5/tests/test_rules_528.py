@@ -79,7 +79,7 @@ def test_with_no_rig_to_guard_it_holds_at_ring(why):
     w, q, rid = yard(rules="5.28")
     if why == "never":
         del w.rigs["S1"]
-        order(w, f"D1 → guard {rid}")
+        w.ships["D1"].task = {"do": "guard", "rock": rid}  # the parser refuses this one
     else:
         q.at, q.up = rid, True
         beside(w, rid)
@@ -106,6 +106,60 @@ def test_orders_for_a_guard():
         assert parse(w, f"D1 → {bad}")[1], bad
     old, _, rid = yard()
     assert parse(old, f"D1 → guard {rid}")[1] and "guard" not in dialect.report(old, "P")
+
+
+def test_a_part_cut_chunk_is_unloaded_and_the_rig_goes_out():
+    w, q, rid = yard(rules="5.28")
+    other = next(r for r in sorted(w.rocks) if r != rid)
+    q.want = None  # or the haul takes it out
+    order(w, f"D1 → haul {other}")
+    while not w.ships["D1"].cutting:
+        w.run_hours(1)
+    q.want = rid
+    order(w, f"D1 → guard {rid}")
+    w.run_hours(70)
+    assert q.up and w.ships["D1"].at == rid and w.ships["D1"].cutting is None
+    assert any(e["kind"] == "chunk_delivered" for e in w.events)
+    balance(w)
+
+
+def test_ordered_in_flight_it_comes_home_for_the_rig_first():
+    w, q, rid = yard(rules="5.28")
+    other = next(r for r in sorted(w.rocks) if r != rid)
+    q.want = None  # or the haul takes it out
+    order(w, f"D1 → haul {other}")
+    while w.ships["D1"].at is not None:
+        w.step()
+    q.want = rid
+    order(w, f"D1 → guard {rid}")
+    w.run_hours(60)
+    assert q.up and [e["at"] for e in kinds(w, "arrive")] == ["RING", rid]
+
+
+def test_only_a_drone_guards_and_only_where_a_rig_is_or_will_be():
+    w, q, rid = yard(rules="5.28")
+    other = next(r for r in sorted(w.rocks) if r != rid)
+    w.ships["T1"] = tug = type(w.ships["D1"])("T1")
+    tug.kind = "tug"
+    assert "no saw" in parse(w, f"T1 → guard {rid}")[1][0]
+    q.at, q.up, tug.at = rid, True, rid
+    tug.task = {"do": "guard", "rock": rid}
+    assert not rig.beside(w, rid) and not rig.feeding(w, tug)
+    del w.ships["T1"]
+    for text in (f"D1 → guard {other}", f"D1 → rest then guard {other}", f"build → drone guard {other}"):
+        assert "nothing to guard" in parse(w, text)[1][0]
+        assert not parse(w, f"{text}\nbuild → rig {other}")[1]
+
+
+def test_a_worn_crew_feeds_it_at_a_quarter():
+    w, q, rid, s = stand(rules="5.28")
+    beside(w, rid)
+    w.ships["D1"].morale = 0
+    w.run_hours(2)
+    worn = q.slung["ni"] + q.slugs["ni"]
+    w, q, rid, s = stand(rules="5.28")
+    w.run_hours(2)
+    assert worn == pytest.approx(1.25 * (q.slung["ni"] + q.slugs["ni"]), rel=0.02)
 
 
 # -- what its saw is worth
@@ -171,6 +225,15 @@ def test_the_hive_is_told_what_it_feels_and_picks_its_own_number():
     assert "another saw at work" in offer() and "D1" not in offer()
 
 
+def test_ants_on_the_rock_know_by_touch():
+    w, q, rid, s = stand(workers=30, rules="5.28")
+    beside(w, rid)
+    w.run_hours(3)
+    line = next(x for x in hive_dialect.report(w).splitlines() if x.startswith(f"&status:offer|something bolted to {rid}")) \
+        if "offer|something bolted" in hive_dialect.report(w) else hive_dialect._rig_seen(w, rid, 0)
+    assert "something else hard" in line and "no other saw" not in line
+
+
 def test_a_lone_rig_is_said_to_be_alone_and_ants_are_named_only_once_met():
     w, q, rid = yard(rules="5.28")
     q.at, q.up = rid, True
@@ -178,7 +241,7 @@ def test_a_lone_rig_is_said_to_be_alone_and_ants_are_named_only_once_met():
     assert f"guard {rid}" in line and "spits slag" not in line
     w.emit("under_fire", ship="D1", rock=rid)
     line = next(x for x in dialect.report(w, "P").splitlines() if "nobody stands by the rig" in x)
-    assert "about 22 t" in line and "27 t with one guard" in line
+    assert "about 22 t" in line and "27 t with one fresh guard" in line
     w.ships["D1"].task = {"do": "guard", "rock": rid}
     assert "nobody stands by the rig" not in dialect.report(w, "P")
 
