@@ -695,3 +695,10 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - *Blind replays exaggerate a new threat.* The 47 old 5.22 matches replayed under 5.24 gave the hive 41 (33 under 5.23 alone), because a drone on frozen orders goes back to be shot all week.
 - `fight.py` has no dice. The unknown is how many of them there are.
 - Still missing from Ambi's bet: workers at risk. None was sawn, and no drone was wrecked. That is the march's job, 5.25.
+
+## 2026-12-26 · Rules 5.25: glow and the march (tapes 481 to 484)
+
+{state:random!proud_of_the_order[0.4]!nobody_gave_it[0.6]!} Soldiers can be told to gather first and go together, with the workers so many hours behind, committed before anyone knows how it went. Ants feel a saw's glow from the next rock. The rules are in `docs/v5-design.md`, the round in `docs/v5-playtest-2026-12-26-r24-march.md`.
+- *The bet is real on paper.* 610 forks of old tapes: with 12 t of soldiers against a drone that stands, sending the workers early loses 3.9 t of nickel where they meet, and gains 3.1 t against one that runs. What made it so was ten times the digging-in.
+- *And nobody bet.* Four Sonnet mirrors, probe 3, hive 1, one clash, not one march. It was in the legend and nowhere else, which I had written down as a mistake one day earlier. It is offered in the report now, when a saw is felt next door.
+- 11.1 M tokens. Harness, forks and exits: project files, `hive-fight-2026-12/525/`.

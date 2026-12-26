@@ -237,6 +237,9 @@ class World:
             self.hive.slain = {"worker": 0, "soldier": 0}
             for r in [*self.rocks.values(), self.hive.nest]:
                 r.debris = dict.fromkeys(fight.DEBRIS, 0)
+        if self.since("5.25") and self.hive:  # soldiers first, workers behind
+            self.hive.weights["march"] = {}  # rock: {"gather": g, "behind": hours or None, "back": g}
+            self.hive.sent = {}
         self.ships = {}
         self.lost = []  # the giant keeps their nickel; the ledger still counts it
         for i in range(self.k("START")["drones"] if self.probe else 0):

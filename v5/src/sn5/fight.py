@@ -109,6 +109,10 @@ def _exchange(world, f, rid, site, ships):
         if soldiers > 0 and site.grams("soldier") == 0:
             rec["ended"] = "your last soldier there fell"
             world.emit("rock_quiet", rock=rid, ships=",".join(s.id for s in saws))
+        left, line = site.grams("soldier"), (world.hive.weights.get("march") or {}).get(rid, {}).get("back", 0)
+        if 0 < left <= line and rec["soldier"] and world.hive.turn_back(world, rid):  # 5.25
+            rec["ended"] = "the last of your soldiers there turned back"
+            world.emit("rock_quiet", rock=rid, ships=",".join(s.id for s in saws))
     if shot > 0:
         for s in ships:  # the fire is spread over whoever is there
             s.hull -= shot * HULL // (f["hull_slag"] * len(ships))
