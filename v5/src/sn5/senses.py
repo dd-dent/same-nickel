@@ -183,8 +183,8 @@ def _glow(world, book, h, sites):
             e["last_h"], e["hours"] = h, e["hours"] + 1
     for sid in sorted(world.ships, key=lambda k: int(k[1:])):
         s = world.ships[sid]
-        if s.at not in near or near[s.at] is None or s.at in live or s.kind != "drone" or not s.cutting \
-                or s.task["do"] != "haul" or s.task["rock"] != s.at:
+        if s.at not in near or near[s.at] is None or s.at in live or s.kind != "drone" or s.task.get("rock") != s.at \
+                or not (s.cutting and s.task["do"] == "haul" or rig.feeding(world, s)):
             continue
         e = next((e for e in reversed(felt) if e["kind"] == "glow" and e["rock"] == s.at and h - GLOW_GAP_H <= e["last_h"]), None)
         if e is None:

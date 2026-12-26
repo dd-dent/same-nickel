@@ -429,7 +429,7 @@ class World:
             task = dict(task, chunk=top)
         if task["do"] == "rest" and "then" not in task:  # 5.10: back to this order after
             prev = ship.task.get("then") if ship.task["do"] == "rest" else ship.task
-            if prev and prev["do"] in ("haul", "tug"):
+            if prev and prev["do"] in ("haul", "tug", "guard"):
                 task = dict(task, then=prev)
         ship.task = task
         ship.cruise = float(task.get("cruise", 0.0))
@@ -440,6 +440,10 @@ class World:
                 ship.dest = self._bound(ship, task["rock"])
             elif task["do"] == "tug":
                 ship.dest = task["rock"]
+            elif task["do"] == "guard" and ship.cargo is None and ship.dest != HOME:  # 5.28
+                q = rig.aboard(self, ship)
+                if q or rig.post(self, task["rock"]):
+                    ship.dest = q.want if q else task["rock"]
         elif ship.kind == "tug":
             ship.phase = None  # a fresh order speaks afresh: drive or idle, said once
 
@@ -681,7 +685,11 @@ class World:
                 if ship.shift is None or ship.stood * dt >= self.k("MORALE")["stand_h"] * cfg.HOUR:
                     ship.task = task.get("then") or {"do": "hold"}
                 return
-            if task["do"] in ("haul", "tug"):
+            if task["do"] == "guard" and not rig.post(self, task["rock"]):  # 5.28
+                if not rig.expected(self, task["rock"]):
+                    rig.stand_easy(self, ship)
+                return
+            if task["do"] in ("haul", "tug", "guard"):
                 rock = self.prock(task["rock"])
                 if rock.mass <= 0:
                     return
@@ -690,7 +698,9 @@ class World:
                 if ship.shift is not None and self._refuses(ship):
                     return
                 if ship.prop >= cfg.RESERVE_PROP and (ship.fuel is None or ship.fuel >= cfg.D_RESERVE):
-                    self._depart(ship, (self.rigs and rig.pick_up(self, ship, t)) or rock.id, t)
+                    to = self.rigs and rig.pick_up(self, ship, t)
+                    if to or task["do"] != "guard" or rig.gone_out(self, rock.id):  # a guard doesn't go ahead of its rig
+                        self._depart(ship, to or rock.id, t)
             return
 
         # at a rock
@@ -698,6 +708,15 @@ class World:
             return
         if task["do"] in ("home", "rest") or ship.cargo:
             self._depart(ship, HOME, t)
+            return
+        if task["do"] == "guard":  # 5.28: stands by the rig, saw idle, until there is no rig to stand by
+            if not rig.post(self, task["rock"]):
+                rig.stand_easy(self, ship)
+                self._depart(ship, HOME, t)
+            elif not rig.gone_out(self, task["rock"]):  # still on the stand at RING: fetch it
+                self._depart(ship, HOME, t)
+            elif task["rock"] != ship.at:
+                self._depart(ship, task["rock"], t)
             return
         if task["do"] in ("haul", "tug") and task["rock"] != ship.at:
             self._depart(ship, task["rock"], t)

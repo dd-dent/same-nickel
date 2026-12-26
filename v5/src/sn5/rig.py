@@ -18,7 +18,7 @@ rock, which is why a rig throws ahead and behind in turn.
 import copy
 
 from . import cfg, flight
-from .detmath import PI, atan2
+from .detmath import PI, atan2, sqrt
 from .mass import G_PER_T, take, tonnes
 from .system import sunlit
 
@@ -75,7 +75,7 @@ def pick_up(world, ship, t):
         return None
     for k in sorted(world.rigs, key=lambda k: int(k[1:])):
         q = world.rigs[k]
-        if q.at != "RING" or q.want is None:
+        if q.at != "RING" or q.want is None or ship.task["do"] == "guard" and q.want != ship.task["rock"]:
             continue
         if world.prock(q.want).mass <= 0:
             q.why = "its rock is spent"
@@ -89,6 +89,49 @@ def pick_up(world, ship, t):
         world.emit("rig_out", rig=q.id, ship=ship.id, to=q.want, moves=[["RING", ship.id, q.fe + q.ni]])
         return q.want
     return None
+
+
+def post(world, rid):
+    """5.28: is there a rig for a guard to stand by at this rock: one that works there, or one on
+    the stand or on its way that is meant for it?"""
+    return world.prock(rid).mass > 0 and any(
+        q.at == rid if q.up else q.want == rid for q in (world.rigs or {}).values())
+
+
+def beside(world, rid):
+    """5.28: the guards at a rock, whose saws feed the rig there while nothing else wants them."""
+    return [s for s in world.ships.values() if s.at == rid and s.task["do"] == "guard" and s.task["rock"] == rid and not s.cargo]
+
+
+def feeding(world, ship):
+    """5.28: is this guard's saw at work for the rig? An idle one is dark."""
+    return ship.task["do"] == "guard" and ship.at == ship.task["rock"] and any(not q.why for q in at(world, ship.at))
+
+
+def gone_out(world, rid):
+    """5.28: a rig meant for this rock has left RING: it stands there, or a drone has it aboard."""
+    return any(q.at == rid if q.up else q.want == rid and q.at != "RING" for q in (world.rigs or {}).values())
+
+
+def gang_t(world, guards=0, nerve=None):
+    """The smallest gang, in tonnes landing together, whose spit outlasts a rig in sunlight with so many
+    guards beside it. The spit goes to the drones first, evenly, until they run; every saw there bites
+    till then. For reports: the rates of the fight, integrated."""
+    f, r = world.k("FIGHT"), world.k("RIG")
+    hull = f["hull_slag"] * 1000.0 / f["spit_permille"]  # gram-hours of soldiers that use one up
+    share = 1.0 - (f["nerve"] if nerve is None else nerve) / HULL
+    return sqrt(2.0 * f["saw_g_h"] * hull * ((guards + 1) * guards * share + r["hulls"])) / G_PER_T
+
+
+def expected(world, rid):
+    """5.28: a rig still being built for this rock. Its guard waits at RING for it."""
+    return any(b["kind"] == "rig" and b.get("target") == rid for b in world.builds)
+
+
+def stand_easy(world, ship):
+    """5.28: nothing left to guard."""
+    world.emit("guard_over", ship=ship.id, rock=ship.task["rock"])
+    ship.task = {"do": "hold"}
 
 
 def _reaches(world, ship, q, t):
@@ -173,7 +216,8 @@ def _work(world, q):
         if was != q.why and q.why == "the rock is spent":
             world.emit("rig_done", rig=q.id, rock=q.at)
         return
-    step = world.k("RIG")["saw_step"]
+    r = world.k("RIG")
+    step = r["saw_step"] + r.get("feed_step", 0) * sum(s.pace for s in beside(world, q.at)) // 4  # 5.28
     wreck = take(rock.debris, min(step, rock.debris["fe"] + rock.debris["ni"]), METAL)  # what lies on top goes first
     for m in METAL:
         q.slugs[m] += wreck[m]
