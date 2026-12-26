@@ -431,3 +431,25 @@ BY_RULES["5.25"] = {
     },
     "GLOW_W": 50e6,  # W a saw sheds while it cuts: ants feel it to about 63 Mm, neighbours always, the far side never ⚑
 }
+
+# -- 5.27: the rig, and wrecks as food (Ambi 2026-12-26: "rig", "okok ring can has track"; the sums
+#    are in docs/v5-fight-plan.md). Something of the probe's stays at a rock and slings its metal
+#    home; dead metal on a rock is dinner. The hive opens one rock instead of two, so its workers
+#    have a reason to go out, and needs less nickel: 115 t came out even in 512 replays.
+BY_RULES["5.27"] = {
+    "BUILDS": BY_RULES["5.8"]["BUILDS"] | {
+        # the tug's metal in half its time: the rest of it (10 Ni, 30 Fe) is the stand it is built on
+        "rig": {"ni": 30 * G_PER_T, "fe": 120 * G_PER_T, "cast_h": 6.0, "assemble_h": 12.0},
+    },
+    "RIG": {
+        "dry_fe": 90 * G_PER_T, "dry_ni": 20 * G_PER_T,  # saw, caster, driver, mirror
+        "hulls": 2,  # drones' hulls: with its saw, 10 t of soldiers fail and 30 t win ⚑
+        "saw_step": per_step(30),  # of rock; the metal in it is slung, some 24 t/h at a home rock ⚑
+        "flight_h": (2.0, 18.0),  # h, a slug's way to RING from beside it and from right opposite
+        "bundle_g": 200 * G_PER_T,  # what the track collects before it goes to the furnaces as one chunk
+    },
+    "HIVE": BY_RULES["5.25"]["HIVE"] | {
+        "camps": 1,  # ⚑
+        "target_bank": 115 * G_PER_T,  # ⚑
+    },
+}

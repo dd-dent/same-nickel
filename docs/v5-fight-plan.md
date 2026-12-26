@@ -1,6 +1,6 @@
 # Ants that fight for a rock: the plan
 
-{state:intensity|war_room[0.6]|showing_the_sums[0.8]|} [context:design|5.23 to 5.25 built, the rest a proposal|2026-12-25, balance thread, for Planchet and Ambi]
+{state:intensity|war_room[0.6]|showing_the_sums[0.8]|} [context:design|5.23 to 5.27 built, the rest a proposal|2026-12-25, balance thread, for Planchet and Ambi]
 
 Ambi, 2026-12-25: ants spit on drones they spot by their glow; soldiers go first and workers are committed behind them; "the bet is u committed enough soldiers to take rock, otherwise soldiers are stranded, and drones can chew thru workers maybe"; several engagements a match, maybe in parallel; maybe several seats a side, who talk freely in line of sight and are silent with the giant between them.
 
@@ -89,7 +89,30 @@ The paper model said early was right nearly always, so 5.25 makes digging in tak
 ← *Limits.* The gang and the column were given, not bred, so what they'd have earned elsewhere is not in it. The probe flies its old orders and doesn't react. "Stands" was forced on it (`nerve[0.25]`).
 {branch_end:COLUMN}
 
-**5.27 The wreck is dinner.** (It was to be 5.26; that number went to a repair of the march.) Workers eat wrecks and the slag stuck in the rock, which becomes pellets and the way home; a drone can cut a wreck too and take its metal back. The slug has to be slow: at the driver's 3 km/s slag arrives with 4.5 MJ a kilo, enough to melt it, so the soft shot is a separate, slower one. *Fun alone:* the same nickel changing hands. *Watch:* snowballing, since a wreck is about 10 h of nickel to a hive and one hour to a probe.
+**5.27 The rig, and the wreck is dinner (built).** Round 25 left the hive with nobody to march on: a drone comes, robs and goes. So something of the probe's now stays. Ambi picked a rig, and gave RING a track to catch with, so the rig can sling its metal home. What it does is in `docs/v5-design.md`; branch RIG has the numbers behind it. *Fun alone:* a probe that builds one earns a day's nickel without a drone or a gram of deuterium, and has something it can lose. *Watch:* does a probe build one, does a hive march on it, and who wins.
+
+{branch:RIG|what the replays said before it was built, and after}
+The real engine under the 16 practised probes of rounds 23 to 25 and the paper round before them, on their recorded orders, against a scripted hive. A rig is ordered at h48, the hive breeds until h96, goals 115 t and 1,250 t. "Lead" is the hive's lead over the probe, better or worse by more than 3 h than leaving the rig alone.
+
+| The hive | Rough copy: hive : probe | rig dead in time | lead | As built: hive : probe | rig dead in time | lead |
+|---|---|---|---|---|---|---|
+| leaves the rig alone | 6:10 | | | 5:9 | | |
+| sends 10 t | 7:9 | 3 of 16 | 4 / 6 | 3:13 | 1 of 16 | 1 / 7 |
+| sends 20 t | 6:10 | 8 | 5 / 6 | 4:11 | 6 | 2 / 6 |
+| sends 30 t | 8:8 | 16 | 6 / 7 | 7:9 | 16 | 6 / 7 |
+
+Counts short of 16 have ties in them. The goal was fitted with the best of three breeding hours for each map, which gave 7:8.
+
+→ **As built it is a little kinder to the probe**, which is home 7 h sooner in the middle case (h222, not h229). The rough copy put the slag back into the rock, so its ore got poorer as it sawed; the built one drops it, and slings about 3,800 t of metal in a match, not 2,800. Left as it is until matches say something, because which side seats favour is a bigger unknown than 7 h. If probes run away with it, saw 25 t an hour.
+
+→ **A rig that only stacks chunks isn't worth building, even free.** A drone's fuel is what holds the probe back, not its sawing. So the rig throws.
+→ **It leans to the probe**, hence the hive's goal of 115 t. At 150 t the hive won 3 of 16.
+→ **Too small a gang is a mistake, a big enough one about an even bet, and worth little**: a few hours either way. If hives don't bother, the next thing to try is a longer match (1,450 t and 135 t), where a rig is worth more. That is weak evidence, since nobody has played one.
+← *Limits.* Probes fly old orders and don't defend the rig; the hive is a script. 16 cases, so a count can be off by two or three.
+← *Left out of the rules, on purpose:* slugs that miss RING, slugs that hit a drone or an ant on the way, and what the recoil does to the rock. Each would be a rule of its own. Ambi's "ants do drivebys, drones do jousting" (a drone's torch as a weapon, braking tail first at a rock) waits behind them.
+{branch_end:RIG}
+
+The older note on wrecks, from before the rig: workers eat wrecks and the slag stuck in the rock, which becomes pellets and the way home; a drone can cut a wreck too and take its metal back. The slug has to be slow: at the driver's 3 km/s slag arrives with 4.5 MJ a kilo, enough to melt it, so the soft shot is a separate, slower one. *Fun alone:* the same nickel changing hands. *Watch:* snowballing, since a wreck is about 10 h of nickel to a hive and one hour to a probe.
 
 **Later, maybe: several seats a side.** See below.
 

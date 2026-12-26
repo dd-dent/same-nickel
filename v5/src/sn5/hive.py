@@ -17,7 +17,7 @@ NEST's bank. Pellets thrown in flight go to the cohort's exhaust.
 Economy ticks once an hour of sim time; cohorts fly every step.
 """
 
-from . import cfg, fight, flight
+from . import cfg, fight, flight, rig
 from .detmath import atan2, log, sqrt
 from .mass import take, tonnes, total
 
@@ -275,6 +275,8 @@ class Hive:
                 continue
             # eat: workers chew the rock's pool, capped by the faces a bore offers
             ore = w * h["eat_permille"] // 1000
+            if world.since("5.27"):
+                ore -= self._scavenge(world, h, s, rock, ore, w)
             cap = h.get("nest_eat_max", h["site_eat_max"]) if sid == NEST else h["site_eat_max"]
             if ore > cap:
                 ore = cap
@@ -329,6 +331,24 @@ class Hive:
             world.over = {"winner": "H", "by": "target", "t": world.t + cfg.DT}
             world.emit("hive_target", bank_t=tonnes(self.bank),
                        **({"cached_t": tonnes(self.kept(world) - self.bank)} if world.since("5.15") else {}))
+
+    def _scavenge(self, world, h, s, rock, jaws, w):
+        """5.27: dead metal lying on the rock is dinner, before any ore and not at the bore's faces, so
+        its cap doesn't bind. It is kept as ore's metal is. Slag spat or dropped there goes back on the
+        pellet pile, a tonne of ants a tonne an hour, and ice into the larder. Nobody comes out for it
+        while something of the probe's stands there. Returns the grams chewed."""
+        d = rock.debris
+        if not total(d, fight.DEBRIS) or world.probe and (any(x.at == s.id for x in world.ships.values()) or rig.at(world, s.id)):
+            return 0
+        got = take(d, min(jaws, d["fe"] + d["ni"]), ("fe", "ni"))
+        keep = got["ni"] * h["ni_keep_pct"] // 100
+        s.larder["ni"] += keep
+        s.pellets["ni"] += got["ni"] - keep
+        (s.larder if s.id == NEST or h.get("forage_keeps_fe", True) else s.pellets)["fe"] += got["fe"]
+        loose = take(d, min(w, d["slag"] + d["ice"]), ("slag", "ice"))
+        s.pellets["slag"] += loose["slag"]
+        s.larder["ice"] += loose["ice"]
+        return got["fe"] + got["ni"]
 
     def kept(self, world):
         """The hive's score: Ni banked at NEST, and (5.15, poachers) Ni stowed in rock caches."""
@@ -493,7 +513,7 @@ class Hive:
             return False
         if m["behind"] is not None:  # so many hours behind the gang, whatever has become of it by then
             return rid not in self.sent or self.hours < self.sent[rid][0] + m["behind"]
-        docked = world.probe and any(s.at == rid for s in world.ships.values())
+        docked = world.probe and (any(s.at == rid for s in world.ships.values()) or bool(rig.at(world, rid)))
         return docked or rid in (world.fights or {}) or 2 * self.standing(rid) < m["gather"]
 
     def turn_back(self, world, rid):

@@ -16,10 +16,10 @@ No dice. Neither side is told the other's numbers; that is where the bet is. Who
 whole hull points only, every physics step, so a fight replays bit for bit.
 """
 
-from . import cfg
+from . import cfg, rig
 from .mass import take, tonnes, total
 
-HULL = 1_000_000  # a whole hull, in points
+HULL = rig.HULL  # a whole hull, in points
 BODY = ("fe", "ni", "ice")
 DEBRIS = ("slag", "fe", "ni", "ice")
 QUIET_H = 2  # hours without a bite or a shot, both still there, before a fight counts as over
@@ -50,6 +50,8 @@ def fighting(world, ship):
 
 def pinned(world, sid):
     """Nobody bores under a saw that is after them."""
+    if any(rig.busy(world, q) for q in rig.at(world, sid)):  # 5.27
+        return True
     return world.probe and any(s.at == sid and fighting(world, s) for s in world.ships.values())
 
 
@@ -60,6 +62,9 @@ def step(world):
         s = world.ships[sid]
         if s.at in hive.sites and not s.cargo:  # a drone with its chunk free is already leaving
             there.setdefault(s.at, []).append(s)
+    for q in (world.rigs or {}).values():  # 5.27
+        if q.up and q.at in hive.sites:
+            there.setdefault(q.at, [])
     if not there and not world.fights:
         return
     f = world.k("FIGHT")
@@ -68,16 +73,22 @@ def step(world):
     for rid in sorted(world.fights):
         rec = world.fights[rid]
         still = [s for s in rec["ships"] if s in world.ships and world.ships[s].at == rid]
-        idle = hive.sites[rid].grams("soldier") == 0 and not any(fighting(world, world.ships[s]) for s in still)
+        rigs = rig.at(world, rid)
+        idle = hive.sites[rid].grams("soldier") == 0 and not any(fighting(world, world.ships[s]) for s in still) \
+            and not any(rig.busy(world, q) for q in rigs)
+        still = still or rigs
         if not still or idle or world.t - rec["last"] >= QUIET_H * cfg.HOUR:
             _over(world, rid, rec, bool(still))
 
 
 def _exchange(world, f, rid, site, ships):
     soldiers = site.grams("soldier")
+    rigs = rig.at(world, rid)  # 5.27: bolted down, so they can wait: the spit goes to what may fly off first
     shot = min(soldiers * f["spit_permille"] // (1000 * cfg.STEPS_PER_H), total(site.pellets))
     saws = [s for s in ships if fighting(world, s)]
     bite = sum(f["saw_g_h"] * s.pace // (4 * cfg.STEPS_PER_H) for s in saws)
+    grind = [q for q in rigs if rig.busy(world, q)]
+    bite += sum(f["saw_g_h"] // cfg.STEPS_PER_H for _ in grind)
     bite = min(bite, prey(site))
     if shot <= 0 and bite <= 0:
         return
@@ -108,11 +119,20 @@ def _exchange(world, f, rid, site, ships):
                 bite -= g
         if soldiers > 0 and site.grams("soldier") == 0:
             rec["ended"] = "your last soldier there fell"
-            world.emit("rock_quiet", rock=rid, ships=",".join(s.id for s in saws))
+            world.emit("rock_quiet", rock=rid, ships=",".join(s.id for s in [*saws, *grind]))
         left, line = site.grams("soldier"), (world.hive.weights.get("march") or {}).get(rid, {}).get("back", 0)
         if 0 < left <= line and rec["soldier"] and world.hive.turn_back(world, rid):  # 5.25
             rec["ended"] = "the last of your soldiers there turned back"
-            world.emit("rock_quiet", rock=rid, ships=",".join(s.id for s in saws))
+            world.emit("rock_quiet", rock=rid, ships=",".join(s.id for s in [*saws, *grind]))
+    if shot > 0 and not ships:
+        for q in rigs:
+            if q.id not in rec["hulls"]:
+                rec["hulls"][q.id] = q.hull
+                world.emit("rig_under_fire", rig=q.id, rock=rid)
+            q.hull -= shot * HULL // (f["hull_slag"] * len(rigs))
+            if q.hull <= 0:
+                rec["ended"] = "it broke up, and what is left of it lies on the rock"
+                rig.break_up(world, q)
     if shot > 0:
         for s in ships:  # the fire is spread over whoever is there
             s.hull -= shot * HULL // (f["hull_slag"] * len(ships))
@@ -147,7 +167,8 @@ def _drop(world, ship, rock, site):
         elif place == "foul":
             site.foul += grams["slag"]
         else:
-            to = {"larder": site.larder, "cache": rock.cache, "pool": rock.pool}[place]
+            to = {"larder": site.larder, "cache": rock.cache, "pool": rock.pool,
+                  "debris": rock.debris}[place]
             if place == "cache" and total(grams) > rock.room:  # someone filled or finished the hollow meanwhile
                 to = rock.pool
             for k, g in grams.items():
@@ -157,9 +178,9 @@ def _drop(world, ship, rock, site):
     if not ship.sawn:
         ship.cutting = ship.sawn = None
         return
-    left = {p: [b[p] for b in ship.sawn.values() if p in b] for p in ("larder", "bank", "foul", "cache")}
+    left = {p: [b[p] for b in ship.sawn.values() if p in b] for p in ("larder", "bank", "foul", "cache", "debris")}
     grams = {p: sum(sum(g.values()) for g in left[p]) for p in left}
-    tally = {"packed": grams["larder"] + grams["bank"] + grams["cache"],
+    tally = {"packed": grams["larder"] + grams["bank"] + grams["cache"] + grams["debris"], "salvage": grams["debris"],
              "lifted": grams["larder"] + grams["bank"] + grams["foul"], "lifted_slag": grams["foul"],
              "lifted_ni": sum(g.get("ni", 0) for p in ("larder", "bank") for g in left[p])}
     for k, g in tally.items():
