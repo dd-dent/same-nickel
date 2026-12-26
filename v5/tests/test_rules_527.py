@@ -242,6 +242,17 @@ def test_a_drone_takes_the_wreck_home_first():
     balance(w)
 
 
+def test_a_rig_slings_a_wreck_before_it_saws():
+    w, q, rid, s = stand()
+    rock = w.rocks[rid]
+    rock.debris["fe"], rock.debris["ni"] = 5 * T, 5 * T
+    w.mass0, w.ni0, m0 = w.mass_total(), w.nickel_total(), rock.mass
+    half_an_hour(w)
+    sawn = w.k("RIG")["saw_step"] * (cfg.STEPS_PER_H // 2)
+    assert total(rock.debris, ("fe", "ni")) == 0 and m0 - rock.mass == sawn - 10 * T
+    balance(w)
+
+
 def test_a_drone_driven_off_drops_the_wreck_where_it_lay():
     w, rid, s = wreck(0)
     before = {k: w.rocks[rid].debris[k] for k in ("fe", "ni")}
@@ -366,8 +377,8 @@ def test_the_offered_march_breaks_the_rig_and_its_workers_eat_it():
     w.run_hours(24)
     offer = next(x for x in hive_dialect.report(w).splitlines() if x.startswith(f"&status:offer|something bolted to {rid}"))
     lines = re.findall(r"\{state:(?:weighted|march)\|.*?\|\}", offer)
-    assert len(lines) == 3
-    orders, refused = parse(w, "\n".join([*lines, "{state:weighted|forage NEST[0.4]|forage %s[0.6]|}" % rid]), "H")
+    assert len(lines) == 4
+    orders, refused = parse(w, "\n".join(lines), "H")
     assert not refused
     dialect.apply(w, orders)
     for _ in range(6):

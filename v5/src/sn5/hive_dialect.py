@@ -514,8 +514,13 @@ def _march_offer(world):
         old = {k: g for k, g in hv.weights["guard"].items() if k != rid and g > 0} or {NEST: 1}
         gang = -int(-_rig_gang(world) // 5) * 5
         guard = sorted(({k: g for k, g in shares(10, old).items() if g} | {rid: 90}).items())
-        return [say + f"no site can spare that many of your {_t(army)} yet. To breed them and go when there are enough, write these: "
+        fed = {k: g for k, g in hv.weights["forage"].items() if k != rid and g > 0} or {NEST: 1}
+        crew = max(25, min(60, -int(-3000 * G_PER_T // max(1, hv.caste_total("worker")))))  # 30 t of them, a cohort and a bit
+        forage = sorted(({k: g for k, g in shares(100 - crew, fed).items() if g} | {rid: crew}).items())
+        return [say + f"no site can spare that many of your {_t(army)} yet. To breed them and go when there are enough, with workers "
+                "for the wreck and the rock, write these four: "
                 "{state:weighted|brood soldier[0.6]|brood worker[0.3]|bank[0.1]|}, {state:weighted|"
+                + "".join(f"forage {k}[{g / 100:g}]|" for k, g in forage) + "}, {state:weighted|"
                 + "".join(f"guard {k}[{g / 100:g}]|" for k, g in guard) + f"}} and {_march_echo(world, f'{rid} gather {gang} t, workers once it holds')}. "
                 f"The gang gathers at home and leaves by itself once one site can spare {gang} t, at about {gang / 0.9:.0f} t of soldiers in all|"]
     if not gang:

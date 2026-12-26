@@ -19,7 +19,7 @@ import copy
 
 from . import cfg, flight
 from .detmath import PI, atan2
-from .mass import G_PER_T, tonnes
+from .mass import G_PER_T, take, tonnes
 from .system import sunlit
 
 METAL = ("fe", "ni")
@@ -173,7 +173,11 @@ def _work(world, q):
         if was != q.why and q.why == "the rock is spent":
             world.emit("rig_done", rig=q.id, rock=q.at)
         return
-    got, _ = rock.cut(min(world.k("RIG")["saw_step"], rock.mass))
+    step = world.k("RIG")["saw_step"]
+    wreck = take(rock.debris, min(step, rock.debris["fe"] + rock.debris["ni"]), METAL)  # what lies on top goes first
+    for m in METAL:
+        q.slugs[m] += wreck[m]
+    got, _ = rock.cut(min(step - wreck["fe"] - wreck["ni"], rock.mass))
     rock.debris["slag"] += got["slag"]
     for m in METAL:
         q.slugs[m] += got[m]

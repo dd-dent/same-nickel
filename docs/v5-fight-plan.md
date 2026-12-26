@@ -106,7 +106,7 @@ Counts short of 16 have ties in them. The goal was fitted with the best of three
 → **As built it is a little kinder to the probe**, which is home 7 h sooner in the middle case (h222, not h229). The rough copy put the slag back into the rock, so its ore got poorer as it sawed; the built one drops it, and slings about 3,800 t of metal in a match, not 2,800. Left as it is until matches say something, because which side seats favour is a bigger unknown than 7 h. If probes run away with it, saw 25 t an hour.
 
 → **A rig that only stacks chunks isn't worth building, even free.** A drone's fuel is what holds the probe back, not its sawing. So the rig throws.
-→ **It leans to the probe**, hence the hive's goal of 115 t. At 150 t the hive won 3 of 16.
+→ **It leans to the probe**, hence the hive's goal of 115 t. At 150 t the hive won 3 of 16 on the rough copy, and 2 of 16 as built.
 → **Too small a gang is a mistake, a big enough one about an even bet, and worth little**: a few hours either way. If hives don't bother, the next thing to try is a longer match (1,450 t and 135 t), where a rig is worth more. That is weak evidence, since nobody has played one.
 ← *Limits.* Probes fly old orders and don't defend the rig; the hive is a script. 16 cases, so a count can be off by two or three.
 ← *Left out of the rules, on purpose:* slugs that miss RING, slugs that hit a drone or an ant on the way, and what the recoil does to the rock. Each would be a rule of its own. Ambi's "ants do drivebys, drones do jousting" (a drone's torch as a weapon, braking tail first at a rock) waits behind them.
