@@ -21,8 +21,9 @@ Sonnet on both sides, because the question was whether seats understand and use 
 
 ## What changed after it
 
-Reports only; the rules and the tapes are as played.
-- **The march is offered.** When a saw was felt this turn on a neighbouring rock the hive hasn't dug into, or its workers are bound for such a rock, the report says how long the crawl is, how long workers stand in the open, what a saw does to them, and gives the order ready to copy with both ways to send the workers. On these four tapes it would have come up on one to five turns a match.
+The tapes are as played, and replay the same. The review of PR 105 found two holes in the march itself, both closed: workers waited for ever if soldiers already stood at the rock, and stayed home if the gang died before their hour, which took the bet back. The rest is reports.
+- **The march is offered.** When a saw was felt this turn on a neighbouring rock the hive hasn't dug into, or its workers are bound for such a rock, the report says how long the crawl is, how long workers stand in the open, what a saw does to them, and gives the guard and march lines ready to copy, for a gang one site can really spare, with both ways to send the workers. On these four tapes the first version would have come up on one to five turns a match.
+- A march that can't start says why: guard wants too few there, or no one site can spare the gang.
 - It doesn't say how many soldiers are enough, on purpose. That is the bet.
 - A held site no longer says half its workers will carry the metal home. A site that stows in its own rock says that instead, and the legend says such a stow waits for the site's carry line.
 - "Rocks you hold now" is "rocks you have dug into" in the line about ore somebody else cut.

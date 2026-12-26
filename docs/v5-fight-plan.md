@@ -73,7 +73,7 @@ One axis at a time, each its own rules number, each played before the next. The 
 **5.25 Glow and the march (built; branch COLUMN below, `docs/v5-playtest-2026-12-26-r24-march.md`).** The hive feels a saw within range and line of sight, and loses the exact tonnage of rocks it can't see. One order sends soldiers, with workers so many hours behind and a line at which the column turns back. The soldiers' cohort floor drops from 25 t to about 5, so small gangs can walk. *Fun alone:* this is Ambi's bet, once holding the column back is worth something. *Watch:* how often the column leaves before the result, and how often that is regretted.
 
 {branch:COLUMN|is sending the workers early ever wrong?}
-The paper model said early was right nearly always, so 5.25 makes digging in take ten times as long (8 h for 30 t of workers) and a lost column hurt. Checked without players: 70 real cases from 71 old tapes where the probe was working a rock within the hive's reach. Each is forked there and given a gang of soldiers and 30 t of workers for that rock, and run 96 h more, once with the workers 6 h behind and once held until the rock is won. 610 runs, a tonne of workers priced at 0.4 t of nickel.
+The paper model said early was right nearly always, so 5.25 makes digging in take ten times as long (8 h for 30 t of workers) and a lost column hurt. Checked without players: 70 real cases from 71 old tapes where the probe was working a rock within the hive's reach. Each is forked there and given a gang of soldiers and 30 t of workers for that rock, and run 96 h more, once with the workers sent right behind the gang (0 h) and once held until the rock is won. 610 runs, a tonne of workers priced at 0.4 t of nickel.
 
 | Gang | The drone | Early minus held, all 70 | Where they met | Early was worse by 1 t or more | Workers sawn |
 |---|---|---|---|---|---|
@@ -84,7 +84,7 @@ The paper model said early was right nearly always, so 5.25 makes digging in tak
 
 → So it is a bet on two things the hive can't see: whether its gang is big enough, and whether that drone will stand. With a small gang, early is wrong once the drone stands more than about 44 times in 100.
 → With 24 t of soldiers there is no bet, just an army to pay for. The gamble is the hive's that didn't wait to breed one.
-→ The sign holds for workers priced from 0.2 to 0.6 t.
+→ Where they meet, the sign holds for workers priced from 0.2 to 0.6 t. Over all 70 it is about even at 0.2 (+0.2).
 ← *Limits.* The gang and the column were given, not bred, so what they'd have earned elsewhere is not in it. The probe flies its old orders and doesn't react. "Stands" was forced on it (`nerve[0.25]`).
 {branch_end:COLUMN}
 

@@ -321,8 +321,8 @@ class Hive:
             self._carry_ni(world, h)
         else:
             self._haul_home(world)
-        if self.sent:  # a gang that is gone to the last ant is no escort: gather another
-            self.sent = {r: h_ for r, h_ in self.sent.items() if self.standing(r) + self.inbound("soldier", r) > 0}
+        if self.sent is not None:
+            self._muster()
         for caste, kind in (("worker", "forage"), ("soldier", "guard")):
             self._allocate(world, caste, kind)
         if world.mode == "race" and self.kept(world) >= h["target_bank"] and not world.over:
@@ -465,7 +465,25 @@ class Hive:
     def gathering(self, rid):
         """Grams of soldiers a march still waits for before its gang leaves, or 0: no march, or gone."""
         m = (self.weights.get("march") or {}).get(rid)
-        return m["gather"] if m and rid not in self.sent and not self.standing(rid) else 0
+        return m["gather"] if m and not self.standing(rid) and not self.inbound("soldier", rid) else 0
+
+    def _muster(self):
+        """Keep `sent`: the hour a march's gang left, which is what its column counts from. Soldiers
+        already there or on the way when the march is given are its gang. A gang that is gone, sawn or
+        turned back, still draws its column at the hour it was promised; after that hour the next
+        column waits for the next gang."""
+        march = self.weights.get("march") or {}
+        for rid in sorted(march):
+            if rid not in self.sent and not self.gathering(rid):
+                self.sent[rid] = self.hours
+        self.sent = {r: h for r, h in self.sent.items() if self.standing(r) + self.inbound("soldier", r) > 0
+                     or (r in march and march[r]["behind"] is not None and self.hours <= h + march[r]["behind"])}
+
+    def spare(self, rid):
+        """(grams, site): the most soldiers one site could give a gang for this rock, as guard stands."""
+        want = shares(self.caste_total("soldier"), self.weights["guard"])
+        return max(((s.grams("soldier") - want.get(sid, 0), sid) for sid, s in self.sites.items() if sid != rid),
+                   default=(0, NEST))
 
     def column_waits(self, world, rid):
         """Do the workers meant for this rock stay where they are for now?"""
@@ -533,7 +551,8 @@ class Hive:
                     surplus[sid] -= g
                     deficit[tgt] -= g
                     if gang:
-                        self.sent[tgt], gang = self.hours, 0
+                        self.sent.setdefault(tgt, self.hours)  # a column still owed to the last gang goes on time
+                        gang = 0
                 else:
                     for key in BODY:
                         site.castes[caste][key] += castes[caste][key]
