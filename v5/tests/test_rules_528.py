@@ -123,6 +123,57 @@ def test_a_part_cut_chunk_is_unloaded_and_the_rig_goes_out():
     balance(w)
 
 
+@pytest.mark.parametrize("where", ["out", "cutting"])
+def test_told_to_guard_a_rig_it_has_yet_to_build_it_comes_home_and_waits(where):
+    """The reply the refusal suggests, sent while the drone is away."""
+    w, q, rid = yard(rules="5.28")
+    w.rigs.clear()
+    w.next_rig = 1
+    w.stock["fe"], w.stock["ni"] = 500 * T, 100 * T
+    w.mass0, w.ni0 = w.mass_total(), w.nickel_total()
+    other = next(r for r in sorted(w.rocks) if r != rid)
+    order(w, f"D1 → haul {other}")
+    while w.ships["D1"].at == "RING" or where == "cutting" and not w.ships["D1"].cutting:
+        w.step()
+    order(w, f"D1 → guard {rid}\nbuild → rig {rid}")
+    w.run_hours(60)
+    assert w.rigs["S1"].up and w.ships["D1"].at == rid and not kinds(w, "guard_over")
+    assert len(kinds(w, "chunk_cut")) == (where == "cutting")
+    balance(w)
+
+
+def test_a_theft_cut_short_is_still_felt():
+    w, q, rid = yard(rules="5.28")
+    q.want = None
+    camp = next(s for s in w.hive.sites if s != "NEST")
+    s = w.hive.sites[camp]
+    s.castes["soldier"] = {k: 0 for k in s.castes["soldier"]}
+    s.larder["ni"] += 5 * T
+    d = w.ships["D1"]
+    d.at, d.task, d.fuel, d.prop = camp, {"do": "haul", "rock": camp}, cfg.D_TANK, d.tank
+    w.mass0, w.ni0 = w.mass_total(), w.nickel_total()
+    for _ in range(3):
+        w.step()
+    q.want = rid
+    took = d.cutting["lifted_ni"]
+    order(w, f"D1 → guard {rid}")
+    w.step()
+    assert took > 0 and [e["rock"] for e in kinds(w, "lifted")] == [camp] and d.dest == "RING" and d.cargo["rock"] == camp
+    balance(w)
+
+
+def test_the_check_reads_the_whole_reply_and_echoes_it():
+    w, q, rid = yard(rules="5.28")
+    other = next(r for r in sorted(w.rocks) if r != rid)
+    assert "nothing to guard" in parse(w, f"D1 → guard {rid}\nS1 → plant {other}")[1][0]
+    assert not parse(w, f"D1 → guard {other}\nS1 → plant {other}")[1]
+    said = parse(w, f"D1 → guard {w.nest_alias}")[1][0]
+    assert "NEST" not in said and w.nest_alias in said
+    w.rigs.clear()
+    w.queue_build("rig", target=rid)
+    assert not parse(w, f"D1 → guard {rid}")[1] and parse(w, f"D1 → guard {rid}\ncancel → rig")[1]
+
+
 def test_ordered_in_flight_it_comes_home_for_the_rig_first():
     w, q, rid = yard(rules="5.28")
     other = next(r for r in sorted(w.rocks) if r != rid)
@@ -141,7 +192,7 @@ def test_only_a_drone_guards_and_only_where_a_rig_is_or_will_be():
     other = next(r for r in sorted(w.rocks) if r != rid)
     w.ships["T1"] = tug = type(w.ships["D1"])("T1")
     tug.kind = "tug"
-    assert "no saw" in parse(w, f"T1 → guard {rid}")[1][0]
+    assert "no saw" in parse(w, f"T1 → guard {rid}")[1][0] and "no saw" in parse(w, f"T1 → rest then guard {rid}")[1][0]
     q.at, q.up, tug.at = rid, True, rid
     tug.task = {"do": "guard", "rock": rid}
     assert not rig.beside(w, rid) and not rig.feeding(w, tug)

@@ -128,19 +128,6 @@ def expected(world, rid):
     return any(b["kind"] == "rig" and b.get("target") == rid for b in world.builds)
 
 
-def unload(world, ship):
-    """5.28: a guard back at RING with a chunk it never finished. The yard takes it as it is."""
-    c, rock = ship.cutting, next(iter(ship.sawn or ()), ship.task["rock"])
-    ship.cutting = ship.sawn = None
-    g = {k: c[k] for k in ("slag", "fe", "ni")}
-    if not any(g.values()):
-        return
-    world.chunks_cut += 1
-    chunk = g | {"id": f"C{world.chunks_cut}", "rock": rock}
-    world.yard.append(chunk)
-    world.emit("chunk_delivered", ship=ship.id, chunk=chunk["id"], moves=[[ship.id, "yard", sum(g.values())]])
-
-
 def stand_easy(world, ship):
     """5.28: nothing left to guard."""
     world.emit("guard_over", ship=ship.id, rock=ship.task["rock"])

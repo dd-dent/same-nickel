@@ -174,8 +174,7 @@ def ship_line(world, s):
         cutting_here = task["do"] == "haul" and s.at == task["rock"]
         if s.cutting and not cutting_here:  # round 19: "cutting 55 t so far" at RING read as a stale line
             doing += (f"|part-cut {_t(sum(s.cutting[k] for k in ('slag', 'fe', 'ni')))} aboard: it rides along, "
-                      + ("and is unloaded when it is next at RING" if task["do"] == "guard" else
-                         "isn't unloaded at RING, and the next cut tops it up to the chunk"))
+                      f"isn't unloaded at RING, and the next cut tops it up to the chunk")
         elif s.cutting:
             doing += f"|cutting {_t(sum(s.cutting[k] for k in ('slag', 'fe', 'ni')))} so far"
             if "cap" in s.cutting:  # 5.18: the crew's own load, sized to what the tanks bring home
@@ -1430,7 +1429,7 @@ def _parse(world, text):
               "register": None, "feedback": None}
     if world.since("5.1"):
         orders["cancel"] = []
-    refusals = []
+    refusals, guards = [], []  # guards: 5.28, orders to stand by a rig, checked once the whole reply is read
     lines = text.replace("\r", "").split("\n")
     in_fb, fb = False, []
     for raw in lines:
@@ -1484,6 +1483,8 @@ def _parse(world, text):
                     b = _build_item(world, item, orders["builds"], refusals)
                     if b:
                         orders["builds"].append(b)
+                        if isinstance(b, dict) and "task" in b:
+                            guards += _guarded(f"build → {item}", b["task"])
                 elif not item.startswith("<") and item != "...":
                     refusals.append(f"&refused|build {item.lower()}|fix: one of {', '.join(world.k('BUILDS'))}|")
         elif key == "cancel":
@@ -1533,7 +1534,7 @@ def _parse(world, text):
             elif tugs and what.strip().lower() == "rest":  # 5.10: a tug has no crew to stand down
                 refusals.append(f"&refused|{line}|fix: a tug has no crew to rest: {tugs[0]} → hold, or home|")
                 continue
-            elif tugs and what.lower().startswith("guard") and world.since("5.28"):
+            elif tugs and re.search(r"\bguard\b", what, re.I) and world.since("5.28"):
                 refusals.append(f"&refused|{line}|fix: a tug has no saw to guard with; a drone does: D1 → guard M-03|")
                 continue
             elif tugs and what.lower().startswith("haul"):
@@ -1543,6 +1544,7 @@ def _parse(world, text):
             else:
                 task = _task(world, what, line, refusals)
             if task:
+                guards += _guarded(line, task)
                 for sid in ids:
                     if sid in orders["tasks"]:  # round 18: the first was silently replaced, and cost a day
                         refusals.append(f"&refused|{line}|{sid} already has an order in this reply "
@@ -1550,13 +1552,13 @@ def _parse(world, text):
                                         f"earlier stands|")
                         continue
                     orders["tasks"][sid] = task
-    if world.since("5.28"):
-        meant = set(orders.get("rigs", {}).values()) | {b["target"] for b in orders["builds"] if isinstance(b, dict) and b["kind"] == "rig"}
-        for who, task in [*sorted(orders["tasks"].items()), *(("build → drone", b["task"]) for b in orders["builds"] if isinstance(b, dict) and "task" in b)]:
-            task = task.get("then") if task["do"] == "rest" and isinstance(task.get("then"), dict) else task
-            if task["do"] == "guard" and not (task["rock"] in meant or rig.post(world, task["rock"]) or rig.expected(world, task["rock"])):
-                refusals.append(f"&refused|{who}: {order_words(task)}|fix: no rig stands on {task['rock']} or is meant for it, so there is nothing to "
-                                f"guard; build → rig {task['rock']} in the same reply makes one|")
+    for line, rid in guards:  # 5.28: whatever this reply builds, plants or cancels, will there be a rig?
+        sent, gone = orders.get("rigs", {}), {"rig", "all"} & set(orders["cancel"])
+        if not (any(isinstance(b, dict) and b["kind"] == "rig" and b["target"] == rid for b in orders["builds"])
+                or any((q.at if q.up else sent.get(q.id, q.want)) == rid for q in world.rigs.values())
+                or any(b["kind"] == "rig" and b.get("target") == rid and not (gone and b["stage"] == "wait") for b in world.builds)):
+            refusals.append(f"&refused|{line}|fix: no rig stands on {rid} or is meant for it, so there is nothing to guard; "
+                            f"build → rig {rid} in the same reply makes one|")
     if fb:
         orders["feedback"] = "\n".join(fb).strip()
     return orders, refusals
@@ -1605,6 +1607,12 @@ def _rig_rock(world, typed, line, refusals):
         refusals.append(f"&refused|{line}|fix: {typed.upper()} is spent; name a rock with something left in it|")
         return None
     return rid
+
+
+def _guarded(line, task):
+    """5.28: [(the seat's line, rock)] if this order is to guard, now or after a rest."""
+    task = task.get("then") if task["do"] == "rest" else task
+    return [(line, task["rock"])] if isinstance(task, dict) and task["do"] == "guard" else []
 
 
 def _plant(world, qid, what, line, orders, refusals):

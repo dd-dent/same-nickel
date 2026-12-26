@@ -440,10 +440,6 @@ class World:
                 ship.dest = self._bound(ship, task["rock"])
             elif task["do"] == "tug":
                 ship.dest = task["rock"]
-            elif task["do"] == "guard" and ship.cargo is None and ship.dest != HOME:  # 5.28
-                q = rig.aboard(self, ship)
-                if q or rig.post(self, task["rock"]):  # with its rig still on the stand, home first to fetch it
-                    ship.dest = q.want if q else task["rock"] if rig.gone_out(self, task["rock"]) else HOME
         elif ship.kind == "tug":
             ship.phase = None  # a fresh order speaks afresh: drive or idle, said once
 
@@ -582,6 +578,8 @@ class World:
             if ship.at is None and ship.cargo is None and ship.dest != HOME:
                 ship.dest = self._bound(ship, ship.task["rock"])
         task = ship.task
+        if task["do"] == "guard":
+            self._guard(ship)
         if ship.shift is not None and ship.at != HOME and self.t % cfg.HOUR == 0:  # 5.10: the shift
             mo = self.k("MORALE")
             over = int((self.t - ship.shift) / cfg.HOUR) - mo["shift_h"]
@@ -649,8 +647,6 @@ class World:
                           moves=[[ship.id, "yard", chunk_mass(c)]])
                 if self.k("MORALE")["home"]:  # 5.19: a chunk home is the job, not a rest
                     self._gripe(ship, "home with a chunk", -self.k("MORALE")["home"])
-            if ship.cutting is not None and task["do"] == "guard":  # 5.28: it won't cut on, so the yard has it
-                rig.unload(self, ship)
             if ship.morale is not None:  # 5.9: rest by time docked; the foreman is here to see them
                 mo = self.k("MORALE")
                 ship.rest += 1
@@ -712,10 +708,10 @@ class World:
             self._depart(ship, HOME, t)
             return
         if task["do"] == "guard":  # 5.28: stands by the rig, saw idle, until there is no rig to stand by
-            if not rig.post(self, task["rock"]):
+            if not rig.post(self, task["rock"]) and not rig.expected(self, task["rock"]):
                 rig.stand_easy(self, ship)
                 self._depart(ship, HOME, t)
-            elif not rig.gone_out(self, task["rock"]):  # still on the stand at RING: fetch it
+            elif not rig.gone_out(self, task["rock"]):  # still on the stand at RING, or being built: fetch it
                 self._depart(ship, HOME, t)
             elif task["rock"] != ship.at:
                 self._depart(ship, task["rock"], t)
@@ -805,28 +801,46 @@ class World:
             ship.cutting[k] += v
         rock.emptied()  # 5.12: cutting is from outside, so the outline shrinks with the mass
         if chunk_mass(ship.cutting) >= want or rock.mass <= 0:
-            self.chunks_cut += 1
-            chunk = ship.cutting
-            packed = chunk.pop("packed", 0)  # 5.13: metal that was stowed in the rock, not grown in it
-            lifted, lifted_ni = chunk.pop("lifted", 0), chunk.pop("lifted_ni", 0)  # 5.15: of it, off a site's pile
-            lifted_slag = chunk.pop("lifted_slag", 0)  # 5.17: of that, slag the ants spat on it
-            salvage = chunk.pop("salvage", 0)  # 5.27: of the loose metal, what was a wreck
-            chunk.pop("cap", None)  # 5.18: the load the crew would carry home
-            chunk["id"] = f"C{self.chunks_cut}"
-            chunk["rock"] = rock.id
-            ship.cargo, ship.cutting, ship.sawn = chunk, None, None
-            self.emit("chunk_cut", ship=ship.id, rock=rock.id, chunk=chunk["id"],
-                      moves=[[rock.id, ship.id, chunk_mass(chunk)]],
-                      t_=tonnes(chunk_mass(chunk)), ni_t=tonnes(chunk["ni"]),
-                      **({"loose_metal_t": tonnes(packed)} if packed else {}),
-                      **({"salvage_t": tonnes(salvage)} if salvage else {}))
-            if lifted:  # 5.15: the ants feel their pile go; the probe's own line says only "loose metal"
-                self.emit("lifted", rock=rock.id, t_=tonnes(lifted), ni_t=tonnes(lifted_ni),
-                          **({"slag_t": tonnes(lifted_slag)} if lifted_slag else {}))
+            self._cut_free(ship, rock.id)
             if rock.mass <= 0:
                 self.emit("rock_spent", rock=rock.id)
                 self._gripe(ship, "stripped rock", self.k("MORALE")["strip"])
             self._depart(ship, HOME, t)
+
+    def _cut_free(self, ship, rid):
+        """What is under the saw comes away as a chunk, and the books of what it took are closed."""
+        self.chunks_cut += 1
+        chunk = ship.cutting
+        packed = chunk.pop("packed", 0)  # 5.13: metal that was stowed in the rock, not grown in it
+        lifted, lifted_ni = chunk.pop("lifted", 0), chunk.pop("lifted_ni", 0)  # 5.15: of it, off a site's pile
+        lifted_slag = chunk.pop("lifted_slag", 0)  # 5.17: of that, slag the ants spat on it
+        salvage = chunk.pop("salvage", 0)  # 5.27: of the loose metal, what was a wreck
+        chunk.pop("cap", None)  # 5.18: the load the crew would carry home
+        chunk["id"] = f"C{self.chunks_cut}"
+        chunk["rock"] = rid
+        ship.cargo, ship.cutting, ship.sawn = chunk, None, None
+        self.emit("chunk_cut", ship=ship.id, rock=rid, chunk=chunk["id"],
+                  moves=[[rid, ship.id, chunk_mass(chunk)]],
+                  t_=tonnes(chunk_mass(chunk)), ni_t=tonnes(chunk["ni"]),
+                  **({"loose_metal_t": tonnes(packed)} if packed else {}),
+                  **({"salvage_t": tonnes(salvage)} if salvage else {}))
+        if lifted:  # 5.15: the ants feel their pile go; the probe's own line says only "loose metal"
+            self.emit("lifted", rock=rid, t_=tonnes(lifted), ni_t=tonnes(lifted_ni),
+                      **({"slag_t": tonnes(lifted_slag)} if lifted_slag else {}))
+
+    def _guard(self, ship):
+        """5.28: a drone told to stand by a rig. It cuts no further, so what it has goes home first; and it flies
+        to the rock only behind its rig or with it aboard, else to RING, where the rig is or will be."""
+        if ship.cutting is not None:
+            if any(ship.cutting[k] for k in ("slag", "fe", "ni")):
+                robbed = (r for r, book in (ship.sawn or {}).items() if not {"larder", "bank", "foul"}.isdisjoint(book))
+                began = next((e["rock"] for e in reversed(self.events) if e["kind"] == "cutting" and e["ship"] == ship.id), ship.task["rock"])
+                self._cut_free(ship, next(robbed, began))
+            else:
+                ship.cutting = ship.sawn = None
+        if ship.at is None and ship.dest != HOME:
+            q = rig.aboard(self, ship)
+            ship.dest = q.want if q else ship.task["rock"] if not ship.cargo and rig.gone_out(self, ship.task["rock"]) else HOME
 
     def _load_home(self, ship, rock, want, t):
         """5.18: the biggest load, up to `want` grams, that this drone's tanks bring home from

@@ -119,15 +119,15 @@ The same 16 probes and the same scripted hive, a drone bought right behind the r
 
 | Gang | Rig dead, no guard | with one | Hive gains by marching, no guard | with one | Probe gains by the guard, only standing | its saw feeding the rig |
 |---|---|---|---|---|---|---|
-| none | | | | | −20 | −3 |
-| 25 t | 15 of 16 | 7 | **+8** | +1 | −11 | +1 |
+| none | | | | | −20 | −4 |
+| 25 t | 15 of 16 | 7 | **+8** | +1 | −11 | 0 |
 | 35 t | 16 | 16 | +2 | **+11** | −36 | −1 |
 | 50 t | 16 | 16 | −7 | +1 | −27 | 0 |
 
 → **A guard that only stands isn't worth it**: 12 t of nickel, 30 of iron and a tank of D cost it 20 h in the middle case, and a march of 25 t cost it 9. Against 35 t it stops nothing. Those probes nearly all fly one drone, and fuel is what they are short of. So its saw feeds the rig, as fast as the rig's own (at half that it still cost 8 h with nobody marching).
 → **Then it is about even for the probe, and the best gang depends on it**: 25 t if nobody stands there, 35 t if somebody does. That is the bet. 50 t is safe and too dear.
-→ **A probe's only drone shouldn't do it**: 16 to 41 h worse, because nothing hauls.
-← *Limits.* Frozen orders, a scripted hive, 16 cases with wide spreads (a guard helped the probe in 5 or 6 of them and hurt it in 6 to 8 whatever the gang). It says the choice isn't silly, not that seats will find it.
+→ **A probe's only drone shouldn't do it**: 38 to 54 h worse in the middle case, because nothing hauls.
+← *Limits.* Frozen orders, a scripted hive, 16 cases with wide spreads (a guard helped the probe in 5 or 6 of them and hurt it in 7 to 9, whatever the gang). It says the choice isn't silly, not that seats will find it.
 {branch_end:GUARD}
 
 The older note on wrecks, from before the rig: workers eat wrecks and the slag stuck in the rock, which becomes pellets and the way home; a drone can cut a wreck too and take its metal back. The slug has to be slow: at the driver's 3 km/s slag arrives with 4.5 MJ a kilo, enough to melt it, so the soft shot is a separate, slower one. *Fun alone:* the same nickel changing hands. *Watch:* snowballing, since a wreck is about 10 h of nickel to a hive and one hour to a probe.
