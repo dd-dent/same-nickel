@@ -398,11 +398,11 @@ def test_the_hive_feels_a_rig_and_is_offered_the_sum():
     assert f"something is bolted to {rid}" in felt
     text = hive_dialect.report(w)
     assert f"something bolted to {rid} saws there since h" in text
-    assert "about 22 t arriving together break it" in text and "13 t of that" in text
+    assert "alone it takes about 22 t arriving together to break it" in text and "13 t of that" in text
 
 
 def test_the_offered_march_breaks_the_rig_and_its_workers_eat_it():
-    """Taken word for word by a hive that does nothing else, with the metal to breed."""
+    """Taken word for word by a hive that does nothing else, with the metal to breed; the number is its own (5.28)."""
     w, q, rid = yard()
     q.at, q.up = rid, True
     w.hive.sites[NEST].larder["ni"] = 30 * T
@@ -411,7 +411,7 @@ def test_the_offered_march_breaks_the_rig_and_its_workers_eat_it():
     offer = next(x for x in hive_dialect.report(w).splitlines() if x.startswith(f"&status:offer|something bolted to {rid}"))
     lines = re.findall(r"\{state:(?:weighted|march)\|.*?\|\}", offer)
     assert len(lines) == 4
-    orders, refused = parse(w, "\n".join(lines), "H")
+    orders, refused = parse(w, "\n".join(lines).replace("gather N t", "gather 25 t"), "H")
     assert not refused
     dialect.apply(w, orders)
     for _ in range(6):

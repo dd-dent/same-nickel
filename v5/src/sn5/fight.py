@@ -42,7 +42,8 @@ def prey(site):
 
 def fighting(world, ship):
     """Is this drone, docked at a rock, turning its saw on ants rather than on the rock?"""
-    if ship.kind != "drone" or ship.task["do"] != "haul" or "nerve" not in ship.task or ship.at != ship.task["rock"]:
+    task = ship.task  # a guard (5.28) is there for nothing else
+    if ship.kind != "drone" or not (task["do"] == "guard" or task["do"] == "haul" and "nerve" in task) or ship.at != task["rock"]:
         return False
     site = world.hive.sites.get(ship.at)
     return site is not None and prey(site) > 0
