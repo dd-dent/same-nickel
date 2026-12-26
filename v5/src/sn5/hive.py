@@ -552,12 +552,15 @@ class Hive:
                 if self._launch(world, site, tgt, castes, empty(BODY), kind):
                     surplus[sid] -= g
                     deficit[tgt] -= g
-                    if gang:  # a column still owed to the last gang goes on time; one that is late goes with this gang's
-                        if tgt not in self.sent or self.hours >= self.sent[tgt][0] + (self.weights["march"][tgt]["behind"] or 0):
+                    if gang:  # a column still owed to the last gang goes on time
+                        # 5.26: unless that one is late already: a second gang must not put it off (review of PR 105)
+                        late = tgt in self.sent and self.hours >= self.sent[tgt][0] + (self.weights["march"][tgt]["behind"] or 0)
+                        if tgt not in self.sent or late and (self.sent[tgt][1] or not world.since("5.26")):
                             self.sent[tgt] = [self.hours, False]
                         gang = 0
                     elif caste == "worker" and self.sent and tgt in self.sent:
-                        self.sent[tgt][1] = True
+                        # 5.26: gone when all who are wanted there have gone, not when the first site let its own go
+                        self.sent[tgt][1] = deficit[tgt] <= 0 or not world.since("5.26")
                 else:
                     for key in BODY:
                         site.castes[caste][key] += castes[caste][key]

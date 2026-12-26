@@ -281,6 +281,8 @@ def _flow(world, snap):
     sawn = {sid: max(0, min(shrank[sid], took.get(sid, 0))) for sid in shrank
             if sid != NEST or world.since("5.15")}  # round 15: from 5.15 the stranger cuts NEST too
     ate = sum(shrank.values()) - sum(sawn.values())
+    blind = [sid for sid in snap.get("unseen", ()) if sid in hv.sites and _seen(world, sid)[0] >= int(world.t / cfg.HOUR) and hv.sites[sid].bored]
+    blind = f" (not counting {', '.join(blind)}, out of sight when the rouse began)" if blind else ""
     banked = hv.bank - snap["bank"]
     gone = hv.lost[snap["lost"]:]  # cohorts lost to the giant today: their bodies and cargo were kept, then lost
     lost_w = sum(total(k.castes["worker"], BODY) for k in gone)
@@ -297,7 +299,7 @@ def _flow(world, snap):
     # round 15: stowed Ni moved out of "larders and carriers" without showing up anywhere, and a
     # theft read as the hive's own loss; both now have their own column, and the total adds up
     came = banked + bodies_ni + held + cached + lifted
-    lines = [f"&status:flow|{hours:.0f} h|ate {_t(ate)} of ore|Ni won {_t(came)} ({came / G_PER_T / hours:.2f} t/h)"
+    lines = [f"&status:flow|{hours:.0f} h|ate {_t(ate)} of ore{blind}|Ni won {_t(came)} ({came / G_PER_T / hours:.2f} t/h)"
              f"|bank {_signed(banked)}" + (f"|stowed in rocks {_signed(cached)}" if cached or snap.get("cached") else "")
              + f"|new bodies: workers {_signed(dw)} soldiers {_signed(ds)} (Ni {_t(bodies_ni)})"
              f"|larders and carriers {_signed(held)} Ni" + (f"|taken off your piles −{_t(lifted)} Ni" if lifted else "")
@@ -446,8 +448,8 @@ def _march_offer(world):
     """Round 24: the march was in the legend, and none of four hives ever wrote one. So say it where
     it is wanted: a rock a saw was felt on this rouse, or one the hive is about to dig into."""
     hv = world.hive
-    if hv.weights.get("march") is None or world.fog is None:
-        return []
+    if hv.weights.get("march") is None or world.fog is None or any(hv.gathering(r) for r in hv.weights["march"]):
+        return []  # one gang at a time: the guard state offered would starve the one that is gathering
     since = world.t / cfg.HOUR - cfg.ROUSE_H
     saw = {}
     for e in world.fog["H"]["felt"]:
@@ -479,7 +481,7 @@ def _march_offer(world):
         return [say + f"soldiers can go first and workers behind them, but no site can spare a gang of {OFFER_GANGS_T} t of your "
                 f"{_t(army)} yet|"]
     return [say + "to send soldiers first, give it a share of forage and write these two lines: {state:weighted|"
-            + "".join(f"guard {k}[{g / 100:g}]|" for k, g in guard) + f"}} and {{state:march|{rid} gather {gang} t, workers 6 h behind|}}. "
+            + "".join(f"guard {k}[{g / 100:g}]|" for k, g in guard) + f"}} and {_march_echo(world, f'{rid} gather {gang} t, workers 6 h behind')}. "
             f"Both are committed before you know how it went. With `workers once it holds` in place of `6 h behind` they wait "
             f"to see. You have {_t(army)} of soldiers|"]
 
@@ -488,17 +490,17 @@ OFFER_GANGS_T = 10
 
 
 def _gang_for(hv, rid):
-    """The biggest gang, in fives, that one site could send to `rid` with a quarter of the army left
-    elsewhere, and the guard state that lets it go: (tonnes, [(target, hundredths), ...]) or (0, None)."""
+    """The biggest gang, in fives, that one site could send to `rid`, at most
+    three quarters of the army, and the guard state that lets it go: (tonnes, [(target, hundredths), ...]) or (0, None)."""
     army = hv.caste_total("soldier")
     old = {k: g for k, g in hv.weights["guard"].items() if k != rid and g > 0} or {NEST: 1}
     for gang in range(army * 3 // 4 // (5 * G_PER_T) * 5, OFFER_GANGS_T - 1, -5):
-        pct = min(100, -(-gang * G_PER_T * 100 // army) + 2)  # a little over: stragglers and rounding
-        guard = {k: g for k, g in shares(100 - pct, old).items() if g} | {rid: pct}
-        want = shares(army, guard)
-        if want[rid] >= gang * G_PER_T and any(s.grams("soldier") - want.get(sid, 0) >= gang * G_PER_T
-                                               for sid, s in hv.sites.items() if sid != rid):
-            return gang, sorted(guard.items())
+        for pct in range(min(100, -(-gang * G_PER_T * 105 // army)), 101, 3):  # a little over: the army grows, and shares with it
+            guard = {k: g for k, g in shares(100 - pct, old).items() if g} | {rid: pct}
+            want = shares(army, guard)
+            if want[rid] >= gang * G_PER_T and any(s.grams("soldier") - want.get(sid, 0) >= gang * G_PER_T * 21 // 20
+                                                   for sid, s in hv.sites.items() if sid != rid):
+                return gang, sorted(guard.items())
     return 0, None
 
 
@@ -849,9 +851,9 @@ def reply_shape(world):
         if world.fights is not None else []) + ([
         "legend: weights say how many go to a rock, march says how they go. {state:march|M-05 gather 20 t, workers 6 h behind, "
         "back at 5 t|} keeps the soldiers guard wants at M-05 where they are until one site can spare 20 t of them to leave "
-        "together, sends the workers forage wants there 6 h after they left, whatever they met, and walks the soldiers home "
+        "together, sends the workers forage wants there 6 h after they left, whatever they met (if the gang is gone and something keeps them, they try for a day), and walks the soldiers home "
         "if a saw gets them down to 5 t (leave that part out and they stay; a hold on the rock, or too few pellets for the way, keeps "
-        "them there too). Soldiers already there or on the way count as the gang, however few. `workers once it holds` in place of `6 h behind` "
+        "them there too). Soldiers already there or on the way count as the gang, however few; a gang is filled before the guards elsewhere are. `workers once it holds` in place of `6 h behind` "
         "keeps the workers until at least half the gang stands there and nothing is docked. Nobody can be called back on the "
         "way, and workers who land under a saw can't dig in and die in the open. A march state replaces all the marches that "
         "stand, and none clears them. A gang that is wiped out or walks home is gathered again and goes again for as long as guard "
@@ -901,12 +903,12 @@ def reply_shape(world):
         if hv.weights.get("hold") is not None else [])
 
 
-def _march_echo(world):
-    """5.25: the marches that stand, as a state to send back unchanged."""
+def _march_echo(world, *more):
+    """5.25: the marches that stand, as a state to send back unchanged (or with one more)."""
     items = [f"{k} gather {m['gather'] / G_PER_T:g} t, workers "
              + ("once it holds" if m["behind"] is None else f"{m['behind']} h behind")
              + (f", back at {m['back'] / G_PER_T:g} t" if m["back"] else "")
-             for k, m in sorted(world.hive.weights["march"].items())]
+             for k, m in sorted(world.hive.weights["march"].items())] + list(more)
     return f"{{state:march|{'|'.join(items)}|}}"
 
 

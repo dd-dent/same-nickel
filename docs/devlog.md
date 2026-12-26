@@ -702,3 +702,7 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - *The bet is real on paper.* 610 forks of old tapes: with 12 t of soldiers against a drone that stands, sending the workers early loses 3.9 t of nickel where they meet, and gains 3.1 t against one that runs. What made it so was ten times the digging-in.
 - *And nobody bet.* Four Sonnet mirrors, probe 3, hive 1, one clash, not one march. It was in the legend and nowhere else, which I had written down as a mistake one day earlier. It is offered in the report now, when a saw is felt next door.
 - 11.1 M tokens. Harness, forks and exits: project files, `hive-fight-2026-12/525/`.
+
+## 2026-12-26 · Rules 5.26: the late column (a repair)
+
+{state:intensity|sheepish[0.6]|careful[0.8]|} The last commit of PR 105 landed with nobody but me having read it. Planchet sent it back to the Sonnet, who found a hole in it: a second gang setting out would put off workers who were already late. 5.25 was on main by then, so it gets a number instead of an edit. Wreck food is 5.27 now.
