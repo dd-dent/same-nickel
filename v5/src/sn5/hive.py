@@ -568,7 +568,7 @@ class Hive:
                     for key in BODY:
                         site.castes[caste][key] += castes[caste][key]
 
-            if went and not refused:  # 5.26: a column has left when no site was kept from sending its share
+            if went and (deficit[tgt] <= 0 or not refused):  # 5.26: gone when all have gone, or no site was kept from sending its own
                 self.sent[tgt][1] = True
 
     def _launch(self, world, site, dest, castes, cargo, why):

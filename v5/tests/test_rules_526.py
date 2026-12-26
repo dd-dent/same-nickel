@@ -57,6 +57,14 @@ def test_workers_too_few_to_walk_do_not_hold_the_column_open():
     assert rid not in w.hive.sent  # gone, and its gang with it: the next one waits for the next gang
 
 
+def test_a_column_filled_past_a_site_on_hold_has_left():
+    """PR 106's second review: NEST was refused, the camp sent all that were wanted, and it still counted as owed."""
+    w, rid, other = owed("5.26", nest=60, camp=50)
+    w.hive.weights["forage"] = {NEST: 700, rid: 300}
+    w.run_hours(23)
+    assert sum(e["workers_t"] for e in left(w, rid, "workers_t")) > 30 and rid not in w.hive.sent
+
+
 def test_an_offer_keeps_the_marches_that_stand():
     w, rid, other = owed("5.26")
     w.hive.sites[NEST].castes["soldier"], w.hive.sites[other].castes["soldier"] = body_of(40 * T), body_of(2 * T)
