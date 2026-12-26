@@ -120,9 +120,9 @@ The same 16 probes and the same scripted hive, a drone bought right behind the r
 | Gang | Rig dead, no guard | with one | Hive gains by marching, no guard | with one | Probe gains by the guard, only standing | its saw feeding the rig |
 |---|---|---|---|---|---|---|
 | none | | | | | −20 | −4 |
-| 25 t | 15 of 16 | 7 | **+8** | +1 | −11 | 0 |
-| 35 t | 16 | 16 | +2 | **+11** | −36 | −1 |
-| 50 t | 16 | 16 | −7 | +1 | −27 | 0 |
+| 25 t | 15 of 16 | 7 | **+8** | −1 | −11 | 0 |
+| 35 t | 16 | 16 | +2 | **+8** | −36 | −1 |
+| 50 t | 16 | 16 | −7 | −2 | −27 | 0 |
 
 → **A guard that only stands isn't worth it**: 12 t of nickel, 30 of iron and a tank of D cost it 20 h in the middle case, and a march of 25 t cost it 9. Against 35 t it stops nothing. Those probes nearly all fly one drone, and fuel is what they are short of. So its saw feeds the rig, as fast as the rig's own (at half that it still cost 8 h with nobody marching).
 → **Then it is about even for the probe, and the best gang depends on it**: 25 t if nobody stands there, 35 t if somebody does. That is the bet. 50 t is safe and too dear.
