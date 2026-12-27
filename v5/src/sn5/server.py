@@ -99,7 +99,8 @@ class MatchServer:
             except Refused as e:
                 return {"ok": False, "refused": e.refusals}
             self._save(mid, m)
-            return {"ok": True, **m.status(seat)}
+            said = {"said": m.said[seat]} if m.said.get(seat) else {}
+            return {"ok": True, **said, **m.status(seat)}
 
     def status(self, mid, seat=None):
         with self._lock:

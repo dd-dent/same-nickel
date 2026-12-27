@@ -307,9 +307,11 @@ class Table:
         if m.rouse != before:
             self.opened = None
         if m.rouse == before:
-            self._owe(f"ack|{eid}", seat, f"&status:accepted|rouse {before}|waiting on the table|")
+            self._owe(f"ack|{eid}", seat, "\n".join([f"&status:accepted|rouse {before}|waiting on the table|"] + m.said.get(seat, [])))
             self._owe(f"table|{before}|{seat}", TABLE, _table(m).split("\n", 1)[1])
         else:
+            if m.said.get(seat):
+                self._owe(f"ack|{eid}", seat, "\n".join([f"&status:accepted|rouse {before}|"] + m.said[seat]))
             self._rouse_turned()
 
     def _refuse(self, eid, seat, refusals):

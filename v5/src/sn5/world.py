@@ -413,7 +413,7 @@ class World:
             for k, v in p.items():
                 if k in self.MASS_KEYS:
                     n += v
-                elif k not in ("left", "id", "rock", "packed", "lifted", "lifted_ni", "lifted_slag", "cap", "salvage"):  # 5.13/5.15/5.18: tallies or a limit of grams already counted
+                elif k not in ("left", "id", "rock", "packed", "lifted", "lifted_ni", "lifted_slag", "cap", "salvage", "sized"):  # 5.13/5.15/5.18: tallies or a limit of grams already counted
                     raise KeyError(f"unclassified key {k!r} in {where}")
         n -= self.ledger["ice_skimmed"] + self.ledger.get("ice_grazed", 0)
         n += self.ledger.get("wages_ni", 0)  # 5.21: Ni paid to crews left the books, not the world
@@ -433,7 +433,10 @@ class World:
             if prev and prev["do"] in ("haul", "tug", "guard"):
                 task = dict(task, then=prev)
         ship.task = task
-        ship.cruise = float(task.get("cruise", 0.0))
+        if self.since("5.29") and ship.cutting:  # 5.29: another rock or another hour, so a part-cut load is sized again
+            ship.cutting.pop("sized", None)
+        if ship.at is not None or not self.since("5.29"):  # 5.29: a leg is flown out under the cap it left with
+            self._cap(ship)
         if ship.at is None:  # retarget in flight
             if task["do"] in ("home", "rest"):
                 ship.dest = HOME
@@ -561,12 +564,19 @@ class World:
             self.emit("target_reached", ni_t=tonnes(self.stock["ni"]))
 
     # -- drones
+    def _cap(self, ship):
+        """The standing order's cap. From 5.29 a drone at a dock always has it, so that what is sized there (a load,
+        a rig's reach) is sized for the leg it will fly; in flight it keeps the one it left with."""
+        ship.cruise = float(ship.task.get("cruise", 0.0))
+
     def _depart(self, ship, dest, t):
         x, y, vx, vy = self.body(ship.at).state(t)
         ship.x, ship.y, ship.vx, ship.vy = x, y, vx, vy
         self.emit("depart", ship=ship.id, frm=ship.at, to=dest,
                   cargo_t=tonnes(ship.cargo_mass), prop_t=tonnes(ship.prop))
         ship.at, ship.dest, ship.phase, ship.phase_seen = None, dest, None, None
+        if self.since("5.29"):
+            self._cap(ship)
         ship.route = 0.0
         ship.leg_start = t
         if ship.shift is not None:
@@ -598,6 +608,8 @@ class World:
             if arrived:
                 ship.at, ship.phase = ship.dest, None
                 ship.thrust_a = (0.0, 0.0)
+                if self.since("5.29"):
+                    self._cap(ship)
                 hours = (t - ship.leg_start) / cfg.HOUR
                 self.emit("arrive", ship=ship.id, at=ship.at, hours=hours, prop_t=tonnes(ship.prop))
                 mo = self.k("MORALE")
@@ -683,6 +695,8 @@ class World:
             if task["do"] == "rest":  # 5.10: stand down, then back to the order it had
                 if ship.shift is None or ship.stood * dt >= self.k("MORALE")["stand_h"] * cfg.HOUR:
                     ship.task = task.get("then") or {"do": "hold"}
+                    if self.since("5.29"):
+                        self._cap(ship)
                 return
             if task["do"] == "guard" and not rig.post(self, task["rock"]):  # 5.28
                 if not rig.expected(self, task["rock"]):
@@ -729,6 +743,7 @@ class World:
         want = int(task.get("chunk", cfg.DEFAULT_CHUNK))
         if ship.shift is not None and ship.pace < 4:  # 5.10: work-to-rule, the rated chunk and no more
             want = min(want, self.k("CHUNK_MAX") * ship.pace // 4)
+        sized = [rock.id, want, ship.cruise]  # 5.29: what a load is sized for
         if ship.cutting is None:
             if rock.mass <= 0:
                 return
@@ -746,6 +761,20 @@ class World:
                     self._depart(ship, HOME, t)
                     return
             self.emit("cutting", ship=ship.id, rock=rock.id, chunk_t=tonnes(want))
+            if self.since("5.29"):
+                ship.cutting["sized"] = sized
+        elif self.since("5.29") and ship.cutting.get("sized") != sized and ship.morale is not None:
+            # an order or a new pace came with the load half cut, so the crew sizes it again; what is cut comes along
+            had, cap = ship.cutting.pop("cap", None), self._load_home(ship, rock, want, t)
+            if cap < want:
+                ship.cutting["cap"] = cap
+                cut = chunk_mass(ship.cutting)
+                if had is None or cut > cap:
+                    self.emit("short_load", ship=ship.id, rock=rock.id, ordered_t=tonnes(want), carry_t=tonnes(cap),
+                              **({"too_much_cut_t": tonnes(cut)} if cut > cap else {}))
+                if had is None:
+                    self._gripe(ship, "hopeless load", self.k("MORALE")["hopeless"])
+            ship.cutting["sized"] = sized
         if "cap" in ship.cutting:
             want = min(want, ship.cutting["cap"])
         so_far = chunk_mass(ship.cutting)
@@ -818,6 +847,7 @@ class World:
         lifted_slag = chunk.pop("lifted_slag", 0)  # 5.17: of that, slag the ants spat on it
         salvage = chunk.pop("salvage", 0)  # 5.27: of the loose metal, what was a wreck
         chunk.pop("cap", None)  # 5.18: the load the crew would carry home
+        chunk.pop("sized", None)  # 5.29: and the order it was sized for
         chunk["id"] = f"C{self.chunks_cut}"
         chunk["rock"] = rid
         ship.cargo, ship.cutting, ship.sawn = chunk, None, None
@@ -871,8 +901,11 @@ class World:
         c = copy.copy(ship)
         c.cargo, c.cutting = {"slag": grams, "fe": 0, "ni": 0}, None
         per = ship.cut_step * ship.pace // 4
-        tt = t + -(-grams // per) * cfg.DT
+        exact = self.since("5.29")  # the first bite is this step's, and the torch lights the step after the last one: a
+        left = max(0, grams - chunk_mass(ship.cutting)) if ship.cutting else grams
+        tt = t + max(0, -(-left // per) - exact) * cfg.DT  # leg past the giant can turn on 10 s, so older rules guessed wrong
         c.x, c.y, c.vx, c.vy = self.body(rock.id).state(tt)
+        tt += exact * cfg.DT
         c.route, c.phase, c.phase_seen = 0.0, None, None
         home, end = self.body(HOME), tt + lo["horizon_h"] * cfg.HOUR
         guard, r2 = self.since("5.7"), cfg.R_GIANT * cfg.R_GIANT
