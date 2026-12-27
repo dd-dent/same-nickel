@@ -8,10 +8,10 @@ import json
 from pathlib import Path
 
 import pytest
-from hypothesis import assume, given, settings
+from hypothesis import assume, example, given, settings
 from hypothesis import strategies as st
 
-from sn5 import cfg, dialect
+from sn5 import cfg, dialect, flight
 from sn5.dialect import parse
 from sn5.match import Match
 from sn5.server import MatchServer
@@ -128,10 +128,97 @@ def test_the_reply_and_the_report_say_when_the_cap_starts(tmp_path):
         m.world.step()
     assert m.world.ships["D1"].at is None
     said = srv.orders("m", "P", f"D1 → haul {rid} cruise[5]")["said"]
-    want = f"cruise[5] starts when it next leaves a dock; it flies this leg to {rid} out without a cap, as it left"
-    assert said == [f"&status:D1|{want}|"]
+    want = "cruise[5] starts when it next leaves a dock; until it docks it flies without a cap, as it left"
+    assert said == [f"&status:D1|in flight at h0|{want}|"]
     order(m.world, f"D1 → haul {rid} cruise[5]")
     assert want in dialect.ship_line(m.world, m.world.ships["D1"])
+
+
+def test_a_slow_drone_called_home_is_said_to_stay_slow():
+    """The order that most looks like `hurry` and isn't: home and rest carry no cap, so they take off the one it has."""
+    w, rid = flying(7, 3, 5)
+    for text in ("D1 → home", "D1 → rest"):
+        orders, refused = parse(w, text, "P")
+        assert not refused
+        assert "full drive starts when it next leaves a dock; until it docks it flies under the cruise[5]" in dialect.order_notes(w, orders)[0]
+    order(w, "D1 → home")
+    assert "under the cruise[5] it left with" in dialect.ship_line(w, w.ships["D1"])
+
+
+def sized_and_flown(w, watch):
+    """Run until D1 is home, dry or gone: how that went, and whether the crew's last sum for its load came out to the gram."""
+    d, sums, inner, step = w.ships["D1"], [], World._home_leg_ok, flight.step
+    copies = {}
+
+    def spy_step(c, *args, **kw):
+        out = step(c, *args, **kw)
+        if c is not d:
+            copies["last"] = (c.prop, c.fuel)
+        return out
+
+    def spy(self, ship, rock, grams, t):
+        ok = inner(self, ship, rock, grams, t)
+        if ok and grams:
+            sums.append((grams, copies.get("last")))
+        return ok
+
+    watch.setattr(World, "_home_leg_ok", spy)
+    watch.setattr(flight, "step", spy_step)
+    n = len(w.events)
+    for _ in range(150 * STEPS_PER_H):
+        w.step()
+        for e in w.events[n:]:
+            if e.get("ship") == "D1" and e["kind"] in ("tanks_dry", "lost"):
+                return e["kind"], False
+            if e.get("ship") == "D1" and e["kind"] == "arrive" and e["at"] == "RING":
+                load = d.cargo_mass
+                return "home", (load, (d.prop, d.fuel)) in sums
+        n = len(w.events)
+    return "out", False
+
+
+@settings(max_examples=40, deadline=None)
+@given(st.integers(0, 10_000), st.integers(0, 30), st.sampled_from([0, 5, 10]), st.sampled_from([3, 5, 10, 15]))
+@example(7, 6, 0, 10)
+def test_a_load_is_sized_for_the_cap_it_flies_home_under(seed, rock, cap, new):
+    """The leg out was flown under the old cap; the crew at the rock must size for the new one. They fly the very leg
+    in their heads: same ice and D at RING, to the gram."""
+    w = World(seed, "sandbox", rules="5.29", seats=("P",))
+    rid = sorted(w.rocks)[rock % len(w.rocks)]
+    order(w, f"D1 → haul {rid} chunk[400] cruise[{cap}]")
+    for _ in range(STEPS_PER_H // 6):
+        w.step()
+    d = w.ships["D1"]
+    assume(d.at is None and w.rocks[rid].mass > 400 * 10**6)
+    order(w, f"D1 → haul {rid} chunk[400] cruise[{new}]")
+    with pytest.MonkeyPatch.context() as watch:
+        how, exact = sized_and_flown(w, watch)
+    assert how == "home" and exact
+
+
+@settings(max_examples=40, deadline=None)
+@given(st.integers(0, 10_000), st.integers(0, 30), st.sampled_from([3, 5, 10, 15]), st.integers(1, 700), st.sampled_from([50, 400]))
+def test_a_cap_or_a_chunk_changed_under_the_saw_sizes_the_load_again(seed, rock, new, steps, chunk):
+    w = World(seed, "sandbox", rules="5.29", seats=("P",))
+    rid = sorted(w.rocks)[rock % len(w.rocks)]
+    order(w, f"D1 → haul {rid} chunk[{chunk}]")
+    d = w.ships["D1"]
+    for _ in range(60 * STEPS_PER_H):
+        if d.cutting:
+            break
+        w.step()
+    for _ in range(steps):
+        w.step()
+    assume(d.cutting and w.rocks[rid].mass > 400 * 10**6)
+    before = sum(d.cutting[k] for k in ("slag", "fe", "ni"))
+    order(w, f"D1 → haul {rid} chunk[400] cruise[{new}]")
+    with pytest.MonkeyPatch.context() as watch:
+        how, exact = sized_and_flown(w, watch)
+    if how != "home":  # the one way left: what was cut before the new cap came is already too much for it
+        event = next(e for e in w.events if e["kind"] == "chunk_cut")
+        assert round(event["t_"] * 1e6) - before <= d.cut_step
+    else:
+        assert exact or sum(e["kind"] == "short_load" for e in w.events)
 
 
 def test_an_adrift_drone_isnt_said_to_be_on_its_way():
@@ -147,7 +234,12 @@ def test_a_docked_drone_low_on_d_isnt_simply_told_to_haul():
     d.fuel, w.stock["d"] = 299_000, 0
     order(w, "D1 → hold")
     line = next(x for x in dialect.report(w, "P").split("\n") if "D1 holds at RING" in x)
-    assert "299 kg of D for it and no column" in line and f"{cfg.D_RESERVE // 1000} kg to leave RING again" in line
+    d.fuel = cfg.D_RESERVE + 10_000
+    line = next(x for x in dialect.report(w, "P").split("\n") if "D1 holds at RING" in x)
+    assert "give it a haul|but with" in line and f"{cfg.D_RESERVE // 1000} kg to leave RING again" in line
+    d.fuel = cfg.D_RESERVE - 1000
+    line = next(x for x in dialect.report(w, "P").split("\n") if "D1 holds at RING" in x)
+    assert "it can't leave" in line and "give it a haul" not in line and "again" not in line
 
 
 def tape_at(n, rouse):

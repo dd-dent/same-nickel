@@ -196,8 +196,8 @@ def ship_line(world, s):
         if ahead:
             doing += f"|docks in {ahead[0]:.1f} h" + (f" with {ahead[1] / 1000:,.0f} kg of D" if ahead[1] is not None else "")
         elif s.kind == "drone":
-            doing += ("|dry tanks: it can't steer or brake, and no order reaches its torch, so don't count on it to dock again. While it drifts "
-                       "it isn't lost, so the spare stays in its crate" if _adrift(s) else
+            doing += ("|dry tanks: it can't steer or brake, and no order reaches its torch, so don't count on it to dock again"
+                       + (". While it drifts it isn't lost, so the spare stays in its crate" if world.spare else "") if _adrift(s) else
                       f"|won't dock on what it carries within {forecast.TRIP_MAX_H} h")
         if s.route:
             doing += "|round the giant " + ("prograde" if s.route > 0 else "retrograde")
@@ -228,24 +228,24 @@ def ship_line(world, s):
 
 
 def _cap_words(world, s, task=None):
-    """5.29: a cap ordered for a drone in flight waits for its next leg. Say so, or a seat is left guessing."""
+    """5.29: a cap ordered for a drone in flight, or taken off one, waits for its next leg. Say so, or a seat is
+    left guessing; most of all one that calls a slow drone home and hopes it hurries."""
     cap = float((task or s.task).get("cruise", 0.0))
     if not world.since("5.29") or s.at is not None or s.kind != "drone" or cap == s.cruise or _adrift(s):
         return ""
-    if (task or s.task)["do"] not in ("haul", "guard"):
-        return ""
-    now = f"under the cruise[{s.cruise / 1000:g}] it left with" if s.cruise else "without a cap, as it left"
-    return (f"cruise[{cap / 1000:g}] starts" if cap else "full drive starts") + f" when it next leaves a dock; it flies this leg to {s.dest} out {now}"
+    return ((f"cruise[{cap / 1000:g}]" if cap else "full drive") + " starts when it next leaves a dock; until it docks it flies "
+            + (f"under the cruise[{s.cruise / 1000:g}] it left with" if s.cruise else "without a cap, as it left"))
 
 
 def order_notes(world, orders):
-    """What the table says back to a reply it takes: orders that don't do at once what they seem to."""
+    """What the table says back to a reply it takes: orders that don't do at once what they seem to. With the hour,
+    since on a full table the rouse has run by the time it is read."""
     out = []
     for sid, task in sorted(orders.get("tasks", {}).items()):
         if sid in world.ships:
             words = _cap_words(world, world.ships[sid], task)
             if words:
-                out.append(f"&status:{sid}|{words}|")
+                out.append(f"&status:{sid}|in flight at h{world.t / cfg.HOUR:.0f}|{words}|")
     return out
 
 
@@ -587,9 +587,12 @@ def _attention(world, end_t, to_dusk, shade, since=(), psnap=None):
         elif t["do"] == "hold" and s.at == "RING":
             short = (s.fuel is not None and not world.columns and not any(b["kind"] == "column" for b in world.builds)
                    and s.fuel + world.stock["d"] < 2 * cfg.D_RESERVE)
-            out.append(f"&status:attention|{sid} holds at RING|give it a haul|" + (
+            grounded = s.fuel is not None and s.fuel + world.stock["d"] < cfg.D_RESERVE
+            out.append(f"&status:attention|{sid} holds at RING|" + (
+                f"it can't leave: {(s.fuel + world.stock['d']) / 1000:,.0f} kg of D for it, and a drone needs {cfg.D_RESERVE / 1000:,.0f} kg|"
+                if grounded else "give it a haul|") + (
                 f"but with {(s.fuel + world.stock['d']) / 1000:,.0f} kg of D for it and no column, see what the trip burns: "
-                f"it needs {cfg.D_RESERVE / 1000:,.0f} kg to leave RING again|" if short else ""))
+                f"it needs {cfg.D_RESERVE / 1000:,.0f} kg to leave RING again|" if short and not grounded else ""))
         if s.shift is not None and not s.out and t["do"] != "rest" and not (s.at == "RING" and s.stood):
             # rounds 7 and 7b: "nothing needs you" beside a crew 71 h on shift
             mo = world.k("MORALE")

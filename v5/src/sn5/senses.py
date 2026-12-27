@@ -312,8 +312,8 @@ def broken_h(world, e):
     """The hour the hive's own soldiers broke the rig it felt as `e`, or None: they stood there and saw it go."""
     if rig.at(world, e["rock"]):
         return None
-    return next((x["t"] / cfg.HOUR for x in reversed(world.events) if x["kind"] == "fought" and x["at"] == e["rock"]
-                 and x["end"].startswith("it broke up") and x["t"] / cfg.HOUR >= e["last_h"] - 1), None)
+    return next((x["t"] / cfg.HOUR for x in reversed(world.events) if x["kind"] == "rig_lost" and x["cause"].endswith(f" at {e['rock']}")
+                 and x["t"] / cfg.HOUR >= e["last_h"] - 1), None)
 
 
 def hive_lines(world, since_h):
