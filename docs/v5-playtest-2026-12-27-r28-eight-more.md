@@ -71,6 +71,6 @@ With it, some report lines the seats caught, none of which needs a rules number:
 - `waits: it is 0.0 t short` at a site that lacks nothing (498, 502)
 - a self-stow is limited to what one carry moves, and the legend doesn't say so (501, 503, 504, 505)
 - a rig's `t of Ni a day` leaves out the guard's saw (503, 504)
-- a last drone is told `give it a haul` with 299 kg of D and no column, and nothing says it might not get back (501; not tried)
+- a last drone is told `give it a haul` with 299 kg of D and no column, and that line doesn't say a haul could leave it unable to fly again (501; not tried)
 
 The matches, notes and scripts are in the project files under `hive-fight-2026-12/r28-matches/`, the goal replays under `goal/`.
