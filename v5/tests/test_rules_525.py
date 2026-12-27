@@ -176,7 +176,7 @@ def test_a_march_is_read_echoed_and_refused():
 
 def test_a_march_that_can_never_leave_says_so():
     w, rid = camp(12, gather=20, behind=0, workers=40)
-    assert "too few for this gang ever to leave" in hive_dialect.report(w)
+    assert "too few for this gang, which leaves once" in hive_dialect.report(w)
 
 
 def test_ants_feel_a_saw_near_them_and_not_behind_the_giant():

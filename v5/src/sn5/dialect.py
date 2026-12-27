@@ -659,7 +659,8 @@ def _attention(world, end_t, to_dusk, shade, since=(), psnap=None):
                            f"{cfg.D_RESERVE / 1000:,.0f} kg launch floor|"
                            + "; ".join(f"{sid} docks with {g / 1000:,.0f} kg aboard at most and waits at RING"
                                        for sid, g in short)
-                           + f"; build → column adds {cfg.COLUMN_G_PER_H / 1000:g} kg/h|")
+                           + f"; build → column adds {cfg.COLUMN_G_PER_H / 1000:g} kg/h{' more' if world.columns else ''}, "
+                           f"and ordered now it stands in about {_column_h(world):.0f} h|")
     idle = [f.id for f in world.furnaces if f.stage == IDLE]
     stranded = world.since("5.4") and any(  # a drone waiting on D: the fix is deuterium, not drones
         x.kind == "drone" and x.at == "RING" and x.fuel is not None and x.fuel < cfg.D_RESERVE
@@ -795,9 +796,12 @@ def _guard_attention(world, since):
     spots = {q.at if q.up else q.want for q in world.rigs.values()} | {b.get("target") for b in world.builds if b["kind"] == "rig"}
     for rid in sorted(r for r in spots if r and r not in kept and world.prock(r).mass > 0):
         met = world.fog is not None and any(c["kind"] == "touch" for c in world.fog["P"]["contacts"]) or _fired_on(world)
-        risk = (f"what spits slag out there needs about {rig.gang_t(world):.0f} t of bodies landing together to break a rig in sunlight, "
-                f"{rig.gang_t(world, 1):.0f} t with one fresh guard beside it (nerve[0]: {rig.gang_t(world, 1, 0):.0f} t, and a wreck if they are more) "
-                f"and {rig.gang_t(world, 2):.0f} t with two" if met else
+        hurt = min((q.hull for q in rig.at(world, rid)), default=None)  # round 27: the sum was a whole rig's, and this one had a third left
+        need = [rig.gang_t(world, n, v, hurt) for n, v in ((0, None), (1, None), (1, 0), (2, None))]
+        state = " as hurt as this one" if hurt is not None and hurt < world.k("RIG")["hulls"] * rig.HULL else ""
+        risk = (f"what spits slag out there needs about {need[0]:.0f} t of bodies landing together to break a rig{state} in sunlight, "
+                f"{need[1]:.0f} t with one fresh guard beside it (nerve[0]: {need[2]:.0f} t, and a wreck if they are more) "
+                f"and {need[3]:.0f} t with two" + ("; nothing mends a rig" if state else "") if met else
                 f"and if anything comes for the rig, the saw turns on that: {f['saw_g_h'] / G_PER_T:g} t of it an hour")
         out.append(f"&status:offer|nobody stands by the rig for {rid}|a drone told guard {rid} stays there and its saw feeds the rig, about "
                    f"{_t(rig.day(world, rid)[0] * world.k('RIG')['feed_step'] // world.k('RIG')['saw_step'])} of Ni a day more while its crew is fresh, on no ice and no D|{risk}|"
@@ -891,8 +895,10 @@ def _flow(world, since):
     lines.append(f"&status:capacity|{loop_words}"
                  f"{ni_share}|{len(world.furnaces)} furnace{'' if len(world.furnaces) == 1 else 's'}, {cyc}|")
     full = rate + world.k("REFINE_T_PER_H") * coupled  # review: count coupled loops here too
+    hot = rate + world.k("REFINE_T_PER_H") * sum(1 for c in getattr(world, "coupled", ()) if not c["cold"])
     back = [f"alloy {alloy:,.0f} t" + (f" ≈ {alloy / full:.1f} h of refining"
-                                        + (" with coupled loops hot" if coupled else "") if full and alloy else "")]
+                                        + (" with coupled loops hot" if coupled else "") if full and alloy else "")
+            + ((f", {alloy / hot:.1f} h with those hot now" if hot else ", none while they are cold") if alloy and hot < full else "")]
     back.append(f"yard {len(world.yard)} chunk{'' if len(world.yard) == 1 else 's'}")
     if world.yard:  # round 22: which chunk melts next, and what the poor ones hold up
         back.append("next into a furnace: " + ", ".join(

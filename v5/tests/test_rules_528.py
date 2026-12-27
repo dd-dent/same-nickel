@@ -335,3 +335,75 @@ def test_any_fight_with_guards_keeps_the_books(seed, soldiers, workers, guards, 
     balance(w)
     dialect.report(w, "P")
     hive_dialect.report(w)
+
+
+# -- round 27, report only
+def test_soldiers_who_go_in_pieces_are_told_what_they_walk_into():
+    for tonnes_, told in ((8, True), (40, False)):
+        w, q, rid, s = stand(soldiers=tonnes_, rules="5.28")
+        half_an_hour(w)
+        senses.sense(w)
+        lines = [x for x in hive_dialect.report(w).splitlines() if f"of your soldiers stand on {rid}" in x and "attention" in x]
+        assert bool(lines) == told
+        assert not told or "about 22 t arriving together" in lines[0] and "each such gang fights alone" in lines[0] and f"take {rid} off guard" in lines[0]
+
+
+@pytest.mark.parametrize("guards, wreck", [(0, 0), (1, 0), (0, 22)])
+def test_what_a_rig_saws_is_not_booked_as_eaten(guards, wreck):
+    w, q, rid, s = stand(rules="5.28", bored=True)
+    beside(w, rid, guards) if guards else None
+    w.rocks[rid].debris["fe"] += wreck * T
+    w.run_hours(3)
+    snap, before = hive_dialect.snapshot(w), w.rocks[rid].mass
+    w.run_hours(24)
+    took, lost = hive_dialect._probe_took(w, snap).get(rid, 0), before - w.rocks[rid].mass
+    assert lost > 100 * T and took == lost
+
+
+def test_refining_hours_say_when_coupled_loops_are_cold():
+    w, q, rid = yard(rules="5.28")
+    w.stock["alloy_fe"], w.stock["alloy_ni"] = 200 * T, 40 * T
+    w.coupled = [{"id": "K1", "furnace": "F1", "batch": None, "cold": True}]
+    line = next(x for x in dialect.report(w, "P").splitlines() if "of refining with coupled loops hot" in x)
+    assert "h with those hot now" in line
+
+
+def test_the_owner_is_told_the_sum_for_the_rig_it_has_left():
+    w, q, rid = yard(rules="5.28")
+    q.at, q.up = rid, True
+    w.emit("under_fire", ship="D1", rock=rid)
+    sums = []
+    for hull in (q.whole, q.whole // 3):
+        q.hull = hull
+        sums.append(next(x for x in dialect.report(w, "P").splitlines() if "nobody stands by the rig" in x))
+    assert "about 22 t" in sums[0] and "hurt" not in sums[0]
+    assert f"about {rig.gang_t(w, left=q.hull):.0f} t" in sums[1] and "as hurt as this one" in sums[1]
+
+
+@settings(max_examples=20, deadline=None)
+@given(seed=SEEDS, soldiers=st.floats(0, 40), guards=st.integers(0, 2), hours=st.integers(1, 40))
+def test_the_tally_is_what_left_the_rock(seed, soldiers, guards, hours):
+    """No workers, so whatever a rock lost, a saw took; what a drive-off puts back is back."""
+    w, q, rid, s = stand(soldiers, 0, bored=True, rules="5.28", seed=seed)
+    beside(w, rid, guards)
+    if guards:  # one of them hauls there instead, and may be driven off
+        w.ships["D1"].task = {"do": "haul", "rock": rid}
+    before, snap = w.rocks[rid].mass, hive_dialect.snapshot(w)
+    w.run_hours(hours)
+    assert hive_dialect._probe_took(w, snap).get(rid, 0) == before - w.rocks[rid].mass
+
+
+def test_told_to_take_the_rock_off_guard_a_hive_gets_the_order_for_one_gang():
+    """Tape 496 at h120: 5 t walk to a rig on M-22. Do what the line says, and the offer comes."""
+    import json
+    from pathlib import Path
+    from sn5.match import Match
+    tape = json.loads(next((Path(__file__).parent.parent / "tapes").glob("496-*.json")).read_text())
+    tape["replies"], tape["summaries"] = [r for r in tape["replies"] if r["rouse"] < 5], tape["summaries"][:5]
+    w = Match.replay(tape)[0].world
+    said = hive_dialect.report(w)
+    assert "take M-22 off guard and clear its march ({state:march|none|}" in said and "offer|something bolted to M-22" not in said
+    order(w, "{state:weighted|guard M-21[1]|}\n{state:march|none|}", "H")
+    w.run_hours(48)
+    said = hive_dialect.report(w)
+    assert "take M-22 off guard" not in said and "offer|something bolted to M-22" in said and "gather N t" in said

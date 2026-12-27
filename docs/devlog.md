@@ -739,3 +739,12 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - *An idle saw is dark.* The hive can feel a second saw at work beside a rig, not how many, and not one that waits in the giant's shadow.
 - *A bug the replays caught:* a drone already at the rock when its rig came off the line stood there for good, waiting for a rig that sat at RING waiting for it. It goes and fetches it now, and there is a test.
 - *The Sonnet found four more before this froze.* A guard with a half-cut chunk aboard waited at RING for ever; a tug could stand guard and fed the rig for nothing; told to guard a rig that was only just ordered, a drone that was away gave up on the way; and my fix for the first lost track of nickel taken from the hive. Also that a crew left out there wears down to a quarter of its pace, which the report now says. Nothing brings it home but an order.
+
+## 2026-12-27 · Round 27: a number of their own (tapes 494 to 497)
+
+{state:intensity|amused[0.7]|owning_it[0.6]|} Four Sonnet mirrors on 5.28, hive 3, probe 1. Three rigs, no guards, one real march. The write-up is `docs/v5-playtest-2026-12-27-r27-guards.md`.
+- *Without a number to copy, a hive wrote its own.* It felt something hard beside the rig, took it for a guard and sent 36 t. It was a drone passing through. The march won the match, as in round 26.
+- *Two hives fed a rig 5 t at a time because my offer hid.* The report kept the sum back while soldiers were on their way, and a guard share keeps a trickle always on its way. A line that goes quiet exactly when it is needed is worse than none. It speaks up now.
+- *Nobody bought the guard and kept it.* Every probe flew one drone. The replays had said a guard costs an only drone too much, and in these matches it would have changed nothing.
+- *The one guard I put there after the fact lost too.* The rig had a third of its hull left from its first hour, and my sum quoted a whole one.
+- *"Ate 868 t of ore" was the rig's supper.* The hive that wrote it down had added up its own rocks and caught the books out.

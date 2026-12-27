@@ -69,7 +69,7 @@ def test_a_cut_abandoned_mid_saw_is_still_booked_to_its_rock():
     assert _probe_took(w, snap) == _drop(w, mass0)
 
 
-def test_a_cut_carried_to_another_rock_books_to_the_rock_it_began_on():
+def test_a_cut_carried_to_another_rock_books_to_the_rocks_it_came_off():
     from sn5.hive_dialect import _probe_took, snapshot
     w, d1 = _cut_world()
     snap = snapshot(w)
@@ -84,8 +84,7 @@ def test_a_cut_carried_to_another_rock_books_to_the_rock_it_began_on():
     (cut,) = [e for e in w.events if e["kind"] == "chunk_cut"]
     assert cut["rock"] == "M-04"
     took, drop = _probe_took(w, snap), _drop(w, mass0)
-    assert sum(took.values()) == sum(drop.values())  # every gram is booked somewhere
-    assert took.get("M-03", 0) >= drop["M-03"]
+    assert took == {k: g for k, g in drop.items() if g} and len(took) == 2
 
 
 # -- round 6 (rules 5.10, tapes 55-60)

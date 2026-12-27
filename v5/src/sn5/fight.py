@@ -174,6 +174,8 @@ def _drop(world, ship, rock, site):
                 to = rock.pool
             for k, g in grams.items():
                 to[k] += g
+            if place in ("cache", "pool"):
+                world.rock_cut[rock.id] -= sum(grams.values())
         for k, g in grams.items():
             ship.cutting[k] -= g
     if not ship.sawn:

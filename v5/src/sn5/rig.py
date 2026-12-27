@@ -113,14 +113,14 @@ def gone_out(world, rid):
     return any(q.at == rid if q.up else q.want == rid and q.at != "RING" for q in (world.rigs or {}).values())
 
 
-def gang_t(world, guards=0, nerve=None):
+def gang_t(world, guards=0, nerve=None, left=None):
     """The smallest gang, in tonnes landing together, whose spit outlasts a rig in sunlight with so many
     guards beside it. The spit goes to the drones first, evenly, until they run; every saw there bites
-    till then. For reports: the rates of the fight, integrated."""
+    till then. `left` is the hull the rig has left, whole if not given. For reports: the rates of the fight, integrated."""
     f, r = world.k("FIGHT"), world.k("RIG")
     hull = f["hull_slag"] * 1000.0 / f["spit_permille"]  # gram-hours of soldiers that use one up
     share = 1.0 - (f["nerve"] if nerve is None else nerve) / HULL
-    return sqrt(2.0 * f["saw_g_h"] * hull * ((guards + 1) * guards * share + r["hulls"])) / G_PER_T
+    return sqrt(2.0 * f["saw_g_h"] * hull * ((guards + 1) * guards * share + (r["hulls"] if left is None else left / HULL))) / G_PER_T
 
 
 def expected(world, rid):
@@ -222,6 +222,7 @@ def _work(world, q):
     for m in METAL:
         q.slugs[m] += wreck[m]
     got, _ = rock.cut(min(step - wreck["fe"] - wreck["ni"], rock.mass))
+    world.rock_cut[q.at] = world.rock_cut.get(q.at, 0) + sum(got.values())
     rock.debris["slag"] += got["slag"]
     for m in METAL:
         q.slugs[m] += got[m]
