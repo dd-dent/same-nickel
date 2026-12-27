@@ -237,6 +237,7 @@ class World:
             self.hive.slain = {"worker": 0, "soldier": 0}
             for r in [*self.rocks.values(), self.hive.nest]:
                 r.debris = dict.fromkeys(fight.DEBRIS, 0)
+        self.rock_cut = {}  # {rock: grams the probe's saws took off it}: a tally for the hive's report, not matter, not hashed
         self.rigs = None  # 5.27: {id: Rig} still in one piece
         if self.since("5.27"):
             self.rigs, self.sling, self.track = {}, [], {}  # and its slugs in flight, and caught ones by rig
@@ -799,6 +800,7 @@ class World:
             fight.note(ship, rock.id, "pool", got)
         for k, v in got.items():
             ship.cutting[k] += v
+        self.rock_cut[rock.id] = self.rock_cut.get(rock.id, 0) + sum(got.values())
         rock.emptied()  # 5.12: cutting is from outside, so the outline shrinks with the mass
         if chunk_mass(ship.cutting) >= want or rock.mass <= 0:
             self._cut_free(ship, rock.id)

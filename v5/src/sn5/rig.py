@@ -222,6 +222,7 @@ def _work(world, q):
     for m in METAL:
         q.slugs[m] += wreck[m]
     got, _ = rock.cut(min(step - wreck["fe"] - wreck["ni"], rock.mass))
+    world.rock_cut[q.at] = world.rock_cut.get(q.at, 0) + sum(got.values())
     rock.debris["slag"] += got["slag"]
     for m in METAL:
         q.slugs[m] += got[m]

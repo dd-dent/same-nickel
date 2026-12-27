@@ -50,9 +50,9 @@ def snapshot(world):
     return {"t": world.t, "bank": hv.bank,
             "worker": hv.caste_total("worker"), "soldier": hv.caste_total("soldier"),
             "unseen": sorted(r for r in world.rocks if _seen(world, r)[0] < int(world.t / cfg.HOUR)),
-            "rock": rock, "ni_held": _ni_held(hv), "lost": len(hv.lost), "sawn": _sawn(world),
+            "rock": rock, "ni_held": _ni_held(hv), "lost": len(hv.lost), "cut": dict(world.rock_cut),
             "cached": _ni_cached(world), "lifting": _lifting(world), "lifting_by": _lifting_by(world),
-            "stowed": {rid: total(r.cache) for rid, r in world.rocks.items() if r.cache}, "rigs": _rig_metal(world),
+            "stowed": {rid: total(r.cache) for rid, r in world.rocks.items() if r.cache},
             "slain": dict(hv.slain) if hv.slain else {}}
 
 
@@ -180,20 +180,6 @@ def _ni_cached(world):
     return sum(r.cache["ni"] for r in world.rocks.values() if r.cache)
 
 
-def _sawn(world):
-    """Chunks under the probe's saws right now: {ship: [the rock it was begun on, grams]}.
-    A drone keeps its part-cut chunk through a re-task, so the rock is the one its
-    last `cutting` event named, not where the drone is now."""
-    out = {}
-    for s in list(world.ships.values()) + world.lost:
-        if s.cutting:
-            # round 15: metal lifted off an ant pile never was rock, so it isn't the rock's loss
-            out[s.id] = [_begun_at(world, s.id),
-                         sum(s.cutting[k] for k in ("slag", "fe", "ni")) - s.cutting.get("lifted", 0)
-                         - s.cutting.get("salvage", 0)]
-    return out
-
-
 def _begun_at(world, sid):
     for e in reversed(world.events):
         if e["kind"] == "cutting" and e.get("ship") == sid:
@@ -201,60 +187,12 @@ def _begun_at(world, sid):
     return None
 
 
-def _rig_metal(world):
-    """{rig: grams of metal it has cast or thrown that no yard has yet}."""
-    out = {q.id: total(q.slugs, rig.METAL) for q in (world.rigs or {}).values()}
-    for k, b in [(b["rig"], b) for b in getattr(world, "sling", None) or ()] + list((getattr(world, "track", None) or {}).items()):
-        out[k] = out.get(k, 0) + total(b, rig.METAL)
-    return out
-
-
-def _rigs_took(world, snap):
-    """Round 27: rock a rig sawed since the snapshot, {rock: grams}: "ate 868 t" was mostly the rig's.
-    Reckoned from the metal that left it, since its slag falls among what was spat there."""
-    then, now, took = snap.get("rigs", {}), _rig_metal(world), {}
-    for e in world.events:
-        if e["t"] >= snap["t"] and e["kind"] == "bundle_caught":
-            now[e["rig"]] = now.get(e["rig"], 0) + e["moves"][0][2]
-    stood = {q.id: q.at for q in (world.rigs or {}).values()} | {e["rig"]: e["rock"] for e in world.events if e["kind"] == "rig_up"}
-    for k, g in now.items():
-        rock = _rock(world, stood[k]) if g > then.get(k, 0) else None
-        if rock:
-            whole, metal = total(rock.pool), total(rock.pool, rig.METAL)
-            took[stood[k]] = took.get(stood[k], 0) + int((g - then.get(k, 0)) * (whole / metal if metal else 1 / rock.metal))
-    return took
-
-
 def _probe_took(world, snap):
-    """What the probe's drones and rigs took from each rock since the snapshot, by the
-    rock it came off: chunks finished, plus the cut under the saw
-    now, less what was already under it then. A chunk begun on one rock and
-    finished on another after a re-task is booked to the second from the rouse on
-    (round 27: 388 t of M-22 stood under M-24, and the hive "ate" it)."""
-    then = snap.get("sawn", {})
-    begun = {sid: (v[0], v[1]) for sid, v in then.items()}  # the chunk each ship carried in
-    took = {}
-    evs = world.events
-    for i, e in enumerate(evs):
-        if e["t"] < snap["t"] or e["kind"] not in ("cutting", "chunk_cut"):
-            continue
-        sid = e["ship"]
-        if e["kind"] == "cutting":
-            begun[sid] = (e["rock"], 0)
-        else:
-            rock, before = e["rock"], begun.pop(sid, (None, 0))[1]
-            nxt = evs[i + 1] if i + 1 < len(evs) else None  # 5.15: `lifted` follows its chunk_cut
-            pile = round(nxt["t_"] * G_PER_T) if nxt and nxt["kind"] == "lifted" and nxt["t"] == e["t"] else 0
-            pile += round(e.get("salvage_t", 0) * G_PER_T)  # 5.27: a wreck's metal never was rock either
-            took[rock] = took.get(rock, 0) + e["moves"][0][2] - pile - before
-    for sid, (rock, g) in _sawn(world).items():
-        before = begun.get(sid, (rock, 0))[1]
-        at = world.ships[sid].at if sid in world.ships else None
-        rock = at if at in world.rocks or at == NEST else rock
-        took[rock] = took.get(rock, 0) + g - before
-    for rock, g in _rigs_took(world, snap).items():
-        took[rock] = took.get(rock, 0) + g
-    return took
+    """What the probe's drones and rigs took from each rock since the snapshot, by the engine's own
+    tally, less what a drive-off put back. Metal lifted off an ant pile or a wreck never was rock and
+    isn't in it. (Until round 27 this was pieced together from events; rigs were not in it.)"""
+    then = snap.get("cut", {})
+    return {rid: g - then.get(rid, 0) for rid, g in world.rock_cut.items() if g != then.get(rid, 0)}
 
 
 def _rock(world, sid):
@@ -581,14 +519,14 @@ def _piecemeal(world):
             continue
         rid, need = e["rock"], rig.gang_t(world)
         there, coming = hv.standing(rid), hv.inbound("soldier", rid)
-        if not there + coming or there + coming >= need * G_PER_T:
+        most = max((total(k.castes["soldier"], BODY) for k in hv.cohorts if k.dest == rid), default=0)
+        if not there + coming or there + most >= need * G_PER_T:  # what is strung out over a day doesn't add up
             continue
         few = (f"{_t(there)} of your soldiers stand on {rid}" + (f" and {_t(coming)} are on the way there" if coming else "")
                if there else f"{_t(coming)} of your soldiers are on the way to {rid}")
         out.append(f"&status:attention|{few}, and something is bolted to it since h{e['first_h']}: "
                    f"{_rig_sum(world, rid)}|{_rig_seen(world, rid, world.t / cfg.HOUR - cfg.ROUSE_H)}|a guard share alone sends soldiers as they are bred, 5 t and up at a time, and each "
-                   f"such gang fights alone. With {_march_echo(world, f'{rid} gather N t, workers once it holds')} what is there or on its way now counts as the gang; "
-                   f"when that is gone, the next waits at home until N can leave together, if guard's share for {rid} comes to N. Or take guard off {rid}|")
+                   f"such gang fights alone. To go together, first take {rid} off guard{' and clear its march ({state:march|none|} clears them all)' if rid in hv.weights['march'] else ''}: with none of them there or on the way, this report offers the order for one gang|")
     return out
 
 

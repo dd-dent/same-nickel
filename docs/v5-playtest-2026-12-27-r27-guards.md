@@ -31,7 +31,7 @@ The same orders again with one thing changed. The hour each side reaches its goa
 | 497 | **hive h239**, probe h246 | **probe h222**, hive h240 | **probe h222**, hive h239 | probe h245, hive h246 | hive h239, probe h242 |
 
 - **In 497 the march won the match again,** as in tape 490. Leave the rig alone and the probe is home at h222.
-- **The rig was worth about 50 h in 494 and 8 h in 496.** In 497 it earned nothing by the end, since it was broken. With no rig built the probe is a single hour ahead, which is noise.
+- **The rig was worth about 50 h in 494 and 8 h in 496.** In 497 it slung 416 t of nickel and bought no time before it was broken. With no rig built the probe is a single hour ahead, which is noise.
 - **A guard would have changed no result.** It gains the probe 4 h twice and costs 2 h once. In 497 I also let the cancelled guard stand, and put the probe's only drone there, against 36 t and against 25 t: the rig broke all four times. **The rig was hurt.** The first 10 t of ants, at h44, had left it a third of its hull, and nothing mends a rig. So the bought guard, fresh as it was, couldn't save it from 25 t, and the report's "27 t with one fresh guard" was a whole rig's sum. Fixed below. The only drone had been out for two days and sawed at a quarter of its pace.
 - *Limits:* frozen orders, four matches. A hive that felt a guard might have stayed home.
 
@@ -43,13 +43,13 @@ The same orders again with one thing changed. The hour each side reaches its goa
 
 ## Next, one thing
 
-**Look at the hive's goal of 115 t.** The last two rounds went to the hive six to two, and in 495, 496 and 497 the probe was 50, 53 and 30 t short, 7 to 11 h of work where the replay gets there. A goal of 120 t would take the hive a few hours more. First replay all eight matches with goals from 115 to 125 t and count who gets home first, because hives finish by stowing a whole larder in one go, so a few tonnes may be nothing or a day.
+**Look at the hive's goal of 115 t.** The last two rounds went to the hive six to two, and in 495, 496 and 497 the probe was 50, 53 and 30 t short, 7 to 11 h of work where the replay gets there. A goal of 120 t would take the hive a few hours more. First replay all eight matches with goals from 115 to 125 t and count who gets home first. It may not do much: 495's hive ended on 127.7 t, and hives finish by stowing a whole larder in one go, so a few tonnes may be nothing or a day.
 
 ## Fixed in the reports
 
-- Soldiers who stand on a rock with a rig, or are on the way to one, too few to break it: the hive is told what they walk into, the sum, and how to go together.
+- Soldiers who stand on a rock with a rig, or are on the way to one, too few to break it: the hive is told what they walk into, the sum, and to take the rock off guard first. With nobody there or on the way, the order for one gang is offered.
 - The sum in the guard offer is for the rig as hurt as it is, and says that nothing mends one.
-- `ate 868.0 t of ore` was mostly what the rig sawed. That is now under `rock_lost`, where the drones' share already was, reckoned from the metal that left the rock. A chunk a drone began on one rock and finished on the next after new orders is booked to the second now, too. Found by the hive of 496.
+- `ate 868.0 t of ore` was mostly what the rig sawed. That is now under `rock_lost`, where the drones' share already was, counted as it is cut and no longer pieced together from events. That also puts right a chunk a drone began on one rock and finished on the next. Found by the hive of 496.
 - `too few for this gang ever to leave` read as if the order were broken. It says what fills it.
 - `alloy ... h of refining with coupled loops hot` now adds the hours with those that are hot. Two probes counted on heat they didn't have.
 - `build → column adds 8.25 kg/h` says when it would stand, and "more" if there is one.
