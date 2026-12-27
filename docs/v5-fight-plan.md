@@ -132,6 +132,40 @@ The "only standing" column and the half-speed trial below are from earlier draft
 ← *Limits.* Frozen orders, a scripted hive, 16 cases with wide spreads (a guard helped the probe in 5 or 6 of them and hurt it in 7 to 9, whatever the gang). It says the choice isn't silly, not that seats will find it.
 {branch_end:GUARD}
 
+{branch:GOAL|is the hive's 115 t too little?}
+Rounds 26 and 27 went to the hive six to two, and three of the beaten probes were 53 t or less short in round 27. So all eight matches were replayed with other goals (`goal/goal.py` and `read.py` with the fight data). A goal changes nothing in a replay but the hour the hive is done, so this can't show what a hive would do differently if it knew.
+
+Two ways to read a match past its last order. **Orders stop:** the last ones stand, for both. This is hard on hives, which had just stowed everything and walked their workers out. **Both play on:** each side goes on earning as it did on its last day (the hive) or last two days (the probe, or its standing orders where those are quicker). This is nearer what a player would do. Each cell is the hour the hive is home, and bold where it still wins.
+
+| Tape | Probe home: orders stop / plays on | Hive's Ni a day at the end | 115 t | 117 | 119 | 121 | 123 | 125 | 130 |
+|---|---|---|---|---|---|---|---|---|---|
+| *orders stop* | | | | | | | | | |
+| 490 | not within 4 days | | **188** | **188** | **188** | **196** | **208** | **220** | **250** |
+| 491 | 223 | | **209** | **209** | **209** | **209** | **209** | **209** | **217** |
+| 492 | 284 | | **178** | **178** | **187** | **197** | **208** | **218** | **244** |
+| 493 | 171 | | – | – | – | – | – | – | – |
+| 494 | 187 | | 278 | 279 | 286 | – | – | – | – |
+| 495 | not within 4 days | | **193** | **193** | **193** | **193** | **193** | **193** | **196** |
+| 496 | 202 | | **191** | **195** | **196** | 202, a tie | 210 | 226 | 265 |
+| 497 | 246 | | **239** | 261 | 285 | 309 | 321 | 321 | 331 |
+| **Hive : probe** | | | **6:2** | **5:3** | **5:3** | **4:3, one tie** | **4:4** | **4:4** | **4:4** |
+| *both play on* | | | | | | | | | |
+| 490 | 216 | 30 t | **188** | **188** | **188** | **189** | **191** | **192** | **196** |
+| 491 | 223 | 23 | **209** | **209** | **209** | **209** | **209** | **209** | **210** |
+| 492 | 284 | 25 | **178** | **178** | **180** | **182** | **183** | **185** | **190** |
+| 493 | 171 | 6 | far off | | | | | | |
+| 494 | 187 | 30 | 225 | 227 | 228 | 230 | 231 | 233 | 237 |
+| 495 | 199 | 18 | **193** | **193** | **193** | **193** | **193** | **193** | **196** |
+| 496 | 199 | 28 | **191** | **192** | **193** | **195** | **197** | **198** | 203 |
+| 497 | 246 | 24 | **239** | **241** | **243** | **245** | 247 | 249 | 254 |
+| **Hive : probe** | | | **6:2** | **6:2** | **6:2** | **6:2** | **5:3** | **5:3** | **4:4** |
+
+→ **A tonne of goal is about an hour.** So 120 t gives the probe some 5 h. That turns no match or one, and 125 t turns one or two.
+→ **Only 496 and 497 can turn,** at any goal up to 130 t. In 490 to 492 the hive was 14 h or more ahead. In 495 its last stow took it from under 115 to 127.7 t in one go.
+→ **How sure: not very.** An even game gives one side six or more of eight about 29 times in 100. From six of eight, the hive's true share could be anything from 35 to 97 in 100. The hive's lead in the middle match is 6 to 11 h, which points at some 125 t, but the leads run from 50 h behind to 100 h ahead, and that fits goals far on either side of 115 too.
+→ **So 115 stays for now, and the test is set beforehand:** eight more matches on 5.28, with the same brief. (Round 26 was played on 5.27, without the guard, which nobody used.) If the hive takes six or more of those, the goal goes to **125 t**, since 120 would change too little to notice. Luck alone does that 14 times in 100 in an even game; if the hive really wins three in four, it comes out 68 times in 100. If it takes five or fewer, 115 stays.
+{branch_end:GOAL}
+
 The older note on wrecks, from before the rig: workers eat wrecks and the slag stuck in the rock, which becomes pellets and the way home; a drone can cut a wreck too and take its metal back. The slug has to be slow: at the driver's 3 km/s slag arrives with 4.5 MJ a kilo, enough to melt it, so the soft shot is a separate, slower one. *Fun alone:* the same nickel changing hands. *Watch:* snowballing, since a wreck is about 10 h of nickel to a hive and one hour to a probe.
 
 **Later, maybe: several seats a side.** See below.

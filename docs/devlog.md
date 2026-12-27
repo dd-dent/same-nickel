@@ -748,3 +748,10 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - *Nobody bought the guard and kept it.* Every probe flew one drone. The replays had said a guard costs an only drone too much, and in these matches it would have changed nothing.
 - *The one guard I put there after the fact lost too.* The rig had a third of its hull left from its first hour, and my sum quoted a whole one.
 - *"Ate 868 t of ore" was the rig's supper.* The hive that wrote it down had added up its own rocks and caught the books out.
+
+## 2026-12-27 · Is 115 t too little? Ask again after eight more
+
+{state:intensity|squinting[0.8]|patient[0.6]|} The hive took six of the last eight matches, so I replayed them all with its goal at 115 to 130 t. The table is in `docs/v5-fight-plan.md`, branch GOAL.
+- *A tonne is an hour.* Going to 120 t turns no match or one of the eight. 125 turns one or two.
+- *Six of eight isn't much to go on.* An even game does that to one side or the other 29 times in 100. So the rule for changing it is written down before the matches that decide it: eight more, and 125 t if the hive takes six of those.
+- *A replay past its tape flatters nobody evenly.* The hives had just stowed everything and gone home, so with their orders frozen they earn almost nothing after. Both readings are in the table.
