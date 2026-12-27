@@ -1,0 +1,612 @@
+{
+ "game": "same-nickel",
+ "rules": "5.28",
+ "seed": 93636,
+ "mode": "race",
+ "rouses": 20,
+ "seats": {
+  "P": "mind",
+  "H": "mind"
+ },
+ "replies": [
+  {
+   "rouse": 0,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 500,
+      "M-10": 500
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 1000
+     }
+    },
+    "log": [
+     "[plan] M-10 is the richest rock close by. Send 25 t of workers there now, brood only workers, bank later. {state:intensity|eager[0.7]|}"
+    ],
+    "note": "r1: M-10 cohort 25t ~28h. Brood workers; later fill M-11. Goal 115t kept. Watch for lifts.",
+    "register": "{state:intensity|busy, hopeful|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|busy, hopeful|}\n{state:weighted|forage NEST[0.5]|forage M-10[0.5]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[1.0]|}\nlog \u2192 [plan] M-10 is the richest rock close by. Send 25 t of workers there now, brood only workers, bank later. {state:intensity|eager[0.7]|}\nnote \u2192 r1: M-10 cohort 25t ~28h. Brood workers; later fill M-11. Goal 115t kept. Watch for lifts.\n"
+  },
+  {
+   "rouse": 0,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "Q-1",
+      "then": [
+       "M-18"
+      ]
+     }
+    },
+    "builds": [
+     {
+      "kind": "coupled",
+      "target": "F1"
+     },
+     "furnace"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{intent} Q-1 reads like metal on radar and thermal inertia. Sending D1 to find out with a full chunk; queuing a coupled loop, then a second furnace."
+    ],
+    "note": "{plan} check Q-1 verdict; if stone switch to M-18. Consider rig M-10 (87 t/day) after furnace.",
+    "register": "{state:intensity|keen[0.7]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|keen[0.7]|}\nD1 \u2192 haul Q-1 then M-18\nfurnace \u2192 start[now]\nbuild \u2192 coupled F1\nbuild \u2192 furnace\nlog \u2192 {intent} Q-1 reads like metal on radar and thermal inertia. Sending D1 to find out with a full chunk; queuing a coupled loop, then a second furnace.\nnote \u2192 {plan} check Q-1 verdict; if stone switch to M-18. Consider rig M-10 (87 t/day) after furnace.\n"
+  },
+  {
+   "rouse": 1,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-10": 550,
+      "NEST": 450
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 1000
+     }
+    },
+    "log": [
+     "[status] 26 t of workers are 8 h from M-10; sending more after them. Every new body is a worker for now."
+    ],
+    "note": "r2: M-10 toward 100t cap, then M-11. NEST needs ~60-80t grazers for ice. Watch felt/lifted.",
+    "register": null,
+    "feedback": null
+   },
+   "raw": "{state:weighted|forage M-10[0.55]|forage NEST[0.45]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[1.0]|}\nlog \u2192 [status] 26 t of workers are 8 h from M-10; sending more after them. Every new body is a worker for now.\nnote \u2192 r2: M-10 toward 100t cap, then M-11. NEST needs ~60-80t grazers for ice. Watch felt/lifted.\n"
+  },
+  {
+   "rouse": 1,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest",
+      "then": {
+       "do": "haul",
+       "rock": "M-10"
+      }
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{result} Q-1 was iron: five chunks at ~85 t Ni each, about a third of the goal already aboard. Yard is stocked, so the crew rests, then fetches the richest rock left (M-10)."
+    ],
+    "note": "{plan} furnace is the choke. After F2 queue F3; feed from M-10 while D allows (146 kg/trip), then M-18. Ni spent on builds counts against goal.",
+    "register": "{state:intensity|delighted[0.8]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|delighted[0.8]|}\nD1 \u2192 rest then haul M-10\nfurnace \u2192 start[now]\nlog \u2192 {result} Q-1 was iron: five chunks at ~85 t Ni each, about a third of the goal already aboard. Yard is stocked, so the crew rests, then fetches the richest rock left (M-10).\nnote \u2192 {plan} furnace is the choke. After F2 queue F3; feed from M-10 while D allows (146 kg/trip), then M-18. Ni spent on builds counts against goal.\n"
+  },
+  {
+   "rouse": 2,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 380,
+      "M-10": 400,
+      "M-11": 220
+     },
+     "guard": {
+      "M-10": 1000
+     },
+     "brood": {
+      "worker": 700,
+      "soldier": 300
+     },
+     "hold": {},
+     "carry": {
+      "M-10": 3000000,
+      "M-11": 3000000
+     }
+    },
+    "log": [
+     "[alert] Something hard docked among us at M-10 and lifted 6.6 t of Ni. All 10 t of soldiers are walking there, more are hatching, and carries leave smaller. Opening M-11 too. {state:intensity|indignant[0.7]|}"
+    ],
+    "note": "r3: probe lifts at M-10 (h33, h42). soldiers 10t -> M-10, brood soldier 0.3 one day. M-11 opened. carry 3t.",
+    "register": null,
+    "feedback": null
+   },
+   "raw": "{state:weighted|forage NEST[0.38]|forage M-10[0.4]|forage M-11[0.22]|}\n{state:weighted|guard M-10[1.0]|}\n{state:weighted|brood worker[0.7]|brood soldier[0.3]|}\n{state:hold|M-10 carry 3 t|M-11 carry 3 t|}\nlog \u2192 [alert] Something hard docked among us at M-10 and lifted 6.6 t of Ni. All 10 t of soldiers are walking there, more are hatching, and carries leave smaller. Opening M-11 too. {state:intensity|indignant[0.7]|}\nnote \u2192 r3: probe lifts at M-10 (h33, h42). soldiers 10t -> M-10, brood soldier 0.3 one day. M-11 opened. carry 3t.\n"
+  },
+  {
+   "rouse": 2,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-10"
+     }
+    },
+    "builds": [
+     "column"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state} 206 t banked, ~265 t in the works. Something warm lives on M-10, tens of tonnes of it; we keep cutting, politely. Deuterium is the next limit, so a column goes in after furnace two."
+    ],
+    "note": "{plan} h72: switch D1 to M-19 (43 kg/trip, closing), rest crew ~h72-79. coupled F2 if alloy backs up. scoops are cheap.",
+    "register": "{state:intensity|steady[0.7]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|steady[0.7]|}\nD1 \u2192 haul M-10\nfurnace \u2192 start[now]\nbuild \u2192 column\nlog \u2192 {state} 206 t banked, ~265 t in the works. Something warm lives on M-10, tens of tonnes of it; we keep cutting, politely. Deuterium is the next limit, so a column goes in after furnace two.\nnote \u2192 {plan} h72: switch D1 to M-19 (43 kg/trip, closing), rest crew ~h72-79. coupled F2 if alloy backs up. scoops are cheap.\n"
+  },
+  {
+   "rouse": 3,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 340,
+      "M-10": 450,
+      "M-11": 210
+     },
+     "guard": {
+      "M-10": 700,
+      "M-11": 300
+     },
+     "brood": {
+      "worker": 800,
+      "soldier": 200
+     },
+     "hollow": {
+      "M-10": 200,
+      "M-11": 300
+     },
+     "hold": {},
+     "carry": {
+      "M-10": 3000000,
+      "M-11": 3000000
+     }
+    },
+    "log": [
+     "[status] 21 t of soldiers are on the way to M-10 to spit at whatever keeps docking there. More workers follow, a few soldiers go to M-11, and we start tunnelling both rocks so there is room to hide nickel inside later. {state:intensity|stubborn[0.8]|}"
+    ],
+    "note": "r4: ~0.7 t/h Ni at h72. soldiers land M-10 h81-102. endgame plan: hoard+self-stow in hollows, march out; start banking ~h96-120. goal 115.",
+    "register": null,
+    "feedback": null
+   },
+   "raw": "{state:weighted|forage NEST[0.34]|forage M-10[0.45]|forage M-11[0.21]|}\n{state:weighted|guard M-10[0.7]|guard M-11[0.3]|}\n{state:weighted|brood worker[0.8]|brood soldier[0.2]|}\n{state:weighted|hollow M-10[0.2]|hollow M-11[0.3]|}\n{state:hold|M-10 carry 3 t|M-11 carry 3 t|}\nlog \u2192 [status] 21 t of soldiers are on the way to M-10 to spit at whatever keeps docking there. More workers follow, a few soldiers go to M-11, and we start tunnelling both rocks so there is room to hide nickel inside later. {state:intensity|stubborn[0.8]|}\nnote \u2192 r4: ~0.7 t/h Ni at h72. soldiers land M-10 h81-102. endgame plan: hoard+self-stow in hollows, march out; start banking ~h96-120. goal 115.\n"
+  },
+  {
+   "rouse": 3,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest",
+      "then": {
+       "do": "haul",
+       "rock": "M-19"
+      }
+     }
+    },
+    "builds": [
+     {
+      "kind": "scoop",
+      "target": "F1"
+     }
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state} 464 t banked plus ~190 t in the works: past half. Crew stands down, then short hops to M-19 (33 kg D, closing) to feed two furnaces. Column cancelled: the tank is enough if we stay close."
+    ],
+    "note": "{plan} loops are the choke (~1440 alloy/day), so grade matters: mix some M-10 (17% Ni) with M-19 (11.6%) from h96 as D allows. scoop F2 when F2 stands.",
+    "register": "{state:intensity|focused[0.8]|}",
+    "feedback": null,
+    "cancel": [
+     "column"
+    ]
+   },
+   "raw": "{state:intensity|focused[0.8]|}\nD1 \u2192 rest then haul M-19\nfurnace \u2192 start[now]\ncancel \u2192 column\nbuild \u2192 scoop F1\nlog \u2192 {state} 464 t banked plus ~190 t in the works: past half. Crew stands down, then short hops to M-19 (33 kg D, closing) to feed two furnaces. Column cancelled: the tank is enough if we stay close.\nnote \u2192 {plan} loops are the choke (~1440 alloy/day), so grade matters: mix some M-10 (17% Ni) with M-19 (11.6%) from h96 as D allows. scoop F2 when F2 stands.\n"
+  },
+  {
+   "rouse": 4,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 190,
+      "M-10": 440,
+      "M-11": 370
+     },
+     "guard": {
+      "M-10": 650,
+      "M-11": 350
+     },
+     "brood": {
+      "bank": 1000
+     },
+     "hollow": {
+      "M-10": 200,
+      "M-11": 250
+     },
+     "hold": {},
+     "carry": {
+      "M-10": 4000000,
+      "M-11": 4000000
+     }
+    },
+    "log": [
+     "[turn] No lifts since the soldiers landed. The nursery closes: nickel goes to the bank now, idle nest workers walk out to M-11, and we keep tunnelling to make hiding room in both rocks. {state:intensity|patient[0.8]|}"
+    ],
+    "note": "r5 (h96): ~22t Ni held+transit. bank only. M-11 to ~85 workers. Endgame ~h160-190: stow at own rock + march workers out. goal 115.",
+    "register": null,
+    "feedback": null
+   },
+   "raw": "{state:weighted|forage NEST[0.19]|forage M-10[0.44]|forage M-11[0.37]|}\n{state:weighted|guard M-10[0.65]|guard M-11[0.35]|}\n{state:weighted|bank[1.0]|}\n{state:weighted|hollow M-10[0.2]|hollow M-11[0.25]|}\n{state:hold|M-10 carry 4 t|M-11 carry 4 t|}\nlog \u2192 [turn] No lifts since the soldiers landed. The nursery closes: nickel goes to the bank now, idle nest workers walk out to M-11, and we keep tunnelling to make hiding room in both rocks. {state:intensity|patient[0.8]|}\nnote \u2192 r5 (h96): ~22t Ni held+transit. bank only. M-11 to ~85 workers. Endgame ~h160-190: stow at own rock + march workers out. goal 115.\n"
+  },
+  {
+   "rouse": 4,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-11"
+     }
+    },
+    "builds": [
+     {
+      "kind": "coupled",
+      "target": "F2"
+     },
+     {
+      "kind": "scoop",
+      "target": "F2"
+     }
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state} 643 banked, ~180 in the works. The loops are the choke now, so grade beats tonnage: D1 goes for M-11 (18% Ni alloy) while the backlog keeps the loops busy, and a third loop goes on F2."
+    ],
+    "note": "{plan} h120: after ~2 M-11 loads, finish with M-19 (cheap D) / one more rich load if D allows. ~590 kg D usable. no column.",
+    "register": "{state:intensity|closing in[0.8]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|closing in[0.8]|}\nD1 \u2192 haul M-11\nfurnace \u2192 start[now]\nbuild \u2192 coupled F2\nbuild \u2192 scoop F2\nlog \u2192 {state} 643 banked, ~180 in the works. The loops are the choke now, so grade beats tonnage: D1 goes for M-11 (18% Ni alloy) while the backlog keeps the loops busy, and a third loop goes on F2.\nnote \u2192 {plan} h120: after ~2 M-11 loads, finish with M-19 (cheap D) / one more rich load if D allows. ~590 kg D usable. no column.\n"
+  },
+  {
+   "rouse": 5,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 100,
+      "M-10": 420,
+      "M-11": 480
+     },
+     "guard": {
+      "M-10": 600,
+      "M-11": 400
+     },
+     "brood": {
+      "bank": 1000
+     },
+     "hollow": {
+      "M-10": 200,
+      "M-11": 250
+     },
+     "hold": {},
+     "carry": {
+      "M-10": 4000000,
+      "M-11": 4000000
+     }
+    },
+    "log": [
+     "[win] The thing at M-11 broke off and ran from 5 t of soldiers, and more are landing. 18.7 t banked, about as much again on the road. A few more nest workers walk to M-11. {state:intensity|cheerful[0.8]|}"
+    ],
+    "note": "r6 (h120): kept 18.7, +21 in transit, ~1/h. Stop sending carries ~h150; endgame self-stow + march out ~h170-190, one rock per order. K16 lands h215 (ignore).",
+    "register": null,
+    "feedback": null
+   },
+   "raw": "{state:weighted|forage NEST[0.1]|forage M-10[0.42]|forage M-11[0.48]|}\n{state:weighted|guard M-10[0.6]|guard M-11[0.4]|}\n{state:weighted|bank[1.0]|}\n{state:weighted|hollow M-10[0.2]|hollow M-11[0.25]|}\n{state:hold|M-10 carry 4 t|M-11 carry 4 t|}\nlog \u2192 [win] The thing at M-11 broke off and ran from 5 t of soldiers, and more are landing. 18.7 t banked, about as much again on the road. A few more nest workers walk to M-11. {state:intensity|cheerful[0.8]|}\nnote \u2192 r6 (h120): kept 18.7, +21 in transit, ~1/h. Stop sending carries ~h150; endgame self-stow + march out ~h170-190, one rock per order. K16 lands h215 (ignore).\n"
+  },
+  {
+   "rouse": 5,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest",
+      "then": {
+       "do": "haul",
+       "rock": "M-19",
+       "cruise": 5000.0
+      }
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state} 778 banked, ~124 in the works, third loop just done. Guards spat D1 off M-11 (half a hull). Not picking that fight: deuterium is the real limit, so D1 mends, rests, and takes slow cheap hops to M-19."
+    ],
+    "note": "{plan} need ~11 more M-19 chunks; D is binding (107 stock + 400 aboard, launch floor 250). keep trips cheap. no M-10/M-11.",
+    "register": "{state:intensity|careful[0.8]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|careful[0.8]|}\nD1 \u2192 rest then haul M-19 cruise[5]\nfurnace \u2192 start[now]\nlog \u2192 {state} 778 banked, ~124 in the works, third loop just done. Guards spat D1 off M-11 (half a hull). Not picking that fight: deuterium is the real limit, so D1 mends, rests, and takes slow cheap hops to M-19.\nnote \u2192 {plan} need ~11 more M-19 chunks; D is binding (107 stock + 400 aboard, launch floor 250). keep trips cheap. no M-10/M-11.\n"
+  },
+  {
+   "rouse": 6,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 100,
+      "M-10": 420,
+      "M-11": 480
+     },
+     "guard": {
+      "NEST": 200,
+      "M-10": 480,
+      "M-11": 320
+     },
+     "brood": {
+      "bank": 850,
+      "soldier": 150
+     },
+     "hollow": {
+      "M-10": 100,
+      "M-11": 150
+     },
+     "hold": {},
+     "carry": {
+      "M-10": 100000000,
+      "M-11": 100000000
+     }
+    },
+    "log": [
+     "[endgame] 32 t banked and about 30 t walking home. Now the rocks stop sending carries: the nickel heaps up where it is dug, under guard, to be sealed inside the hollows in one go. A few soldiers hatch to watch the bank. {state:intensity|tense[0.7]|}"
+    ],
+    "note": "r7 (h144): kept 32.2, +29.5 transit (all in by h180), NEST 2.7. Larders M-10/M-11 accumulate (carry 100). ~h192: kept+larders \u2248120. Then stow M-X[1] with carry line 1 and forage X[0], one rock per rouse.",
+    "register": null,
+    "feedback": null
+   },
+   "raw": "{state:weighted|forage NEST[0.1]|forage M-10[0.42]|forage M-11[0.48]|}\n{state:weighted|guard NEST[0.2]|guard M-10[0.48]|guard M-11[0.32]|}\n{state:weighted|bank[0.85]|brood soldier[0.15]|}\n{state:weighted|hollow M-10[0.1]|hollow M-11[0.15]|}\n{state:hold|M-10 carry 100 t|M-11 carry 100 t|}\nlog \u2192 [endgame] 32 t banked and about 30 t walking home. Now the rocks stop sending carries: the nickel heaps up where it is dug, under guard, to be sealed inside the hollows in one go. A few soldiers hatch to watch the bank. {state:intensity|tense[0.7]|}\nnote \u2192 r7 (h144): kept 32.2, +29.5 transit (all in by h180), NEST 2.7. Larders M-10/M-11 accumulate (carry 100). ~h192: kept+larders \u2248120. Then stow M-X[1] with carry line 1 and forage X[0], one rock per rouse.\n"
+  },
+  {
+   "rouse": 6,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-19",
+      "cruise": 4000.0
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state} 965 banked, 122 in the works: ~163 t of new ore to go. Tank at RING is empty, D1 holds 349 kg, so we fly slow to M-19 and save every kilo. About five more loads."
+    ],
+    "note": "{plan} need current chunk + 5 more M-19; keep D1 aboard D >= 250 at each launch (cruise 4 or lower). no builds (each costs Ni).",
+    "register": "{state:intensity|homestretch[0.9]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|homestretch[0.9]|}\nD1 \u2192 haul M-19 cruise[4]\nfurnace \u2192 start[now]\nlog \u2192 {state} 965 banked, 122 in the works: ~163 t of new ore to go. Tank at RING is empty, D1 holds 349 kg, so we fly slow to M-19 and save every kilo. About five more loads.\nnote \u2192 {plan} need current chunk + 5 more M-19; keep D1 aboard D >= 250 at each launch (cruise 4 or lower). no builds (each costs Ni).\n"
+  },
+  {
+   "rouse": 7,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 100,
+      "M-10": 420,
+      "M-11": 480
+     },
+     "guard": {
+      "NEST": 200,
+      "M-10": 480,
+      "M-11": 320
+     },
+     "brood": {
+      "bank": 1000
+     },
+     "hollow": {},
+     "stow": {
+      "M-10": 1000
+     },
+     "hold": {},
+     "carry": {
+      "M-10": 100000000,
+      "M-11": 6000000
+     }
+    },
+    "log": [
+     "[endgame] 53 t banked, 12 walking home, 24 heaped in the two rocks. M-11 now carries its heap across to M-10, so that one rock holds it all. Then M-10 gets sealed and everyone walks out. {state:intensity|tense[0.8]|}"
+    ],
+    "note": "r8 (h168): kept 53 +15 coming = 68; M-10 larder 16, M-11 8 (being sent to M-10). At h192 if kept+M-10 larder >=115: forage NEST[1.0] (empties M-10 & M-11), stow M-10[1.0], hold M-10 carry 1 t. Check carry cap (half of workers).",
+    "register": null,
+    "feedback": null
+   },
+   "raw": "{state:weighted|forage NEST[0.1]|forage M-10[0.42]|forage M-11[0.48]|}\n{state:weighted|guard NEST[0.2]|guard M-10[0.48]|guard M-11[0.32]|}\n{state:weighted|bank[1.0]|}\n{state:weighted|hollow M-10[0.0]|hollow M-11[0.0]|}\n{state:weighted|stow M-10[1.0]|}\n{state:hold|M-10 carry 100 t|M-11 carry 6 t|}\nlog \u2192 [endgame] 53 t banked, 12 walking home, 24 heaped in the two rocks. M-11 now carries its heap across to M-10, so that one rock holds it all. Then M-10 gets sealed and everyone walks out. {state:intensity|tense[0.8]|}\nnote \u2192 r8 (h168): kept 53 +15 coming = 68; M-10 larder 16, M-11 8 (being sent to M-10). At h192 if kept+M-10 larder >=115: forage NEST[1.0] (empties M-10 & M-11), stow M-10[1.0], hold M-10 carry 1 t. Check carry cap (half of workers).\n"
+  },
+  {
+   "rouse": 7,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-19",
+      "chunk": 250000000
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "{state} 1,112.6 banked and ~144 t in the works: with D1's part-cut load that is past 1,250. So stop cutting, bring this last one home at full drive, and let the furnaces and three loops finish."
+    ],
+    "note": "{plan} goal covered by pipeline (~1256 t) if D1's load arrives. no builds, don't spend Ni.",
+    "register": "{state:intensity|last load[0.9]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|last load[0.9]|}\nD1 \u2192 haul M-19 chunk[250]\nfurnace \u2192 start[now]\nlog \u2192 {state} 1,112.6 banked and ~144 t in the works: with D1's part-cut load that is past 1,250. So stop cutting, bring this last one home at full drive, and let the furnaces and three loops finish.\nnote \u2192 {plan} goal covered by pipeline (~1256 t) if D1's load arrives. no builds, don't spend Ni.\n"
+  }
+ ],
+ "summaries": [
+  {
+   "h": 24.0,
+   "ni_t": 40.873039,
+   "drones": 1,
+   "over": null,
+   "hash": "5ccf0c495232b3cc",
+   "hive_bank_t": 0.0
+  },
+  {
+   "h": 48.0,
+   "ni_t": 205.773954,
+   "drones": 1,
+   "over": null,
+   "hash": "28ba476445aa1b75",
+   "hive_bank_t": 0.0
+  },
+  {
+   "h": 72.0,
+   "ni_t": 463.91042,
+   "drones": 1,
+   "over": null,
+   "hash": "a4e373928f100ef6",
+   "hive_bank_t": 0.0
+  },
+  {
+   "h": 96.0,
+   "ni_t": 643.121475,
+   "drones": 1,
+   "over": null,
+   "hash": "d8f6f49d9ab37d75",
+   "hive_bank_t": 0.0
+  },
+  {
+   "h": 120.0,
+   "ni_t": 778.450144,
+   "drones": 1,
+   "over": null,
+   "hash": "904b7b85dd55384b",
+   "hive_bank_t": 18.725226
+  },
+  {
+   "h": 144.0,
+   "ni_t": 964.829253,
+   "drones": 1,
+   "over": null,
+   "hash": "d6d76d34317698a0",
+   "hive_bank_t": 32.176083
+  },
+  {
+   "h": 168.0,
+   "ni_t": 1112.646771,
+   "drones": 1,
+   "over": null,
+   "hash": "10f1f6d597da766c",
+   "hive_bank_t": 52.978591
+  },
+  {
+   "h": 191.0861111111111,
+   "ni_t": 1251.481951,
+   "drones": 1,
+   "over": {
+    "winner": "P",
+    "by": "target",
+    "t": 687910.0
+   },
+   "hash": "acef51a7a22910e8",
+   "hive_bank_t": 72.420249
+  }
+ ],
+ "hash": "acef51a7a22910e8ddd688e3248411cf537d04bd052f726a199387c247bd25b9",
+ "events": 1847,
+ "hooks": true,
+ "ghost": false,
+ "course": {
+  "P": {
+   "course": {
+    "seed": 93636,
+    "side": "P",
+    "mode": "race",
+    "rules": "5.28",
+    "opp": "mind"
+   },
+   "record": null,
+   "pace": null,
+   "runs": 0
+  },
+  "H": {
+   "course": {
+    "seed": 93636,
+    "side": "H",
+    "mode": "race",
+    "rules": "5.28",
+    "opp": "mind"
+   },
+   "record": null,
+   "pace": null,
+   "runs": 0
+  }
+ },
+ "id": "F27",
+ "pending": {}
+}

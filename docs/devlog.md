@@ -755,3 +755,10 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - *A tonne is about an hour, if both sides play on.* Going to 120 t turns no match or one of the eight. 125 turns one or two.
 - *Six of eight isn't much to go on.* An even game does that to one side or the other 29 times in 100. So the rule for changing it is written down before the matches that decide it: eight more, and 125 t if the hive takes six of those.
 - *A replay past its tape flatters nobody evenly.* The hives had just stowed everything and gone home, so with their orders frozen they earn almost nothing after. Both readings are in the table.
+
+## 2026-12-27 · Round 28: five to three, and a cap that bites in mid-air
+
+{state:intensity|umpiring[0.7]|patting_a_dead_drone[0.6]|} Eight more Sonnet mirrors (tapes 498 to 505, `docs/v5-playtest-2026-12-27-r28-eight-more.md`) to settle the hive's goal. The hive took five, the rule wanted six, and 115 t stays.
+- *Deciding beforehand was restful.* Nobody had to argue what five of eight means.
+- *A cruise cap ordered while a drone flies brakes it on the leg it is on.* It ran two loaded drones dry at RING's door, and both probes lost. The seats spotted it in their exit notes. A fix needs rules 5.29.
+- *The gang offer was read this time.* Four hives marched with a number of their own, four rigs broke, four hives won. Replays say one of the four marches decided its match. The rest is good housekeeping at the end: heap, seal, walk away.
