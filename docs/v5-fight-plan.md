@@ -135,7 +135,7 @@ The "only standing" column and the half-speed trial below are from earlier draft
 {branch:GOAL|is the hive's 115 t too little?}
 Rounds 26 and 27 went to the hive six to two, and three of the beaten probes were 53 t or less short in round 27. So all eight matches were replayed with other goals (`goal/goal.py` and `read.py` with the fight data). A goal changes nothing in a replay but the hour the hive is done, so this can't show what a hive would do differently if it knew.
 
-Two ways to read a match past its last order. **Orders stop:** the last ones stand, for both. This is hard on hives, which had just stowed everything and walked their workers out. **Both play on:** each side goes on earning as it did on its last day (the hive) or last two days (the probe, or its standing orders where those are quicker). This is nearer what a player would do. Each cell is the hour the hive is home, and bold where it still wins.
+Two ways to read a match past its last order. **Orders stop:** the last ones stand, for both. This is hard on hives, which had just stowed everything and walked their workers out. **Both play on:** each side goes on earning as it did on its last day (the hive) or last two days (the probe, or its standing orders where those are quicker). This is nearer what a player would do, but it counts nickel already in larders (51 t in 494) as nothing until earned again, and charges nothing for carrying it home. Each cell is the hour the hive is home, and bold where it still wins.
 
 | Tape | Probe home: orders stop / plays on | Hive's Ni a day at the end | 115 t | 117 | 119 | 121 | 123 | 125 | 130 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -160,9 +160,9 @@ Two ways to read a match past its last order. **Orders stop:** the last ones sta
 | 497 | 246 | 24 | **239** | **241** | **243** | **245** | 247 | 249 | 254 |
 | **Hive : probe** | | | **6:2** | **6:2** | **6:2** | **6:2** | **5:3** | **5:3** | **4:4** |
 
-→ **A tonne of goal is about an hour.** So 120 t gives the probe some 5 h. That turns no match or one, and 125 t turns one or two.
+→ **A tonne of goal is about an hour, if both play on.** So 120 t gives the probe some 5 h. (With orders stopped it can be many: 497 goes from h239 to h261 for 2 t.) That turns no match or one, and 125 t turns one or two.
 → **Only 496 and 497 can turn,** at any goal up to 130 t. In 490 to 492 the hive was 14 h or more ahead. In 495 its last stow took it from under 115 to 127.7 t in one go.
-→ **How sure: not very.** An even game gives one side six or more of eight about 29 times in 100. From six of eight, the hive's true share could be anything from 35 to 97 in 100. The hive's lead in the middle match is 6 to 11 h, which points at some 125 t, but the leads run from 50 h behind to 100 h ahead, and that fits goals far on either side of 115 too.
+→ **How sure: not very.** An even game gives one side six or more of eight about 29 times in 100. From six of eight, the hive's true share could be anything from 35 to 97 in 100. With both playing on, the hive's lead is 7 h or so in the middle match (6, 7, 8 and 14 h in the four nearest it), so at an hour a tonne an even goal would be some 122 t. The rest run from 106 h ahead to 38 h behind, and in 493 far more, so that fits goals well on either side of it too.
 → **So 115 stays for now, and the test is set beforehand:** eight more matches on 5.28, with the same brief. (Round 26 was played on 5.27, without the guard, which nobody used.) If the hive takes six or more of those, the goal goes to **125 t**, since 120 would change too little to notice. Luck alone does that 14 times in 100 in an even game; if the hive really wins three in four, it comes out 68 times in 100. If it takes five or fewer, 115 stays.
 {branch_end:GOAL}
 

@@ -752,6 +752,6 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 ## 2026-12-27 · Is 115 t too little? Ask again after eight more
 
 {state:intensity|squinting[0.8]|patient[0.6]|} The hive took six of the last eight matches, so I replayed them all with its goal at 115 to 130 t. The table is in `docs/v5-fight-plan.md`, branch GOAL.
-- *A tonne is an hour.* Going to 120 t turns no match or one of the eight. 125 turns one or two.
+- *A tonne is about an hour, if both sides play on.* Going to 120 t turns no match or one of the eight. 125 turns one or two.
 - *Six of eight isn't much to go on.* An even game does that to one side or the other 29 times in 100. So the rule for changing it is written down before the matches that decide it: eight more, and 125 t if the hive takes six of those.
 - *A replay past its tape flatters nobody evenly.* The hives had just stowed everything and gone home, so with their orders frozen they earn almost nothing after. Both readings are in the table.
