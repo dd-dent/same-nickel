@@ -275,6 +275,9 @@ def _crew(ships, ev, watch, t0, t1):
                 notes.append("ran its tanks dry in flight")
             elif k == "haul_next":
                 notes.append(f"{e['spent']} ran out; moved on to {e['to']}")
+            elif k == "short_load" and e.get("too_much_cut_t"):  # 5.29
+                notes.append(f"crew had {e['too_much_cut_t']:.0f} t cut when the order changed, more than the tanks "
+                             "are good for; it goes along all the same")
             elif k == "short_load":  # 5.18
                 notes.append(f"crew cut {e['carry_t']:.0f} t, not the {e['ordered_t']:.0f} t ordered: "
                              "the tanks wouldn't bring more home")

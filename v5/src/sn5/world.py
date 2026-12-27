@@ -743,7 +743,7 @@ class World:
         want = int(task.get("chunk", cfg.DEFAULT_CHUNK))
         if ship.shift is not None and ship.pace < 4:  # 5.10: work-to-rule, the rated chunk and no more
             want = min(want, self.k("CHUNK_MAX") * ship.pace // 4)
-        sized = [want, ship.cruise]  # 5.29: what a load is sized for
+        sized = [rock.id, want, ship.cruise]  # 5.29: what a load is sized for
         if ship.cutting is None:
             if rock.mass <= 0:
                 return

@@ -1377,7 +1377,7 @@ def reply_shape(world):
                    f"{lo['step_t']:g} t steps (short_load), and holds the order against you; if not even "
                    f"{lo['step_t']:g} t would get home, it flies home empty to fill up."
                    + (" A new order, or a new cap, at the rock has a part-cut load sized again, but what is cut comes along: "
-                      "too_much_cut_t is a load the tanks won't bring home." if world.since("5.29") else ""))
+                      "too_much_cut_t is a load the tanks won't bring home with that spare left." if world.since("5.29") else ""))
     if world.since("5.12"):
         out.append(f"legend: density is a rock's mass over its outline, in g/cm3; solid field rock reads "
                    f"{cfg.SOLID_G_PER_L / 1000:g}. Cutting takes a rock's outside, so a solid rock shrinks and "
