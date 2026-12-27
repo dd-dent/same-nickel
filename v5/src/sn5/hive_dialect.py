@@ -227,9 +227,10 @@ def _rigs_took(world, snap):
 
 def _probe_took(world, snap):
     """What the probe's drones and rigs took from each rock since the snapshot, by the
-    rock each chunk was begun on: chunks finished, plus the cut under the saw
-    now, less what was already under it then. (A chunk begun on one rock and
-    finished on another after a re-task is booked to the first.)"""
+    rock it came off: chunks finished, plus the cut under the saw
+    now, less what was already under it then. A chunk begun on one rock and
+    finished on another after a re-task is booked to the second from the rouse on
+    (round 27: 388 t of M-22 stood under M-24, and the hive "ate" it)."""
     then = snap.get("sawn", {})
     begun = {sid: (v[0], v[1]) for sid, v in then.items()}  # the chunk each ship carried in
     took = {}
@@ -241,13 +242,15 @@ def _probe_took(world, snap):
         if e["kind"] == "cutting":
             begun[sid] = (e["rock"], 0)
         else:
-            rock, before = begun.pop(sid, (e["rock"], 0))
+            rock, before = e["rock"], begun.pop(sid, (None, 0))[1]
             nxt = evs[i + 1] if i + 1 < len(evs) else None  # 5.15: `lifted` follows its chunk_cut
             pile = round(nxt["t_"] * G_PER_T) if nxt and nxt["kind"] == "lifted" and nxt["t"] == e["t"] else 0
             pile += round(e.get("salvage_t", 0) * G_PER_T)  # 5.27: a wreck's metal never was rock either
             took[rock] = took.get(rock, 0) + e["moves"][0][2] - pile - before
     for sid, (rock, g) in _sawn(world).items():
         before = begun.get(sid, (rock, 0))[1]
+        at = world.ships[sid].at if sid in world.ships else None
+        rock = at if at in world.rocks or at == NEST else rock
         took[rock] = took.get(rock, 0) + g - before
     for rock, g in _rigs_took(world, snap).items():
         took[rock] = took.get(rock, 0) + g

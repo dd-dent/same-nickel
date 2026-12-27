@@ -49,7 +49,7 @@ The same orders again with one thing changed. The hour each side reaches its goa
 
 - Soldiers who stand on a rock with a rig, or are on the way to one, too few to break it: the hive is told what they walk into, the sum, and how to go together.
 - The sum in the guard offer is for the rig as hurt as it is, and says that nothing mends one.
-- `ate 868.0 t of ore` was mostly what the rig sawed. That is now under `rock_lost`, where the drones' share already was, reckoned from the metal that left the rock. Found by the hive of 496.
+- `ate 868.0 t of ore` was mostly what the rig sawed. That is now under `rock_lost`, where the drones' share already was, reckoned from the metal that left the rock. A chunk a drone began on one rock and finished on the next after new orders is booked to the second now, too. Found by the hive of 496.
 - `too few for this gang ever to leave` read as if the order were broken. It says what fills it.
 - `alloy ... h of refining with coupled loops hot` now adds the hours with those that are hot. Two probes counted on heat they didn't have.
 - `build → column adds 8.25 kg/h` says when it would stand, and "more" if there is one.
