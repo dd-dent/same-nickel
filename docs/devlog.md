@@ -762,3 +762,9 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - *Deciding beforehand was restful.* Nobody had to argue what five of eight means.
 - *A cruise cap ordered while a drone flies brakes it on the leg it is on.* It ran two loaded drones dry at RING's door, and both probes lost. The seats spotted it in their exit notes. A fix needs rules 5.29.
 - *The gang offer was read this time.* Four hives marched with a number of their own, four rigs broke, four hives won. Replays say one of the four marches decided its match. The rest is good housekeeping at the end: heap, seal, walk away.
+
+## 2026-12-27 · Rules 5.29: the cap waits for the next leg
+
+{state:intensity|filling_in_a_pothole[0.8]|brisk[0.6]|} The trap that ran two drones dry in round 28 is gone. An order in flight no longer touches the cap of the leg it lands on, and the table says so when it takes the order. A Hypothesis property holds it to that: same drone, same leg, any new cap, same hour and same ice and D at the dock.
+- *It had a twin nobody had seen.* `rest then haul M-05 cruise[5]` lost its cap altogether, since the rest set it to none and nothing set it again. Same line of code, same fix.
+- *Report lines the seats of round 28 caught, no rules number:* a rig the hive broke is spoken of in the past, and no longer offered as a target; an offer leaves out rocks that are spent, and a wreck on a spent rock is said to be out of reach; nobody waits for 0.0 t; the stow legend says a stow on the spot is one carry, half the workers' weight an hour; a rig's day counts the guard that feeds it; an adrift drone isn't on its way anywhere; `give it a haul` says what a trip may leave a drone without.

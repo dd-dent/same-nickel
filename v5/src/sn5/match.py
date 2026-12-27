@@ -9,7 +9,7 @@ import hashlib
 import json
 
 from . import KNOWN_RULES, RULES, cfg
-from .dialect import apply, parse, report
+from .dialect import apply, order_notes, parse, report
 from .mass import tonnes
 from .seats import rules_reply
 from .world import World
@@ -61,6 +61,7 @@ class Match:
         self.summaries = []  # one per completed rouse
         self.pending = {}
         self.notes = {}
+        self.said = {}  # seat -> what the table answers to the reply it just took
         self.last_refusals = {}
         self.done = False
         self.snap = None  # report-side: what the hive held as the last rouse began
@@ -125,6 +126,7 @@ class Match:
             self.last_refusals[seat] = refusals
             raise Refused(refusals)
         self.last_refusals.pop(seat, None)
+        self.said[seat] = order_notes(self.world, orders)
         self.pending[seat] = (orders, text)
         if all(s in self.pending for s in self.seats):
             self._advance()
@@ -227,7 +229,7 @@ class Match:
             return None, [f"tape cannot be built: {e}"]
         m.world.observer = observer
         m.rouse, m.replies, m.summaries = 0, [], []
-        m.pending, m.notes, m.last_refusals, m.done = {}, {}, {}, False
+        m.pending, m.notes, m.said, m.last_refusals, m.done = {}, {}, {}, {}, False
         m.snap = None
         m.hooks, m.course = bool(tape.get("hooks")), tape.get("course")
         m.ghost = bool(tape.get("ghost"))  # tapes from before step 2 had none

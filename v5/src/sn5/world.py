@@ -433,7 +433,8 @@ class World:
             if prev and prev["do"] in ("haul", "tug", "guard"):
                 task = dict(task, then=prev)
         ship.task = task
-        ship.cruise = float(task.get("cruise", 0.0))
+        if ship.at is not None or not self.since("5.29"):  # 5.29: a leg is flown out under the cap it left with
+            ship.cruise = float(task.get("cruise", 0.0))
         if ship.at is None:  # retarget in flight
             if task["do"] in ("home", "rest"):
                 ship.dest = HOME
@@ -567,6 +568,8 @@ class World:
         self.emit("depart", ship=ship.id, frm=ship.at, to=dest,
                   cargo_t=tonnes(ship.cargo_mass), prop_t=tonnes(ship.prop))
         ship.at, ship.dest, ship.phase, ship.phase_seen = None, dest, None, None
+        if self.since("5.29"):  # the standing order's cap, also after a rest, when nothing sets it afresh
+            ship.cruise = float(ship.task.get("cruise", 0.0))
         ship.route = 0.0
         ship.leg_start = t
         if ship.shift is not None:

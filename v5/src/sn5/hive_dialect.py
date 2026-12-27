@@ -398,6 +398,8 @@ def _why_waits(world, caste, tgt, short, spare, coming, want):
     if not movers:
         if coming:
             return ""  # the rest is rounding behind a cohort already on its way
+        if short < G_PER_T // 20:  # "waits: it is 0.0 t short"
+            return ""
         if short < floor:
             top = max(donors, key=lambda k: (spare[k], k), default=None)
             return (f", waits: it is {_t(short)} short, and a cohort is at least {_t(floor)} unless a site "
@@ -459,9 +461,9 @@ def _march_offer(world):
     since = world.t / cfg.HOUR - cfg.ROUSE_H
     saw = {}
     for e in world.fog["H"]["felt"]:
-        if e["kind"] in ("glow", "touch", "rig") and e["last_h"] >= since:
+        if e["kind"] in ("glow", "touch", "rig") and e["last_h"] >= since and not (e["kind"] == "rig" and senses.broken_h(world, e) is not None):
             saw[e["site"] if e["kind"] == "touch" else e["rock"]] = e["last_h"]
-    bolted = {e["rock"]: e["first_h"] for e in world.fog["H"]["felt"] if e["kind"] == "rig" and e["last_h"] >= since}
+    bolted = {e["rock"]: e["first_h"] for e in world.fog["H"]["felt"] if e["kind"] == "rig" and e["last_h"] >= since and senses.broken_h(world, e) is None}
     army, out = hv.caste_total("soldier"), []
     for rid in sorted(world.rocks):
         s = hv.sites.get(rid)
@@ -485,7 +487,7 @@ def _march_offer(world):
            f"stand in the open until they have dug in, {dig / 30:g} h for 30 t of them; a saw that turns on them gets through "
            f"{world.k('FIGHT')['saw_g_h'] / G_PER_T:g} t an hour|")
     if rid in bolted:  # 5.28: what is felt and what it costs; how many go is the hive's to judge (round 26 copied the number offered)
-        old = {k: g for k, g in hv.weights["guard"].items() if k != rid and g > 0} or {NEST: 1}
+        old = _guards_but(world, rid)
         guard = sorted(({k: g for k, g in shares(10, old).items() if g} | {rid: 90}).items())
         fed = {k: g for k, g in hv.weights["forage"].items() if k != rid and g > 0} or {NEST: 1}
         crew = max(25, min(60, -int(-3000 * G_PER_T // max(1, hv.caste_total("worker")))))  # 30 t of them, a cohort and a bit
@@ -498,7 +500,7 @@ def _march_offer(world):
                 + "".join(f"guard {k}[{g / 100:g}]|" for k, g in guard) + f"}} and {_march_echo(world, f'{rid} gather N t, workers once it holds')}; "
                 "if you have too few, also {state:weighted|brood soldier[0.6]|brood worker[0.3]|bank[0.1]|}. The gang gathers at home and leaves by itself once one site can spare "
                 "N, which takes about a ninth more than N in all|"]
-    gang, guard = _gang_for(hv, rid)
+    gang, guard = _gang_for(hv, rid, _guards_but(world, rid))
     if not gang:
         return [say + f"soldiers can go first and workers behind them, but no site can spare a gang of {OFFER_GANGS_T} t of your "
                 f"{_t(army)} yet|"]
@@ -515,7 +517,7 @@ def _piecemeal(world):
     if world.fog is None or hv.weights.get("march") is None:
         return []
     for e in world.fog["H"]["felt"]:
-        if e["kind"] != "rig" or e["last_h"] < world.t / cfg.HOUR - cfg.ROUSE_H:
+        if e["kind"] != "rig" or e["last_h"] < world.t / cfg.HOUR - cfg.ROUSE_H or senses.broken_h(world, e) is not None:
             continue
         rid, need = e["rock"], rig.gang_t(world)
         there, coming = hv.standing(rid), hv.inbound("soldier", rid)
@@ -533,11 +535,20 @@ def _piecemeal(world):
 OFFER_GANGS_T = 10
 
 
-def _gang_for(hv, rid):
+def _spent(world, rid):
+    return rid != NEST and _seen(world, rid)[1] <= 0
+
+
+def _guards_but(world, rid):
+    """The guard shares that stand, without `rid` and without rocks that are spent: an offer that copied those
+    kept soldiers on a bare spot (round 28)."""
+    return {k: g for k, g in world.hive.weights["guard"].items() if k != rid and g > 0 and not _spent(world, k)} or {NEST: 1}
+
+
+def _gang_for(hv, rid, old):
     """The biggest gang, in fives, that one site could send to `rid`, at most
     three quarters of the army, and the guard state that lets it go: (tonnes, [(target, hundredths), ...]) or (0, None)."""
     army = hv.caste_total("soldier")
-    old = {k: g for k, g in hv.weights["guard"].items() if k != rid and g > 0} or {NEST: 1}
     for gang in range(army * 3 // 4 // (5 * G_PER_T) * 5, OFFER_GANGS_T - 1, -5):
         for pct in range(min(100, -(-gang * G_PER_T * 105 // army)), 101, 3):  # a little over: the army grows, and shares with it
             guard = {k: g for k, g in shares(100 - pct, old).items() if g} | {rid: pct}
@@ -637,7 +648,9 @@ def report(world, note=None, refusals=None, snap=None):
         dead = _rock(world, sid).debris if world.since("5.27") else None
         if dead and dead["fe"] + dead["ni"] >= G_PER_T // 10:
             keep = dead["ni"] * world.k("HIVE")["ni_keep_pct"] // 100
-            bits.append(f"a wreck lies here: {_t(dead['fe'] + dead['ni'])} of metal, Ni {_t(dead['ni'])}, of which workers dug in here keep "
+            bits.append(f"a wreck lies here: {_t(dead['fe'] + dead['ni'])} of metal, Ni {_t(dead['ni'])}, but the rock is spent, and there is "
+                        "nothing left for workers to dig in to" if sid != NEST and _seen(world, sid)[1] <= 0 else
+                        f"a wreck lies here: {_t(dead['fe'] + dead['ni'])} of metal, Ni {_t(dead['ni'])}, of which workers dug in here keep "
                         f"{_t(keep)}; they eat it before any ore" + (", once nothing hard stands on the rock" if _hard(world, sid) else ""))
         if sid != NEST:
             r = world.rocks[sid]
@@ -942,6 +955,7 @@ def reply_shape(world):
         "was eaten out of it). What doesn't fit, and the ice, stays in that site's larder. Ants foraging a "
         "rock eat its stowed metal first, whole, before any new ore. The split is one for the hive: every site's "
         "carry follows it, wherever it stands. A share for the site's own rock goes in on the spot, with no crawl, once its larder reaches the same carry line, and "
+        f"it is one carry like any other: at most {world.k('HIVE')['carry_keep_pct']}% of what the site's workers weigh, the larder's Fe and ice counted in, then again the next hour if the line is still reached; "
         "within an hour carries and stows go before ants move out" + ("; so stowed Ni counts as kept only in a rock no workers of "
         "yours are eating, and a hold on a site stops it stowing into its own rock too"
         if world.since("5.16") else "") + ". Weights sum to 1; omit the state to keep what stands, and "
@@ -962,7 +976,7 @@ def _march_echo(world, *more):
     items = [f"{k} gather {m['gather'] / G_PER_T:g} t, workers "
              + ("once it holds" if m["behind"] is None else f"{m['behind']} h behind")
              + (f", back at {m['back'] / G_PER_T:g} t" if m["back"] else "")
-             for k, m in sorted(world.hive.weights["march"].items())] + list(more)
+             for k, m in sorted(world.hive.weights["march"].items()) if not more or not _spent(world, k)] + list(more)
     return f"{{state:march|{'|'.join(items)}|}}"
 
 

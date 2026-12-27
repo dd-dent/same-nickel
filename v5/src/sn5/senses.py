@@ -308,6 +308,14 @@ def probe_lines(world, since_h):
     return out
 
 
+def broken_h(world, e):
+    """The hour the hive's own soldiers broke the rig it felt as `e`, or None: they stood there and saw it go."""
+    if rig.at(world, e["rock"]):
+        return None
+    return next((x["t"] / cfg.HOUR for x in reversed(world.events) if x["kind"] == "fought" and x["at"] == e["rock"]
+                 and x["end"].startswith("it broke up") and x["t"] / cfg.HOUR >= e["last_h"] - 1), None)
+
+
 def hive_lines(world, since_h):
     felt = [e for e in world.fog["H"]["felt"] if e["last_h"] >= since_h]
     out = []
@@ -323,8 +331,11 @@ def hive_lines(world, since_h):
             out.append(f"&felt|glow|a saw at work on {e['rock']}, felt from {e['site']} in {e['hours']} of the hours {when}|")
         elif e["kind"] == "rig":
             where = "under your ants' feet" if e["site"] == e["rock"] else f"felt from {e['site']}"
+            broke = broken_h(world, e)
             out.append(f"&felt|glow|something is bolted to {e['rock']}, {where} in {e['hours']} of the hours {when}: it saws in "
-                       f"sunlight, throws metal off the rock and doesn't leave|")
+                       f"sunlight, throws metal off the rock and doesn't leave|" if broke is None else
+                       f"&felt|glow|something was bolted to {e['rock']}, {where} in {e['hours']} of the hours {when}, "
+                       f"until your soldiers broke it at h{broke:.0f}|")
         elif e["kind"] == "noant":
             out.append(f"&felt|touch|something hard and humming among the workers at {e['site']}, "
                        f"throwing the rock's slag: that's no ant|{when}|")

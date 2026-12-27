@@ -191,12 +191,13 @@ def ship_line(world, s):
         dvx, dvy = s.vx - tvx, s.vy - tvy
         d = (dx * dx + dy * dy) ** 0.5
         v = (dvx * dvx + dvy * dvy) ** 0.5
-        doing = f"{s.phase or 'burn'} → {s.dest}|d {_km(d)}|v {v / 1000:.1f} km/s"
+        doing = (f"adrift, was bound for {s.dest}" if _adrift(s) else f"{s.phase or 'burn'} → {s.dest}") + f"|d {_km(d)}|v {v / 1000:.1f} km/s"
         ahead = _ahead(world, s)
         if ahead:
             doing += f"|docks in {ahead[0]:.1f} h" + (f" with {ahead[1] / 1000:,.0f} kg of D" if ahead[1] is not None else "")
         elif s.kind == "drone":
-            doing += ("|adrift with dry tanks: it can't steer, and no order reaches its torch" if _adrift(s) else
+            doing += ("|dry tanks: it can't steer or brake, and no order reaches its torch, so don't count on it to dock again. While it drifts "
+                       "it isn't lost, so the spare stays in its crate" if _adrift(s) else
                       f"|won't dock on what it carries within {forecast.TRIP_MAX_H} h")
         if s.route:
             doing += "|round the giant " + ("prograde" if s.route > 0 else "retrograde")
@@ -223,7 +224,29 @@ def ship_line(world, s):
         crew += (f"|crew working to rule: the saw at {s.pace}/4 pace, chunks of "
                  f"{_t(world.k('CHUNK_MAX') * s.pace // 4)} at most, until rest")
     return (f"&status:{s.id}|{doing}|prop {_t(s.prop)}/{_t(s.tank)}{fuel}{cargo}{crew}|"
-            f"standing: {order}|{_cruise_words(world, s)}")
+            f"standing: {order}|{_cruise_words(world, s)}" + (f"{_cap_words(world, s)}|" if _cap_words(world, s) else ""))
+
+
+def _cap_words(world, s, task=None):
+    """5.29: a cap ordered for a drone in flight waits for its next leg. Say so, or a seat is left guessing."""
+    cap = float((task or s.task).get("cruise", 0.0))
+    if not world.since("5.29") or s.at is not None or s.kind != "drone" or cap == s.cruise or _adrift(s):
+        return ""
+    if (task or s.task)["do"] not in ("haul", "guard"):
+        return ""
+    now = f"under the cruise[{s.cruise / 1000:g}] it left with" if s.cruise else "without a cap, as it left"
+    return (f"cruise[{cap / 1000:g}] starts" if cap else "full drive starts") + f" when it next leaves a dock; it flies this leg to {s.dest} out {now}"
+
+
+def order_notes(world, orders):
+    """What the table says back to a reply it takes: orders that don't do at once what they seem to."""
+    out = []
+    for sid, task in sorted(orders.get("tasks", {}).items()):
+        if sid in world.ships:
+            words = _cap_words(world, world.ships[sid], task)
+            if words:
+                out.append(f"&status:{sid}|{words}|")
+    return out
 
 
 def _guard_words(world, s):
@@ -536,7 +559,7 @@ def _attention(world, end_t, to_dusk, shade, since=(), psnap=None):
             out.append(f"&status:attention|{sid} was driven off {e['rock']} at h{e['t'] / cfg.HOUR:.0f} with {e['hull_pct']}% of its "
                        f"hull" + (f", {len(es)} times this rouse" if len(es) > 1 else "")
                        + f"|{_fire_words(world, e)}|"
-                       + ("" if world.ships[sid].task.get("then") else "with no `then` rock in its order it goes back there "
+                       + ("" if world.ships[sid].task.get("then") or world.ships[sid].task.get("rock") != e["rock"] else "with no `then` rock in its order it goes back there "
                           "each time it is mended; with one it would go there instead|") + f"standing: {order_words(world.ships[sid].task)}|")
     for sid in sorted(world.ships, key=lambda k: int(k[1:])):
         s = world.ships[sid]
@@ -562,7 +585,11 @@ def _attention(world, end_t, to_dusk, shade, since=(), psnap=None):
                                f"{' and far side' if worst[3] else ''}|{sid}'s round trip goes from "
                                f"≈{o0 + b0:.0f} h to ≈{worst[1] + worst[2]:.0f} h; re-pick (`then` moves on only when a rock is spent)|")
         elif t["do"] == "hold" and s.at == "RING":
-            out.append(f"&status:attention|{sid} holds at RING|give it a haul|")
+            short = (s.fuel is not None and not world.columns and not any(b["kind"] == "column" for b in world.builds)
+                   and s.fuel + world.stock["d"] < 2 * cfg.D_RESERVE)
+            out.append(f"&status:attention|{sid} holds at RING|give it a haul|" + (
+                f"but with {(s.fuel + world.stock['d']) / 1000:,.0f} kg of D for it and no column, see what the trip burns: "
+                f"it needs {cfg.D_RESERVE / 1000:,.0f} kg to leave RING again|" if short else ""))
         if s.shift is not None and not s.out and t["do"] != "rest" and not (s.at == "RING" and s.stood):
             # rounds 7 and 7b: "nothing needs you" beside a crew 71 h on shift
             mo = world.k("MORALE")
@@ -715,13 +742,15 @@ def _attention(world, end_t, to_dusk, shade, since=(), psnap=None):
     return out
 
 
-def _rig_day(world, rid):
-    """5.27: what a rig on this rock would send home, as words."""
+def _rig_day(world, rid, guards=()):
+    """5.27: what a rig on this rock would send home, as words; with the saws of the guards beside it."""
     ni, on = rig.day(world, rid)
-    rock = world.prock(rid)
-    days = rock.mass / (world.k("RIG")["saw_step"] * cfg.STEPS_PER_H * 24 * on) if on else 0
+    rock, r = world.prock(rid), world.k("RIG")
+    fed = r.get("feed_step", 0) * sum(s.pace for s in guards) // 4
+    ni += ni * fed // r["saw_step"]
+    days = rock.mass / ((r["saw_step"] + fed) * cfg.STEPS_PER_H * 24 * on) if on else 0
     return (f"{rid} ≈{_t(ni)} of Ni a day (sunlit {on * 100:.0f}% of the time, slugs {rig.flight_h(world, rid):.0f} h in flight, "
-            f"rock enough for {days:.0f} days)")
+            f"rock enough for {days:.1f} days{', ' + ' and '.join(s.id for s in guards) + ' sawing for it too' if fed else ''})")
 
 
 def _rig_first(world, rid, spec):
@@ -824,7 +853,7 @@ def _rig_lines(world):
         out.append(f"&status:{q.id}|bolted to {q.at}|" + (f"idle: {q.why}" if q.why else "sawing and slinging")
                    + "".join(f", {s.id} beside it" for s in rig.beside(world, q.at))
                    + f"|hull {q.hull * 100 // q.whole}%|slung {_t(sum(q.slung.values()))} of metal so far, Ni {_t(q.slung['ni'])}"
-                   + f"|{q.at} has {_t(rock.mass)} left|" + (f"{_rig_day(world, q.at)}|" if rock.mass > 0 else ""))
+                   + f"|{q.at} has {_t(rock.mass)} left|" + (f"{_rig_day(world, q.at, rig.beside(world, q.at))}|" if rock.mass > 0 else ""))
     if world.sling:
         g = [sum(b[k] for b in world.sling) for k in ("fe", "ni")]
         out.append(f"&status:slugs|{_t(sum(g))} of metal in flight, Ni {_t(g[1])}|the next hour's worth lands in "
@@ -1262,7 +1291,9 @@ def reply_shape(world):
         out.append(f"legend: the torch burns deuterium as well as ice: {burn:,.1f} kg of D a full-thrust hour, "
                    f"none while coasting. A cruise[km/s] cap costs hours and saves D on a short trip; on a long or "
                    f"far-side one the drone burns to hold its road round the giant, and a slow trip can burn more "
-                   f"than a fast one. The rocks table prices both. A drone carries "
+                   f"than a fast one. The rocks table prices both. "
+                   + ("A cap you order for a drone in flight, or take off one, counts from the next time it leaves a dock. " if world.since("5.29") else "")
+                   + f"A drone carries "
                    f"{cfg.D_TANK / 1000:,.0f} kg, fills at RING from the D stock (docked drones drink in id order, D1 first, on hold or not), and waits there until it has "
                    f"{cfg.D_RESERVE / 1000:,.0f} kg; a new drone rolls out dry. A drone that runs out in flight "
                    f"goes ballistic (fuel_dry). The match starts with what the crossing left; after that, "
