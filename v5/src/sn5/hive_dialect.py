@@ -52,7 +52,7 @@ def snapshot(world):
             "unseen": sorted(r for r in world.rocks if _seen(world, r)[0] < int(world.t / cfg.HOUR)),
             "rock": rock, "ni_held": _ni_held(hv), "lost": len(hv.lost), "sawn": _sawn(world),
             "cached": _ni_cached(world), "lifting": _lifting(world), "lifting_by": _lifting_by(world),
-            "stowed": {rid: total(r.cache) for rid, r in world.rocks.items() if r.cache},
+            "stowed": {rid: total(r.cache) for rid, r in world.rocks.items() if r.cache}, "rigs": _rig_metal(world),
             "slain": dict(hv.slain) if hv.slain else {}}
 
 
@@ -201,8 +201,32 @@ def _begun_at(world, sid):
     return None
 
 
+def _rig_metal(world):
+    """{rig: grams of metal it has cast or thrown that no yard has yet}."""
+    out = {q.id: total(q.slugs, rig.METAL) for q in (world.rigs or {}).values()}
+    for k, b in [(b["rig"], b) for b in getattr(world, "sling", None) or ()] + list((getattr(world, "track", None) or {}).items()):
+        out[k] = out.get(k, 0) + total(b, rig.METAL)
+    return out
+
+
+def _rigs_took(world, snap):
+    """Round 27: rock a rig sawed since the snapshot, {rock: grams}: "ate 868 t" was mostly the rig's.
+    Reckoned from the metal that left it, since its slag falls among what was spat there."""
+    then, now, took = snap.get("rigs", {}), _rig_metal(world), {}
+    for e in world.events:
+        if e["t"] >= snap["t"] and e["kind"] == "bundle_caught":
+            now[e["rig"]] = now.get(e["rig"], 0) + e["moves"][0][2]
+    stood = {q.id: q.at for q in (world.rigs or {}).values()} | {e["rig"]: e["rock"] for e in world.events if e["kind"] == "rig_up"}
+    for k, g in now.items():
+        rock = _rock(world, stood[k]) if g > then.get(k, 0) else None
+        if rock:
+            whole, metal = total(rock.pool), total(rock.pool, rig.METAL)
+            took[stood[k]] = took.get(stood[k], 0) + int((g - then.get(k, 0)) * (whole / metal if metal else 1 / rock.metal))
+    return took
+
+
 def _probe_took(world, snap):
-    """What the probe's drones took from each rock since the snapshot, by the
+    """What the probe's drones and rigs took from each rock since the snapshot, by the
     rock each chunk was begun on: chunks finished, plus the cut under the saw
     now, less what was already under it then. (A chunk begun on one rock and
     finished on another after a re-task is booked to the first.)"""
@@ -225,6 +249,8 @@ def _probe_took(world, snap):
     for sid, (rock, g) in _sawn(world).items():
         before = begun.get(sid, (rock, 0))[1]
         took[rock] = took.get(rock, 0) + g - before
+    for rock, g in _rigs_took(world, snap).items():
+        took[rock] = took.get(rock, 0) + g
     return took
 
 
@@ -541,6 +567,28 @@ def _march_offer(world):
             f"to see. You have {_t(army)} of soldiers|"]
 
 
+def _piecemeal(world):
+    """Round 27: two hives sent guards of 5 t one after another to a rock with a rig on it, and the sum above is not
+    offered while soldiers stand there or walk there. So say what they walk into, and how to go together."""
+    hv, out = world.hive, []
+    if world.fog is None or hv.weights.get("march") is None:
+        return []
+    for e in world.fog["H"]["felt"]:
+        if e["kind"] != "rig" or e["last_h"] < world.t / cfg.HOUR - cfg.ROUSE_H:
+            continue
+        rid, need = e["rock"], rig.gang_t(world)
+        there, coming = hv.standing(rid), hv.inbound("soldier", rid)
+        if not there + coming or there + coming >= need * G_PER_T:
+            continue
+        few = (f"{_t(there)} of your soldiers stand on {rid}" + (f" and {_t(coming)} are on the way there" if coming else "")
+               if there else f"{_t(coming)} of your soldiers are on the way to {rid}")
+        out.append(f"&status:attention|{few}, and something is bolted to it since h{e['first_h']}: "
+                   f"{_rig_sum(world, rid)}|{_rig_seen(world, rid, world.t / cfg.HOUR - cfg.ROUSE_H)}|a guard share alone sends soldiers as they are bred, 5 t and up at a time, and each "
+                   f"such gang fights alone. With {_march_echo(world, f'{rid} gather N t, workers once it holds')} what is there or on its way now counts as the gang; "
+                   f"when that is gone, the next waits at home until N can leave together, if guard's share for {rid} comes to N. Or take guard off {rid}|")
+    return out
+
+
 OFFER_GANGS_T = 10
 
 
@@ -569,7 +617,7 @@ def _march_lines(world):
             most, site = hv.spare(rid)
             bit = f"gathering {_t(gang)} of soldiers"
             if want["soldier"] < gang:
-                bit += f", and guard wants only {_t(want['soldier'])} at {rid}: too few for this gang ever to leave"
+                bit += f", and guard wants only {_t(want['soldier'])} at {rid}: too few for this gang, which leaves once a bigger share or more brood fills it"
             elif most < gang:
                 bit += (f"; as guard stands no site can spare that many, the most is {_t(max(0, most))} at {site}, and a gang "
                         f"doesn't form out of several sites: bring them together first, or gather fewer")
@@ -694,6 +742,7 @@ def report(world, note=None, refusals=None, snap=None):
     lines.extend(_forage(world))
     lines.extend(_march_lines(world))
     lines.extend(_march_offer(world))
+    lines.extend(_piecemeal(world))
     for k in hv.cohorts:
         cargo = (f"carrying {_t(k.cargo_mass)} (Ni {_t(k.cargo['ni'])})" if k.cargo_mass else "carrying 0.0 t")
         lines.append(f"&status:{k.id}|{k.frm} to {k.dest} ({k.why})|workers {_body_t(k.castes['worker'])}"

@@ -112,7 +112,7 @@ Counts short of 16 have ties in them. The goal was fitted with the best of three
 ← *Left out of the rules, on purpose:* slugs that miss RING, slugs that hit a drone or an ant on the way, and what the recoil does to the rock. Each would be a rule of its own. Ambi's "ants do drivebys, drones do jousting" (a drone's torch as a weapon, braking tail first at a rock) waits behind them.
 {branch_end:RIG}
 
-**5.28 The guard (built).** Both hives of round 26 copied the 25 t the report offered, and nobody could answer them. So a drone can now stand by a rig, and the report stops naming a number.
+**5.28 The guard (built).** Both hives of round 26 copied the 25 t the report offered, and nobody could answer them. So a drone can now stand by a rig, and the report stops naming a number. Round 27: three rigs, no guards, and one hive that picked 36 t for itself; hive 3 to 1 (`docs/v5-playtest-2026-12-27-r27-guards.md`).
 
 {branch:GUARD|what the replays said}
 The same 16 probes and the same scripted hive, a drone bought right behind the rig, gangs sent at h96 or when bred. Medians in hours; the probe's is against the same gang with no guard, the hive's against the same rig left alone.
