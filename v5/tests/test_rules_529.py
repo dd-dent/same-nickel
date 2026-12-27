@@ -196,11 +196,15 @@ def test_a_load_is_sized_for_the_cap_it_flies_home_under(seed, rock, cap, new):
     assert how == "home" and exact
 
 
-@settings(max_examples=40, deadline=None)
-@given(st.integers(0, 10_000), st.integers(0, 30), st.sampled_from([3, 5, 10, 15]), st.integers(1, 700), st.sampled_from([50, 400]))
-def test_a_cap_or_a_chunk_changed_under_the_saw_sizes_the_load_again(seed, rock, new, steps, chunk):
+@settings(max_examples=60, deadline=None)
+@given(st.integers(0, 10_000), st.integers(0, 30), st.sampled_from([3, 5, 10, 15]), st.integers(1, 700), st.sampled_from([50, 400]),
+       st.sampled_from(["cap", "retask", "hold"]), st.integers(1, 15))
+def test_an_order_given_under_the_saw_sizes_the_load_again(seed, rock, new, steps, chunk, kind, n):
+    """A new cap, another rock, or a hold and on again: a drone runs dry only if what it had cut was already too much,
+    and then the table has said so."""
     w = World(seed, "sandbox", rules="5.29", seats=("P",))
-    rid = sorted(w.rocks)[rock % len(w.rocks)]
+    rids = sorted(w.rocks)
+    rid, other = rids[rock % len(rids)], rids[(rock + n) % len(rids)]
     order(w, f"D1 → haul {rid} chunk[{chunk}]")
     d = w.ships["D1"]
     for _ in range(60 * STEPS_PER_H):
@@ -209,16 +213,22 @@ def test_a_cap_or_a_chunk_changed_under_the_saw_sizes_the_load_again(seed, rock,
         w.step()
     for _ in range(steps):
         w.step()
-    assume(d.cutting and w.rocks[rid].mass > 400 * 10**6)
-    before = sum(d.cutting[k] for k in ("slag", "fe", "ni"))
-    order(w, f"D1 → haul {rid} chunk[400] cruise[{new}]")
+    assume(d.cutting and w.rocks[rid].mass > 400 * 10**6 and w.rocks[other].mass > 400 * 10**6)
+    mass = w.mass_total()  # with the saw running
+    if kind == "hold":
+        order(w, "D1 → hold")
+        for _ in range(n * 5 * STEPS_PER_H):
+            w.step()
+    order(w, f"D1 → haul {other if kind == 'retask' else rid} chunk[400] cruise[{new}]")
+    k = len(w.events)
     with pytest.MonkeyPatch.context() as watch:
         how, exact = sized_and_flown(w, watch)
-    if how != "home":  # the one way left: what was cut before the new cap came is already too much for it
-        event = next(e for e in w.events if e["kind"] == "chunk_cut")
-        assert round(event["t_"] * 1e6) - before <= d.cut_step
-    else:
-        assert exact or sum(e["kind"] == "short_load" for e in w.events)
+    assert w.mass_total() == mass
+    at_rock = kind != "retask" or any(e["kind"] == "arrive" and e["at"] == other for e in w.events[k:])
+    if how != "home" and at_rock:
+        assert any("too_much_cut_t" in e for e in w.events[k:] if e["kind"] == "short_load")
+    elif how == "home":
+        assert exact or any("too_much_cut_t" in e for e in w.events[k:])
 
 
 def test_an_adrift_drone_isnt_said_to_be_on_its_way():

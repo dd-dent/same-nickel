@@ -413,7 +413,7 @@ class World:
             for k, v in p.items():
                 if k in self.MASS_KEYS:
                     n += v
-                elif k not in ("left", "id", "rock", "packed", "lifted", "lifted_ni", "lifted_slag", "cap", "salvage"):  # 5.13/5.15/5.18: tallies or a limit of grams already counted
+                elif k not in ("left", "id", "rock", "packed", "lifted", "lifted_ni", "lifted_slag", "cap", "salvage", "sized"):  # 5.13/5.15/5.18: tallies or a limit of grams already counted
                     raise KeyError(f"unclassified key {k!r} in {where}")
         n -= self.ledger["ice_skimmed"] + self.ledger.get("ice_grazed", 0)
         n += self.ledger.get("wages_ni", 0)  # 5.21: Ni paid to crews left the books, not the world
@@ -433,6 +433,8 @@ class World:
             if prev and prev["do"] in ("haul", "tug", "guard"):
                 task = dict(task, then=prev)
         ship.task = task
+        if self.since("5.29") and ship.cutting:  # 5.29: another rock or another hour, so a part-cut load is sized again
+            ship.cutting.pop("sized", None)
         if ship.at is not None or not self.since("5.29"):  # 5.29: a leg is flown out under the cap it left with
             self._cap(ship)
         if ship.at is None:  # retarget in flight
@@ -762,13 +764,15 @@ class World:
             if self.since("5.29"):
                 ship.cutting["sized"] = sized
         elif self.since("5.29") and ship.cutting.get("sized") != sized and ship.morale is not None:
-            # a new cap or chunk came with the load half cut, so the crew sizes it again; what is cut comes along
+            # an order or a new pace came with the load half cut, so the crew sizes it again; what is cut comes along
             had, cap = ship.cutting.pop("cap", None), self._load_home(ship, rock, want, t)
             if cap < want:
                 ship.cutting["cap"] = cap
+                cut = chunk_mass(ship.cutting)
+                if had is None or cut > cap:
+                    self.emit("short_load", ship=ship.id, rock=rock.id, ordered_t=tonnes(want), carry_t=tonnes(cap),
+                              **({"too_much_cut_t": tonnes(cut)} if cut > cap else {}))
                 if had is None:
-                    self.emit("short_load", ship=ship.id, rock=rock.id,
-                              ordered_t=tonnes(want), carry_t=tonnes(max(cap, chunk_mass(ship.cutting))))
                     self._gripe(ship, "hopeless load", self.k("MORALE")["hopeless"])
             ship.cutting["sized"] = sized
         if "cap" in ship.cutting:

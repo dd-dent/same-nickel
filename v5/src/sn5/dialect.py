@@ -589,7 +589,8 @@ def _attention(world, end_t, to_dusk, shade, since=(), psnap=None):
                    and s.fuel + world.stock["d"] < 2 * cfg.D_RESERVE)
             grounded = s.fuel is not None and s.fuel + world.stock["d"] < cfg.D_RESERVE
             out.append(f"&status:attention|{sid} holds at RING|" + (
-                f"it can't leave: {(s.fuel + world.stock['d']) / 1000:,.0f} kg of D for it, and a drone needs {cfg.D_RESERVE / 1000:,.0f} kg|"
+                f"it can't leave: {(s.fuel + world.stock['d']) / 1000:,.0f} kg of D for it, and a drone needs {cfg.D_RESERVE / 1000:,.0f} kg"
+                + (", so it waits for the columns|" if world.columns else "|")
                 if grounded else "give it a haul|") + (
                 f"but with {(s.fuel + world.stock['d']) / 1000:,.0f} kg of D for it and no column, see what the trip burns: "
                 f"it needs {cfg.D_RESERVE / 1000:,.0f} kg to leave RING again|" if short and not grounded else ""))
@@ -1374,7 +1375,9 @@ def reply_shape(world):
                    f"when the cut is done. If the tanks won't bring your chunk home with {lo['spare_ice_t']:g} t of "
                    f"ice and {lo['spare_d_kg']:g} kg of D to spare, it cuts only what they will, in "
                    f"{lo['step_t']:g} t steps (short_load), and holds the order against you; if not even "
-                   f"{lo['step_t']:g} t would get home, it flies home empty to fill up.")
+                   f"{lo['step_t']:g} t would get home, it flies home empty to fill up."
+                   + (" A new order, or a new cap, at the rock has a part-cut load sized again, but what is cut comes along: "
+                      "too_much_cut_t is a load the tanks won't bring home." if world.since("5.29") else ""))
     if world.since("5.12"):
         out.append(f"legend: density is a rock's mass over its outline, in g/cm3; solid field rock reads "
                    f"{cfg.SOLID_G_PER_L / 1000:g}. Cutting takes a rock's outside, so a solid rock shrinks and "
