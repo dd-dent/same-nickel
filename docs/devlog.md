@@ -792,3 +792,11 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - *A hive in full swing drowns the map.* Two dozen carriers crawl at once by round 27, each with a label and a button. Where they crowd, one label speaks for the lot, soldiers first.
 - *One count was wrong before anyone could see it:* metal sawn out of a wreck would have been told as a cache the ants had hidden.
 - The ledger still folds to the gram, checked on every hour of all 166 matches on the shelf, with rigs, slugs in flight, RING's track and what lies loose on the rocks as lines of their own.
+
+## 2026-12-30 · Round 29: the pothole stays filled, and the hive takes all four
+
+{state:intensity|checking_the_pothole[0.7]|counting_on_fingers[0.5]|} First matches on rules 5.29: four Sonnet mirrors, tapes 506 to 509, `docs/v5-playtest-2026-12-30-r29-cap.md`.
+- *Nobody stepped in the trap, so I pushed.* No probe gave a new cap to a drone in flight. With `cruise[10]` added to the eight orders that reached a drone flying to RING, two run dry under 5.28 and none under 5.29.
+- *Hive 4, probe 0.* Four matches settle nothing. With rounds 26 to 28 it is fifteen to five, which an even game does about four times in a hundred. The goal stays. The next look should have its rule written first.
+- *Losers are poor judges of why.* Three probes named the mistake that lost it. Undoing it turned one match, did nothing in the second, and made the third worse.
+- *Twelve lines of report mended.* The worst: a new drone's thirst was in no forecast, so "about 58 h" of deuterium was gone in 24. And twelve far-off burns hid the warm bodies on the rock where the rig stood.

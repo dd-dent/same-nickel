@@ -1,0 +1,845 @@
+{
+ "game": "same-nickel",
+ "rules": "5.29",
+ "seed": 23595,
+ "mode": "race",
+ "rouses": 20,
+ "seats": {
+  "P": "mind",
+  "H": "mind"
+ },
+ "replies": [
+  {
+   "rouse": 0,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 450,
+      "M-22": 550
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 1000
+     },
+     "hold": {},
+     "carry": {
+      "M-22": 1000000
+     }
+    },
+    "log": [
+     "{state:intensity|opening} half of NEST is idle past 30 t: send it to M-22 (richest, next door), turn every gram of Ni into workers first, bank later."
+    ],
+    "note": "r1: workers-first opening, M-22 carry 1 t. NEST keeps >=30 for eating + spares graze ice. Fill M-22 to 100 t then M-23. Bank from ~h96; watch for the probe lifting larders.",
+    "register": "{state:intensity|match day[0.8]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|match day[0.8]|}\n{state:weighted|forage NEST[0.45]|forage M-22[0.55]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[1.0]|}\n{state:hold|M-22 carry 1 t|}\nlog \u2192 {state:intensity|opening} half of NEST is idle past 30 t: send it to M-22 (richest, next door), turn every gram of Ni into workers first, bank later.\nnote \u2192 r1: workers-first opening, M-22 carry 1 t. NEST keeps >=30 for eating + spares graze ice. Fill M-22 to 100 t then M-23. Bank from ~h96; watch for the probe lifting larders.\n"
+  },
+  {
+   "rouse": 0,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-19"
+     }
+    },
+    "builds": [
+     {
+      "kind": "rig",
+      "target": "M-22"
+     },
+     {
+      "kind": "rig",
+      "target": "M-23"
+     }
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[probe|opening] a close M-19 chunk to seed the works, then rigs on the far nickel rocks; Q-1 gets a day of looking first"
+    ],
+    "note": "[plan] rig M-22 then M-23 from first metal; watch Q-1 ranges narrow; add refinery/furnace as rigs outrun them",
+    "register": "{state:intensity|eager[0.7]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|eager[0.7]|}\nD1 \u2192 haul M-19\nfurnace \u2192 start[now]\nbuild \u2192 rig M-22\nbuild \u2192 rig M-23\nlog \u2192 [probe|opening] a close M-19 chunk to seed the works, then rigs on the far nickel rocks; Q-1 gets a day of looking first\nnote \u2192 [plan] rig M-22 then M-23 from first metal; watch Q-1 ranges narrow; add refinery/furnace as rigs outrun them\n"
+  },
+  {
+   "rouse": 1,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-22": 700,
+      "NEST": 300
+     },
+     "guard": {
+      "NEST": 1000
+     },
+     "brood": {
+      "worker": 1000
+     },
+     "hold": {},
+     "carry": {
+      "M-22": 1000000
+     }
+    },
+    "log": [
+     "{state:intensity|building} carry line at 1 t is working: nickel is on the road. Push M-22 to ~65 t. Something bright is burning out there; watching."
+    ],
+    "note": "r2 (h24): workers-first. M-22 to 70%. Next: M-22 up to 100 t then M-23; bank once M-22 income > brood need (~h72). Probe heat felt h14-24 near M-22; consider soldiers there if touch/lifted appears.",
+    "register": null,
+    "feedback": null
+   },
+   "raw": "{state:weighted|forage M-22[0.7]|forage NEST[0.3]|}\n{state:weighted|guard NEST[1.0]|}\n{state:weighted|brood worker[1.0]|}\n{state:hold|M-22 carry 1 t|}\nlog \u2192 {state:intensity|building} carry line at 1 t is working: nickel is on the road. Push M-22 to ~65 t. Something bright is burning out there; watching.\nnote \u2192 r2 (h24): workers-first. M-22 to 70%. Next: M-22 up to 100 t then M-23; bank once M-22 income > brood need (~h72). Probe heat felt h14-24 near M-22; consider soldiers there if touch/lifted appears.\n"
+  },
+  {
+   "rouse": 1,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-22"
+     }
+    },
+    "builds": [
+     "refinery",
+     "furnace",
+     {
+      "kind": "rig",
+      "target": "M-23"
+     }
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[probe|day 2] D1 moves to the rich M-22 and will carry its rig out when cast; a second loop and furnace come before the second rig"
+    ],
+    "note": "[plan] D1 carries rig M-22 on the first departure after ~h41; next rouse consider D1 \u2192 rest then guard M-22 (doubles that rig). Watch Q-1.",
+    "register": "{state:intensity|pleased[0.6]|}",
+    "feedback": null,
+    "cancel": [
+     "rig"
+    ]
+   },
+   "raw": "{state:intensity|pleased[0.6]|}\nD1 \u2192 haul M-22\nfurnace \u2192 start[now]\ncancel \u2192 rig\nbuild \u2192 refinery\nbuild \u2192 furnace\nbuild \u2192 rig M-23\nlog \u2192 [probe|day 2] D1 moves to the rich M-22 and will carry its rig out when cast; a second loop and furnace come before the second rig\nnote \u2192 [plan] D1 carries rig M-22 on the first departure after ~h41; next rouse consider D1 \u2192 rest then guard M-22 (doubles that rig). Watch Q-1.\n"
+  },
+  {
+   "rouse": 2,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-22": 450,
+      "M-23": 300,
+      "NEST": 250
+     },
+     "guard": {
+      "M-22": 900,
+      "NEST": 100
+     },
+     "march": {
+      "M-22": {
+       "gather": 34000000,
+       "behind": null,
+       "back": 5000000
+      }
+     },
+     "brood": {
+      "soldier": 750,
+      "worker": 250
+     },
+     "hold": {},
+     "carry": {
+      "M-22": 1000000,
+      "M-23": 1000000
+     }
+    },
+    "log": [
+     "{state:intensity|hunting} something of yours is bolted to M-22 and sawing it. Brooding a 34 t gang to break it and eat the wreck; spare workers open M-23 meanwhile."
+    ],
+    "note": "r3 (h48): saw bolted on M-22 since h47, offer: break it (~13 t Ni from wreck). Gang 34 t ordered, brood soldier 0.75 until guard total ~38 t, then back to brood worker. Then bank from ~h96.",
+    "register": "{state:intensity|hunting[0.8]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|hunting[0.8]|}\n{state:weighted|forage M-22[0.45]|forage M-23[0.3]|forage NEST[0.25]|}\n{state:weighted|guard M-22[0.9]|guard NEST[0.1]|}\n{state:march|M-22 gather 34 t, workers once it holds, back at 5 t|}\n{state:weighted|brood soldier[0.75]|brood worker[0.25]|}\n{state:hold|M-22 carry 1 t|M-23 carry 1 t|}\nlog \u2192 {state:intensity|hunting} something of yours is bolted to M-22 and sawing it. Brooding a 34 t gang to break it and eat the wreck; spare workers open M-23 meanwhile.\nnote \u2192 r3 (h48): saw bolted on M-22 since h47, offer: break it (~13 t Ni from wreck). Gang 34 t ordered, brood soldier 0.75 until guard total ~38 t, then back to brood worker. Then bank from ~h96.\n"
+  },
+  {
+   "rouse": 2,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest",
+      "then": {
+       "do": "guard",
+       "rock": "M-22"
+      }
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[probe|day 3] rig is up on M-22 and something warm lives there. D1 comes home to sleep, then goes back to stand by the rig and feed it"
+    ],
+    "note": "[plan] D1 guards M-22 after rest (fresh ~48h). Queue: refinery, furnace, rig M-23; later a drone guard M-23. Skip Q-1 (optical reads unlike metal).",
+    "register": "{state:intensity|watchful[0.7]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|watchful[0.7]|}\nD1 \u2192 rest then guard M-22\nfurnace \u2192 start[now]\nlog \u2192 [probe|day 3] rig is up on M-22 and something warm lives there. D1 comes home to sleep, then goes back to stand by the rig and feed it\nnote \u2192 [plan] D1 guards M-22 after rest (fresh ~48h). Queue: refinery, furnace, rig M-23; later a drone guard M-23. Skip Q-1 (optical reads unlike metal).\n"
+  },
+  {
+   "rouse": 3,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-22": 400,
+      "M-23": 300,
+      "NEST": 300
+     },
+     "guard": {
+      "M-22": 1000
+     },
+     "march": {
+      "M-22": {
+       "gather": 36000000,
+       "behind": null,
+       "back": 5000000
+      }
+     },
+     "brood": {
+      "worker": 600,
+      "bank": 400
+     },
+     "hold": {},
+     "carry": {
+      "M-22": 1000000,
+      "M-23": 1000000
+     }
+    },
+    "log": [
+     "{state:intensity|marching} 37 t of soldiers leaving for your saw on M-22. Ice caps the brood, so the spare slot starts banking: first nickel kept."
+    ],
+    "note": "r4 (h72): gang 36 t to M-22 (arrive ~h103). brood worker .6 / bank .4 (ice-limited). Check march left; after saw dies, M-22 can take up to 100 t workers. Probe lifts small larder amounts only.",
+    "register": "{state:intensity|marching[0.8]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|marching[0.8]|}\n{state:weighted|forage M-22[0.4]|forage M-23[0.3]|forage NEST[0.3]|}\n{state:weighted|guard M-22[1.0]|}\n{state:march|M-22 gather 36 t, workers once it holds, back at 5 t|}\n{state:weighted|brood worker[0.6]|bank[0.4]|}\n{state:hold|M-22 carry 1 t|M-23 carry 1 t|}\nlog \u2192 {state:intensity|marching} 37 t of soldiers leaving for your saw on M-22. Ice caps the brood, so the spare slot starts banking: first nickel kept.\nnote \u2192 r4 (h72): gang 36 t to M-22 (arrive ~h103). brood worker .6 / bank .4 (ice-limited). Check march left; after saw dies, M-22 can take up to 100 t workers. Probe lifts small larder amounts only.\n"
+  },
+  {
+   "rouse": 3,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "guard",
+      "rock": "M-22"
+     }
+    },
+    "builds": [
+     {
+      "kind": "drone",
+      "task": {
+       "do": "haul",
+       "rock": "M-23",
+       "then": [
+        "M-21",
+        "M-22"
+       ]
+      }
+     }
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[probe|day 4] rig and guard are filling the yard faster than one furnace likes. Furnace two is casting; after it a second drone, to haul the close rocks, instead of a second rig"
+    ],
+    "note": "[plan] furnace F2 ~h101, D2 ~h119. D1 shift since h55: give D1 \u2192 rest then guard M-22 around h96-120.",
+    "register": "{state:intensity|steady[0.8]|}",
+    "feedback": null,
+    "cancel": [
+     "rig"
+    ]
+   },
+   "raw": "{state:intensity|steady[0.8]|}\nD1 \u2192 guard M-22\nfurnace \u2192 start[now]\ncancel \u2192 rig\nbuild \u2192 drone haul M-23 then M-21 then M-22\nlog \u2192 [probe|day 4] rig and guard are filling the yard faster than one furnace likes. Furnace two is casting; after it a second drone, to haul the close rocks, instead of a second rig\nnote \u2192 [plan] furnace F2 ~h101, D2 ~h119. D1 shift since h55: give D1 \u2192 rest then guard M-22 around h96-120.\n"
+  },
+  {
+   "rouse": 4,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-22": 380,
+      "M-23": 350,
+      "NEST": 270
+     },
+     "guard": {
+      "M-22": 1000
+     },
+     "march": {
+      "M-22": {
+       "gather": 36000000,
+       "behind": null,
+       "back": 5000000
+      }
+     },
+     "brood": {
+      "worker": 600,
+      "bank": 400
+     },
+     "hold": {},
+     "carry": {
+      "M-22": 1000000,
+      "M-23": 1000000
+     }
+    },
+    "log": [
+     "{state:intensity|closing} 11 t kept, 13 t more on the road. Soldiers land on your saw in ~6 h. More hands to M-23, which you aren't cutting yet."
+    ],
+    "note": "r5 (h96): kept 11. gang lands ~h102. M-23 reinforced. brood .6/bank .4 until ~h130 then bank more. Watch \"lifted\" at NEST (bank could be robbed; stow in idle rock as alternative).",
+    "register": "{state:intensity|closing in[0.8]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|closing in[0.8]|}\n{state:weighted|forage M-22[0.38]|forage M-23[0.35]|forage NEST[0.27]|}\n{state:weighted|guard M-22[1.0]|}\n{state:march|M-22 gather 36 t, workers once it holds, back at 5 t|}\n{state:weighted|brood worker[0.6]|bank[0.4]|}\n{state:hold|M-22 carry 1 t|M-23 carry 1 t|}\nlog \u2192 {state:intensity|closing} 11 t kept, 13 t more on the road. Soldiers land on your saw in ~6 h. More hands to M-23, which you aren't cutting yet.\nnote \u2192 r5 (h96): kept 11. gang lands ~h102. M-23 reinforced. brood .6/bank .4 until ~h130 then bank more. Watch \"lifted\" at NEST (bank could be robbed; stow in idle rock as alternative).\n"
+  },
+  {
+   "rouse": 4,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "rest",
+      "then": {
+       "do": "guard",
+       "rock": "M-22"
+      }
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[probe|day 5] 276 t banked, 228 t more on the way. D1's crew goes home to sleep before they wear; the rig works alone for a few hours"
+    ],
+    "note": "[plan] F2 ~h101, D2 ~h119 (fills 400 D). Target h~180. Spend no more Ni.",
+    "register": "{state:intensity|confident[0.6]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|confident[0.6]|}\nD1 \u2192 rest then guard M-22\nfurnace \u2192 start[now]\nlog \u2192 [probe|day 5] 276 t banked, 228 t more on the way. D1's crew goes home to sleep before they wear; the rig works alone for a few hours\nnote \u2192 [plan] F2 ~h101, D2 ~h119 (fills 400 D). Target h~180. Spend no more Ni.\n"
+  },
+  {
+   "rouse": 5,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-22": 450,
+      "M-23": 350,
+      "NEST": 200
+     },
+     "guard": {
+      "M-22": 750,
+      "NEST": 250
+     },
+     "march": {
+      "M-22": {
+       "gather": 20000000,
+       "behind": null,
+       "back": 5000000
+      }
+     },
+     "brood": {
+      "worker": 450,
+      "soldier": 250,
+      "bank": 300
+     },
+     "hollow": {
+      "M-22": 150,
+      "M-23": 150
+     },
+     "hold": {},
+     "carry": {
+      "M-22": 1000000,
+      "M-23": 1000000
+     }
+    },
+    "log": [
+     "{state:intensity|harvest} your saw is scrap and we're eating it. 18.9 t banked, 17 t walking home. A few soldiers to sit on the bank; hollowing two rocks to make vaults for later."
+    ],
+    "note": "r6 (h120): kept 18.9, road 17. hollow .15 M-22/M-23 to make room for self-stow at end (~h185+: carry line high, stow M-22/M-23 own rock, pull all workers out same hour). soldiers ~10 t at NEST for bank. stop brood ~h144.",
+    "register": "{state:intensity|harvest[0.8]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|harvest[0.8]|}\n{state:weighted|forage M-22[0.45]|forage M-23[0.35]|forage NEST[0.2]|}\n{state:weighted|guard M-22[0.75]|guard NEST[0.25]|}\n{state:march|M-22 gather 20 t, workers once it holds, back at 5 t|}\n{state:weighted|brood worker[0.45]|brood soldier[0.25]|bank[0.3]|}\n{state:weighted|hollow M-22[0.15]|hollow M-23[0.15]|}\n{state:hold|M-22 carry 1 t|M-23 carry 1 t|}\nlog \u2192 {state:intensity|harvest} your saw is scrap and we're eating it. 18.9 t banked, 17 t walking home. A few soldiers to sit on the bank; hollowing two rocks to make vaults for later.\nnote \u2192 r6 (h120): kept 18.9, road 17. hollow .15 M-22/M-23 to make room for self-stow at end (~h185+: carry line high, stow M-22/M-23 own rock, pull all workers out same hour). soldiers ~10 t at NEST for bank. stop brood ~h144.\n"
+  },
+  {
+   "rouse": 5,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-19",
+      "then": [
+       "M-20",
+       "M-23"
+      ]
+     },
+     "D2": {
+      "do": "haul",
+      "rock": "M-20",
+      "then": [
+       "M-13",
+       "M-23"
+      ]
+     }
+    },
+    "builds": [
+     {
+      "kind": "rig",
+      "target": "M-24"
+     },
+     "column"
+    ],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[probe|day 6] something on M-22 broke my rig. 417 t banked, so I haul the rocks swinging close now (M-19, M-20), put a new rig on M-24, and start a column for fuel"
+    ],
+    "note": "[plan] rig M-24 ready ~h138, column ~h174. Watch D stock: haul only near-pass rocks (cheap D). Skip Q-1.",
+    "register": "{state:intensity|annoyed but fine[0.6]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|annoyed but fine[0.6]|}\nD1 \u2192 haul M-19 then M-20 then M-23\nD2 \u2192 haul M-20 then M-13 then M-23\nfurnace \u2192 start[now]\nbuild \u2192 rig M-24\nbuild \u2192 column\nlog \u2192 [probe|day 6] something on M-22 broke my rig. 417 t banked, so I haul the rocks swinging close now (M-19, M-20), put a new rig on M-24, and start a column for fuel\nnote \u2192 [plan] rig M-24 ready ~h138, column ~h174. Watch D stock: haul only near-pass rocks (cheap D). Skip Q-1.\n"
+  },
+  {
+   "rouse": 6,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-22": 430,
+      "M-23": 420,
+      "NEST": 150
+     },
+     "guard": {
+      "M-22": 600,
+      "NEST": 400
+     },
+     "march": {
+      "M-22": {
+       "gather": 20000000,
+       "behind": null,
+       "back": 5000000
+      }
+     },
+     "brood": {
+      "bank": 1000
+     },
+     "hollow": {
+      "M-22": 150,
+      "M-23": 150
+     },
+     "hold": {},
+     "carry": {
+      "M-22": 1000000,
+      "M-23": 1000000
+     }
+    },
+    "log": [
+     "{state:intensity|harvest} 28 t kept, 18 more walking. Brooding stops: every gram of nickel is banked now. Spare hands go to the rocks. I see the new saw on M-24 and am leaving it; I want to finish, not fight."
+    ],
+    "note": "r7 (h144): kept 28.3, road 18.5. brood off, bank 1.0. At h168 set carry lines 100 (hoard), then ~h192 check kept+larders>=115: stow M-22[0.5]|stow M-23[0.5] + forage NEST[1.0] (own-rock share goes in on spot; check split: maybe one rock per rouse with stow X[1]). Guard stays. Skipped M-24 saw.",
+    "register": "{state:intensity|harvest[0.8]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|harvest[0.8]|}\n{state:weighted|forage M-22[0.43]|forage M-23[0.42]|forage NEST[0.15]|}\n{state:weighted|guard M-22[0.6]|guard NEST[0.4]|}\n{state:march|M-22 gather 20 t, workers once it holds, back at 5 t|}\n{state:weighted|bank[1.0]|}\n{state:weighted|hollow M-22[0.15]|hollow M-23[0.15]|}\n{state:hold|M-22 carry 1 t|M-23 carry 1 t|}\nlog \u2192 {state:intensity|harvest} 28 t kept, 18 more walking. Brooding stops: every gram of nickel is banked now. Spare hands go to the rocks. I see the new saw on M-24 and am leaving it; I want to finish, not fight.\nnote \u2192 r7 (h144): kept 28.3, road 18.5. brood off, bank 1.0. At h168 set carry lines 100 (hoard), then ~h192 check kept+larders>=115: stow M-22[0.5]|stow M-23[0.5] + forage NEST[1.0] (own-rock share goes in on spot; check split: maybe one rock per rouse with stow X[1]). Guard stays. Skipped M-24 saw.\n"
+  },
+  {
+   "rouse": 6,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D2": {
+      "do": "guard",
+      "rock": "M-24"
+     },
+     "D1": {
+      "do": "haul",
+      "rock": "M-20",
+      "then": [
+       "M-23"
+      ]
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[probe|day 7] 521 t banked, 210 t more in the works. Fuel is out until the column stands, so D2 spends its last tank going to stand by the M-24 rig and feed it"
+    ],
+    "note": "[plan] D2 guards S2 on M-24. Column ~h174. At h168 give D1 the cheapest near-pass rock (or guard M-24 too if that stacks). D1 waits for 250 D.",
+    "register": "{state:intensity|closing in[0.7]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|closing in[0.7]|}\nD2 \u2192 guard M-24\nD1 \u2192 haul M-20 then M-23\nfurnace \u2192 start[now]\nlog \u2192 [probe|day 7] 521 t banked, 210 t more in the works. Fuel is out until the column stands, so D2 spends its last tank going to stand by the M-24 rig and feed it\nnote \u2192 [plan] D2 guards S2 on M-24. Column ~h174. At h168 give D1 the cheapest near-pass rock (or guard M-24 too if that stacks). D1 waits for 250 D.\n"
+  },
+  {
+   "rouse": 7,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-22": 520,
+      "M-23": 380,
+      "NEST": 100
+     },
+     "guard": {
+      "M-22": 600,
+      "NEST": 400
+     },
+     "march": {
+      "M-22": {
+       "gather": 20000000,
+       "behind": null,
+       "back": 5000000
+      }
+     },
+     "brood": {
+      "bank": 1000
+     },
+     "hollow": {
+      "M-22": 150,
+      "M-23": 150
+     },
+     "hold": {},
+     "carry": {
+      "M-22": 100000000,
+      "M-23": 100000000
+     }
+    },
+    "log": [
+     "{state:intensity|hoarding} 40 t kept, 25 t still walking. Now the rocks stop sending nickel home: it piles in the larders, and later goes straight into their own hollows, no 36 h walk."
+    ],
+    "note": "r8 (h168): kept 40, road 25.7 (~14 arrives by h192, rest by h210). carry 100 both. At h192: sum kept + road-arriving + larders; need 115 at ~h216. Self-stow one rock per rouse (stow X[1], other carry 100), use \"X until hNNN\" hold to time it, share 0 for X so workers leave same hour. Room must cover larder. Soldiers stay.",
+    "register": "{state:intensity|hoarding[0.8]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|hoarding[0.8]|}\n{state:weighted|forage M-22[0.52]|forage M-23[0.38]|forage NEST[0.1]|}\n{state:weighted|guard M-22[0.6]|guard NEST[0.4]|}\n{state:march|M-22 gather 20 t, workers once it holds, back at 5 t|}\n{state:weighted|bank[1.0]|}\n{state:weighted|hollow M-22[0.15]|hollow M-23[0.15]|}\n{state:hold|M-22 carry 100 t|M-23 carry 100 t|}\nlog \u2192 {state:intensity|hoarding} 40 t kept, 25 t still walking. Now the rocks stop sending nickel home: it piles in the larders, and later goes straight into their own hollows, no 36 h walk.\nnote \u2192 r8 (h168): kept 40, road 25.7 (~14 arrives by h192, rest by h210). carry 100 both. At h192: sum kept + road-arriving + larders; need 115 at ~h216. Self-stow one rock per rouse (stow X[1], other carry 100), use \"X until hNNN\" hold to time it, share 0 for X so workers leave same hour. Room must cover larder. Soldiers stay.\n"
+  },
+  {
+   "rouse": 7,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-14",
+      "then": [
+       "M-13"
+      ],
+      "cruise": 10000.0
+     },
+     "D2": {
+      "do": "guard",
+      "rock": "M-24"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[probe|day 8] 661 t banked, 151 t more coming. Column stands in six hours; then D1 takes short cheap hops to M-14 as it swings close, and D2 finally leaves for the rig"
+    ],
+    "note": "[plan] column h174; D1 hauls only near-pass rocks (M-14 h174, M-13 h184, M-20 h197, M-21 h237) with cruise[10]; D2 guards S2. No more builds.",
+    "register": "{state:intensity|patient[0.7]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|patient[0.7]|}\nD1 \u2192 haul M-14 then M-13 cruise[10]\nD2 \u2192 guard M-24\nfurnace \u2192 start[now]\nlog \u2192 [probe|day 8] 661 t banked, 151 t more coming. Column stands in six hours; then D1 takes short cheap hops to M-14 as it swings close, and D2 finally leaves for the rig\nnote \u2192 [plan] column h174; D1 hauls only near-pass rocks (M-14 h174, M-13 h184, M-20 h197, M-21 h237) with cruise[10]; D2 guards S2. No more builds.\n"
+  },
+  {
+   "rouse": 8,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "M-22": 900,
+      "NEST": 100
+     },
+     "guard": {
+      "M-22": 600,
+      "NEST": 400
+     },
+     "march": {
+      "M-22": {
+       "gather": 20000000,
+       "behind": null,
+       "back": 5000000
+      }
+     },
+     "brood": {
+      "bank": 1000
+     },
+     "hollow": {
+      "M-22": 150,
+      "M-23": 150
+     },
+     "stow": {
+      "M-23": 1000
+     },
+     "hold": {
+      "M-23": 215
+     },
+     "carry": {
+      "M-23": 1000000,
+      "M-22": 100000000
+     }
+    },
+    "log": [
+     "{state:intensity|endgame} 55 t banked, 10 walking, 22 in larders. M-23 keeps eating till h215, then puts its larder into its own hollow and everyone walks out. M-22 does the same next. 115 around h217."
+    ],
+    "note": "r9 (h192): M-23 self-stows at h215 (~21 t). Next rouse h216: stow M-22[1.0], forage NEST[1.0] (M-22 share 0), release M-22 (carry 1 t, \"M-22 until hX\" if more larder needed to reach 115; M-23 carry 100). kept(incl M-23) + M-22 larder >= 115; check room on M-22 >= larder, and one carry <= 50% of workers.",
+    "register": "{state:intensity|endgame[0.9]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|endgame[0.9]|}\n{state:weighted|forage M-22[0.9]|forage NEST[0.1]|}\n{state:weighted|guard M-22[0.6]|guard NEST[0.4]|}\n{state:march|M-22 gather 20 t, workers once it holds, back at 5 t|}\n{state:weighted|bank[1.0]|}\n{state:weighted|hollow M-22[0.15]|hollow M-23[0.15]|}\n{state:weighted|stow M-23[1.0]|}\n{state:hold|M-23 until h215|M-23 carry 1 t|M-22 carry 100 t|}\nlog \u2192 {state:intensity|endgame} 55 t banked, 10 walking, 22 in larders. M-23 keeps eating till h215, then puts its larder into its own hollow and everyone walks out. M-22 does the same next. 115 around h217.\nnote \u2192 r9 (h192): M-23 self-stows at h215 (~21 t). Next rouse h216: stow M-22[1.0], forage NEST[1.0] (M-22 share 0), release M-22 (carry 1 t, \"M-22 until hX\" if more larder needed to reach 115; M-23 carry 100). kept(incl M-23) + M-22 larder >= 115; check room on M-22 >= larder, and one carry <= 50% of workers.\n"
+  },
+  {
+   "rouse": 8,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-03",
+      "then": [
+       "M-18"
+      ],
+      "cruise": 10000.0
+     },
+     "D2": {
+      "do": "guard",
+      "rock": "M-24"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[probe|day 9] 791 t banked and 176 t already on the way: under 300 t to find. Rig and guard make 140 a day; D1 takes short hops to M-03 as it swings past"
+    ],
+    "note": "[plan] no builds. D1 hauls near-pass rocks cheaply (M-03 pass h204). D2 keeps guarding S2.",
+    "register": "{state:intensity|home stretch[0.8]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|home stretch[0.8]|}\nD1 \u2192 haul M-03 then M-18 cruise[10]\nD2 \u2192 guard M-24\nfurnace \u2192 start[now]\nlog \u2192 [probe|day 9] 791 t banked and 176 t already on the way: under 300 t to find. Rig and guard make 140 a day; D1 takes short hops to M-03 as it swings past\nnote \u2192 [plan] no builds. D1 hauls near-pass rocks cheaply (M-03 pass h204). D2 keeps guarding S2.\n"
+  },
+  {
+   "rouse": 9,
+   "seat": "H",
+   "orders": {
+    "hive": {
+     "forage": {
+      "NEST": 1000
+     },
+     "guard": {
+      "M-22": 600,
+      "NEST": 400
+     },
+     "brood": {
+      "bank": 1000
+     },
+     "stow": {
+      "M-22": 1000
+     },
+     "hold": {
+      "M-22": 220
+     },
+     "carry": {
+      "M-22": 1000000
+     }
+    },
+    "log": [
+     "{state:intensity|sealing} 88.6 t kept. M-22's larder holds 25 t. At h220 it goes into the rock's own hollow and every worker walks out in the same hour. That's 115."
+    ],
+    "note": "r10 (h216): kept 88.6, M-22 larder 25.2 -> stow at h220. If short, check shortfall vs NEST larder/bank.",
+    "register": "{state:intensity|endgame[0.9]|}",
+    "feedback": null
+   },
+   "raw": "{state:intensity|endgame[0.9]|}\n{state:weighted|forage NEST[1.0]|}\n{state:weighted|guard M-22[0.6]|guard NEST[0.4]|}\n{state:weighted|bank[1.0]|}\n{state:weighted|stow M-22[1.0]|}\n{state:hold|M-22 until h220|M-22 carry 1 t|}\nlog \u2192 {state:intensity|sealing} 88.6 t kept. M-22's larder holds 25 t. At h220 it goes into the rock's own hollow and every worker walks out in the same hour. That's 115.\nnote \u2192 r10 (h216): kept 88.6, M-22 larder 25.2 -> stow at h220. If short, check shortfall vs NEST larder/bank.\n"
+  },
+  {
+   "rouse": 9,
+   "seat": "P",
+   "orders": {
+    "tasks": {
+     "D1": {
+      "do": "haul",
+      "rock": "M-23",
+      "then": [
+       "M-21"
+      ]
+     },
+     "D2": {
+      "do": "guard",
+      "rock": "M-24"
+     }
+    },
+    "builds": [],
+    "furnace": {
+     "start": "now"
+    },
+    "log": [
+     "[probe|day 10] 937 t banked and 267 t in the works: 46 t short of certain. D1 takes one fat M-23 load while it swings in; the rig covers the rest"
+    ],
+    "note": "[plan] finish: D1 M-23 chunk + rig chunks through furnaces FIFO. No builds.",
+    "register": "{state:intensity|nearly there[0.9]|}",
+    "feedback": null,
+    "cancel": []
+   },
+   "raw": "{state:intensity|nearly there[0.9]|}\nD1 \u2192 haul M-23 then M-21\nD2 \u2192 guard M-24\nfurnace \u2192 start[now]\nlog \u2192 [probe|day 10] 937 t banked and 267 t in the works: 46 t short of certain. D1 takes one fat M-23 load while it swings in; the rig covers the rest\nnote \u2192 [plan] finish: D1 M-23 chunk + rig chunks through furnaces FIFO. No builds.\n"
+  }
+ ],
+ "summaries": [
+  {
+   "h": 24.0,
+   "ni_t": 4.176617,
+   "drones": 1,
+   "over": null,
+   "hash": "8b9ef27723236647",
+   "hive_bank_t": 0.0
+  },
+  {
+   "h": 48.0,
+   "ni_t": 41.074038,
+   "drones": 1,
+   "over": null,
+   "hash": "22cc7a3ed82e7c8c",
+   "hive_bank_t": 0.0
+  },
+  {
+   "h": 72.0,
+   "ni_t": 124.913997,
+   "drones": 1,
+   "over": null,
+   "hash": "70baeb413ef05b1b",
+   "hive_bank_t": 0.0
+  },
+  {
+   "h": 96.0,
+   "ni_t": 275.791191,
+   "drones": 1,
+   "over": null,
+   "hash": "79642f6a93afb1d4",
+   "hive_bank_t": 10.963516
+  },
+  {
+   "h": 120.0,
+   "ni_t": 417.396782,
+   "drones": 2,
+   "over": null,
+   "hash": "4005ab2fbf776f35",
+   "hive_bank_t": 18.851505
+  },
+  {
+   "h": 144.0,
+   "ni_t": 520.749986,
+   "drones": 2,
+   "over": null,
+   "hash": "66d1c1cb506c12eb",
+   "hive_bank_t": 28.296017
+  },
+  {
+   "h": 168.0,
+   "ni_t": 661.371252,
+   "drones": 2,
+   "over": null,
+   "hash": "dc4637b05e40ff58",
+   "hive_bank_t": 40.030599
+  },
+  {
+   "h": 192.0,
+   "ni_t": 791.086635,
+   "drones": 2,
+   "over": null,
+   "hash": "a6794860acf3cb42",
+   "hive_bank_t": 55.376467
+  },
+  {
+   "h": 216.0,
+   "ni_t": 937.046448,
+   "drones": 2,
+   "over": null,
+   "hash": "d11f8ef6f31e4678",
+   "hive_bank_t": 66.862901
+  },
+  {
+   "h": 220.0,
+   "ni_t": 970.102524,
+   "drones": 2,
+   "over": {
+    "winner": "H",
+    "by": "target",
+    "t": 792000.0
+   },
+   "hash": "629d0ccbe29bd2eb",
+   "hive_bank_t": 67.080645
+  }
+ ],
+ "hash": "629d0ccbe29bd2eb70f90135e402779ac001d3a388ba7add6d1f82f309b14e29",
+ "events": 2220,
+ "hooks": true,
+ "ghost": false,
+ "course": {
+  "P": {
+   "course": {
+    "seed": 23595,
+    "side": "P",
+    "mode": "race",
+    "rules": "5.29",
+    "opp": "mind"
+   },
+   "record": null,
+   "pace": null,
+   "runs": 0
+  },
+  "H": {
+   "course": {
+    "seed": 23595,
+    "side": "H",
+    "mode": "race",
+    "rules": "5.29",
+    "opp": "mind"
+   },
+   "record": null,
+   "pace": null,
+   "runs": 0
+  }
+ },
+ "id": "F36",
+ "pending": {}
+}
