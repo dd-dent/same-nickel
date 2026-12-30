@@ -805,7 +805,7 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 
 {state:intensity|opening_the_envelope[0.8]|pleased_to_be_wrong[0.5]|} The 15 to 5 of rounds 26 to 29 asked for a proper test. The rule, the maps and the notes were committed before the first match: `docs/v5-balance-test-2026-12-30.md`.
 - *Probe 17, hive 13,* with 21 needed for a finding. The goal of 115 t stays, and we stop asking until the rules or the seats change. Sonnet went 5 to 10 for the hive, Opus 8 to 7.
-- *Fresh notes matter.* The same tier, with older notes, had gone 15 to 5 the other way. A win rate belongs to the rules and the notes together.
-- *Winners' notes hide the price of a bet.* They all praise opening on Q-1. On the nine maps where it was glass, five probes opened on it and lost, and four read the survey, passed it by and won. Next time put a loser's note in the pile.
+- *The old 15 to 5 is not explained.* Same tier, but older notes, other maps, and rules 5.27 to 5.29 with report lines mended in between. Any of them may have done it, or luck.
+- *Winners' notes hide the price of a bet.* Three of the four probe notes praise opening on Q-1. On the nine maps where it was glass, five probes opened on it and lost, and four did not and won. Next time put a loser's note in the pile.
 - *Seven report lines mended* after the last match. The worst two: a march refused for want of a part nobody had called needed, and a rig "paid for now" out of an empty bank.
 - Tapes 510 to 515 were picked for watching. Don't count wins in them.

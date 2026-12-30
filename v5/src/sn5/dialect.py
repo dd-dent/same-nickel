@@ -864,7 +864,7 @@ def _rig_attention(world, since):
             out.append(f"&status:offer|no rig yet: build → rig ROCK (Ni {_t(spec['ni'])} Fe {_t(spec['fe'])}, "
                        f"{spec['cast_h'] + spec['assemble_h']:g} h) slings a rock's metal to RING with no drone and no deuterium|"
                        + "; ".join(_rig_day(world, r) + (f", but {broke[r]} was broken there" if r in broke else "") for r in best)
-                       + (f"|{'' if _affords(world, spec) else 'the bank is short of that; were it '}paid for now and taken straight out by a drone, its first {_t(world.k('RIG')['bundle_g'])} chunk from {best[0]} is at "
+                       + (f"|{'' if _affords(world, spec) else 'the bank is short of the price; were it '}paid for now and taken straight out by a drone, its first {_t(world.k('RIG')['bundle_g'])} chunk from {best[0]} is at "
                           f"RING about h{_rig_first(world, best[0], spec):.0f}; all metal, so nothing to skim|" if carrier else
                           need + ("that hangs on what the ones away bring home in their tanks|" if any(s.at != "RING" for s in drones) else
                                   "none here has it|")))
@@ -1737,9 +1737,12 @@ def _plant(world, qid, what, line, orders, refusals):
     """5.27: `S1 → plant M-07`: the rock a rig that still stands at RING is meant for."""
     q = world.rigs.get(qid)
     m = re.fullmatch(r"plant\s+([A-Za-z]+-?\d*)", what.strip(), re.I)
-    if q is None and any(b["kind"] == "rig" for b in world.builds):  # balance test: five seats were told to build another
-        refusals.append(f"&refused|{line}|fix: the rig is still being built; its rock can be changed once it stands at RING, "
-                        "and the next drone to leave takes it out|")
+    coming = [(n, b) for n, b in enumerate(world.builds, 1) if b["kind"] == "rig"]
+    if q is None and qid in [f"S{world.next_rig + i}" for i in range(len(coming))]:  # balance test: seven seats were told to build another
+        n, b = coming[int(qid[1:]) - world.next_rig]
+        refusals.append(f"&refused|{line}|fix: {qid} is " + (
+            f"still waiting in the line; cancel → #{n} and build → rig ROCK sends it to another rock|" if b["stage"] == "wait" else
+            "being built; its rock can be changed only if a report finds it still at RING, and the next drone to leave takes it out|"))
     elif q is None:
         refusals.append(f"&refused|{line}|fix: no rig {qid}" + (f"; rigs are {', '.join(world.rigs)}" if world.rigs else
                         "; build → rig ROCK makes one") + "|")
