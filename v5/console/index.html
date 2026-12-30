@@ -406,18 +406,19 @@ function drawHive(t){const hv=hiveAt(t),sites=hv?hv.sites:[],col=a=>rgb(HVC,a);
 // Ours: how a smear spreads and drifts as it ages, how long it stays, and a strength read as one torch's distance.
 let FOGPICK={};
 const PRC=[255,177,92],HOT_H={P:4,H:.6};  // hours a smear counts as fresh: it gets its cross, and its thread to the truth
-const INK_={key:'',h:0,D:null},FC=document.createElement('canvas'),fctx=FC.getContext('2d');let FIMG=null;
+const INK_={key:'',h:0,D:null,at:0,ms:0},FC=document.createElement('canvas'),fctx=FC.getContext('2d');let FIMG=null;
 const liveNow=t=>Splat.live(D.SIGHTS,EYES,t/3600);
 const S2W=(x,y,t)=>{const V=[cam.pan[0]+(x-W/2)*cam.scale,cam.pan[1]-(y-H/2)*cam.scale],A=anchorPos(t);if(!A)return V;const th=viewRot(t),c=Math.cos(th),s=Math.sin(th);return[A[0]+V[0]*c+V[1]*s,A[1]-V[0]*s+V[1]*c]};
 function drawFog(t){if(EYES==='all'||!D.SIGHTS.length)return;
  const fade=clamp(Math.log10(cam.scale/1e3),0,1);if(fade<=0)return;  // a smear is Mm wide: close in it would only tint the screen
  const live=liveNow(t);if(!live.length)return;
- const GM=D.sys.giant.GM/1e18,R=D.sys.giant.radius/1e6,step=t/60|0,key=EYES+step+'|'+live.length+D.label;  // the grid is good for a minute of match time
- if(key!==INK_.key){INK_.key=key;const h=step/60;INK_.D=Fog.ink(live,Math.max(h,live[live.length-1].h),GM,R,id=>{const r=D.rail[id];return r&&[r.radius/1e6,r.phase0+r.n*h*3600]})}
- const q=Math.max(3,Math.sqrt(W*H/9e4)),w=Math.ceil(W/q),h=Math.ceil(H/q);if(FC.width!==w||FC.height!==h||!FIMG){FC.width=w;FC.height=h;FIMG=fctx.createImageData(w,h)}
+ const GM=D.sys.giant.GM/1e18,R=D.sys.giant.radius/1e6,h=t/3600,key=[EYES,D.label,live.length,live[live.length-1].h].join('|'),now=performance.now();
+ // fresh ink for a new set of sightings at once, else once a match minute, and never for more than a third of the page's time
+ if(key!==INK_.key||Math.abs(h-INK_.h)>1/60&&now-INK_.at>3*INK_.ms){INK_.D=Fog.ink(live,h,GM,R,id=>{const r=D.rail[id];return r&&[r.radius/1e6,r.phase0+r.n*t]});Object.assign(INK_,{key,h,at:performance.now(),ms:performance.now()-now})}
+ const q=Math.max(3,Math.sqrt(W*H/9e4)),w=Math.ceil(W/q),n=Math.ceil(H/q);if(FC.width!==w||FC.height!==n||!FIMG){FC.width=w;FC.height=n;FIMG=fctx.createImageData(w,n)}
  const o=S2W(q/2,q/2,t),a=S2W(q*1.5,q/2,t),b=S2W(q/2,q*1.5,t),k=1e-6;
- Fog.paint(INK_.D,FIMG.data,w,h,[o[0]*k,o[1]*k,(a[0]-o[0])*k,(a[1]-o[1])*k,(b[0]-o[0])*k,(b[1]-o[1])*k],EYES==='P'?HVC:PRC,R,fade);fctx.putImageData(FIMG,0,0);
- const C=W2S([0,0],t);ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.arc(C[0],C[1],D.sys.giant.radius/cam.scale,0,TAU);ctx.clip('evenodd');ctx.imageSmoothingEnabled=true;ctx.drawImage(FC,0,0,w*q,h*q);ctx.restore()}
+ Fog.paint(INK_.D,FIMG.data,w,n,[o[0]*k,o[1]*k,(a[0]-o[0])*k,(a[1]-o[1])*k,(b[0]-o[0])*k,(b[1]-o[1])*k],EYES==='P'?HVC:PRC,R,fade);fctx.putImageData(FIMG,0,0);
+ const C=W2S([0,0],t);ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.arc(C[0],C[1],D.sys.giant.radius/cam.scale,0,TAU);ctx.clip('evenodd');ctx.imageSmoothingEnabled=true;ctx.drawImage(FC,0,0,w*q,n*q);ctx.restore()}
 const agoH=x=>x>=1?Math.round(x)+' h ago':'this hour';
 const SAID={touch:'something hard touching it',noant:"something hard and humming among the workers: that's no ant",glow:'a saw at work',rig:'something bolted on and sawing'};
 // crosses at the middle of fresh smears, one label where several crowd together, threads to the truth when it is on
@@ -430,8 +431,8 @@ function drawFogMarks(t){FOGPICK={};const h=t/3600,GM=D.sys.giant.GM/1e18,R=D.sy
    ctx.strokeStyle=rgb(col.map(v=>v+(255-v)*.6|0));ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(S[0]-4,S[1]);ctx.lineTo(S[0]+4,S[1]);ctx.moveTo(S[0],S[1]-4);ctx.lineTo(S[0],S[1]+4);ctx.stroke()}
   ms.push({s,S,age,pin})}
  // newest first, so a crowd is named after its freshest sighting; what is gathered into it stays in its card
- const G_=[];for(const m of ms.sort((a,b)=>a.age-b.age)){const g=G_.find(g=>g.pin===m.pin&&Math.hypot(g.S[0]-m.S[0],g.S[1]-m.S[1])<(m.pin?6:90));if(g)g.ms.push(m);else G_.push({S:m.S,pin:m.pin,age:m.age,ms:[m]})}
- for(const g of G_){const f=g.ms[0].s,n=g.ms.length,more=n>1?` +${n-1}`:'',id='fog-'+f.id,al=Math.max(.45,1-g.age/Splat.keep(f));FOGPICK[id]=g.ms.map(m=>m.s);
+ const G_=[];for(const m of ms.sort((a,b)=>a.age-b.age)){const g=G_.find(g=>g.pin===m.pin&&(m.pin?g.ms[0].s.at===m.s.at:Math.hypot(g.S[0]-m.S[0],g.S[1]-m.S[1])<90));if(g)g.ms.push(m);else G_.push({S:m.S,pin:m.pin,age:m.age,ms:[m]})}
+ for(const g of G_){const f=g.ms[0].s,n=g.ms.length,more=n>1?` +${n-1}`:'',held=g.ms.find(m=>'fog-'+m.s.id===sel),id='fog-'+(held?held.s.id:f.id),al=Math.max(.45,1-g.age/Splat.keep(f));FOGPICK[id]=g.ms.map(m=>m.s);
   const s=P?(g.pin?`${f.id} · ${f.at} is warm${f.e.warm?', '+f.e.warm:''}`:`${f.id}${more} · heat, ${agoH(g.age)}`):g.pin?`${f.at}: ${SAID[f.kind]||f.kind}, ${agoH(g.age)}`:`${f.kind==='kin'?'a steady heat, like kin':'torch heat'}${more} · ${f.e.strength} at ${f.frm}, ${agoH(g.age)}`;
   if(g.S[0]>-20&&g.S[0]<W+20&&g.S[1]>-20&&g.S[1]<H+20)text(s,g.pin?g.S[0]+18:g.S[0]+8,g.pin?g.S[1]-30:g.S[1]-7,rgb(col.map(v=>v+(255-v)*.35|0),al),'left',12);
   pickAdd(id,g.S[0],g.S[1],g.pin?14:9)}}
@@ -587,7 +588,8 @@ function hud(t,sun){const sc=cam.scale;
  const vw=$('#views'),cx=W-40,cy=Math.max(56,vw.offsetTop+vw.offsetHeight+38);ctx.strokeStyle='rgba(138,153,163,.5)';ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,20,0,TAU);ctx.stroke();ctx.strokeStyle='#ffe3a0';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+sun[0]*18,cy+sun[1]*18);ctx.stroke();text('sun',clamp(cx+sun[0]*30,cx-30,W-14),cy+sun[1]*30+4,'#ffe3a0','center',12);
  text(cam.anchor?`riding ${cam.anchor} · giant below`:'giant-centred · fixed to the stars',x0,y0-14,'#8a99a3','left',12);
  if(EYES!=='all'){const p=EYES==='P',c=p?'#ffb15c':rgb(HVC),k=p?24:4,none=!liveNow(t).length;const L=[p?"the probe's eyes":"the hive's eyes",...(none?[p?'nothing sensed in the last 24 h':'nothing felt in the last 4 h']:[p?'smears: where ants may be, from heat seen in the last 24 h':'smears: where torches may be, from heat felt in the last 4 h','how a smear spreads and drifts is our guess, not on the tape'])];
-  L.forEach((s,i)=>text(s,x0,y0-30-15*(L.length-1-i),i?'#8a99a3':c,'left',12))}}
+  const st=$('#subt'),yb=W<700&&!st.hidden?Math.min(y0-30,st.offsetTop-10):y0-30;  // on a phone the dispatch box spans the plot: stand on top of it
+  L.forEach((s,i)=>text(s,x0,yb-15*(L.length-1-i),i?'#8a99a3':c,'left',12))}}
 
 // ---------- camera ----------
 function setPreset(k){const m=Math.min(W,H)||600;cam.anim=null;
@@ -602,12 +604,14 @@ const VT={nest:"The hive's home moonlet and the rocks around it, riding with NES
 // a match with no fog book has no eyes to switch to: say which reason it is, rather than show an empty map
 function noFog(){const v=String(D.sys.rules||'').split('.').map(Number),old=v[0]<5||v[0]===5&&(v[1]||0)<6;
  return old?`No "whose eyes" view: this match was played on rules ${D.sys.rules||'?'}, before the game kept a record of what each side senses (5.6 on).`:D.sys.probe===false||!D.HV?`No "whose eyes" view: only the ${D.HV?'hive':'probe'} played this one, so there was nobody to sense.`:'No "whose eyes" view: this stream carries no record of what each side sensed.'}
-function buildViews(){const sp=EYES!=='H',sh=EYES!=='P',v=[['system','Whole system']].concat(sp?[['field','Near RING'],['works','RING works']]:[]).concat(D.HV&&sh?[['nest','Near NEST']]:[]).concat(sp?D.ships.filter(id=>ship(id,T)).map(id=>[id,'Ride '+id]):[]).concat(sh?cohortsAt(T).map(id=>[id,'Ride '+id]):[]);
+function buildViews(){const sp=EYES!=='H'||TRUTH,sh=EYES!=='P'||TRUTH,v=[['system','Whole system']].concat(sp?[['field','Near RING'],['works','RING works']]:[]).concat(D.HV&&sh?[['nest','Near NEST']]:[]).concat(sp?D.ships.filter(id=>ship(id,T)).map(id=>[id,'Ride '+id]):[]).concat(sh?cohortsAt(T).map(id=>[id,'Ride '+id]):[]);
  const cur=cam.anchor===null?'system':cam.anchor;const h=v.map(([k,l])=>`<button type="button" data-v="${esc(k)}" title="${esc(VT[k]||('Ride along with '+k+', the giant kept below'))}" aria-pressed="${k===cur||(k==='field'&&cam.anchor===D.sys.station.id&&cam.scale>2e4)?'true':'false'}">${esc(l)}</button>`).join('')+(D.FOG?`<div class="eyes" role="group" aria-label="Whose eyes"><span>eyes</span>${[['all','Everything','Everything that happened, as the engine recorded it'],['P',"Probe's","Only what the probe sensed: heat its telescope and drones caught, smeared over everywhere the ants behind it may be, and warm rocks its drones touched"],['H',"Hive's","Only what the hive felt: torch heat at its sites, smeared over everywhere the drone behind it may be, and something hard touching a rock"]].map(([k,l,tt])=>`<button type="button" data-e="${k}" title="${esc(tt)}" aria-pressed="${EYES===k}">${esc(l)}</button>`).join('')}${EYES==='all'?'':`<button type="button" data-truth title="${EYES==='P'?'Draw where the ants really are, over the fog':'Draw where RING and its drones really are, over the fog'}" aria-pressed="${TRUTH}">+ the truth</button>`}</div>`:`<div class="eyes none">${esc(noFog())}</div>`);if(h!==$('#views').dataset.h){$('#views').innerHTML=h;$('#views').dataset.h=h}}
-$('#views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.truth!=null){TRUTH=!TRUTH;sel=null;renderInspect();buildViews();paint(true)}else if(b.dataset.e)setEyes(b.dataset.e);else setPreset(b.dataset.v)});
+$('#views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.truth!=null)setTruth(!TRUTH);else if(b.dataset.e)setEyes(b.dataset.e);else setPreset(b.dataset.v)});
 // switching eyes drops a selection the new eyes can't see, and leaves a camera riding something now hidden
-function setEyes(k){EYES=k;if(k==='all')TRUTH=false;sel=null;lastTTY=-2;renderHive.k='';renderInspect();const a=cam.anchor,ship_=a&&(D.ships.includes(a)||a===D.sys.station.id),hive_=a&&(a==='NEST'||(D.COH&&D.COH[a]));
- if(k==='H'&&ship_)setPreset(D.HV?'nest':'system');else if(k==='P'&&hive_)setPreset('field');else buildViews();paint(true)}
+function setEyes(k){EYES=k;if(k==='all')TRUTH=false;sel=null;lastTTY=-2;renderHive.k='';renderInspect();leaveHidden();paint(true)}
+function setTruth(on){TRUTH=on;sel=null;renderInspect();leaveHidden();paint(true)}
+function leaveHidden(){const a=cam.anchor,ship_=a&&(D.ships.includes(a)||a===D.sys.station.id),hive_=a&&(a==='NEST'||(D.COH&&D.COH[a]));
+ if(EYES==='H'&&ship_&&!TRUTH)setPreset(D.HV?'nest':'system');else if(EYES==='P'&&hive_&&!TRUTH)setPreset('field');else buildViews()}
 function zoomAt(mx,my,f){const s2=clamp(cam.scale*f,.004,4e6),V=[cam.pan[0]+(mx-W/2)*cam.scale,cam.pan[1]-(my-H/2)*cam.scale];cam.pan=[V[0]-(mx-W/2)*s2,V[1]+(my-H/2)*s2];cam.scale=s2}
 plotEl.addEventListener('wheel',e=>{e.preventDefault();const r=plotEl.getBoundingClientRect();zoomAt(e.clientX-r.left,e.clientY-r.top,Math.exp(e.deltaY*.0015))},{passive:false});
 const ptr=new Map();let drag=null,moved=0,pinch=null;
@@ -633,7 +637,7 @@ function renderInspect(force){const el=$('#inspect');if(sel&&/^fog-/.test(sel)&&
  else if(/^fog-/.test(sel)&&FOGPICK[sel]){const cs=FOGPICK[sel],h0=t/3600,ago=x=>{const a=Math.max(0,Math.round(h0-x));return a?a+' h ago':'this hour'};
   const last=x=>`${ago(x.h)}`,ours='Where, when and which way are on the tape. The spread and the drift are our guess: ';
   if(EYES==='P'){const pin=!!cs[0].at,src=[...new Set(cs.flatMap(c=>c.src))];h=`<h3>${esc(cs.map(c=>c.id).join(' · '))}</h3><p class="k">what the probe sensed · ${pin?'a touch':'heat under power'}</p><table class="drum">${cs.map(({e,...c})=>c.at?row(c.id,`${c.at} warm${e.warm?', '+e.warm:''} · ${last(c)}`):row(c.id,`${e.bearing} of ${e.frm==='telescope'?"RING's telescope":e.frm}, ${G(e.lo_mm)}–${G(e.hi_mm)} Mm · ${last(c)}`)).join('')}${row('Caught by',[...new Set(cs.flatMap(c=>c.e.by||[]))].join(', '))}${row('First seen','T+'+fmtT(Math.min(...cs.map(c=>c.e.first_h))*3600))}</table><p class="note">${pin?'':`One sensor knows flux, not power, so range is a band over a guessed power, 0.1 to 10 MW. ${ours}ants coast round the giant after a burn, and the smear goes after 24 h. `}${src.length?`Spectator only, not in the probe's report: ${esc(src.join(', '))}.`:''}</p>`}
-  else{h=`<h3>${esc(cs[0].at||'heat')}</h3><p class="k">what the hive felt</p><table class="drum">${cs.map(({e,...c})=>c.at?row(c.kind==='glow'?'glow':c.kind==='rig'?'rig':'touch',`${SAID[c.kind]||c.kind}${c.frm!==c.at?', felt from '+c.frm:''} · ${last(c)}`):row(c.kind==='kin'?'steady heat':'heat',`${e.bearing} of ${c.frm}, ${e.strength} · ${last(c)}`)).join('')}</table>${cs[0].at?'':`<p class="note">Ants feel a bearing and a strength, never a range or a count. ${ours}the strength is read as the distance of ${cs[0].kind==='kin'?"one tug's driver":"one drone's torch"}, ${cs[0].kind==='kin'?'and it drifts with the rocks':'and a torch may be off at 15 km/s, so the smear goes after 4 h'}.</p>`}`}}
+  else{h=`<h3>${esc(cs[0].at||'heat')}</h3><p class="k">what the hive felt</p><table class="drum">${cs.map(({e,...c})=>c.at?row(c.kind==='glow'?'glow':c.kind==='rig'?'rig':'touch',`${c.at}: ${SAID[c.kind]||c.kind}${c.frm!==c.at?', felt from '+c.frm:''} · ${last(c)}`):row(c.kind==='kin'?'steady heat':'heat',`${e.bearing} of ${c.frm}, ${e.strength} · ${last(c)}`)).join('')}</table>${cs[0].at?'':`<p class="note">Ants feel a bearing and a strength, never a range or a count. ${ours}the strength is read as the distance of ${cs[0].kind==='kin'?"one tug's driver":"one drone's torch"}, ${cs[0].kind==='kin'?'and it drifts with the rocks':'and a torch may be off at 15 km/s, so the smear goes after 4 h'}.</p>`}`}}
  else if(/^klost-/.test(sel)&&D.COH[sel.slice(6)]){const C=D.COH[sel.slice(6)],ev=D.EV.find(e=>e.kind==='lost'&&e.cohort===C.id),g=ev&&ev.moves?ev.moves.reduce((a,m)=>a+(+m[2]||0),0):0;h=`<h3>${esc(C.id)} lost</h3><p class="k">T+${esc(fmtT(C.t1))} · ${esc(C.lost)}</p><table class="drum">${row('Crawling',`${C.frm} for ${C.to} (${C.why})`)}${row('Mass lost with it',G(g)+' g')}${row('Out',t1((C.t1-C.t0)/3600)+' h')}</table><p class="note">Drawn from the engine's last position for the cohort; the dashed line is its last six hours.</p>`}
  else if(/^lost-/.test(sel)&&D.falls[sel.slice(5)]){const F=D.falls[sel.slice(5)];h=`<h3>${esc(sel.slice(5))} lost</h3><p class="k">T+${esc(fmtT(F.t1))} · ${esc(F.cause)}</p><table class="drum">${row('Mass lost with it',G(F.g)+' g')}</table><p class="note">${F.into?'The fall is drawn from its last frame under the giant\'s gravity alone, timed to land at the engine\'s logged loss.':'Drawn at its last frame sample.'}</p>`}
  else if(D.COH&&D.COH[sel]){const c=cohort(sel,t);if(!c){el.hidden=true;return}const k=c.k,C=c.C,b=burnAt(sel,t),P=D.rail[C.to]?rpos(C.to,t):null,V=D.rail[C.to]?rvel(C.to,t):null;

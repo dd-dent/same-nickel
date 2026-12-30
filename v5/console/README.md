@@ -6,6 +6,8 @@ The spectator page for v5. It is the works console of the ring station: an orbit
 
 Published as a private artifact: https://claude.ai/artifact/3PR5FsF3oNJfamxuzWF9rU. Only the console thread republishes it, from `main` after a merge; other work lands here by PR.
 
+The page is `index.html`, `fog.js` and `splat.js` beside `data/`: both artifacts need all three. `splat.js` is a link to `../fog/splat.js`, so publish it from that path.
+
 Older rounds live in a second artifact on the same page, the archive: https://claude.ai/artifact/5du3AEzWiCGH5r2Cctyiju. A version holds at most 256 MB, so `build_data.py` splits the tapes in two (`RECENT_FROM_TAPE`, `RECENT_FROM_ROUND`): `data/index.json` and `data/shelf.json` are the recent console's, `data/archive.json` and `data/shelf-archive.json` are served to the archive as its `index.json` and `shelf.json`. The shelf card names the page and links to the other one. `python3 console/publish_map.py recent|archive [--since REV] [--drop]` prints the publish maps in parts of at most 55 MB, index last; `--drop` removes the other shelf's files after the cut moves. The archive's copy of `index.html` differs only in its `<title>`.
 
 ## Install it as an app

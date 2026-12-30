@@ -781,6 +781,6 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 ## 2026-12-30 · The fog moves into the console
 
 {state:intensity|squinting[0.6]|settled[0.7]|} Ambi: ⟪holyshit the fog is *gorgeous*⟫. So "whose eyes" in the works console now draws those smears, for every match with a fog record, and **+ the truth** lays the other side over them. Viewer only: no rules, no tape, no stream changed.
-- *The streams already held it.* A frame carries only the last twelve entries of each book, each with its latest hour, but read frame by frame they give back every sighting of the exact cut on tape 312: all 344, from the same spots. Nothing was re-cut.
+- *The streams already held it.* A frame carries only the last twelve entries of each book, each with its latest hour, but read frame by frame they give back every sighting of the exact cut on tape 312: all 344, from the same spots (and all 304 on tape 483, from half-hour frames). Nothing was re-cut.
 - *A match with no fog says why* (older than rules 5.6, or one side alone), where the toggle would have been.
 - One belief model for both pages: `console/splat.js` is a link to `fog/splat.js`.
