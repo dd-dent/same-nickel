@@ -427,7 +427,7 @@ class Hive:
             cargo_g = load if load < bearers else bearers
             if cargo_g <= 0:
                 continue
-            if self.weights.get("stow"):  # 5.13: the carry splits by the stow state
+            if self.stow_split(sid):  # 5.13: the carry splits by the stow state
                 self._carry_split(world, s, cargo_g)
                 continue
             castes = {c: empty(BODY) for c in CASTES}
@@ -438,11 +438,15 @@ class Hive:
                     s.castes["worker"][key] += castes["worker"][key]
                     s.larder[key] += cargo[key]
 
+    def stow_split(self, sid):
+        """Where this site's carries go: 5.30 its own split if it has one, else the hive's; {} is all to NEST."""
+        return self.weights.get("stow_at", {}).get(sid) or self.weights.get("stow") or {}
+
     def _carry_split(self, world, s, cargo_g):
         """5.13: one carry, split by the stow state's shares: NEST's share goes home as a
         carry, a rock's share crawls there and is stowed in its hollow. A share for the
         site's own rock is stowed where it stands. A share that can't leave stays put."""
-        split = shares(cargo_g, self.weights["stow"])
+        split = shares(cargo_g, self.stow_split(s.id))
         for dest in sorted(split):
             g = split[dest]
             if g <= 0:

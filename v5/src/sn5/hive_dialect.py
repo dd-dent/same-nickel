@@ -18,6 +18,7 @@ VERBS = {"forage": "worker", "guard": "soldier"}
 BROOD = ("worker", "soldier", "bank")
 _BARE = re.compile(r"^\{state:(forage|guard|raid|brood|bank|hollow|stow|foul|carry)(?=[|\s}\[])", re.I)
 _W = re.compile(r"^(forage|guard|raid|brood|bank|hollow|stow|foul)(?:\s+([A-Za-z][\w-]*))?\s*\[\s*([^\]]*)\]$", re.I)
+_FROM = re.compile(r"^stow\s+from\s+([A-Za-z][\w-]*)\s+to\s+([A-Za-z][\w-]*)\s*\[\s*([^\]]*)\]$", re.I)  # 5.30
 _HOLD = re.compile(r"^([A-Za-z][\w-]*)\s+until\s+h?\s*(\d+)$", re.I)
 _MARCH = re.compile(r"^([A-Za-z][\w-]*)\s+gather\s+(\d+(?:\.\d+)?)\s*t?\s*,\s*workers\s+"
                     r"(?:(\d+)\s*h\s+behind|(once\s+it\s+holds))(?:\s*,\s*back\s+at\s+(\d+(?:\.\d+)?)\s*t?)?$", re.I)
@@ -682,7 +683,7 @@ def report(world, note=None, refusals=None, snap=None):
                             f"{_t(_movable(world, sid))} of the ants here")
             elif s.grams("worker") > 0 and "carry_ni" in H:  # 5.5; 5.14 sets it per site
                 at = hv.weights.get("carry", {}).get(sid, H["carry_ni"])
-                own = (hv.weights.get("stow") or {}).get(sid, 0)
+                own = hv.stow_split(sid).get(sid, 0)
                 if _held_until(world, sid):  # round 24: "then half its workers carry it home", of a held site
                     bits.append(f"larder Ni {_t(s.larder['ni'])}, carry line {_t(at)}: no carry leaves while the hold stands")
                 elif own >= 1000:
@@ -875,7 +876,7 @@ def reply_shape(world):
         f"{{state:weighted|{brood}|}}",
     ] + ([f"{{state:weighted|{_echo('hollow', w['hollow'])}|}}"] if w.get("hollow") else []) + (
         [f"{{state:weighted|{_echo('foul', w['foul'])}|}}"] if w.get("foul") else []) + (
-        [f"{{state:weighted|{_echo('stow', w['stow'])}|}}"] if w.get("stow") else []) + (
+        [f"{{state:weighted|{_stow_echo(w)}|}}"] if w.get("stow") or w.get("stow_at") else []) + (
         [_hold_echo(world)] if _hold_echo(world) else []) + (
         [_march_echo(world)] if w.get("march") else []) + [
         "log → <CHOFF for the spectator>",
@@ -972,12 +973,16 @@ def reply_shape(world):
         "legend: stow splits every carry: {state:weighted|stow M-05[0.5]|stow NEST[0.5]|} sends half of each carry home and "
         "half to M-05, where the metal goes into the room its hollow leaves (a rock never holds more than "
         "was eaten out of it). What doesn't fit, and the ice, stays in that site's larder. Ants foraging a "
-        "rock eat its stowed metal first, whole, before any new ore. The split is one for the hive: every site's "
-        "carry follows it, wherever it stands, so only one rock at a time can stow all it has into itself. A share for the site's own rock goes in on the spot, with no crawl, once its larder reaches the same carry line, and "
+        "rock eat its stowed metal first, whole, before any new ore. " + ("That split is for every site; "
+        "from gives one site its own instead, in the same state: {state:weighted|stow NEST[1]|stow from M-05 to M-05[1]|stow from M-07 to M-07[0.6]|"
+        "stow from M-07 to NEST[0.4]|} has M-05 stow all it has into itself, M-07 keep 0.6, and the rest send home. " if world.since("5.30") else
+        "The split is one for the hive: every site's "
+        "carry follows it, wherever it stands, so only one rock at a time can stow all it has into itself. ") + "A share for the site's own rock goes in on the spot, with no crawl, once its larder reaches the same carry line, and "
         f"it is one carry like any other: at most {world.k('HIVE')['carry_keep_pct']}% of what the site's workers weigh, the larder's Fe and ice counted in, then again the next hour if the line is still reached; "
         "within an hour carries and stows go before ants move out" + ("; so stowed Ni counts as kept only in a rock no workers of "
         "yours are eating, and a hold on a site stops it stowing into its own rock too"
-        if world.since("5.16") else "") + ". Weights sum to 1; omit the state to keep what stands, and "
+        if world.since("5.16") else "") + ". Weights sum to 1" + (", each site's own too; a new stow state replaces every split that stands" if world.since("5.30") else "")
+        + "; omit the state to keep what stands, and "
         "stow NEST[1] sends everything home as before."]
         if hv.weights.get("stow") is not None else []) + ([
         "legend: hold waits for a window. {state:hold|Q-1 until h83|M-05 carry 12 t|} keeps every cohort "
@@ -994,6 +999,12 @@ def _room_per_100(world, share=0.1):
     """Balance test: tonnes of room a site gets for every 100 t it eats at that hollow share. Five seats expected twice as much."""
     inside = share * world.k("HIVE")["tunnel_pct"] / 100
     return 100 * inside / (1 - share + inside)
+
+
+def _stow_echo(w):
+    """The hive's split, and 5.30 each site's own, as the items to send back unchanged."""
+    return "|".join(([_echo("stow", w["stow"])] if w["stow"] else []) + [
+        _echo(f"stow from {sid} to", split) for sid, split in sorted(w.get("stow_at", {}).items())])
 
 
 def _march_echo(world, *more):
@@ -1206,12 +1217,53 @@ def _march(world, line, orders, refusals):
     orders["hive"]["march"] = got
 
 
+def _stow_from(world, items, orders, refusals):
+    """5.30: take the `stow from M-05 to NEST[0.4]` items out of a state and keep them as each site's own split.
+    Returns the items left, the hive's split, for `_weighted`; None after a refusal. A reply's stow states add up
+    (five sites are easily five lines), and together they replace every split that stands."""
+    eg = "e.g. stow from M-05 to M-05[0.6]|stow from M-05 to NEST[0.4]"
+    own, rest = {}, []
+    for item in items:
+        m = _FROM.match(item)
+        if not m:
+            if re.match(r"stow\s+(from|self)\b", item, re.I):
+                refusals.append(f"&refused|{item}|fix: name the site and where its carries go, {eg}|")
+                return None
+            rest.append(item)
+            continue
+        sid, dest, w = m.group(1).upper(), m.group(2).upper(), m.group(3)
+        if sid not in world.rocks:
+            refusals.append(f"&refused|{item}|fix: " + ("NEST sends no carries, a rock does" if sid == NEST else
+                            f"from takes a rock id ({min(world.rocks)} to {max(world.rocks)})") + f", {eg}|")
+            return None
+        if dest in own.get(sid, {}):
+            refusals.append(f"&refused|{item}|fix: {dest} appears twice for {sid} in one state|")
+            return None
+        own.setdefault(sid, {})[dest] = f"stow {dest}[{w}]"
+    splits = {}
+    for sid, its in own.items():
+        one, bad = {"hive": {}}, []
+        _weighted(world, f"{{state:weighted|{'|'.join(its.values())}|}}", one, bad)
+        if bad:
+            refusals.append(bad[0].replace("|fix: ", f"|fix: (in what you gave {sid}) ", 1))
+            return None
+        splits[sid] = one["hive"]["stow"]
+    if splits:
+        orders["hive"].setdefault("stow", {})
+        orders["hive"].setdefault("stow_at", {}).update(splits)
+    return rest
+
+
 def _weighted(world, line, orders, refusals):
     body = line[len("{state:weighted|"):]
     if not body.endswith("}"):
         refusals.append(f"&refused|{line}|fix: close the state with |}}|")
         return
     items = [x.strip() for x in body[:-1].split("|") if x.strip()]
+    if world.since("5.30") and any(re.match(r"stow\b", x, re.I) for x in items):
+        items = _stow_from(world, items, orders, refusals)
+        if not items:  # refused, or every split in it was a site's own
+            return
     verb, got, total_w = None, {}, 0.0
     for item in items:
         m = _W.match(item)
@@ -1296,10 +1348,12 @@ def _weighted(world, line, orders, refusals):
         refusals.append(f"&refused|{line}|fix: give at least one target some weight|")
         return
     orders["hive"][verb] = milli
+    if verb == "stow" and world.since("5.30"):
+        orders["hive"].setdefault("stow_at", {})  # a new hive's split replaces the sites' own too
 
 
 def apply(world, orders):
-    for verb in ("forage", "guard", "brood", "hollow", "foul", "stow", "hold", "carry", "march"):
+    for verb in ("forage", "guard", "brood", "hollow", "foul", "stow", "stow_at", "hold", "carry", "march"):
         if verb in orders["hive"]:
             world.hive.set_weights(verb, orders["hive"][verb])
 
