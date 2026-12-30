@@ -35,6 +35,7 @@ MATCHES = [
 
 # The hive hears `faint`, `bright` or `blinding`, never a distance. These are the engine's
 # own cut-offs (senses._strength, signals.FLOOR), as W/m2.
+KINDS = {"burn", "touch", "heat", "glow"}  # what the page can draw and word; rigs (5.27) and kin (5.8 tugs) aren't in yet
 STRENGTH = {"faint": (signals.FLOOR["ant"], 1e-7), "bright": (1e-7, 1e-5), "blinding": (1e-5, None)}
 
 
@@ -70,6 +71,10 @@ def cut(tape):
         burning = _burners(world, last)
         engine_sense(world)
         h = int(world.t / cfg.HOUR + 0.5)
+        ant_sites = senses._ant_sites(world)
+        odd = {e["kind"] for e in world.fog["P"]["contacts"] + world.fog["H"]["felt"]} - KINDS
+        if odd:
+            raise ValueError(f"the fog page can't draw {sorted(odd)} yet")
         cohorts = {k.id: (k.x, k.y) for k in world.hive.cohorts}
         for c in world.fog["P"]["contacts"]:
             if c["last_h"] != h:
@@ -90,10 +95,11 @@ def cut(tape):
             if f["kind"] == "heat":
                 sx, sy = world.body(f["site"]).pos(world.t) if f["site"] != "NEST" else world.hive.nest.rail.pos(world.t)
                 src = []
-                for s in burning:  # every torch this one feeling could stand for: same bearing, from this site
+                for s in burning:  # every torch behind this feeling: the engine credits each to the first site that feels it
                     x, y = senses._ship_pos(world, s)
-                    if s.kind == "drone" and signals.sees("ant", signals.plume_w(s.thrust, s.ve), sx, sy, x, y) \
-                            and senses.bearing(sx, sy, x, y) == f["bearing"]:
+                    power = signals.plume_w(s.thrust, s.ve)
+                    first = next((n for n, ax, ay in ant_sites if signals.sees("ant", power, ax, ay, x, y)), None)
+                    if first == f["site"] and senses.bearing(sx, sy, x, y) == f["bearing"]:
                         src.append((s.id, [mm(x), mm(y)]))
                 lo, hi = hive_band(f["strength"])
                 e |= {"frm": f["site"], "from": [mm(sx), mm(sy)], "bearing": f["bearing"], "strength": f["strength"],

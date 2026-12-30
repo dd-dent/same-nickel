@@ -50,14 +50,25 @@ def test_a_probe_sighting_always_holds_the_truth():
             assert r < 0.5 or _bin(s, s["true"][0]) == s["bearing"]
 
 
-def test_every_heat_has_a_torch_behind_it():
+def test_every_heat_has_its_own_torches_behind_it():
     """The distance is the page's reading. The word keeps a run's brightest hour, so it may say
-    nearer than the truth, never farther."""
+    nearer than the truth, never farther. A torch is behind one feeling an hour, never two."""
     for d in DATA.values():
+        credited = set()
         for s in d["sights"]:
             if s["kind"] == "heat":
                 assert s["src"] and len(s["src"]) == len(s["true"])
-                assert max(math.dist(s["from"], p) for p in s["true"]) >= s["lo"] - 0.1
+                assert min(math.dist(s["from"], p) for p in s["true"]) >= s["lo"] - 0.1
+                assert not credited & {(s["h"], i) for i in s["src"]}
+                credited |= {(s["h"], i) for i in s["src"]}
+
+
+def test_the_cut_refuses_what_the_page_cannot_draw():
+    tape = next((FOG.parent / "tapes").glob("499-*.json"))  # rules 5.28, with a rig in it
+    before = senses.sense
+    with pytest.raises(ValueError, match="can't draw"):
+        bf.cut(json.loads(tape.read_text()))
+    assert senses.sense is before
 
 
 JS = """
@@ -70,6 +81,10 @@ for (const f of process.argv.slice(2)) {
     if (!g.length) throw Error('no grains: ' + JSON.stringify(s));
     if (JSON.stringify(g) !== JSON.stringify(S.grains(s, d.R))) throw Error('not deterministic');
     for (const p of g) if (!(p.r >= d.R && p.r <= S.RMAX && p.s > 0)) throw Error('off the map');
+    if (s.kind === 'burn') { // the cloud itself covers the truth, not just the noted band
+      const [x, y] = s.true[0], q = g.some(p => Math.hypot(x - p.r * Math.cos(p.th), y - p.r * Math.sin(p.th)) < 2.5 * p.s + 0.5);
+      if (!q) throw Error('truth outside the cloud: ' + JSON.stringify(s));
+    }
     const a0 = S.aged(s, g, 0, d.GM), a1 = S.aged(s, g, S.keep(s) / 2, d.GM);
     a0.forEach((p, i) => { if (![...p, ...a1[i]].every(Number.isFinite) || a1[i][2] < p[2] || a1[i][3] < p[3]) throw Error('a smear got surer by waiting'); });
   }

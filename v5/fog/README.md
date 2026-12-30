@@ -19,11 +19,11 @@ The picture is a pure function of the tape. `build_fog.py` replays it, listens a
 |---|---|---|
 | Probe sees a dim burn | bearing (one of eight), range band (0.1 to 10 MW assumed), which sensor | even spread over the bearing and over the log of the band; nothing inside or behind the giant |
 | Hive feels heat | bearing, `faint`/`bright`/`blinding` | the distance: the engine's cut-offs, read as one torch at full thrust (4.2 GW). The hive isn't told this |
-| Touch, glow | the rock | a tight splat that rides the rock |
+| Touch, or the glow of a saw | the rock | a tight splat that rides the rock |
 | Ageing | nothing | ants fall on circular orbits and may differ from one by 0.25 km/s, gone at 24 h; a torch may leave at 15 km/s, gone at 4 h |
 
 Every sighting starts with the same ink, so a vague one is dim. Only a contact's latest sighting is drawn; nothing is fused across sightings or contacts.
 
 How long a smear is worth anything, on the three bundled matches: median density at the truth, against an even spread over the ring (94 to 122 Mm). Ants: 2.9× when fresh, 2.2× at 6 h, even at about 15 h. Torches: 2.0× when fresh, 1.2× at half an hour, 0.6× at one hour.
 
-To add a match, add it to `MATCHES` (any tape on rules 5.6 or later with both seats), and give its slug a line in `MOM` and `START` in `index.html`.
+To add a match, add it to `MATCHES` (a tape on rules 5.6 or later with both seats; the cut refuses one with a tug or a rig in it, which the page can't draw yet), and give its slug a line in `MOM` and `START` in `index.html`.

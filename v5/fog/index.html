@@ -23,9 +23,9 @@ button:hover{border-color:var(--dim)}button[aria-pressed=true]{background:var(--
 .eyes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:18px}
 .moments{margin-top:16px}
 .eye h2 span{color:var(--ant)}.eye.H h2 span{color:var(--probe)}
-.eye canvas{display:block;width:100%;aspect-ratio:1;background:var(--deep);border-radius:50%;margin:10px auto 0;max-width:max(300px,58vh)}
+.eye canvas{display:block;width:100%;aspect-ratio:1;margin:10px auto 0;max-width:max(300px,58vh)}
 .count{margin:12px 0 0;min-height:3em}
-.sense{list-style:none;margin:10px 0 0;padding:0;height:7.4em;overflow:hidden;font-size:15px}
+.sense{list-style:none;margin:10px 0 0;padding:0;min-height:6.6em;font-size:15px}
 .sense li{display:flex;gap:10px;justify-content:space-between;border-top:1px solid var(--line);padding:3px 0}.sense b{color:var(--ant);font-weight:600}.H .sense b{color:var(--probe)}
 .sense span:last-child{color:var(--dim);white-space:nowrap}
 .said{margin:12px 0 0;border-top:1px solid var(--line);padding-top:10px;height:10.5em;overflow:auto;font-size:15px}
@@ -40,7 +40,7 @@ button:hover{border-color:var(--dim)}button[aria-pressed=true]{background:var(--
 .how p{margin:0 0 10px;max-width:62ch}
 footer{color:var(--dim);font-size:14px;padding-block:14px 30px}
 @media(max-width:820px){.how{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){.eyes{grid-template-columns:minmax(0,1fr);gap:30px}.sense{height:auto;min-height:5em}.said{height:auto;max-height:13em}.count{min-height:0}.moments{flex-wrap:nowrap;overflow-x:auto}.moments button{flex:none}}
+@media(max-width:640px){.eyes{grid-template-columns:minmax(0,1fr);gap:30px}.sense{min-height:5em}.said{height:auto;max-height:13em}.count{min-height:0}.moments{flex-wrap:nowrap;overflow-x:auto}.moments button{flex:none}}
 </style>
 </head>
 <body>
@@ -66,7 +66,7 @@ footer{color:var(--dim);font-size:14px;padding-block:14px 30px}
   </div>
   <div class="how">
     <section><h3>What the tape knows</h3>
-      <p>Once an hour the engine notes what each side sensed. The probe gets a compass direction, one of eight, and a range band ten times as far at one end as at the other. The hive gets a direction and a word: faint, bright or blinding. Neither gets a point, unless a drone and some ants end up on the same rock.</p>
+      <p>Once an hour the engine notes what each side sensed. The probe gets a compass direction, one of eight, and a range band ten times as far at one end as at the other. The hive gets a direction and a word: faint, bright or blinding. Neither gets a point, with two exceptions: when a drone and some ants end up on the same rock, and when the hive feels the glow of a saw at work, which names the rock.</p>
       <p>A mind reads these notes once a day, so its words can lag its senses by up to 24 hours.</p></section>
     <section><h3>How big a smear is</h3>
       <p>For the probe, the size comes straight from the note: the whole eighth of the compass, the whole range band, minus anything inside or behind the giant.</p>
@@ -88,7 +88,7 @@ const MOM={
  'not-alone':[[24.2,'I am not alone'],[63.4,'Both on Q-1'],[130,'A cold ring'],[178.4,'It found M-12']],
  'it-spat':[[23,'Something is sawing Q-1'],[74.4,'D1 meets the nest'],[92,'Half a hull gone'],[135,'Nobody sees anybody']]};
 const START={'same-rock':46,'not-alone':22,'it-spat':72};
-let LIST=[],M=null,D=null,T=0,playing=false,truth=true,prev=0,uiKey='';
+let ask=0,LIST=[],M=null,D=null,T=0,playing=false,truth=true,prev=0,uiKey='';
 const cache=new Map(),G=new WeakMap(),rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
 const grainsOf=s=>{let g=G.get(s);if(!g)G.set(s,g=S.grains(s,D.R));return g};
 const railTh=(id,h)=>{const r=D.rails[id];return r[1]+r[2]*h*3600};
@@ -123,9 +123,9 @@ function fog(side,h,col){
 function paint(side){
   const cv=$('c'+side),dpr=Math.min(2,devicePixelRatio||1),w=Math.round(cv.clientWidth*dpr);if(!w)return;if(cv.width!==w){cv.width=cv.height=w}
   const c=cv.getContext('2d'),k=w/2/VIEW,h=T,X=p=>w/2+p[0]*k,Y=p=>w/2-p[1]*k,them=side==='P'?ANT:PRB,us=side==='P'?PRB:ANT,U=dpr;
-  c.clearRect(0,0,w,w);
+  c.clearRect(0,0,w,w);c.save();c.beginPath();c.arc(w/2,w/2,w/2,0,TAU);c.clip();c.fillStyle='#0e0911';c.fillRect(0,0,w,w);
   c.beginPath();c.arc(w/2,w/2,121.5*k,0,TAU);c.arc(w/2,w/2,94*k,0,TAU,true);c.fillStyle='rgba(243,234,230,.045)';c.fill();
-  const ls=fog(side,h,them);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(off,0,0,w,w);
+  const ls=fog(side,h,them);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.drawImage(off,0,0,w,w);c.restore();  // labels may leave the disc, the fog may not
   // the giant, lit from the sun's side
   const sun=-ringTh(h),R=D.R*k;c.beginPath();c.arc(w/2,w/2,R,0,TAU);c.fillStyle='#2b1f31';c.fill();
   c.beginPath();c.arc(w/2,w/2,R,-sun-Math.PI/2,-sun+Math.PI/2);c.closePath();c.fillStyle='#5a4358';c.fill();
@@ -153,7 +153,7 @@ function paint(side){
 const word={ahead:'ahead of','ahead-outward':'ahead and outward of',outward:'outward of','behind-outward':'behind and outward of',behind:'behind','behind-giantward':'behind and inward of',giantward:'inward of','ahead-giantward':'ahead and inward of'};
 const km=x=>x<1?'under 1':x<10?x.toFixed(1):Math.round(x);
 const pl=(n,a,b)=>`${n===1?'one':n===0?'no':n} ${n===1?a:b}`;
-function lines(side,ls){return ls.slice().sort((a,b)=>b.h-a.h).slice(0,4).map(s=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('b'),z=document.createElement('span');
+function lines(side,ls){return ls.slice().sort((a,b)=>b.h-a.h).slice(0,3).map(s=>{const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('b'),z=document.createElement('span');
   const what=s.kind==='touch'?(side==='P'?`Warm bodies on ${s.at}, ${s.warm}`:`Something hard touched ${s.at}`):s.kind==='glow'?`A saw at work on ${s.at}`:s.kind==='burn'?`${word[s.bearing]} ${s.frm}, ${km(s.lo)} to ${km(s.hi)} thousand km`:`${word[s.bearing]} ${s.frm}`;
   b.textContent=s.kind==='burn'?s.id+' dim burn ':s.kind==='heat'?s.strength[0].toUpperCase()+s.strength.slice(1)+' heat ':'';a.append(b,what);const g=Math.floor(T-s.h);z.textContent=g<1?'now':g+' h ago';li.append(a,z);return li})}
 function words(side){
@@ -177,8 +177,9 @@ function go(h){T=Math.max(0,Math.min(D.end,h));draw()}
 function play(on){playing=on;$('play').textContent=on?'Pause':'Play';prev=0;if(on){if(T>=D.end-.01)T=0;requestAnimationFrame(tick)}}
 function tick(n){if(!playing)return;if(prev){T=Math.min(D.end,T+Math.min(.1,(n-prev)/1000)*+$('speed').value);draw();if(T>=D.end)return play(false)}prev=n;requestAnimationFrame(tick)}
 async function open(slug){
-  const m=LIST.find(x=>x.slug===slug)||LIST[0];play(false);
+  const m=LIST.find(x=>x.slug===slug)||LIST[0],mine=++ask;play(false);
   if(!cache.has(m.tape)){$('clock').textContent='Loading the tape';const r=await fetch('data/'+m.tape+'.json');if(!r.ok)throw Error('The tape would not load ('+r.status+').');cache.set(m.tape,await r.json())}
+  if(mine!==ask)return;                                  // a later click won
   M=m;D=cache.get(m.tape);D.end=D.frames.at(-1)/3600;uiKey='';$('scrub').max=D.end;
   for(const b of $('matches').children)b.setAttribute('aria-pressed',b.dataset.s===m.slug);
   $('moments').replaceChildren(...MOM[m.slug].map(([h,l])=>{const b=document.createElement('button');b.type='button';b.textContent=l;b.onclick=()=>{play(false);go(h)};return b}));
