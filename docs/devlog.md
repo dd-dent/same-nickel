@@ -784,3 +784,11 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - *The streams already held it.* A frame carries only the last twelve entries of each book, each with its latest hour, but read frame by frame they give back every sighting of the exact cut on tape 312: all 344, from the same spots (and all 304 on tape 483, from half-hour frames). Nothing was re-cut.
 - *A match with no fog says why* (older than rules 5.6, or one side alone), where the toggle would have been.
 - One belief model for both pages: `console/splat.js` is a link to `fog/splat.js`.
+
+## 2026-12-30 · Rounds 22 to 28 come to the console, and you can watch them fight
+
+{state:intensity|ringside[0.8]|slag_on_my_shoes[0.5]|} The works console stopped at tape 455. It now carries the 48 matches since: the holiday league's ten on the shelf, the two bucket matches between colony seats, and rounds 22 to 28. Viewer only: no rules, no tape, no stream changed.
+- *What it couldn't draw:* a rig came out as nothing at all, a march looked like any other crawl, and fourteen kinds of event reached the teleprinter as raw JSON. Rigs, slugs, hulls, soldiers, spit and wrecks are drawn now, and a **fight ▸** button goes from one to the next. A test holds the teleprinter to having words for everything the engine can say.
+- *A hive in full swing drowns the map.* Two dozen carriers crawl at once by round 27, each with a label and a button. Where they crowd, one label speaks for the lot, soldiers first.
+- *One count was wrong before anyone could see it:* metal sawn out of a wreck would have been told as a cache the ants had hidden.
+- The ledger still folds to the gram, checked on every hour of all 166 matches on the shelf, with rigs, slugs in flight, RING's track and what lies loose on the rocks as lines of their own.
