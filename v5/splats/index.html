@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>M-17 in splats</title>
+<meta name="claude:search" content="A 3D view of one nickel-iron asteroid from a finished Same Nickel match, drawn in the browser with Gaussian splats made on the graphics card. Scrub or play the match's hours to see saw cuts, a mining rig, a drone and space ants take the rock apart, orbit around it, and ride down the ants' tunnel. Dark sky with Saturn, polished metal and green olivine. A replay viewer, asteroid explorer, WebGPU demo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@400;500;600&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#050506;color:#f1ece1;color-scheme:dark;font:16px/1.4 "Saira Semi Condensed","Avenir Next Condensed",system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}canvas:active{cursor:grabbing}
+.top,.side,.foot,.talk{position:fixed;pointer-events:none;text-shadow:0 0 8px #000,0 0 2px #000}
+.top{left:20px;top:16px;max-width:330px}
+body::before,body::after{content:"";position:fixed;left:0;right:0;pointer-events:none;z-index:1}body::before{top:0;height:230px;background:linear-gradient(rgba(5,5,6,.78),transparent)}body::after{bottom:0;height:330px;background:linear-gradient(transparent,rgba(5,5,6,.86) 62%)}.none::before,.none::after,.hush::before{display:none}.hush::after{height:130px}.top,.side,.foot,.talk{z-index:2}
+h1{font-size:34px;line-height:1.05;margin:0;font-weight:600}
+.top p{margin:4px 0 0;color:#cfc6b4}
+button{font:inherit;color:inherit;background:rgba(20,19,18,.78);border:1px solid #5b554a;border-radius:3px;min-height:40px;padding:0 13px;cursor:pointer;pointer-events:auto}
+button:hover{border-color:#cbd35a}button[aria-pressed=true]{background:#cbd35a;color:#14150a;border-color:#cbd35a;text-shadow:none}
+:focus-visible{outline:2px solid #cbd35a;outline-offset:2px}
+#views{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.side{right:20px;top:18px;width:236px}
+.side div.r{display:grid;grid-template-columns:1fr auto;margin-bottom:7px}
+.side i{grid-column:1/3;height:4px;background:rgba(255,255,255,.14);display:block}.side i b{display:block;height:100%;background:#efe6d2}
+#b_drone{background:#7fb4d8}#b_rig{background:#7fb4d8}#b_ate{background:#e0703a}
+.side small,#light,#count{font-size:14px;color:#cfc6b4}
+.talk{left:20px;right:20px;bottom:112px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;max-width:1080px}
+.talk p{margin:0;font-size:15px;line-height:1.35}.talk b{font-weight:600}.talk .H b{color:#f08a55}.talk .P b{color:#93c4e4}
+.foot{left:20px;right:20px;bottom:14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row .hr{font-size:26px;font-weight:600;min-width:104px;line-height:1}
+.track{position:relative;height:34px;pointer-events:auto}
+#hours{position:absolute;inset:8px 0 auto;width:100%;margin:0;accent-color:#cbd35a;height:18px;cursor:pointer}
+#marks{position:absolute;left:8px;right:8px;top:24px;height:12px}
+.mark{position:absolute;width:12px;height:12px;min-height:0;padding:0;border:0;background:none;transform:translateX(-6px)}
+.mark::after{content:"";position:absolute;left:5px;top:0;width:2px;height:10px;background:#7fb4d8}.mark.war::after{background:#e0703a;width:4px;left:4px}.mark.rig::after{width:4px;left:4px}
+details{pointer-events:auto;margin-left:auto}summary{cursor:pointer;min-height:40px;display:flex;align-items:center;padding:0 6px;text-decoration:underline;text-underline-offset:3px;list-style:none}
+details>div{position:fixed;right:20px;bottom:112px;width:min(520px,calc(100vw - 32px));max-height:68vh;overflow:auto;background:#14130f;border:1px solid #5b554a;padding:16px 20px;font-size:16px;text-shadow:none;z-index:3}
+details h2{font-size:19px;margin:0 0 4px}details h2+p{margin-top:0}details a{color:#cbd35a}
+#wait{position:fixed;inset:0;display:grid;place-items:center;text-align:center;padding:24px;font-size:19px;pointer-events:none}.on #wait{display:none}
+#oops{position:fixed;left:20px;top:45%;max-width:60ch;background:#5a1d10;padding:10px 14px;font-size:14px;z-index:4}
+.none .side,.none .talk,.none .foot,.none #views{display:none}
+.hush .side,.hush .talk,.hush .top p,.hush #views,.hush h1{display:none}
+@media(max-width:820px){.side{width:150px;right:12px;top:12px;font-size:14px}.top{left:12px;top:10px;max-width:calc(100vw - 190px)}h1{font-size:26px}.top p{display:none}.talk{grid-template-columns:1fr;gap:6px;left:12px;right:12px;bottom:212px}.talk p{font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.foot{left:12px;right:12px}#views button{padding:0 9px;font-size:15px}details>div{right:16px;bottom:150px}}
+</style></head><body>
+<canvas id="gl" aria-label="The asteroid M-17. Drag to turn it, scroll to come closer, W A S D to fly."></canvas>
+<div id="wait">Growing the rock…</div><div id="oops" hidden></div>
+<div class="top"><h1>M-17, taken apart</h1><p>One rock, 239 hours, two Claudes who both wanted it. Drag to turn, scroll to come closer, WASD to fly.</p>
+<div id="views"><button data-v="whole">Whole rock</button><button data-v="cut">Latest cut</button><button data-v="rig">Rig</button><button data-v="door">Ants’ door</button><button data-v="ride">Down the tunnel</button></div></div>
+<div class="side"><div class="r"><span>Rock left</span><span id="v_left"></span><i><b id="b_left"></b></i></div><div class="r"><span>Cut by the drone</span><span id="v_drone"></span><i><b id="b_drone"></b></i></div><div class="r"><span>Sawn by the rig</span><span id="v_rig"></span><i><b id="b_rig"></b></i></div><div class="r"><span>Eaten by ants</span><span id="v_ate"></span><i><b id="b_ate"></b></i></div><small>Tunnels <span id="v_dug"></span></small><br><span id="light"></span><br><span id="count"></span></div>
+<div class="talk"><p class="H"><b>The hive</b> <span id="whenH"></span><br><span id="sayH"></span></p><p class="P"><b>The probe</b> <span id="whenP"></span><br><span id="sayP"></span></p></div>
+<div class="foot"><div class="track"><input id="hours" type="range" min="0" value="0" aria-label="Hour of the match"><div id="marks"></div></div>
+<div class="row"><span class="hr">Hour <span id="h">0</span></span><button id="play">Pause</button><button id="rate">10 min a second</button><button id="sun" aria-pressed="false">Hold the sun</button><button id="lamp">Lamp auto</button><button id="dots" aria-pressed="false">Show the splats</button><button id="hide" aria-pressed="false">Hide text</button>
+<details><summary>What’s real here</summary><div><h2>From the tape</h2><p>Match 497, two Sonnet seats, verified replay. When each cut fell and how many tonnes it took, how fast the rig sawed, how much the ants ate and how much of that they hollowed out from inside, the rig’s arrival and end, the drone’s visits, both seats’ log lines, and where sun and shadow were. The volume drawn stays within 2.3% of the tape’s all the way.</p><h2>Invented</h2><p>The tape gives amounts, not places. So the rock’s shape, which side each cut falls on, where the tunnels run, and what rig, drone and ants look like are made up. So is the rock keeping one face to the giant. One ant drawn is 250 kg of ants on the tape, a guess: nobody has settled what one weighs. Green olivine fills the share of the rock that isn’t metal; the crossed plates in the cut metal are real nickel-iron structure, drawn far too large.</p><h2>How it’s drawn</h2><p>No mesh, no training, no sorting. One density function describes rock, cuts, tunnels and machines, and each frame your graphics card grows splats where its surface is. The approach is learned from <a href="https://github.com/3merillon/mote">mote.gs</a> by 3merillon (MIT); the code here is its own.</p></div></details></div></div>
+<script type="module" src="view.js"></script>
+</body></html>
