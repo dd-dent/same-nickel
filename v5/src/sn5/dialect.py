@@ -782,6 +782,10 @@ def _rig_day(world, rid, guards=()):
             f"rock enough for {days:.1f} days{', ' + ' and '.join(s.id for s in guards) + ' sawing for it too' if fed else ''})")
 
 
+def _affords(world, spec):
+    return all(world.stock.get(k, 0) >= spec[k] for k in ("ni", "fe"))
+
+
 def _rig_first(world, rid, spec):
     """The hour a rig ordered now would have its first bundle at RING: built, carried out, sawn, flown."""
     rock, on = world.prock(rid), rig.day(world, rid)[1]
@@ -837,7 +841,7 @@ def _rig_attention(world, since):
             out.append(f"&status:offer|no rig yet: build → rig ROCK (Ni {_t(spec['ni'])} Fe {_t(spec['fe'])}, "
                        f"{spec['cast_h'] + spec['assemble_h']:g} h) slings a rock's metal to RING with no drone and no deuterium|"
                        + "; ".join(_rig_day(world, r) + (f", but {broke[r]} was broken there" if r in broke else "") for r in best)
-                       + (f"|paid for now and taken straight out by a drone, its first {_t(world.k('RIG')['bundle_g'])} chunk from {best[0]} is at "
+                       + (f"|{'' if _affords(world, spec) else 'the bank is short of that; were it '}paid for now and taken straight out by a drone, its first {_t(world.k('RIG')['bundle_g'])} chunk from {best[0]} is at "
                           f"RING about h{_rig_first(world, best[0], spec):.0f}; all metal, so nothing to skim|" if carrier else
                           need + ("that hangs on what the ones away bring home in their tanks|" if any(s.at != "RING" for s in drones) else
                                   "none here has it|")))
@@ -1317,7 +1321,8 @@ def reply_shape(world):
                    f"coupled F# is a Mond loop built onto that furnace (up to {cfg.COUPLED_MAX}): it refines "
                    f"{world.k('REFINE_T_PER_H'):g} t/h like any loop but splits the carbonyl on the melt's heat "
                    f"(2.73 GJ per t of Ni), so it runs only while that furnace holds a chunk at "
-                   f"{cfg.COUPLED_T:.0f} K or hotter, works through shadow on stored heat, and cools the melt faster.")
+                   f"{cfg.COUPLED_T:.0f} K or hotter, works through shadow on stored heat, and cools the melt faster. "
+                   "Both go on a furnace that stands: neither can be queued behind the one still being built.")
     if world.since("5.4"):
         burn = cfg.DRONE["thrust"] / cfg.DRONE["ve"] * 3600 * cfg.D_PER_ICE_G
         out.append(f"legend: the torch burns deuterium as well as ice: {burn:,.1f} kg of D a full-thrust hour, "
@@ -1701,7 +1706,10 @@ def _plant(world, qid, what, line, orders, refusals):
     """5.27: `S1 → plant M-07`: the rock a rig that still stands at RING is meant for."""
     q = world.rigs.get(qid)
     m = re.fullmatch(r"plant\s+([A-Za-z]+-?\d*)", what.strip(), re.I)
-    if q is None:
+    if q is None and any(b["kind"] == "rig" for b in world.builds):  # balance test: five seats were told to build another
+        refusals.append(f"&refused|{line}|fix: the rig is still being built; its rock can be changed once it stands at RING, "
+                        "and the next drone to leave takes it out|")
+    elif q is None:
         refusals.append(f"&refused|{line}|fix: no rig {qid}" + (f"; rigs are {', '.join(world.rigs)}" if world.rigs else
                         "; build → rig ROCK makes one") + "|")
     elif q.at != "RING":

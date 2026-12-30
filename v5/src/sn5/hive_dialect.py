@@ -788,6 +788,9 @@ def report(world, note=None, refusals=None, snap=None):
                 "; what is stowed inside a rock goes only as the rock is cut"
                 if e is thefts[-1] and world.since("5.13") else "") + (
                 f"; {_t(early[id(e)])} of that Ni was under its saw at the last report, and counted there" if early[id(e)] else "")
+        if e["kind"] == "stowed":  # balance test: `left_t 0.0` read as an empty larder, not as a load that all went in
+            rest = f"rock {e['rock']}|{e['t_']:,.1f} t of metal went in" + (
+                f"|{e['left_t']:,.1f} t of that load found no room" if e.get("why") else "")
         if e["kind"] == "stowed" and e.get("why") == "no room" and nroom[e["rock"]] > 1:
             rest += f"|{nroom[e['rock']]} times since the last rouse, this one the latest"
         lines.append(f"h{e['t'] / cfg.HOUR:.1f} {e['kind']}|{rest}|")
@@ -934,7 +937,7 @@ def reply_shape(world):
         "legend: weights say how many go to a rock, march says how they go. {state:march|M-05 gather 20 t, workers 6 h behind, "
         "back at 5 t|} keeps the soldiers guard wants at M-05 where they are until one site can spare 20 t of them to leave "
         "together, sends the workers forage wants there 6 h after they left, whatever they met (if the gang is gone and something keeps them, they try for a day), and walks the soldiers home "
-        "if a saw gets them down to 5 t (leave that part out and they stay; a hold on the rock, or too few pellets for the way, keeps "
+        "if a saw gets them down to 5 t (leave `back at` out and they stay; the workers part has to be there, even with none to send; a hold on the rock, or too few pellets for the way, keeps "
         "them there too). Soldiers already there or on the way count as the gang, however few; a gang is filled before the guards elsewhere are. `workers once it holds` in place of `6 h behind` "
         "keeps the workers until at least half the gang stands there and nothing is docked. Nobody can be called back on the "
         "way, and workers who land under a saw can't dig in and die in the open. A march state replaces all the marches that "
@@ -955,6 +958,7 @@ def reply_shape(world):
         if world.fog is not None and world.since("5.8") else []) + ([
         f"legend: hollow sets how a site eats: {{state:weighted|hollow M-05[0.7]|}} has its workers take 0.7 of their ore from "
         f"inside, tunnelling at {world.k('HIVE')['tunnel_pct']}% of the pace, and the rest from the outside. "
+        f"Only what is eaten from inside makes room: at hollow[0.1] about {_room_per_100(world):.0f} t for every 100 t of ore eaten there. "
         "Eaten from outside a rock shrinks; eaten from inside it keeps its shape and its crust, and weighs "
         "less for its size. Each site's share is its own and the shares need not sum to 1; a state replaces "
         "what stands, and a site left out eats from outside."]
@@ -969,7 +973,7 @@ def reply_shape(world):
         "half to M-05, where the metal goes into the room its hollow leaves (a rock never holds more than "
         "was eaten out of it). What doesn't fit, and the ice, stays in that site's larder. Ants foraging a "
         "rock eat its stowed metal first, whole, before any new ore. The split is one for the hive: every site's "
-        "carry follows it, wherever it stands. A share for the site's own rock goes in on the spot, with no crawl, once its larder reaches the same carry line, and "
+        "carry follows it, wherever it stands, so only one rock at a time can stow all it has into itself. A share for the site's own rock goes in on the spot, with no crawl, once its larder reaches the same carry line, and "
         f"it is one carry like any other: at most {world.k('HIVE')['carry_keep_pct']}% of what the site's workers weigh, the larder's Fe and ice counted in, then again the next hour if the line is still reached; "
         "within an hour carries and stows go before ants move out" + ("; so stowed Ni counts as kept only in a rock no workers of "
         "yours are eating, and a hold on a site stops it stowing into its own rock too"
@@ -977,13 +981,19 @@ def reply_shape(world):
         "stow NEST[1] sends everything home as before."]
         if hv.weights.get("stow") is not None else []) + ([
         "legend: hold waits for a window. {state:hold|Q-1 until h83|M-05 carry 12 t|} keeps every cohort "
-        "and carry bound for Q-1 or leaving it where it is until hour 83 (those ants keep working), and has "
+        "and carry bound for Q-1 or leaving it where it is until hour 83 (those ants keep working; only a rock can be held, not NEST), and has "
         f"M-05 carry home once its larder holds 12 t of Ni instead of {world.k('HIVE')['carry_ni'] / G_PER_T:g} t. "
         f"A hold reaches at most {HOLD_MAX_H} h ahead and ends by itself. Each item is its own site's; a hold "
         "state replaces every hold and carry line that stands, and none clears them; a site can have both, as two "
         "items, and a carry line runs from 1 to 100 t. &window lines give the "
         "delta-v a crawl needs now and in 6 h steps, for each held rock and each crawl that waits."]
         if hv.weights.get("hold") is not None else [])
+
+
+def _room_per_100(world, share=0.1):
+    """Balance test: tonnes of room a site gets for every 100 t it eats at that hollow share. Five seats expected twice as much."""
+    inside = share * world.k("HIVE")["tunnel_pct"] / 100
+    return 100 * inside / (1 - share + inside)
 
 
 def _march_echo(world, *more):
@@ -1171,7 +1181,8 @@ def _march(world, line, orders, refusals):
             continue
         m = _MARCH.match(item)
         if not m:
-            refusals.append(f"&refused|{item}|fix: {eg}; or `workers once it holds`; `back at` may be left out; none clears them all|")
+            refusals.append(f"&refused|{item}|fix: {eg}; or `workers once it holds`; `back at` may be left out, "
+                            f"the workers part may not, even with none to send; none clears them all|")
             return
         rid, gather = m.group(1).upper(), int(round(float(m.group(2)) * G_PER_T))
         behind = None if m.group(4) else int(m.group(3))
