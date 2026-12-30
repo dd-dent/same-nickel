@@ -392,12 +392,13 @@ def _build_done(world, more=()):
     in line order, a slot build opening its line as it lands. In the builds' own order."""
     builds = [*world.builds, *more]
     left = [_build_left(world, b) for b in builds]
+    order = sorted(range(len(left)), key=lambda i: builds[i]["stage"] == "wait")  # what is under way keeps its slot
     done, busy, slots, t, nxt = [0.0] * len(left), {}, world.slots, 0.0, 0
     if any(world.bare_hub(b) for b in world.builds):
         return _build_done_530(world, builds, left)
     while nxt < len(left) or busy:
         while nxt < len(left) and len(busy) < slots:
-            busy[nxt] = t + left[nxt]
+            busy[order[nxt]] = t + left[order[nxt]]
             nxt += 1
         i = min(busy, key=lambda k: (busy[k], k))
         t = done[i] = busy.pop(i)
@@ -409,7 +410,7 @@ def _build_done(world, more=()):
 def _build_done_530(world, builds, left):
     """The same with a scoop or loop in line whose furnace has yet to stand: passed over until it does."""
     done, busy, slots, t = [0.0] * len(left), {}, world.slots, 0.0
-    wait, stand = list(range(len(left))), len(world.furnaces)
+    wait, stand = sorted(range(len(left)), key=lambda i: builds[i]["stage"] == "wait"), len(world.furnaces)
     while wait or busy:
         for i in [i for i in wait if not world.bare_hub(builds[i]) or int(builds[i]["target"][1:]) <= stand]:
             if len(busy) < slots:
@@ -1092,7 +1093,7 @@ def _probe_report(world, seat, note, refusals, end_t, snap, psnap):
                      f"{world.slots} build{'' if world.slots == 1 else 's'} at once|")
     waiting = False
     ready = _build_done(world)
-    ahead = 0  # builds before this one that take a slot
+    ahead = sum(b["stage"] != "wait" for b in world.builds)  # builds that take a slot before this one can
     for i, b in enumerate(world.builds):
         spec = world.k("BUILDS")[b["kind"]]
         name = build_words(b)
@@ -1102,7 +1103,7 @@ def _probe_report(world, seat, note, refusals, end_t, snap, psnap):
             lines.append(f"&status:build|{name}|waits for {b['target']} to stand, and the line goes past it till then|"
                          f"will cost Ni {_t(spec['ni'])} Fe {_t(spec['fe'])}|stands in {_h(ready[i])} at the soonest|")
             continue
-        ahead += 1
+        ahead += b["stage"] == "wait"
         if b["stage"] == "wait" and (waiting or ahead > world.slots):
             lines.append(f"&status:build|{name}|queued, {ahead - 1} ahead|will cost Ni {_t(spec['ni'])} "
                          f"Fe {_t(spec['fe'])}|stands in {_h(ready[i])} at the soonest|")

@@ -7,10 +7,9 @@ Costs, times and physics are untouched; old rules keep the old answers.
 
 import copy
 import json
-import re
 
 import pytest
-from hypothesis import given, settings
+from hypothesis import example, given, settings
 from hypothesis import strategies as st
 from test_properties import books_balance
 
@@ -160,6 +159,33 @@ def test_the_report_foretells_when_each_build_stands(slots, kinds, data):
     books_balance(w)
 
 
+def test_a_build_under_way_keeps_its_slot_when_a_loop_may_start():
+    """Review of PR 120: the loop, waiting ahead of it, came back into the line and stopped a refinery already paid for."""
+    w = works(slots=2)
+    k = w.k("BUILDS")
+    paid = ("furnace", "drone", "refinery")
+    w.stock.update({m: sum(k[b][m] for b in paid) for m in ("ni", "fe")})
+    gifted(w)
+    order(w, "build → furnace, coupled F2, drone, refinery")
+    got = stands(w, 90)
+    assert ("refinery", None) in got or "R2" in got, got
+    assert [b["kind"] for b in w.builds] == ["coupled"]  # nothing left to pay for it
+    books_balance(w)
+
+
+def test_the_hour_foretold_holds_with_loops_let_in_past_a_started_build():
+    w = works(slots=2)
+    order(w, "build → furnace, coupled F2, coupled F2, refinery, refinery")
+    said = [x / cfg.HOUR for x in dialect._build_done(w)]
+    n = len(w.events)
+    w.run_hours(40)  # F2 stands, the second refinery is under way
+    late = [x / cfg.HOUR + 40 for x in dialect._build_done(w)]
+    assert "refinery|" in report(w, "P")
+    w.run_hours(120)
+    at = sorted(e["t"] / cfg.HOUR for e in w.events[n:] if e["kind"] == "assembled")
+    assert at == pytest.approx(sorted(said), abs=1) and at[-len(late):] == pytest.approx(sorted(late), abs=1)
+
+
 # -- each site's own split
 
 def hive(rules="5.30", sites=("M-05", "M-07"), hollow=200, larder=30):
@@ -230,6 +256,23 @@ def test_a_split_that_cannot_be_is_refused_with_the_shape(item, says):
     assert len(r) == 1 and says in r[0], r
 
 
+@pytest.mark.parametrize("text", [
+    "{state:weighted|stow from M-07 to M-07[1]|}\n{state:weighted|stow from M-05 to M-05[0.9]|}",
+    "{state:weighted|stow from M-05 to M-05[0.9]|}\n{state:weighted|stow from M-07 to M-07[1]|}",
+    "{state:weighted|stow from M-07 to M-07[1]|stow NEST[0.5]|}",
+    "{state:weighted|stow from M-07 to M-07[1]|brood worker[0.5]|}",
+    "{state:weighted|forage NEST[1]|stow from M-07 to M-07[1]|}",
+])
+def test_a_refused_stow_leaves_what_stands(text):
+    w = hive()
+    order(w, "{state:weighted|stow M-07[1]|stow from M-05 to M-05[1]|}", "H")
+    orders, bad = parse(w, text, "H")
+    assert bad
+    was = copy.deepcopy(w.hive.weights)
+    dialect.apply(w, orders)
+    assert w.hive.weights == was
+
+
 def test_529_knows_no_from():
     w = hive("5.29")
     assert refused(w, "{state:weighted|stow from M-05 to M-05[1]|}", "H")
@@ -249,6 +292,7 @@ def words(split, head):
 
 
 @settings(max_examples=40, deadline=None)
+@example(whole={"M-05": 1, "M-07": 1}, own={}, hollow=10, hours=2)
 @given(whole=st.none() | SPLIT, own=st.dictionaries(st.sampled_from(["M-05", "M-07"]), SPLIT, max_size=2),
        hollow=st.integers(0, 40), hours=st.integers(1, 30))
 def test_any_split_conserves_echoes_and_replays(whole, own, hollow, hours):
@@ -258,7 +302,7 @@ def test_any_split_conserves_echoes_and_replays(whole, own, hollow, hours):
         order(w, "{state:weighted|" + "|".join(parts) + "|}", "H")
     twin = copy.deepcopy(w)
     if parts:  # what the report shows as standing says the same when it is sent back (to the two decimals it shows)
-        line = next(x for x in report(w, "H").split("\n") if re.match(r"\{state:weighted\|stow (?!M-05\[0\.5\])", x))
+        line = next(x for x in report(w, "H").split("\n") if x.startswith("{state:weighted|stow "))
         order(twin, line, "H")
         for a, b in ((w.hive.weights["stow"], twin.hive.weights["stow"]), *((v, twin.hive.weights["stow_at"][k])
                      for k, v in w.hive.weights["stow_at"].items())):

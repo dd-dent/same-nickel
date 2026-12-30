@@ -1094,7 +1094,9 @@ class World:
         5.30: a scoop or loop waiting for its furnace takes no slot and holds back nothing."""
         st = self.stock
         done = []
-        line = [b for b in self.builds if not self.bare_hub(b)] if self.since("5.30") else self.builds
+        line = self.builds
+        if self.since("5.30"):  # what is under way keeps its slot when a loop ahead of it stops waiting (review of PR 120)
+            line = sorted((b for b in line if not self.bare_hub(b)), key=lambda b: b["stage"] == "wait")
         for b in line[:self.slots]:
             spec = self.k("BUILDS")[b["kind"]]
             if b["stage"] == "wait":

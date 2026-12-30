@@ -1049,7 +1049,7 @@ def parse(world, text):
     from .dialect import _PROSE, choff_mark, signoff
     orders = {"hive": {}, "log": [], "note": None, "register": None, "feedback": None}
     refusals = []
-    in_fb, fb = False, []
+    in_fb, fb, stow_bad = False, [], False
     for raw in text.replace("\r", "").split("\n"):
         line = raw.strip()
         if in_fb:
@@ -1070,7 +1070,9 @@ def parse(world, text):
                 in_fb = True
             continue
         if line.startswith("{state:weighted|"):
+            n = len(refusals)
             _weighted(world, line, orders, refusals)
+            stow_bad = stow_bad or (len(refusals) > n and re.search(r"\bstow\b", line, re.I) is not None)
             continue
         if line.startswith("{state:march|"):
             _march(world, line, orders, refusals)
@@ -1107,6 +1109,9 @@ def parse(world, text):
                         f"are the probe's (log → and note → are fine)|")
     if fb:
         orders["feedback"] = "\n".join(fb).strip()
+    if stow_bad and world.since("5.30"):  # a reply's stow states are one whole: with one refused, what stands goes on standing
+        orders["hive"].pop("stow", None)
+        orders["hive"].pop("stow_at", None)
     return orders, refusals
 
 
@@ -1219,8 +1224,9 @@ def _march(world, line, orders, refusals):
 
 def _stow_from(world, items, orders, refusals):
     """5.30: take the `stow from M-05 to NEST[0.4]` items out of a state and keep them as each site's own split.
-    Returns the items left, the hive's split, for `_weighted`; None after a refusal. A reply's stow states add up
-    (five sites are easily five lines), and together they replace every split that stands."""
+    Returns the items for `_weighted` if none is of that kind, else None: they are dealt with here. A reply's stow states add up
+    (five sites are easily five lines), and together they replace every split that stands. Nothing of a state
+    is kept unless all of it can be."""
     eg = "e.g. stow from M-05 to M-05[0.6]|stow from M-05 to NEST[0.4]"
     own, rest = {}, []
     for item in items:
@@ -1248,10 +1254,20 @@ def _stow_from(world, items, orders, refusals):
             refusals.append(bad[0].replace("|fix: ", f"|fix: (in what you gave {sid}) ", 1))
             return None
         splits[sid] = one["hive"]["stow"]
-    if splits:
-        orders["hive"].setdefault("stow", {})
-        orders["hive"].setdefault("stow_at", {}).update(splits)
-    return rest
+    if not splits:
+        return rest
+    if any(not re.match(r"stow\b", x, re.I) for x in rest):
+        refusals.append(f"&refused|{{state:weighted|{'|'.join(items)}|}}|fix: one verb per state; stow gets its own {{state:weighted|...|}}|")
+        return None
+    whole = {"hive": {}}
+    if rest:
+        n = len(refusals)
+        _weighted(world, f"{{state:weighted|{'|'.join(rest)}|}}", whole, refusals)
+        if len(refusals) > n:
+            return None
+    orders["hive"]["stow"] = whole["hive"].get("stow", orders["hive"].get("stow", {}))
+    orders["hive"].setdefault("stow_at", {}).update(splits)
+    return None
 
 
 def _weighted(world, line, orders, refusals):
@@ -1262,7 +1278,7 @@ def _weighted(world, line, orders, refusals):
     items = [x.strip() for x in body[:-1].split("|") if x.strip()]
     if world.since("5.30") and any(re.match(r"stow\b", x, re.I) for x in items):
         items = _stow_from(world, items, orders, refusals)
-        if not items:  # refused, or every split in it was a site's own
+        if items is None:
             return
     verb, got, total_w = None, {}, 0.0
     for item in items:
