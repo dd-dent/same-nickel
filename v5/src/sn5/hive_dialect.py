@@ -452,6 +452,17 @@ OFFER_KMS = 1.2  # a march worth offering is a walk among neighbours
 OFFER_T = 1000
 
 
+def _army_words(hv, army):
+    """Round 29: "you have 41.0 t", and no word that they stood at two sites, of which a gang never forms. It cost a day."""
+    at = [(s.grams("soldier"), sid) for sid, s in sorted(hv.sites.items()) if s.grams("soldier") > 0]
+    if not at:
+        return " (all on the way)" if army else ""
+    if len(at) == 1 and at[0][0] == army:
+        return ""
+    road = army - sum(g for g, _ in at)
+    return " (" + ", ".join([f"{_t(g)} at {sid}" for g, sid in at] + ([f"{_t(road)} on the way"] if road > 0 else [])) + "; a gang leaves from one site)"
+
+
 def _march_offer(world):
     """Round 24: the march was in the legend, and none of four hives ever wrote one. So say it where
     it is wanted: a rock a saw was felt on this rouse, or one the hive is about to dig into."""
@@ -494,16 +505,17 @@ def _march_offer(world):
         crew = max(crew, hv.weights["forage"].get(rid, 0) * 100 // (sum(hv.weights["forage"].values()) or 1))
         forage = sorted(({k: g for k, g in shares(100 - crew, fed).items() if g} | {rid: crew}).items())
         brood = world.k("HIVE")["brood_g_h"] / G_PER_T
-        return [say + f"{_rig_seen(world, rid, since)}|you have {_t(army)} of soldiers; 10 t more is {10 / brood:.0f} h of all NEST's brood and "
-                f"{world.k('HIVE')['body_ni'] / 100:.1f} t of Ni|how many to send is yours to judge. To go, put your own tonnes for N (5 or more) and write: "
+        return [say + f"{_rig_seen(world, rid, since)}|you have {_t(army)} of soldiers{_army_words(hv, army)}; 10 t more is {10 / brood:.0f} h of all NEST's brood, "
+                f"{world.k('HIVE')['body_ni'] / 100:.1f} t of Ni and {(1000 - world.k('HIVE')['body_fe'] - world.k('HIVE')['body_ni']) / 100:.1f} t of ice|how many to send is yours to judge. To go, put your own tonnes for N (5 or more) and write: "
                 "{state:weighted|" + "".join(f"forage {k}[{g / 100:g}]|" for k, g in forage) + "}, {state:weighted|"
                 + "".join(f"guard {k}[{g / 100:g}]|" for k, g in guard) + f"}} and {_march_echo(world, f'{rid} gather N t, workers once it holds')}; "
                 "if you have too few, also {state:weighted|brood soldier[0.6]|brood worker[0.3]|bank[0.1]|}. The gang gathers at home and leaves by itself once one site can spare "
                 "N, which takes about a ninth more than N in all|"]
     gang, guard = _gang_for(hv, rid, _guards_but(world, rid))
     if not gang:
-        return [say + f"soldiers can go first and workers behind them, but no site can spare a gang of {OFFER_GANGS_T} t of your "
-                f"{_t(army)} yet|"]
+        return [say + f"soldiers can go first and workers behind them, but no site can spare a gang of {OFFER_GANGS_T} t yet: that takes "
+                f"one site with about {OFFER_GANGS_T * 21 / 20:g} t to spare, and {OFFER_GANGS_T * 4 / 3:.0f} t or more in all. You have "
+                f"{_t(army)} of soldiers{_army_words(hv, army)}|"]
     return [say + "to send soldiers first, give it a share of forage and write these two lines: {state:weighted|"
             + "".join(f"guard {k}[{g / 100:g}]|" for k, g in guard) + f"}} and {_march_echo(world, f'{rid} gather {gang} t, workers 6 h behind')}. "
             f"Both are committed before you know how it went. With `workers once it holds` in place of `6 h behind` they wait "
@@ -642,7 +654,7 @@ def report(world, note=None, refusals=None, snap=None):
             bits.append(f"eats {eat / G_PER_T:.1f} of {cap / G_PER_T:g} t/h"
                         + (f" ({' and '.join(slow)} slows it, and more workers don't make that up)"
                            if slow and idle >= 0 else f" ({' and '.join(slow)} slows it)" if slow else "")
-                        + (f", workers past {_t(full)} " + (f"eat nothing more here, they only graze ice ({_t(idle)} now)"
+                        + (f", workers past {_t(full)} " + (f"add no ore here, but they graze ice like the rest ({_t(idle)} past it now)"
                                                             if sid == NEST else f"add nothing here ({_t(idle)} now)")
                            if idle > 0 else ""))
         dead = _rock(world, sid).debris if world.since("5.27") else None
@@ -755,6 +767,8 @@ def report(world, note=None, refusals=None, snap=None):
     shown = [e for i, e in enumerate(shown)
              if not (e["kind"] == "stowed" and e.get("why") == "no room") or last[e["rock"]] == i]
     thefts = [e for e in shown if e["kind"] == "lifted"]
+    told = dict((snap or {}).get("lifting_by", {}))  # round 29: a theft under way at the last report read as a second one
+    early = {id(e): told.pop(_cut_before(world, e)["ship"], (None, 0))[1] for e in thefts}
     for e in shown[-30:]:
         rest = "|".join(f"{k} {_fmt(v)}" for k, v in e.items() if k not in ("t", "kind", "moves"))
         if e["kind"] == "lifted":
@@ -772,7 +786,8 @@ def report(world, note=None, refusals=None, snap=None):
         if e["kind"] == "lifted":  # 5.15: a poacher at a site
             rest += "|something docked there took it " + ("off the pile" if at == NEST else "out of the larder") + (
                 "; what is stowed inside a rock goes only as the rock is cut"
-                if e is thefts[-1] and world.since("5.13") else "")
+                if e is thefts[-1] and world.since("5.13") else "") + (
+                f"; {_t(early[id(e)])} of that Ni was under its saw at the last report, and counted there" if early[id(e)] else "")
         if e["kind"] == "stowed" and e.get("why") == "no room" and nroom[e["rock"]] > 1:
             rest += f"|{nroom[e['rock']]} times since the last rouse, this one the latest"
         lines.append(f"h{e['t'] / cfg.HOUR:.1f} {e['kind']}|{rest}|")

@@ -129,7 +129,9 @@ def _fire_words(world, e):
     saw = f["saw_g_h"] / G_PER_T
     s = e["wear"] / fight.HULL * mates / hours / per_t
     left = {n: 1 - per_t * s * s / (2 * saw * n * n) for n in (1, 2)}  # of each hull, once n saws are through them
-    eg = f"haul {e['rock']} nerve[0], the share of its hull at which it runs, 0 to 0.9"
+    who = world.ships.get(e["ship"])  # round 29: a guard was shown the order for a hauler
+    verb = "guard" if who and "guard" in (who.task["do"], (who.task.get("then") or {}).get("do") if who.task["do"] == "rest" else None) and rig.post(world, e["rock"]) else "haul"
+    eg = f"{verb} {e['rock']} nerve[0], the share of its hull at which it runs, 0 to 0.9"
     ends = (f"one whole drone told to stand ({eg}) would clear them with about {left[1] * 100:.0f}% of its hull left"
             if left[1] > 0 else
             f"one drone told to stand ({eg}) would be wrecked first" + (
@@ -203,7 +205,8 @@ def ship_line(world, s):
             doing += "|round the giant " + ("prograde" if s.route > 0 else "retrograde")
     fuel = ""
     if s.fuel is not None:  # 5.4
-        fuel = f"|D {s.fuel / 1000:,.0f}/{cfg.D_TANK / 1000:,.0f} kg"
+        waits = s.at == "RING" and s.fuel < cfg.D_RESERVE
+        fuel = f"|D {int(s.fuel // 1000) if waits else s.fuel / 1000:,.0f}/{cfg.D_TANK / 1000:,.0f} kg"  # round 29: "D 250, waits for 250"
         if s.dry_fuel and s.at is None:
             fuel += ", dry: ballistic"
         elif s.at == "RING" and s.fuel < cfg.D_RESERVE and task["do"] in ("haul", "guard"):
@@ -410,6 +413,13 @@ def _column_h(world):
     return free / cfg.HOUR + spec["cast_h"] + spec["assemble_h"]
 
 
+def _fills(world):
+    """Grams of D the stock owes: (to drones still being built, to drones and tugs docked at RING and not full yet).
+    Round 29: a new drone at 180 of 400 kg was in neither the queue nor the draw, and "about 58 h" was under 24."""
+    return (sum(cfg.D_TANK for b in world.builds if b["kind"] == "drone"),
+            sum(cfg.D_TANK - s.fuel for s in world.ships.values() if s.at == "RING" and s.fuel is not None))
+
+
 def _d_line(world, psnap=None):
     """5.4: the torch's fuel: stock at RING, what the columns send up, what a full-thrust hour costs."""
     made = len(world.columns) * cfg.COLUMN_G_PER_H / 1000
@@ -432,9 +442,11 @@ def _d_line(world, psnap=None):
         # round 7b: seven of eight seats asked for a forecast, not a postmortem
         rate = d_burn_rate(world, psnap) / 1000
         # round 22: five seats read "about 93 h" here with a drone queued to drink 400 kg of it
-        fills = sum(1 for b in world.builds if b["kind"] == "drone") * cfg.D_TANK / 1000
+        queued, docked = _fills(world)
+        fills = (queued + docked) / 1000
         if stock >= floor and rate > made:
-            bits.append(f"at the recent draw ({rate:,.1f} kg/h{f' and the queued fills, {fills:,.0f} kg' if fills else ''}) "
+            bits.append(f"at the recent draw ({rate:,.1f} kg/h{f' and the queued fills, {queued / 1000:,.0f} kg' if queued else ''}"
+                        f"{f', and {docked / 1000:,.0f} kg to fill what is docked now' if docked >= 1000 else ''}) "
                         f"the stock reaches the {floor:,.0f} kg "
                         f"launch floor in about {max(0.0, stock - floor - fills) / (rate - made):,.0f} h")
         elif stock < floor:  # CHOFF SPACE 5.13: the forecast vanished just as the stock fell under the floor
@@ -540,6 +552,18 @@ def d_burn_rate(world, psnap=None):
     return rate
 
 
+def _leaves_alone(world, s):
+    """Round 29: a crew was sent to rest at 41 h, and the rig it stood by was broken six hours later with nobody there."""
+    if s.task["do"] != "guard" or not rig.at(world, s.task["rock"]):
+        return ""
+    rid = s.task["rock"]
+    others = [x for x in world.ships.values() if x is not s and rid in (x.at, x.dest) and x.task["do"] == "guard" and x.task["rock"] == rid]
+    if others:
+        worn = all(x.shift is not None and (world.t - x.shift) / cfg.HOUR > world.k("MORALE")["shift_h"] * 0.75 for x in others)
+        return f"; rest its guards one at a time, or nobody stands by the rig on {rid}" if worn else ""
+    return f"; while it is away nobody stands by the rig on {rid}"
+
+
 def _attention(world, end_t, to_dusk, shade, since=(), psnap=None):
     out = []
     low = {}  # rock -> (chunks left at the smallest chunk ordered on it, drones on it)
@@ -610,7 +634,8 @@ def _attention(world, end_t, to_dusk, shade, since=(), psnap=None):
                            + f"; {sid} → rest stands it down {mo['stand_h']} h at RING, then it takes up its order"
                            + (" (or `rest then haul ROCK ...` for a new one)" if past else "")
                            + (f", or pay[kg] on its haul buys the wear off with banked Ni"
-                              if past and world.since("5.21") and not t.get("pay") else "") + "|")
+                              if past and world.since("5.21") and not t.get("pay") else "")
+                           + _leaves_alone(world, s) + "|")
             if s.pace < 4:  # round 19: the crew's slowdown is the saw's speed, a fact the drone sees
                 out.append(f"&status:attention|{sid}'s crew works to rule|the saw at {s.pace}/4 pace and chunks "
                            f"of {_t(world.k('CHUNK_MAX') * s.pace // 4)} at most; rest brings it back|")
@@ -644,16 +669,16 @@ def _attention(world, end_t, to_dusk, shade, since=(), psnap=None):
         rate = d_burn_rate(world, psnap)
         net = (rate or 0) - len(world.columns) * cfg.COLUMN_G_PER_H
         # round 18: a new drone's 400 kg fill took the stock from 639 kg to 28 kg in one rouse, unforecast
-        fills = sum(cfg.D_TANK for b in world.builds if b["kind"] == "drone")
-        stock = world.stock["d"] - fills
+        fills, docked = _fills(world)
+        stock = world.stock["d"] - fills - docked
         wall = (stock - cfg.D_RESERVE) / net if rate and net > 0 else None
-        if fills and stock < cfg.D_RESERVE:
+        if fills + docked and stock < cfg.D_RESERVE:
             wall = 0.0
         if wall is not None and wall < 48:  # drones strand under the launch floor, not at zero
             wall_said = True
             coming = world.columns or any(b["kind"] == "column" for b in world.builds)
             when = (f"in about {wall:,.0f} h at the recent draw" if wall > 0
-                    else "as soon as the queued drone fills")
+                    else "as soon as the queued drone fills" if fills else "as soon as what is docked has filled")
             out.append(f"&status:attention|deuterium under {cfg.D_RESERVE / 1000:,.0f} kg at RING {when}"
                        + (f", counting the {fills / 1000:,.0f} kg queued drones fill" if fills else "")
                        + "|then a drone that docks waits for "
@@ -777,7 +802,8 @@ def _rig_attention(world, since):
             shot = next((x for x in reversed(world.events) if x["kind"] == "rig_under_fire" and x["rig"] == e["rig"]), None)
             why = f"something on {shot['rock']} spat slag at it from h{shot['t'] / cfg.HOUR:.0f} until its hull gave out" if shot else e["cause"]
             out.append(f"&status:attention|{e['rig']} is gone: {why}|what it had slung is still on its way; "
-                       f"its metal lies there, and a drone that hauls from that rock picks it up before it cuts|")
+                       + (f"its metal lies there, {_t(world.k('RIG')['dry_fe'] + world.k('RIG')['dry_ni'])} when it fell, and a drone that hauls from that rock picks it up before it cuts|"
+                          if shot else ""))
     for q in world.rigs.values():
         if q.at == "RING":
             hauler = any(s.kind == "drone" and (s.task["do"] == "haul" or s.task["do"] == "guard" and s.task["rock"] == q.want and s.at != q.want)
@@ -801,6 +827,8 @@ def _rig_attention(world, since):
         spec = world.k("BUILDS")["rig"]
         live = [r for r, rock in world.probe_rocks().items() if rock.mass >= 2000 * G_PER_T and (not rock.odd or world.odd_read(r))]
         best = sorted(live, key=lambda r: (-rig.day(world, r)[0], r))[:3]
+        shot = {x["rig"]: x["rock"] for x in world.events if x["kind"] == "rig_under_fire"}
+        broke = {shot[x["rig"]]: x["rig"] for x in world.events if x["kind"] == "rig_lost" and x["rig"] in shot}  # round 29
         # A drone that is away burns some of its tank on the way home, so only a docked one's counts as sure.
         drones, stock = [s for s in world.ships.values() if s.kind == "drone"], world.stock.get("d", 0)
         carrier = any(s.fuel is None or stock + (s.fuel if s.at == "RING" else 0) >= cfg.D_RESERVE for s in drones)
@@ -808,7 +836,7 @@ def _rig_attention(world, since):
         if best:
             out.append(f"&status:offer|no rig yet: build → rig ROCK (Ni {_t(spec['ni'])} Fe {_t(spec['fe'])}, "
                        f"{spec['cast_h'] + spec['assemble_h']:g} h) slings a rock's metal to RING with no drone and no deuterium|"
-                       + "; ".join(_rig_day(world, r) for r in best)
+                       + "; ".join(_rig_day(world, r) + (f", but {broke[r]} was broken there" if r in broke else "") for r in best)
                        + (f"|paid for now and taken straight out by a drone, its first {_t(world.k('RIG')['bundle_g'])} chunk from {best[0]} is at "
                           f"RING about h{_rig_first(world, best[0], spec):.0f}; all metal, so nothing to skim|" if carrier else
                           need + ("that hangs on what the ones away bring home in their tanks|" if any(s.at != "RING" for s in drones) else

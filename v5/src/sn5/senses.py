@@ -291,7 +291,11 @@ def probe_lines(world, since_h):
     book = world.fog["P"]
     out = []
     shown = [c for c in book["contacts"] if c["last_h"] >= since_h]
-    for c in shown[-12:]:
+    # round 29: twelve burns hid the warm bodies on the very rock a rig stood on, so what a drone touched always stays
+    burns = [c for c in shown if c["kind"] == "burn"]
+    room = max(0, 12 - (len(shown) - len(burns)))
+    cut = {id(c) for c in burns[:max(0, len(burns) - room)]}
+    for c in (c for c in shown if id(c) not in cut):
         when = f"h{c['first_h']}" + (f"–h{c['last_h']}" if c["last_h"] != c["first_h"] else "")
         if c["kind"] == "burn":
             frm = "RING" if c["frm"] == "telescope" else c["frm"]
@@ -301,8 +305,8 @@ def probe_lines(world, since_h):
         else:
             out.append(f"&contact|{c['label']}|warm bodies on {c['at']}, {c['warm']}"
                        f"|{', '.join(c['by'])} docked among them|{when}|")
-    if len(shown) > 12:
-        out.append(f"&status:trimmed|{len(shown) - 12} earlier contacts not shown|")
+    if cut:
+        out.append(f"&status:trimmed|{len(cut)} earlier burns not shown|")
     if not shown:
         out.append("&status:quiet|nothing warm or burning caught since the last rouse|")
     return out
