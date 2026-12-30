@@ -412,7 +412,7 @@ const S2W=(x,y,t)=>{const V=[cam.pan[0]+(x-W/2)*cam.scale,cam.pan[1]-(y-H/2)*cam
 function drawFog(t){if(EYES==='all'||!D.SIGHTS.length)return;
  const fade=clamp(Math.log10(cam.scale/1e3),0,1);if(fade<=0)return;  // a smear is Mm wide: close in it would only tint the screen
  const live=liveNow(t);if(!live.length)return;
- const GM=D.sys.giant.GM/1e18,R=D.sys.giant.radius/1e6,h=t/3600,key=[EYES,D.label,live.length,live[live.length-1].h].join('|'),now=performance.now();
+ const GM=D.sys.giant.GM/1e18,R=D.sys.giant.radius/1e6,h=t/3600,key=[EYES,D.label,...live.map(s=>s.id+'@'+s.h)].join('|'),now=performance.now();
  // fresh ink for a new set of sightings at once, else once a match minute, and never for more than a third of the page's time
  if(key!==INK_.key||Math.abs(h-INK_.h)>1/60&&now-INK_.at>3*INK_.ms){INK_.D=Fog.ink(live,h,GM,R,id=>{const r=D.rail[id];return r&&[r.radius/1e6,r.phase0+r.n*t]});Object.assign(INK_,{key,h,at:performance.now(),ms:performance.now()-now})}
  const q=Math.max(3,Math.sqrt(W*H/9e4)),w=Math.ceil(W/q),n=Math.ceil(H/q);if(FC.width!==w||FC.height!==n||!FIMG){FC.width=w;FC.height=n;FIMG=fctx.createImageData(w,n)}
