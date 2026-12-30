@@ -8,8 +8,10 @@ from pathlib import Path
 
 import pytest
 
+from sn5 import dialect
 from sn5.hive_dialect import _room_per_100
 from sn5.match import Match, Refused
+from sn5.world import World
 
 TAPES = Path(__file__).parents[1] / "tapes"
 
@@ -37,7 +39,7 @@ def first():
 
 def test_a_rig_nobody_can_pay_for_is_not_offered_as_paid(first):
     offer = next(x for x in first.report("P").split("\n") if x.startswith("&status:offer|no rig yet"))
-    assert "|the bank is short of that; were it paid for now and taken straight out" in offer
+    assert "|the bank is short of the price; were it paid for now and taken straight out" in offer
 
 
 def test_the_legends_say_what_the_refusals_used_to_teach(first):
@@ -74,3 +76,16 @@ def test_a_stow_that_all_went_in_does_not_read_as_an_empty_larder():
 def test_a_rig_still_in_the_yard_is_not_a_rig_to_build_again():
     m = table(511, 2)  # h48: the probe of 511 tried to give the rig it was building another rock
     assert "the rig is still being built" in refusal(m, "P", "S1 → plant M-09")
+
+
+def test_an_order_to_a_rig_still_in_the_line_says_what_can_be_done():
+    w = World(7, "race", "5.29", seats=("P",))
+    w.stock["ni"] = w.stock["fe"] = 0
+    dialect.apply(w, dialect.parse(w, "build → drone, rig M-03")[0])
+    say = lambda qid: dialect.parse(w, f"{qid} → plant M-05")[1][0]
+    assert "still waiting in the line; cancel → #2 and build → rig ROCK" in say("S1")
+    assert "no rig S7" in say("S7")
+    w.stock["ni"] = w.stock["fe"] = 10**9
+    w.slots = 2
+    w.step()
+    assert "being built" in say("S1") and "only if a report finds it still at RING" in say("S1")

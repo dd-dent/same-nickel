@@ -63,7 +63,7 @@ Nothing about goals, balance or rules changes from this test itself.
 | after 22 | 14 | 8 | 17 | go on |
 | after 30 | 17 | 13 | 21 | no finding |
 
-An even game ends 17 to 13 or further apart about 58 times in 100. The hive's true share lies somewhere between 26 and 63 in 100 (the usual 95% range, taken as if there had been one look only). So a hive that wins three in four is ruled out for seats like these. A smaller lean, to either side, is not.
+An even game ends 17 to 13 or further apart about 58 times in 100. The hive's true share lies somewhere between 26 and 63 in 100 (the usual 95% range, taken as if there had been one look only). So a hive that wins three in four is ruled out for seats like these. So is a hive that wins seven in ten. A probe that wins seven in ten is not, and neither is any smaller lean.
 
 **By tier,** scores only: Sonnet hive 5, probe 10. Opus hive 8, probe 7. They differ no more than luck allows (46 in 100).
 
@@ -73,13 +73,13 @@ Nothing was void. No seat died, none needed waking, and every match ended on a g
 
 ## And the 15 to 5 before it?
 
-Those twenty were all Sonnet, with older notes. Sonnet with the new notes went 5 to 10. By luck alone two sets of matches differ that much about 2 times in 100, so the notes may have done some of it. But the maps changed as well, and nobody asked this question before the matches, so take it as a hint. It does say what a win rate here belongs to: the rules and the notes together.
+Those twenty were all Sonnet, with older notes. Sonnet with the new notes went 5 to 10. By luck alone two sets of matches differ that much about 2 times in 100, so something besides luck may be in it. It can't be pinned on one thing. The notes were new, and so were the maps, and the twenty were not even on one set of rules: round 26 played 5.27, rounds 27 and 28 played 5.28, which added the guard, and only round 29 played 5.29 (hive 4, probe 0). Report lines were mended in between as well. Nobody asked this question before the matches either, so take it as a hint and no more.
 
 ## What the matches look like from above
 
 I looked for these after the result was in. They are leads and not findings.
 
-- **Q-1 is where the probe's day is made or lost.** It was iron on 21 maps and slag glass on 9 (the dice say 6 in 10). The seats' notes praise opening on it. On the nine glass maps the five probes that sent the first full load there all lost, and the four that read the survey, wrote that it looked stony and went elsewhere all won. All nine falling that way has about 1 chance in 126. The notes come from winners only, so none of them says what the bet costs when it fails. One seat pointed that out itself (G10).
+- **Q-1 is where the probe's day is made or lost.** It was iron on 21 maps and slag glass on 9 (the dice say 6 in 10). The seats' notes praise opening on it. On the nine glass maps the five probes that sent the first full load there all lost, and the four that did not open on it all won. All nine falling that way has about 1 chance in 126. The notes come from winners only, so none of them says what the bet costs when it fails. One seat pointed that out itself (G10).
 - **A rig goes with a probe that wins:** 16 of 22 with one, 1 of 8 without. That doesn't make the rig the cause, since a probe that lost two days on Q-1 can't pay for one.
 - **A broken rig is not the end.** Hives broke 15 of the 22 rigs and won 4 of those 15.
 - **Grounded drones.** Five of the thirteen beaten probes (G03, G17, G26, G28, G30) had drones waiting under the 250 kg launch floor late on, and all five had put off the deuterium column. The report had warned them, and most say so.
@@ -104,8 +104,8 @@ Left alone on purpose: many seats want to know how close the other side is, and 
 Six are on the console's shelf, `v5/tapes/510` to `515`. **They were picked because they are good to watch: long fights, close finishes, a robbery or two.** They are not a fair sample, and nobody should count wins in them. All thirty, with every seat's exit note, are kept with the project's files under `hive-fight-2026-12/balance/`.
 
 - **510** (G03, Sonnet, hive): the guard goes hauling at h96 and the rig falls at h104. The probe ends 20 t short.
-- **511** (G04, Opus, probe): the hive drives the drone off three times and breaks the rig, and is about nine hours late.
-- **512** (G14, Opus, probe): nine small gangs die against one saw before a big one breaks it.
+- **511** (G04, Opus, probe): the hive drives the drone off three times and breaks the rig, and by its own reckoning is about nine hours late.
+- **512** (G14, Opus, probe): ten small gangs die against one saw before a big one breaks it.
 - **513** (G17, Sonnet, hive): 35 t of soldiers break the rig at h84. The probe runs its tanks down and ends 33 t short.
 - **514** (G18, Opus, probe): two drones guard one rig in the ants' own home, and the biggest larder is robbed twelve hours before it was to be sealed.
 - **515** (G28, Opus, hive): the bank itself is robbed. The longest match of the thirty.
