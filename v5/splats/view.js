@@ -178,9 +178,11 @@ async function tick(now) {
     eng.frame(f.u, f.g, f.n, f.fresh).finally(() => {
       busy--; frames++;
       if (q.has('px')) return;                       // keep up: coarser splats first, then fewer pixels
-      const ms = eng.stats.ms; if (ms > 30 || eng.stats.full) { slow++; quick = 0; } else if (ms < 13) { quick++; slow = 0; } else slow = quick = 0;
+      const ms = eng.stats.ms, load = eng.stats.load;
+      if (load > 0.9) { target = Math.min(12, target * Math.min(1.5, 1.1 * Math.sqrt(load))); eng.stats.load = 0; slow = quick = 0; return; }     // out of room: at once, not after a while
+      if (ms > 30) { slow++; quick = 0; } else if (ms < 13) { quick++; slow = 0; } else slow = quick = 0;
       if (slow > 8) { slow = 0; if (target < 3.4) target *= 1.12; else ratio = Math.max(0.6, ratio * 0.88); }
-      if (quick > 90) { quick = 0; if (ratio < Math.min(devicePixelRatio, 2) - 0.01) ratio = Math.min(devicePixelRatio, 2, ratio * 1.12); else if (target > 1.5 && !eng.stats.full && eng.stats.splats < eng.stats.room * 0.75) target /= 1.08; }
+      if (quick > 90) { quick = 0; if (ratio < Math.min(devicePixelRatio, 2) - 0.01) ratio = Math.min(devicePixelRatio, 2, ratio * 1.12); else if (target > 1.5 && load < 0.7) target /= 1.08; }
     });
   }
   requestAnimationFrame(tick);

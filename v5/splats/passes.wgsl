@@ -7,7 +7,7 @@
 }
 //CUT
 // -- cells: halved until they are small on screen
-struct Counts { now: u32, next: atomic<u32>, leaves: atomic<u32>, splats: atomic<u32> }
+struct Counts { now: u32, next: atomic<u32>, leaves: atomic<u32>, splats: atomic<u32>, most: u32 }
 @group(1) @binding(0) var<storage, read> cells: array<vec2u>;
 @group(1) @binding(1) var<storage, read_write> smaller: array<vec2u>;
 @group(1) @binding(2) var<storage, read_write> leaves: array<vec2u>;
@@ -33,33 +33,37 @@ fn sort(c: vec2u) {
     let step = min(m.w, 0.03);
     if (solid(m.xyz + to / far * step, m.w).d - d < -0.55 * step) { return; }
   }
-  if (last) {
-    if (abs(d) > 1.0 * m.w) { return; }
-    let i = atomicAdd(&n.leaves, 1u);
-    if (i < arrayLength(&leaves)) { leaves[i] = c; }
-    return;
+  if (!last) {
+    let i = atomicAdd(&n.next, 1u);
+    if (i < arrayLength(&smaller)) { smaller[i] = c; return; }      // no room to halve it: it stays coarse, it does not go missing
   }
-  let i = atomicAdd(&n.next, 8u);
-  if (i + 8u > arrayLength(&smaller)) { return; }
+  if (abs(d) > 1.0 * m.w) { return; }
+  let i = atomicAdd(&n.leaves, 1u);
+  if (i < arrayLength(&leaves)) { leaves[i] = c; }
+}
+@compute @workgroup_size(4, 4, 4) fn root(@builtin(global_invocation_id) g: vec3u) { sort(vec2u(g.x | (g.y << 16u), g.z)); }
+// Only cells with surface in them are listed, so the list stays well under what one dispatch may start (65,535 groups;
+// one group more and the GPU starts none, which once made the whole rock vanish at some distances).
+@compute @workgroup_size(64) fn halve(@builtin(global_invocation_id) g: vec3u) {
+  if (g.x >= min(n.now, arrayLength(&cells))) { return; }
+  let c = cells[g.x]; let level = (c.y >> 16u) + 1u;
   let q = vec3u(c.x & 0xffffu, c.x >> 16u, c.y & 0xffffu) * 2u;
   for (var k = 0u; k < 8u; k++) {
     let a = q + vec3u(k & 1u, (k >> 1u) & 1u, k >> 2u);
-    smaller[i + k] = vec2u(a.x | (a.y << 16u), a.z | ((level + 1u) << 16u));
+    sort(vec2u(a.x | (a.y << 16u), a.z | (level << 16u)));
   }
 }
-@compute @workgroup_size(4, 4, 4) fn root(@builtin(global_invocation_id) g: vec3u) { sort(vec2u(g.x | (g.y << 16u), g.z)); }
-@compute @workgroup_size(64) fn halve(@builtin(global_invocation_id) g: vec3u) { if (g.x < min(n.now, arrayLength(&cells))) { sort(cells[g.x]); } }
 //CUT
 // -- how many to do next
-struct Counts { now: u32, next: u32, leaves: u32, splats: u32 }
+struct Counts { now: u32, next: u32, leaves: u32, splats: u32, most: u32 }
 @group(1) @binding(0) var<storage, read_write> n: Counts;
 @group(1) @binding(1) var<storage, read_write> args: array<u32>;
-@compute @workgroup_size(1) fn turn() { n.now = min(n.next, ROOM); n.next = 0u; args[0] = (n.now + 63u) / 64u; args[1] = 1u; args[2] = 1u; }
+@compute @workgroup_size(1) fn turn() { n.most = max(n.most, n.next); n.now = min(n.next, ROOM); n.next = 0u; args[0] = (n.now + 63u) / 64u; args[1] = 1u; args[2] = 1u; }
 @compute @workgroup_size(1) fn turn_leaves() { n.now = min(n.leaves, LEAVES); args[0] = (n.now + 63u) / 64u; args[1] = 1u; args[2] = 1u; }
 @compute @workgroup_size(1) fn turn_draw() { args[4] = 4u; args[5] = min(n.splats, SPLATS); args[6] = 0u; args[7] = 0u; }
 //CUT
 // -- what a splat looks like, and the light on it
-struct Counts { now: u32, next: u32, leaves: u32, splats: atomic<u32> }
+struct Counts { now: u32, next: u32, leaves: u32, splats: atomic<u32>, most: u32 }
 struct Splat { at: vec3f, size: f32, n: u32, rg: u32, b: u32, id: u32 }
 struct Ant { at: vec3f, big: f32, way: vec3f, kind: f32, up: vec3f, gait: f32 }
 @group(1) @binding(0) var<storage, read> leaves: array<vec2u>;

@@ -8,7 +8,7 @@ export async function start(canvas, opt = {}) {
   if (!adapter) throw new Error('WebGPU is here, but it found no graphics card to use.');
   const device = await adapter.requestDevice();
   const small = opt.small;
-  const ROOM = small ? 1 << 20 : 1 << 22, LEAVES = small ? 700000 : 2600000, SPLATS = small ? 600000 : 1900000, VOL = small ? 96 : 144, ANTS = 384;
+  const ROOM = small ? 1 << 18 : 1 << 20, LEAVES = small ? 700000 : 4000000, SPLATS = small ? 600000 : 1900000, VOL = small ? 96 : 144, ANTS = 384;
   const errors = [];
   device.addEventListener('uncapturederror', e => { errors.push(e.error.message); opt.onerror?.(e.error.message); });
   device.lost.then(i => opt.onerror?.('The graphics card let go: ' + (i.message || i.reason)));
@@ -26,9 +26,9 @@ export async function start(canvas, opt = {}) {
   const uni = buf('uniforms', Math.ceil(U_FLOATS / 4) * 16, S.UNIFORM | S.COPY_DST);
   const lists = [0, 1].map(i => buf('cells ' + i, ROOM * 8, S.STORAGE));
   const leaves = buf('leaves', LEAVES * 8, S.STORAGE), splats = buf('splats', SPLATS * 32, S.STORAGE);
-  const counts = buf('counts', 16, S.STORAGE | S.COPY_SRC | S.COPY_DST), args = buf('args', 32, S.STORAGE | S.INDIRECT | S.COPY_DST);
+  const counts = buf('counts', 32, S.STORAGE | S.COPY_SRC | S.COPY_DST), args = buf('args', 32, S.STORAGE | S.INDIRECT | S.COPY_DST);
   const ants = buf('ants', ANTS * 48, S.STORAGE), glows = buf('glows', 512 * 32, S.STORAGE | S.COPY_DST);
-  const back = buf('read back', 16, S.COPY_DST | S.MAP_READ);
+  const back = buf('read back', 32, S.COPY_DST | S.MAP_READ);
   const vol = device.createTexture({ size: [VOL, VOL, VOL], dimension: '3d', format: 'rgba16float', usage: GPUTextureUsage.STORAGE_BINDING | GPUTextureUsage.TEXTURE_BINDING });
   const linear = device.createSampler({ magFilter: 'linear', minFilter: 'linear' });
 
@@ -72,10 +72,10 @@ export async function start(canvas, opt = {}) {
     BS = group(L.show, sums.createView(), light.createView());
   }
   let reading = false;
-  const stats = { splats: 0, leaves: 0, full: false, room: SPLATS, ms: 0 };
+  const stats = { splats: 0, leaves: 0, most: 0, load: 0, ms: 0 };
   function frame(block, glow, nAnts, fresh) {
     device.queue.writeBuffer(uni, 0, block);
-    device.queue.writeBuffer(counts, 0, new Uint32Array(4));
+    device.queue.writeBuffer(counts, 0, new Uint32Array(8));
     if (glow.length) device.queue.writeBuffer(glows, 0, glow);
     const e = device.createCommandEncoder();
     const run = (pipe, bind, x, y = 1, zz = 1) => { const p = e.beginComputePass(); p.setPipeline(pipe); p.setBindGroup(0, G0); p.setBindGroup(1, bind); if (x === 'args') p.dispatchWorkgroupsIndirect(args, 0); else p.dispatchWorkgroups(x, y, zz); p.end(); };
@@ -95,13 +95,13 @@ export async function start(canvas, opt = {}) {
     p = e.beginRenderPass({ colorAttachments: [{ view: ctx.getCurrentTexture().createView(), loadOp: 'clear', storeOp: 'store' }] });
     p.setBindGroup(0, G0); p.setPipeline(show); p.setBindGroup(1, BS); p.draw(3); p.end();
     const read = !reading;
-    if (read) e.copyBufferToBuffer(counts, 0, back, 0, 16);
+    if (read) e.copyBufferToBuffer(counts, 0, back, 0, 32);
     device.queue.submit([e.finish()]);
     if (read) {
       reading = true;
       back.mapAsync(GPUMapMode.READ).then(() => {
         const c = new Uint32Array(back.getMappedRange().slice(0)); back.unmap(); reading = false;
-        stats.leaves = c[2]; stats.splats = Math.min(c[3], SPLATS); stats.full = c[3] > SPLATS * 0.95 || c[2] > LEAVES * 0.95;
+        stats.leaves = c[2]; stats.splats = Math.min(c[3], SPLATS); stats.most = c[4]; stats.load = Math.max(c[3] / SPLATS, c[2] / LEAVES, c[4] / ROOM);     // over 1: something had no room
       }, () => { reading = false; });
     }
     const t0 = performance.now();
