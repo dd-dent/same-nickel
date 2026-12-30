@@ -7,7 +7,7 @@ Same brief and notes as rounds 24 to 28, fresh random seeds, both seats Sonnet. 
 | Tape | Seed | Won | At | Probe banked | Hive kept | Rig | Guard | Gang sent at it |
 |---|---|---|---|---|---|---|---|---|
 | 506 | 62838 | hive | h191 | 1,222 t | 116.0 t | up h49 on M-19, broken h125 | D1, driven off h124 | 34 t together |
-| 507 | 84461 | hive | h241 | 1,031 | 139.1 | up h45 on M-09, broken h96; a second up h123 on M-10, broken h198 | D1, driven off h95; D2 and D3 by the second, both driven off h196 | 35 t; then 28 t |
+| 507 | 84461 | hive | h241 | 1,031 | 139.1 | up h45 on M-09, broken h96; a second up h123 on M-10, broken h198 | D1, driven off h95; D2 and D3 by the second, both driven off h196 | 36.4 t together; then 28 t asked for |
 | 508 | 33355 | hive | h217 | 1,230 | 121.4 | none | | |
 | 509 | 23595 | hive | h220 | 970 | 116.3 | up h47 on M-22, broken h103; a second up h142 on M-24, still there at the end | D1, gone to rest when the gang came; D2 by the second | 37 t together |
 
@@ -15,17 +15,17 @@ Same brief and notes as rounds 24 to 28, fresh random seeds, both seats Sonnet. 
 
 **Nothing broke, but no seat walked into the trap.** No probe put a new cap on a drone in flight. Every cap was given or taken off at RING, and the one order with a cap that reached a flying drone repeated the cap it already had. So live play shows this much:
 
-- No drone ran dry. All 82 loaded trips home either docked or were still flying at the end, and the tightest came in with 7.5 t of ice.
+- No drone ran dry. Of 85 loaded trips home 84 docked and one was still flying at the end, and the tightest came in with 7.5 t of ice.
 - Ten of those trips flew under a cap. All ten docked, with 13.8 t of ice or more. The crew cut one load down to 325 t for its capped leg, and that was the one that came in with 13.8 t.
 
-**So I set the trap myself.** Eight orders in these tapes reached a drone that was flying to RING. I added `cruise[10]` to each and ran the next day under both rules:
+**So I set the trap myself.** Five times in these tapes a new haul order, with no cap in it, reached a drone flying to RING. I added `cruise[10]` to each and ran the next day under both rules:
 
 | | 5.28 | 5.29 |
 |---|---|---|
-| ran dry on the way in | **2 of 8** (506 at h33, 509 at h31) | 0 of 8 |
-| docked at the same hour, with the same ice, as without the cap | 2 of 8 | **8 of 8** |
+| ran dry on the way in | **2 of 5** (506 at h33, 509 at h31) | 0 of 5 |
+| docked at the same hour, with the same ice, as without the cap | 0 of 5 | **5 of 5** |
 
-The mend does what it says. Two of these four probes would have lost their only drone on the second day, had they written that cap under the old rules.
+(Three more orders reached a drone on its way in but can't show it: two were a rest first, and one already had that cap.) The mend does what it says. Two of these four probes would have lost their only drone on the second day, had they written that cap under the old rules.
 
 ## Who wins
 
@@ -72,7 +72,7 @@ Checked against the tapes. Every one of these is a report line, so no rules numb
 
 | Tape | What the seat ran into | Now |
 |---|---|---|
-| 509 P | `reaches the 250 kg launch floor in about 58 h`; the stock was empty in 24. A new drone still had 220 kg to drink, and nobody counted it | it counts what docked drones have yet to drink: "about 25 h", and the warning comes with it |
+| 509 P | `reaches the 250 kg launch floor in about 58 h`; the stock was empty in 24. A new drone still had 220 kg to drink, and nobody counted it | it counts what docked ships have yet to drink: "about 25 h", and the warning comes with it |
 | 509 P | twelve far-off burns pushed "warm bodies on M-22" out of the list, on the rock where its rig stood | what a drone touched always stays; only burns are trimmed |
 | 509 P | `D1 → rest` advised, with no word that the rig is then alone | says so |
 | 509 P | `D 250/400 kg, waits for 250 kg to leave` | rounds down: 249 |
@@ -81,8 +81,8 @@ Checked against the tapes. Every one of these is a report line, so no rules numb
 | 506 P | the offer of a new rig named the rock that had just broken one, without a word | "but S1 was broken there" |
 | 507 H | `you have 41.0 t of soldiers`, at two sites, and a gang never forms out of two. It cost a day | says where they stand, and that a gang leaves from one site |
 | 506 H | the price of 10 t more soldiers left out ice, which was what it lacked | 4 t of ice, added |
-| 508 H | `no site can spare a gang of 10 t of your 10.0 t` | says a gang takes about a third more in all than it sends |
-| 506 H | a theft under way at one report read as a second theft in the next | says part of it was counted there |
+| 508 H | `no site can spare a gang of 10 t of your 10.0 t` | says what it takes: one site with 10.5 t to spare, 13 t in all |
+| 506 H | a theft under way at one report read as a second theft in the next | says how much of it was counted there |
 | 507 H | `workers past 30.0 t eat nothing more here, they only graze ice` read as if only those graze | "add no ore here, but they graze ice like the rest" |
 
 **Not a fault:** 509's hive thought the saw "felt there besides" at M-24 was really at M-23. It was at both, and the report lists both.

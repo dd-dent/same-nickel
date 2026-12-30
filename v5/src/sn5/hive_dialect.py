@@ -89,16 +89,6 @@ def _cut_before(world, e):
     return world.events[next(i for i, x in enumerate(world.events) if x is e) - 1]
 
 
-def _under_way(world, e, start):
-    """Was the chunk of this `lifted` event already under the saw at `start`? Then the last report counted what it had
-    of the pile by then. Round 29: the event, seven hours into the next rouse, read as a second theft."""
-    cut = _cut_before(world, e)
-    i = next(i for i, x in enumerate(world.events) if x is cut)
-    since = next((x for x in reversed(world.events[:i]) if x.get("ship") == cut["ship"]
-                  and (x["kind"] == "chunk_cut" or x["kind"] == "arrive" and x["at"] == _lifted_at(world, e))), None)
-    return start > 0 and since is not None and since["t"] < start
-
-
 def _lifted_at(world, e):
     """Where the metal in a `lifted` event lay. The event names the rock where the chunk was
     finished; a drone sent on mid-cut finishes it elsewhere, so nine hives read of a theft at a
@@ -465,7 +455,9 @@ OFFER_T = 1000
 def _army_words(hv, army):
     """Round 29: "you have 41.0 t", and no word that they stood at two sites, of which a gang never forms. It cost a day."""
     at = [(s.grams("soldier"), sid) for sid, s in sorted(hv.sites.items()) if s.grams("soldier") > 0]
-    if not at or len(at) == 1 and at[0][0] == army:
+    if not at:
+        return " (all on the way)" if army else ""
+    if len(at) == 1 and at[0][0] == army:
         return ""
     road = army - sum(g for g, _ in at)
     return " (" + ", ".join([f"{_t(g)} at {sid}" for g, sid in at] + ([f"{_t(road)} on the way"] if road > 0 else [])) + "; a gang leaves from one site)"
@@ -521,8 +513,9 @@ def _march_offer(world):
                 "N, which takes about a ninth more than N in all|"]
     gang, guard = _gang_for(hv, rid, _guards_but(world, rid))
     if not gang:
-        return [say + f"soldiers can go first and workers behind them, but no site can spare a gang of {OFFER_GANGS_T} t yet: you have "
-                f"{_t(army)} of soldiers{_army_words(hv, army)}, and that takes about a third more in all than the gang|"]
+        return [say + f"soldiers can go first and workers behind them, but no site can spare a gang of {OFFER_GANGS_T} t yet: that takes "
+                f"one site with about {OFFER_GANGS_T * 21 / 20:g} t to spare, and {OFFER_GANGS_T * 4 / 3:.0f} t or more in all. You have "
+                f"{_t(army)} of soldiers{_army_words(hv, army)}|"]
     return [say + "to send soldiers first, give it a share of forage and write these two lines: {state:weighted|"
             + "".join(f"guard {k}[{g / 100:g}]|" for k, g in guard) + f"}} and {_march_echo(world, f'{rid} gather {gang} t, workers 6 h behind')}. "
             f"Both are committed before you know how it went. With `workers once it holds` in place of `6 h behind` they wait "
@@ -774,6 +767,8 @@ def report(world, note=None, refusals=None, snap=None):
     shown = [e for i, e in enumerate(shown)
              if not (e["kind"] == "stowed" and e.get("why") == "no room") or last[e["rock"]] == i]
     thefts = [e for e in shown if e["kind"] == "lifted"]
+    told = dict((snap or {}).get("lifting_by", {}))  # round 29: a theft under way at the last report read as a second one
+    early = {id(e): told.pop(_cut_before(world, e)["ship"], (None, 0))[1] for e in thefts}
     for e in shown[-30:]:
         rest = "|".join(f"{k} {_fmt(v)}" for k, v in e.items() if k not in ("t", "kind", "moves"))
         if e["kind"] == "lifted":
@@ -792,7 +787,7 @@ def report(world, note=None, refusals=None, snap=None):
             rest += "|something docked there took it " + ("off the pile" if at == NEST else "out of the larder") + (
                 "; what is stowed inside a rock goes only as the rock is cut"
                 if e is thefts[-1] and world.since("5.13") else "") + (
-                "; this is the hour its chunk was full, and what it had taken by the last report was counted there" if _under_way(world, e, start) else "")
+                f"; {_t(early[id(e)])} of that Ni was under its saw at the last report, and counted there" if early[id(e)] else "")
         if e["kind"] == "stowed" and e.get("why") == "no room" and nroom[e["rock"]] > 1:
             rest += f"|{nroom[e['rock']]} times since the last rouse, this one the latest"
         lines.append(f"h{e['t'] / cfg.HOUR:.1f} {e['kind']}|{rest}|")

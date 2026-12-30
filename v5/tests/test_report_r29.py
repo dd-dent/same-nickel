@@ -51,7 +51,7 @@ def test_a_guard_told_to_rest_is_told_what_it_leaves(reports):
 def test_the_draw_counts_what_a_docked_drone_has_yet_to_drink(reports):
     """At h120 the stock read "about 58 h" from the launch floor. It was empty at h144."""
     r = reports[509, "P", 5]
-    assert "220 kg for the drones docked now) the stock reaches the 250 kg launch floor in about 25 h" in line(r, "&status:deuterium")
+    assert "220 kg to fill what is docked now) the stock reaches the 250 kg launch floor in about 25 h" in line(r, "&status:deuterium")
     line(r, "&status:attention", "deuterium under 250 kg at RING in about 25 h")
 
 
@@ -77,8 +77,18 @@ def test_the_hive_is_told_where_its_soldiers_are_and_what_more_would_cost(report
     assert "a gang leaves from one site" in offer
     assert "of Ni and 4.0 t of ice" in offer
     small = line(reports[508, "H", 3], "&status:offer", "no site can spare")
-    assert "10 t of your 10.0 t" not in small and "about a third more in all" in small
+    assert "10 t of your 10.0 t" not in small and "one site with about 10.5 t to spare, and 13 t or more in all. You have 10.0 t" in small
+
+
+def test_a_theft_begun_since_the_last_report_is_not_said_to_be_old():
+    """Tape 504: the drone was docked at h96, but had lifted nothing by then (found in the review)."""
+    tape = json.loads(next(TAPES.glob("504-*.json")).read_text())
+    m = Match(tape["seed"], tape["mode"], tape["seats"], tape["rouses"], hooks=tape["hooks"])
+    for r in tape["replies"]:
+        if r["rouse"] < 5:
+            m.submit(r["seat"], r["raw"])
+    assert "counted there" not in line(m.report("H"), "h98.0 lifted")
 
 
 def test_a_theft_that_spans_two_reports_reads_as_one(reports):
-    assert "counted there" in line(reports[506, "H", 4], "lifted", "M-19")
+    assert "2.4 t of that Ni was under its saw at the last report, and counted there" in line(reports[506, "H", 4], "lifted", "M-19")
