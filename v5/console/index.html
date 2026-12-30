@@ -120,7 +120,8 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 #tty .k-refined,#tty .k-nickel_harvested,#tty .k-target_reached{color:var(--ni)}
 #tty .k-slag_scooped{color:var(--slag)}
 #tty .k-assembled{color:#fff}
-#tty .k-lost,#tty .k-froze,#tty .k-short_load{color:var(--warn)}
+#tty .k-under_fire,#tty .k-rig_under_fire,#tty .k-driven_off,#tty .k-fought{color:#ff9d5c}
+#tty .k-lost,#tty .k-rig_lost,#tty .k-froze,#tty .k-short_load{color:var(--warn)}
 #tty .k-loop_warm{color:var(--ni)}
 #tty .k-loop_cold,#tty .k-rock_spent{color:var(--dim)}
 #tty .k-grievance,#tty .k-slowdown{color:#c9a8ff}
@@ -210,14 +211,15 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:now
  <div class="time">
   <button id="play" type="button" aria-label="Play" title="Play or pause (Space)">▶</button>
   <select id="warp" aria-label="Speed: match time per real second" title="Speed: match time per real second"><option value="60">1 min/s</option><option value="600">10 min/s</option><option value="1800" selected>30 min/s</option><option value="3600">1 h/s</option><option value="10800">3 h/s</option></select>
-  <div class="track" title="Marks: green, nickel refined · violet, a burn · teal, the hive (launch, spit, arrival) · amber, a disc formed · white, new kit · red, a drone lost · purple tabs on top, dispatches. Shading: RING in sun or shadow."><canvas id="strip"></canvas><input type="range" id="scrub" min="0" max="1" step="10" value="0" aria-label="Match time"></div>
-  <div class="step"><button id="prevD" type="button" title="Previous dispatch">◂ dispatch</button><span class="dayn" id="dayN"></span><button id="nextD" type="button" title="Next dispatch">dispatch ▸</button></div>
+  <div class="track" title="Marks: green, nickel refined · violet, a burn · teal, the hive (launch, spit, arrival) · amber, a disc formed · white, new kit · red, a drone or rig lost · orange along the bottom, a fight · purple tabs on top, dispatches. Shading: RING in sun or shadow."><canvas id="strip"></canvas><input type="range" id="scrub" min="0" max="1" step="10" value="0" aria-label="Match time"></div>
+  <div class="step"><button id="prevD" type="button" title="Previous dispatch">◂ dispatch</button><span class="dayn" id="dayN"></span><button id="nextD" type="button" title="Next dispatch">dispatch ▸</button><button id="nextF" type="button" title="Go to the next fight and ride with its rock" hidden>fight ▸</button></div>
  </div>
 </div>
 <div class="drop" id="drop" hidden>Drop an sn5 stream (.jsonl) and its tape (.json)</div>
 
 <script src="splat.js"></script>
 <script src="fog.js"></script>
+<script src="fight.js"></script>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -281,16 +283,17 @@ function ingest(text,tape,label){
  // under the giant's gravity alone (a dead or coasting torch), so the fall is drawn rather than a vanishing
  const falls={},GM=sys.giant.GM,RG=sys.giant.radius;
  for(const e of EV.filter(e=>e.kind==='lost'&&e.ship)){let a=null;for(const f of FR){if(f.t>e.t)break;const q=f.ships.find(x=>x.id===e.ship);if(q)a={t:f.t,...q}}if(!a)continue;
-  const into=/giant/.test(String(e.cause||''));let t=a.t,x=a.x,y=a.y,vx=a.vx!=null?a.vx:0,vy=a.vy!=null?a.vy:0;const path=[[t,x,y]];
+  const into=/giant/.test(String(e.cause||'')),rock=Fight.where(e.cause)in rail?Fight.where(e.cause):null;let t=a.t,x=a.x,y=a.y,vx=a.vx!=null?a.vx:0,vy=a.vy!=null?a.vy:0;const path=[[t,x,y]];
   if(into&&a.vx!=null){const lim=e.t+3600;while(t<lim){const r=Math.hypot(x,y);if(r<=RG)break;const g=-GM/(r*r*r);vx+=g*x*5;vy+=g*y*5;x+=vx*5;y+=vy*5;t+=5;path.push([t,x,y])}}
   const r=Math.hypot(x,y),hit=into?[x/r*RG,y/r*RG]:[x,y];
   // gravity only (the stream has no thrust plan past the last frame), so stretch the path's clock to land exactly at the logged loss
   if(into&&path.length>1){path[path.length-1]=[t,hit[0],hit[1]];const k=(e.t-a.t)/Math.max(1e-9,t-a.t);for(const q of path)q[0]=a.t+(q[0]-a.t)*k;path[path.length-1][0]=e.t}else path.push([e.t,hit[0],hit[1]]);
-  falls[e.ship]={t0:a.t,t1:e.t,path,hit,into,cause:String(e.cause||'lost'),g:(e.moves||[]).reduce((s,m)=>s+(+m[2]||0),0)}}
+  falls[e.ship]={t0:a.t,t1:e.t,path,hit,into,rock,cause:String(e.cause||'lost'),g:(e.moves||[]).reduce((s,m)=>s+(+m[2]||0),0)}}
  if(!FR.length)throw new Error('the stream has no frames');
  // 5.11: the body the survey couldn't explain. The probe learns what it is at the first docking there; the hive at its first cohort's arrival
  const ODD={};for(const r of sys.rocks)if(r.odd){const p=EV.find(e=>e.kind==='arrive'&&e.at===r.id),h=EV.find(e=>e.kind==='cohort_arrive'&&e.at===r.id);ODD[r.id]={kind:String(r.odd),read:p?{ship:String(p.ship),t:+p.t}:null,ants:h?{t:+h.t}:null}}
- return{ODD,HV,COH,BURN,falls,sys,FR,EV,END,rail,ships,fids,spans,lit,tmax,tape:replies?tape:null,replies:replies||[],label,mismatch,plans,LED,report,hashAt,PR,inStream:!!fromStream};
+ const FIGHTS=Fight.list(EV,tmax),SLUGS=Fight.slugs(FR,id=>rail[id],sys.station.id),RLOST=EV.filter(e=>e.kind==='rig_lost').map(e=>({id:String(e.rig),t:+e.t,rock:Fight.where(e.cause),cause:String(e.cause||'')})).filter(e=>rail[e.rock]);
+ return{FIGHTS,SLUGS,RLOST,ODD,HV,COH,BURN,falls,sys,FR,EV,END,rail,ships,fids,spans,lit,tmax,tape:replies?tape:null,replies:replies||[],label,mismatch,plans,LED,report,hashAt,PR,inStream:!!fromStream};
 }
 // bundled streams ship gzipped (index entry gz); a host that already undid the gzip hands back plain text, so sniff the magic bytes
 async function unpack(buf){const b=new Uint8Array(buf);if(b[0]===0x1f&&b[1]===0x8b){if(typeof DecompressionStream!=='function')throw new Error('this browser cannot unzip streams (DecompressionStream is missing); a current Chrome, Safari or Firefox can');return new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text();}return new TextDecoder().decode(b)}
@@ -304,7 +307,7 @@ async function loadBundled(id){
  const d=ingest(s,t,id);d.CH=c&&Array.isArray(c.lines)?{lines:c.lines.filter(l=>typeof l.t==='number'&&Number.isFinite(l.t)&&l.text).map(l=>({...l,t:+l.t})).sort((a,b)=>a.t-b.t),cast:c.cast||[],truncated:c.truncated||null}:null;
  start(d);
 }
-function start(d){D=d;T=0;sel=null;EYES='all';TRUTH=false;D.FOG=d.FR.some(f=>f.fog);D.SIGHTS=D.FOG?Fog.harvest(d.FR,d.sys.station.id,(id,t)=>d.rail[id]?rpos(id,t):(ship(id,t)||{}).p):[];INK_.key='';fsel=d.fids[0]||'F1';dsel=null;lastTTY=-2;lastLed='';lastD='';lastF='';lastInsp='';prevVals={};const noProbe=d.sys.probe===false;$('#pFoundry').hidden=noProbe;$('.jump [data-j=pFoundry]').hidden=noProbe;$('.jump [data-j=pHive]').hidden=!d.HV;$('#goal').hidden=noProbe;renderHive.k='';resize();$('#scrub').max=d.tmax;buildViews();buildStrip();renderHeader();setPreset('system');paint(true)}
+function start(d){D=d;T=0;sel=null;EYES='all';TRUTH=false;D.FOG=d.FR.some(f=>f.fog);D.SIGHTS=D.FOG?Fog.harvest(d.FR,d.sys.station.id,(id,t)=>d.rail[id]?rpos(id,t):(ship(id,t)||{}).p):[];INK_.key='';fsel=d.fids[0]||'F1';dsel=null;lastTTY=-2;lastLed='';lastD='';lastF='';lastInsp='';prevVals={};const noProbe=d.sys.probe===false;$('#pFoundry').hidden=noProbe;$('.jump [data-j=pFoundry]').hidden=noProbe;$('.jump [data-j=pHive]').hidden=!d.HV;$('#goal').hidden=noProbe;renderHive.k='';resize();$('#nextF').hidden=!d.FIGHTS.length;$('#nextF').title=`Go to the next of ${d.FIGHTS.length} fights and ride with its rock`;$('#scrub').max=d.tmax;buildViews();buildStrip();renderHeader();setPreset('system');paint(true)}
 
 // ---------- interpolation ----------
 function fi(t){const F=D.FR;let lo=0,hi=F.length-1;if(t<F[0].t)return 0;while(lo<hi){const m=(lo+hi+1)>>1;if(F[m].t<=t)lo=m;else hi=m-1}return lo}
@@ -313,7 +316,7 @@ function rpos(id,t){const r=D.rail[id];if(!r)return null;const a=r.phase0+r.n*t;
 function rvel(id,t){const r=D.rail[id];const a=r.phase0+r.n*t,v=r.radius*r.n;return[-v*Math.sin(a),v*Math.cos(a)]}
 function shipAt(i,id){const f=D.FR[i];return f&&f.ships.find(s=>s.id===id)}
 // Hermite between frames (600 s, or 1800 s on long matches); a docked ship rides its body's rail exactly
-function ship(id,t){const F=D.falls&&D.falls[id];if(F&&t>=F.t0){if(t>F.t1)return null;const P=F.path;let k=1;while(k<P.length-1&&P[k][0]<t)k++;const p0=P[k-1],p1=P[k],h=Math.max(1e-9,p1[0]-p0[0]),u=clamp((t-p0[0])/h,0,1);
+function ship(id,t){const F=D.falls&&D.falls[id];if(F&&t>=F.t0){if(t>F.t1)return null;if(F.rock)return{s:{...shipAt(fi(F.t0),id),at:F.rock,to:F.rock,phase:null,ax:0,ay:0},p:rpos(F.rock,t),v:rvel(F.rock,t)};const P=F.path;let k=1;while(k<P.length-1&&P[k][0]<t)k++;const p0=P[k-1],p1=P[k],h=Math.max(1e-9,p1[0]-p0[0]),u=clamp((t-p0[0])/h,0,1);
   const base=shipAt(fi(F.t0),id)||{id};return{s:{...base,at:null,to:null,phase:'falling',ax:0,ay:0},p:[lerp(p0[1],p1[1],u),lerp(p0[2],p1[2],u)],v:[(p1[1]-p0[1])/h,(p1[2]-p0[2])/h],falling:true}}
  const i=fi(t),a=shipAt(i,id);if(!a)return null;const b=shipAt(i+1,id);
  if(a.at&&D.rail[a.at]&&(!b||b.at===a.at))return{s:a,p:rpos(a.at,t),v:rvel(a.at,t)};
@@ -342,7 +345,8 @@ function glow(x,y,r,col,a,g=ctx){const q=g.createRadialGradient(x,y,0,x,y,r);q.a
 // ---------- the plot ----------
 const cv=$('#cv'),ctx=cv.getContext('2d'),plotEl=$('#plot');let W=1,H=1,DPR=1;
 const cam={anchor:null,pan:[0,0],scale:1e6,anim:null};
-function anchorPos(t){if(!cam.anchor)return null;if(D.rail[cam.anchor])return rpos(cam.anchor,t);const s=ship(cam.anchor,t)||cohort(cam.anchor,t);if(s)return s.p;const K=D.COH&&D.COH[cam.anchor];if(K){if(K.t1!=null&&t>K.t1&&K.lost&&K.hit)return K.hit;if(K.t1!=null&&t>K.t1&&!K.lost&&D.rail[K.to])return rpos(K.to,t);if(t<K.t0&&D.rail[K.frm])return rpos(K.frm,t)}const F=D.falls&&D.falls[cam.anchor];return F&&t>F.t1?F.hit:rpos(D.sys.station.id,t)}
+function anchorPos(t){if(!cam.anchor)return null;if(D.rail[cam.anchor])return rpos(cam.anchor,t);const s=ship(cam.anchor,t)||cohort(cam.anchor,t);if(s)return s.p;const K=D.COH&&D.COH[cam.anchor];if(K){if(K.t1!=null&&t>K.t1&&K.lost&&K.hit)return K.hit;if(K.t1!=null&&t>K.t1&&!K.lost&&D.rail[K.to])return rpos(K.to,t);if(t<K.t0&&D.rail[K.frm])return rpos(K.frm,t)}const F=D.falls&&D.falls[cam.anchor];return F&&t>F.t1?hitAt(F,t):rpos(D.sys.station.id,t)}
+const hitAt=(F,t)=>F.rock?rpos(F.rock,t):F.hit;
 function viewRot(t){const A=anchorPos(t);return A?Math.PI/2-Math.atan2(A[1],A[0]):0}
 function toView(P,t){const A=anchorPos(t);if(!A)return P;const x=P[0]-A[0],y=P[1]-A[1],th=Math.PI/2-Math.atan2(A[1],A[0]),c=Math.cos(th),s=Math.sin(th);return[x*c-y*s,x*s+y*c]}
 function W2S(P,t=T){const V=toView(P,t);return[W/2+(V[0]-cam.pan[0])/cam.scale,H/2-(V[1]-cam.pan[1])/cam.scale]}
@@ -358,7 +362,7 @@ let MF=3000;  // dish focal length; the header's furnace.focal_m when present
 const MR=()=>D.sys.furnace&&D.sys.furnace.mirror_r||2000; // GUESS focal length of the 4 km film dish
 
 // ---------- the hive (rules 5.2): NEST, the rocks the ants hold, cohorts crawling between them ----------
-const HVC=[95,212,232];
+const HVC=[95,212,232],PRC=[255,177,92],SOL=[255,157,122];
 function herm(a,b,t){const h=Math.max(1e-9,b.t-a.t),k=clamp((t-a.t)/h,0,1),k2=k*k,k3=k2*k,h00=2*k3-3*k2+1,h10=k3-2*k2+k,h01=-2*k3+3*k2,h11=k3-k2;
  const d00=(6*k2-6*k)/h,d10=3*k2-4*k+1,d01=(-6*k2+6*k)/h,d11=3*k2-2*k;
  return{p:[h00*a.x+h10*h*a.vx+h01*b.x+h11*h*b.vx,h00*a.y+h10*h*a.vy+h01*b.y+h11*h*b.vy],v:[d00*a.x+d10*a.vx+d01*b.x+d11*b.vx,d00*a.y+d10*a.vy+d01*b.y+d11*b.vy]}}
@@ -378,9 +382,9 @@ function drawHive(t){const hv=hiveAt(t),sites=hv?hv.sites:[],col=a=>rgb(HVC,a);
  // rocks the ants hold
  for(const s of sites){if(s.id==='NEST'||!D.rail[s.id])continue;const ants=s.workers_g+s.soldiers_g;if(!ants&&!s.larder_g)continue;const S=W2S(rpos(s.id,t));
   ctx.strokeStyle=col(.85);ctx.lineWidth=1.2;hexPath(S[0],S[1],8);ctx.stroke();if(!s.bored){ctx.setLineDash([2,3]);hexPath(S[0],S[1],12);ctx.stroke();ctx.setLineDash([])}
-  text(`${s.id} · ${ants?t1(ants/1e6)+' t of ants':'a larder of '+t1(s.larder_g/1e6)+' t, no ants'}${s.bored||!ants?'':' · boring in'}`,S[0]+12,S[1]+16,col(.95),'left',12)}
+  text(`${s.id} · ${ants?t1(ants/1e6)+' t of ants'+(s.soldiers_g>=1e5?`, ${t1(s.soldiers_g/1e6)} t of them soldiers`:''):'a larder of '+t1(s.larder_g/1e6)+' t, no ants'}${s.bored||!ants?'':' · boring in'}`,S[0]+12,S[1]+16,col(.95),'left',12)}
  // cohorts: trail, intent, swarm, spitter plume
- for(const id of cohortsAt(t)){const c=cohort(id,t),C=c.C,S=W2S(c.p);
+ const labs=[];for(const id of cohortsAt(t)){const c=cohort(id,t),C=c.C,S=W2S(c.p);
   ctx.strokeStyle=col(.35);ctx.lineWidth=1;ctx.beginPath();let first=true;for(let tk=Math.max(C.t0,t-36*3600);tk<t;tk+=1200){const o=cohort(id,tk);if(!o)continue;const q=W2S(o.p,tk);first?ctx.moveTo(q[0],q[1]):ctx.lineTo(q[0],q[1]);first=false}if(!first){ctx.lineTo(S[0],S[1]);ctx.stroke()}
   if(D.rail[C.to]){const Q=W2S(rpos(C.to,t));ctx.setLineDash([2,6]);ctx.strokeStyle=col(.28);ctx.beginPath();ctx.moveTo(S[0],S[1]);ctx.lineTo(Q[0],Q[1]);ctx.stroke();ctx.setLineDash([])}
   const b=burnAt(id,t);let labLeft=false;
@@ -391,10 +395,13 @@ function drawHive(t){const hv=hiveAt(t),sites=hv?hv.sites:[],col=a=>rgb(HVC,a);
    glow(S[0],S[1],14,HVC,.45);ctx.globalCompositeOperation='source-over'}
   const sp=lastEv(t,e=>e.kind==='spit'&&e.cohort===id);if(sp&&t-sp.t<1200){const k=(t-sp.t)/1200;ctx.strokeStyle=col(.5*(1-k));ctx.beginPath();ctx.arc(S[0],S[1],10+k*80,0,TAU);ctx.stroke()}
   // the swarm: a knot of bodies, not a hull
-  let q=0;for(const ch of id)q=q*31+ch.charCodeAt(0);const rq=()=>(q=q*16807%2147483647)/2147483647;ctx.fillStyle=sel===id?'#fff':col(1);
-  for(let i=0;i<11;i++){const a=rq()*TAU,r=Math.sqrt(rq())*6.5,wob=Math.sin(performance.now()/400+i)*.6;ctx.beginPath();ctx.arc(S[0]+Math.cos(a)*(r+wob),S[1]+Math.sin(a)*(r+wob),1.7,0,TAU);ctx.fill()}
-  const k=c.k,load=k.cargo_g?` · ${t1(k.cargo_g/1e6)} t aboard`:'';
-  text(`${id} ▸ ${C.to} · ${C.why}${b?' · spitting':''}${load}`,labLeft?S[0]-10:S[0]+10,S[1]+4,col(1),labLeft?'right':'left',12.5);pickAdd(id,S[0],S[1],9)}
+  let q=0;for(const ch of id)q=q*31+ch.charCodeAt(0);const rq=()=>(q=q*16807%2147483647)/2147483647;const arm=c.k.soldiers_g/Math.max(1,c.k.soldiers_g+c.k.workers_g);
+  for(let i=0;i<11;i++){ctx.fillStyle=sel===id?'#fff':i<Math.round(arm*11)?rgb(SOL):col(1);const a=rq()*TAU,r=Math.sqrt(rq())*6.5,wob=Math.sin(performance.now()/400+i)*.6;ctx.beginPath();ctx.arc(S[0]+Math.cos(a)*(r+wob),S[1]+Math.sin(a)*(r+wob),1.7,0,TAU);ctx.fill()}
+  const k=c.k,load=(k.soldiers_g>=1e5?` · ${t1(k.soldiers_g/1e6)} t of soldiers`:'')+(k.cargo_g?` · ${t1(k.cargo_g/1e6)} t aboard`:'');
+  labs.push({id,S,s:`${id} ▸ ${C.to} · ${C.why}${b?' · spitting':''}${load}`,left:labLeft,first:(id===sel?1e12:0)+k.soldiers_g});pickAdd(id,S[0],S[1],9)}
+ // two dozen can crawl at once: where they crowd, one label speaks for its neighbours, soldiers before carriers
+ {const put=[];for(const l of labs.sort((a,b)=>b.first-a.first)){const g=put.find(g=>Math.abs(g.S[1]-l.S[1])<14&&Math.abs(g.S[0]-l.S[0])<200);if(g)g.n++;else put.push({...l,n:0})}
+  for(const g of put)text(g.s+(g.n?` · +${g.n} more`:''),g.left?g.S[0]-10:g.S[0]+10,g.S[1]+4,col(1),g.left?'right':'left',12.5)}
  // a cohort the giant took: its last hours of crawl, a flash where it went in, a scar that fades over half a day
  for(const C of Object.values(D.COH||{})){if(!C.lost||!C.hit||t<C.t1||t>C.t1+12*3600)continue;const age=(t-C.t1)/(12*3600),HP=W2S(C.hit,t);
   ctx.strokeStyle=col(.5*(1-age));ctx.lineWidth=1.2;ctx.setLineDash([3,4]);ctx.beginPath();let first=true;for(let tk=Math.max(C.t0,C.t1-6*3600);tk<=C.t1;tk+=600){const o=cohort(C.id,tk);if(!o)continue;const q=W2S(o.p,tk);first?ctx.moveTo(q[0],q[1]):ctx.lineTo(q[0],q[1]);first=false}ctx.lineTo(HP[0],HP[1]);ctx.stroke();ctx.setLineDash([]);
@@ -405,7 +412,7 @@ function drawHive(t){const hv=hiveAt(t),sites=hv?hv.sites:[],col=a=>rgb(HVC,a);
 // On the tape: who sensed what, when, the bearing, and the range band (the probe) or the strength (the hive).
 // Ours: how a smear spreads and drifts as it ages, how long it stays, and a strength read as one torch's distance.
 let FOGPICK={};
-const PRC=[255,177,92],HOT_H={P:4,H:.6};  // hours a smear counts as fresh: it gets its cross, and its thread to the truth
+const HOT_H={P:4,H:.6};  // hours a smear counts as fresh: it gets its cross, and its thread to the truth
 const INK_={key:'',h:0,D:null,at:0,ms:0},FC=document.createElement('canvas'),fctx=FC.getContext('2d');let FIMG=null;
 const liveNow=t=>Splat.live(D.SIGHTS,EYES,t/3600);
 const S2W=(x,y,t)=>{const V=[cam.pan[0]+(x-W/2)*cam.scale,cam.pan[1]-(y-H/2)*cam.scale],A=anchorPos(t);if(!A)return V;const th=viewRot(t),c=Math.cos(th),s=Math.sin(th);return[A[0]+V[0]*c+V[1]*s,A[1]-V[0]*s+V[1]*c]};
@@ -501,20 +508,51 @@ function draw(){
   if(st.falling){const F=D.falls[id];ctx.strokeStyle='rgba(255,138,107,.85)';ctx.lineWidth=1.5;ctx.beginPath();let f0=true;for(const q of F.path){if(q[0]>t)break;const P=W2S([q[1],q[2]],q[0]);f0?ctx.moveTo(P[0],P[1]):ctx.lineTo(P[0],P[1]);f0=false}ctx.lineTo(S[0],S[1]);ctx.stroke();
    ctx.setLineDash([2,4]);ctx.strokeStyle='rgba(255,138,107,.45)';ctx.beginPath();ctx.moveTo(S[0],S[1]);for(const q of F.path){if(q[0]<=t)continue;const P=W2S([q[1],q[2]],q[0]);ctx.lineTo(P[0],P[1])}ctx.stroke();ctx.setLineDash([])}
   ctx.save();ctx.translate(S[0],S[1]);ctx.rotate(Math.atan2(hd[1],hd[0]));ctx.fillStyle=st.falling?'#ff8a6b':sel===id?'#fff':'#e9e4ff';ctx.beginPath();ctx.moveTo(7,0);ctx.lineTo(-5,4.5);ctx.lineTo(-3,0);ctx.lineTo(-5,-4.5);ctx.fill();ctx.restore();
-  const FL=st.falling&&D.falls[id];const lab=FL&&!FL.into?`${id} · ${FL.cause}`:st.falling?`${id} · falling, ${fmtL(Math.max(0,Math.hypot(st.p[0],st.p[1])-D.sys.giant.radius))} up · ${t1(Math.hypot(st.v[0],st.v[1])/1e3)} km/s`:(s.kind==='tug'&&s.task&&s.task.rock?`${id} · tug on ${s.task.rock}`:s.at?`${id} at ${s.at}`:`${id} ▸ ${s.to}${s.phase?' · '+s.phase:''}`)+(s.out?' · crew refuses to fly':s.pace!=null&&s.pace<4?' · crew slowed':'');text(lab,S[0]+10,S[1]+4,st.falling?'#ff8a6b':'#d8d2ff','left',12.5);pickAdd(id,S[0],S[1],8)}
+  const FL=st.falling&&D.falls[id];const lab=FL&&!FL.into?`${id} · ${FL.cause}`:st.falling?`${id} · falling, ${fmtL(Math.max(0,Math.hypot(st.p[0],st.p[1])-D.sys.giant.radius))} up · ${t1(Math.hypot(st.v[0],st.v[1])/1e3)} km/s`:(s.kind==='tug'&&s.task&&s.task.rock?`${id} · tug on ${s.task.rock}`:s.at?`${id} at ${s.at}`:`${id} ▸ ${s.to}${s.phase?' · '+s.phase:''}`)+(s.task&&s.task.do==='guard'&&s.at===s.task.rock&&rigsAt(s.at,t).length?` · standing guard`:'')+(q=>q?` · carrying ${q.id}`:'')(rigsAt(id,t)[0])+hullWords(s.hull,1e6)+(s.out?' · crew refuses to fly':s.pace!=null&&s.pace<4?' · crew slowed':'');text(lab,S[0]+10,S[1]+4,st.falling?'#ff8a6b':'#d8d2ff','left',12.5);pickAdd(id,S[0],S[1],8)}
  // a drone that spoke in the last hour wears a small mark: amber on the bus, violet and hollow when dark
  for(const l of talkAt(t,3600)){if(!l.ship||!D.ships.includes(l.ship))continue;const st=ship(l.ship,t);if(!st)continue;const S=W2S(st.p),k=1-(t-l.t)/3600,dark=l.channel==='dark';
   ctx.globalAlpha=.35+.65*k;ctx.strokeStyle=dark?'#c9a8ff':'#ffb15c';ctx.fillStyle=ctx.strokeStyle;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(S[0]-4,S[1]-11);ctx.lineTo(S[0]+8,S[1]-11);ctx.lineTo(S[0]+8,S[1]-19);ctx.lineTo(S[0]-4,S[1]-19);ctx.closePath();if(dark){ctx.setLineDash([2,2]);ctx.stroke();ctx.setLineDash([])}else ctx.fill();ctx.globalAlpha=1}
  // where a ship was lost: a flash, then a scar that fades over half a day, with the last minutes of its fall
- for(const[id,F]of Object.entries(D.falls||{})){if(t<F.t1||t>F.t1+12*3600)continue;const age=(t-F.t1)/(12*3600),H=W2S(F.hit,t);
-  ctx.strokeStyle=`rgba(255,138,107,${.55*(1-age)})`;ctx.lineWidth=1.2;ctx.beginPath();F.path.forEach((q,k)=>{const P=W2S([q[1],q[2]],t);k?ctx.lineTo(P[0],P[1]):ctx.moveTo(P[0],P[1])});ctx.stroke();
+ for(const[id,F]of Object.entries(D.falls||{})){if(t<F.t1||t>F.t1+12*3600)continue;const age=(t-F.t1)/(12*3600),H=W2S(hitAt(F,t),t);
+  ctx.strokeStyle=`rgba(255,138,107,${.55*(1-age)})`;ctx.lineWidth=1.2;ctx.beginPath();if(!F.rock)F.path.forEach((q,k)=>{const P=W2S([q[1],q[2]],t);k?ctx.lineTo(P[0],P[1]):ctx.moveTo(P[0],P[1])});ctx.stroke();
   const fl=clamp(1-(t-F.t1)/1800,0,1);if(fl>0){ctx.globalCompositeOperation='lighter';glow(H[0],H[1],10+40*fl,[255,190,120],.9*fl);ctx.globalCompositeOperation='source-over'}
   ctx.fillStyle=`rgba(40,14,8,${.8*(1-age)})`;ctx.beginPath();ctx.arc(H[0],H[1],4,0,TAU);ctx.fill();ctx.strokeStyle=`rgba(255,138,107,${.9*(1-age)})`;ctx.beginPath();ctx.arc(H[0],H[1],7,0,TAU);ctx.stroke();
   text(`${id} lost T+${fmtT(F.t1)} · ${F.cause}`,H[0]+12,H[1]-8,`rgba(255,138,107,${Math.max(.35,1-age)})`,'left',12.5);pickAdd('lost-'+id,H[0],H[1],8)}}
+ drawFights(t,seeP,seeH);
  if(EYES!=='all')drawFogMarks(t);
  if(sel&&PICK.find(p=>p.id===sel)){const p=PICK.find(q=>q.id===sel);ctx.strokeStyle='#fff';ctx.lineWidth=1;const r=Math.max(10,p.r+5);ctx.beginPath();ctx.arc(p.x,p.y,r,0,TAU);ctx.stroke()}
  hud(t,sun);
 }
+// ---------- the fight (rules 5.23 on): rigs, slugs, spit, wrecks. What is read from the tape is in fight.js ----------
+const rigsAt=(at,t)=>(D.FR[fi(t)].rigs||[]).filter(q=>q.at===at&&!D.RLOST.some(l=>l.id===q.id&&t>=l.t));
+const hullWords=(h,whole)=>h!=null&&h<whole?` · hull ${Math.max(1,Math.round(h/whole*100))} %`:'';
+function hullBar(x,y,w,k){ctx.fillStyle='rgba(7,9,11,.85)';ctx.fillRect(x-1,y-1,w+2,5);ctx.fillStyle=k>.5?'#79d3a3':k>.25?'#ffd166':'#ff8a6b';ctx.fillRect(x,y,w*clamp(k,0,1),3)}
+function rigShape(x,y,on,col){ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x-6,y+7);ctx.lineTo(x,y-5);ctx.lineTo(x+6,y+7);ctx.moveTo(x-3,y+1);ctx.lineTo(x+3,y+1);ctx.stroke();ctx.beginPath();ctx.arc(x,y-9,4.5,.15*Math.PI,.85*Math.PI);ctx.stroke();if(on){ctx.globalCompositeOperation='lighter';glow(x,y+5,13,PRC,.6);ctx.globalCompositeOperation='source-over'}}
+// a fight's line stays whole on a narrow screen
+const textIn=(s,x,y,col)=>{ctx.font='500 12.5px "IBM Plex Sans Condensed",sans-serif';text(s,Math.max(8,Math.min(x,W-8-ctx.measureText(s).width)),y,col,'left',12.5)};
+function drawFights(t,seeP,seeH){const now=performance.now();
+ if(seeP){// slugs: an hour's worth is one entry on the tape, drawn as four specks a quarter of an hour apart
+  for(const s of D.SLUGS){if(t<s.t0||t>s.due)continue;for(let j=0;j<4;j++){const tj=t+j*900;if(tj>s.due)break;const S=W2S(Fight.slugPos(s,tj));ctx.fillStyle=rgb(PRC,.85-.15*j);ctx.fillRect(S[0]-1.25,S[1]-1.25,2.5,2.5)}}
+  for(const q of D.FR[fi(t)].rigs||[]){if(!q.up||!D.rail[q.at]||!rigsAt(q.at,t).includes(q))continue;const P=rpos(q.at,t),S=W2S(P),hit=Fight.at(D.FIGHTS,q.at,t);
+   rigShape(S[0],S[1]-16,!q.why&&litAt(P),sel===q.id?'#fff':rgb(PRC));if(q.hull<q.whole||hit)hullBar(S[0]-10,S[1]-34,20,q.hull/q.whole);
+   text(`${q.id}${hullWords(q.hull,q.whole)}`,S[0]-13,S[1]-14,rgb(PRC),'right',12.5);pickAdd(q.id,S[0],S[1]-18,9)}
+  for(const l of D.RLOST){if(t<l.t||t>l.t+12*3600)continue;const age=(t-l.t)/(12*3600),S=W2S(rpos(l.rock,t)),fl=clamp(1-(t-l.t)/1800,0,1),c=`rgba(255,138,107,${Math.max(.35,1-age)})`;
+   if(fl>0){ctx.globalCompositeOperation='lighter';glow(S[0],S[1]-14,10+40*fl,[255,190,120],.9*fl);ctx.globalCompositeOperation='source-over'}
+   ctx.save();ctx.translate(S[0],S[1]-12);ctx.rotate(1.1);rigShape(0,0,false,c);ctx.restore();text(`${l.id} broke up T+${fmtT(l.t)}`,S[0]-15,S[1]-14,c,'right',12.5);pickAdd('rlost-'+l.id,S[0],S[1]-14,8)}}
+ for(const f of D.FIGHTS){if(t<f.t0||t>f.t1+6*3600)continue;const S=W2S(rpos(f.rock,t));if(S[0]<-60||S[0]>W+60||S[1]<-60||S[1]>H+60)continue;
+  if(t>f.t1){// how it ended, for six hours. The hive counts its dead; the probe is told ship by ship
+   const a=1-(t-f.t1)/(6*3600),gone=f.lost.map(x=>x.id+' lost').concat(f.driven.filter(x=>!f.lost.some(l=>l.id===x.id)).map(x=>x.id+' driven off')),dead=(f.soldiers_t||0)+(f.workers_t||0);
+   const w=[...(seeP?gone:gone.length?['it is gone']:[]),...(seeH&&dead>=.05?[`${t1(dead)} t of ants sawn`]:[])];
+   if(w.length&&!D.FIGHTS.some(g=>g.rock===f.rock&&g.t0>f.t0&&g.t0<=t))textIn(`fight over: ${w.join(', ')}`,S[0]+12,S[1]+32,`rgba(255,157,92,${Math.max(.35,a)})`);continue}
+  // spit thrown in from the soldiers' ring, and sparks where the saw bites back
+  const rigs=rigsAt(f.rock,t),drones=D.ships.filter(id=>{const o=ship(id,t);return o&&o.s.at===f.rock}),aim=drones.length?[S[0],S[1]]:rigs.length?[S[0],S[1]-16]:[S[0],S[1]];
+  ctx.globalCompositeOperation='lighter';glow(S[0],S[1],52+5*Math.sin(now/110),[255,120,70],.32);
+  for(let i=0;i<22;i++){const h=(i*7919)%997/997,k=(now/520+h)%1,a=h*TAU*13+i,r=44*(1-k)+3;ctx.fillStyle=rgb(HVC,.35+.6*k);ctx.fillRect(aim[0]+Math.cos(a)*r-1.5,aim[1]+Math.sin(a)*r-1.5,3,3)}
+  if(drones.length||rigs.length)for(let i=0;i<8;i++){const h=(i*104729)%991/991,k=(now/300+h)%1,a=h*TAU*17+Math.floor(now/300+h)*2.4,r=4+16*k;ctx.strokeStyle=`rgba(255,200,120,${.9*(1-k)})`;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(aim[0]+Math.cos(a)*r,aim[1]+Math.sin(a)*r);ctx.lineTo(aim[0]+Math.cos(a)*(r+4),aim[1]+Math.sin(a)*(r+4));ctx.stroke()}
+  ctx.globalCompositeOperation='source-over';
+  const who=drones.length?drones:rigs.map(q=>q.id);if(seeP&&drones.length===1){const o=ship(drones[0],t);if(o.s.hull!=null)hullBar(S[0]+10,S[1]+8,24,o.s.hull/1e6)}
+  textIn(`fight at ${f.rock}, ${t1((t-f.t0)/3600)} h in`+(seeP&&who.length?` · the ants spit on ${who.join(', ')}`:''),S[0]+12,S[1]+32,'#ff9d5c')}}
+const litAt=P=>{const u=D.sys.sun_dir,d=P[0]*u[0]+P[1]*u[1];return d>=0||Math.hypot(P[0]-d*u[0],P[1]-d*u[1])>D.sys.giant.radius};
 function pickAdd(id,x,y,r){PICK.push({id,x,y,r})}
 function planFor(id,t){const P=D.plans&&D.plans[id];if(!P)return null;let r=null;for(const q of P){if(q.t>t)break;r=q}return r&&r.t_arrive>=t?r:null}
 
@@ -604,7 +642,9 @@ const VT={nest:"The hive's home moonlet and the rocks around it, riding with NES
 // a match with no fog book has no eyes to switch to: say which reason it is, rather than show an empty map
 function noFog(){const v=String(D.sys.rules||'').split('.').map(Number),old=v[0]<5||v[0]===5&&(v[1]||0)<6;
  return old?`No "whose eyes" view: this match was played on rules ${D.sys.rules||'?'}, before the game kept a record of what each side senses (5.6 on).`:D.sys.probe===false||!D.HV?`No "whose eyes" view: only the ${D.HV?'hive':'probe'} played this one, so there was nobody to sense.`:'No "whose eyes" view: this stream carries no record of what each side sensed.'}
-function buildViews(){const sp=EYES!=='H'||TRUTH,sh=EYES!=='P'||TRUTH,v=[['system','Whole system']].concat(sp?[['field','Near RING'],['works','RING works']]:[]).concat(D.HV&&sh?[['nest','Near NEST']]:[]).concat(sp?D.ships.filter(id=>ship(id,T)).map(id=>[id,'Ride '+id]):[]).concat(sh?cohortsAt(T).map(id=>[id,'Ride '+id]):[]);
+// a button for each of a few cohorts, the ones with soldiers first; any other is a double-click away on the map
+const rideable=ids=>ids.length<=6?ids:ids.map(id=>[id,cohort(id,T).k.soldiers_g,id===cam.anchor]).sort((a,b)=>b[2]-a[2]||b[1]-a[1]).slice(0,6).map(x=>x[0]);
+function buildViews(){const sp=EYES!=='H'||TRUTH,sh=EYES!=='P'||TRUTH,v=[['system','Whole system']].concat(sp?[['field','Near RING'],['works','RING works']]:[]).concat(D.HV&&sh?[['nest','Near NEST']]:[]).concat(sp?D.ships.filter(id=>ship(id,T)).map(id=>[id,'Ride '+id]):[]).concat(sh?rideable(cohortsAt(T)).map(id=>[id,'Ride '+id]):[]);
  const cur=cam.anchor===null?'system':cam.anchor;const h=v.map(([k,l])=>`<button type="button" data-v="${esc(k)}" title="${esc(VT[k]||('Ride along with '+k+', the giant kept below'))}" aria-pressed="${k===cur||(k==='field'&&cam.anchor===D.sys.station.id&&cam.scale>2e4)?'true':'false'}">${esc(l)}</button>`).join('')+(D.FOG?`<div class="eyes" role="group" aria-label="Whose eyes"><span>eyes</span>${[['all','Everything','Everything that happened, as the engine recorded it'],['P',"Probe's","Only what the probe sensed: heat its telescope and drones caught, smeared over everywhere the ants behind it may be, and warm rocks its drones touched"],['H',"Hive's","Only what the hive felt: torch heat at its sites, smeared over everywhere the drone behind it may be, and something hard touching a rock"]].map(([k,l,tt])=>`<button type="button" data-e="${k}" title="${esc(tt)}" aria-pressed="${EYES===k}">${esc(l)}</button>`).join('')}${EYES==='all'?'':`<button type="button" data-truth title="${EYES==='P'?'Draw where the ants really are, over the fog':'Draw where RING and its drones really are, over the fog'}" aria-pressed="${TRUTH}">+ the truth</button>`}</div>`:`<div class="eyes none">${esc(noFog())}</div>`);if(h!==$('#views').dataset.h){$('#views').innerHTML=h;$('#views').dataset.h=h}}
 $('#views').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.truth!=null)setTruth(!TRUTH);else if(b.dataset.e)setEyes(b.dataset.e);else setPreset(b.dataset.v)});
 // switching eyes drops a selection the new eyes can't see, and leaves a camera riding something now hidden
@@ -621,7 +661,7 @@ plotEl.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId))return;ptr.se
  if(drag){const dx=e.clientX-drag[0],dy=e.clientY-drag[1];moved+=Math.abs(dx)+Math.abs(dy);cam.pan=[cam.pan[0]-dx*cam.scale,cam.pan[1]+dy*cam.scale];drag=[e.clientX,e.clientY]}});
 const up=e=>{ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;if(!ptr.size){if(drag&&moved<5){const r=plotEl.getBoundingClientRect();pickAt(e.clientX-r.left,e.clientY-r.top)}drag=null}};
 plotEl.addEventListener('pointerup',up);plotEl.addEventListener('pointercancel',up);
-plotEl.addEventListener('dblclick',e=>{const r=plotEl.getBoundingClientRect(),p=nearest(e.clientX-r.left,e.clientY-r.top);if(!p)return;if(D.ships.includes(p.id))setPreset(p.id);else if(p.id===D.sys.station.id||D.fids.includes(p.id)||p.id.startsWith('dish-'))setPreset('works');else if(D.rail[p.id]){cam.anchor=p.id;cam.pan=[0,0];cam.scale=400}});
+plotEl.addEventListener('dblclick',e=>{const r=plotEl.getBoundingClientRect(),p=nearest(e.clientX-r.left,e.clientY-r.top);if(!p)return;if(D.ships.includes(p.id))setPreset(p.id);else if(p.id===D.sys.station.id||D.fids.includes(p.id)||p.id.startsWith('dish-'))setPreset('works');else if(D.COH&&D.COH[p.id])setPreset(p.id);else if(D.rail[p.id]){cam.anchor=p.id;cam.pan=[0,0];cam.scale=400}});
 function nearest(x,y){let best=null,bd=1e9;for(const p of PICK){const d=Math.hypot(p.x-x,p.y-y)-Math.max(0,p.r-8);if(d<16&&d<bd){bd=d;best=p}}return best}
 function pickAt(x,y){const p=nearest(x,y);sel=p?p.id:null;if(p&&D.fids.includes(p.id)){fsel=p.id;lastF=''}renderInspect(true)}
 plotEl.addEventListener('keydown',e=>{if(e.key==='+'||e.key==='=')zoomAt(W/2,H/2,.7);if(e.key==='-')zoomAt(W/2,H/2,1.4)});
@@ -633,18 +673,21 @@ function renderInspect(force){const el=$('#inspect');if(sel&&/^fog-/.test(sel)&&
  if(D.ships.includes(sel)){const st=ship(sel,t);if(!st){el.hidden=true;return}const s=st.s;let rel='';
   if(s.to&&D.rail[s.to]){const v=rvel(s.to,t),TP=rpos(s.to,t);rel=row('Closing speed on '+s.to,`${t1(Math.hypot(st.v[0]-v[0],st.v[1]-v[1])/1e3)} km/s`)+row('Distance to '+s.to,fmtL(Math.hypot(TP[0]-st.p[0],TP[1]-st.p[1])))}
   const pl0=st.falling?null:planFor(sel,t),acc=s.ax!=null?Math.hypot(s.ax,s.ay):null,task=s.task&&s.task.do?`${s.task.do}${s.task.rock?' '+s.task.rock:''}`:'';
-  h=`<h3>${esc(sel)}</h3><p class="k">${s.kind==='tug'?'slag tug':'torch drone'} · ${st.falling?esc(D.falls[sel].into?'falling into the giant, no thrust left to save it':D.falls[sel].cause):s.at?'docked at '+esc(s.at):'bound for '+esc(s.to)+(s.phase?' · '+esc(s.phase):' · '+'manoeuvring')}${task?' · standing order: '+esc(task):''}</p><table class="drum">${s.at?'':rel}${acc!=null?row('Thrust',acc>.01?`${(acc/9.80665).toFixed(2)} g`:'off'):''}${pl0?row('Turnover',pl0.t_flip>t?'T+'+fmtT(pl0.t_flip):'done')+row('Arrives (plan)','T+'+fmtT(pl0.t_arrive))+row('Ice the trip burns',G(pl0.ice_g)+' g'):''}${row('Reaction mass (ice)',G(s.prop_g)+' g')}${row('Cargo',G(s.cargo_g)+' g')}${s.morale!=null?row('Crew morale',`${Math.round(s.morale/10)} %`)+row('Pace',s.out?'none: the crew refuses to fly':PACE[s.pace]||String(s.pace))+(s.shift!=null?row('Shift began','T+'+fmtT(s.shift)):'')+(Array.isArray(s.heard)?row('Foreman last told the probe',`${Math.round(s.heard[0]/10)} % at T+${fmtT(s.heard[1]*3600)}`):''):''}${s.lit===false?row('Sunlight',"in the giant's shadow"):''}</table><p class="note">${pl0?'The dashed path is the guidance\'s own dry run from its last plan; the square is turnover. ':''}Double-click to ride along.</p>`}
+  h=`<h3>${esc(sel)}</h3><p class="k">${s.kind==='tug'?'slag tug':'torch drone'} · ${st.falling?esc(D.falls[sel].into?'falling into the giant, no thrust left to save it':D.falls[sel].cause):s.at?'docked at '+esc(s.at):'bound for '+esc(s.to)+(s.phase?' · '+esc(s.phase):' · '+'manoeuvring')}${task?' · standing order: '+esc(task):''}</p><table class="drum">${s.at?'':rel}${acc!=null?row('Thrust',acc>.01?`${(acc/9.80665).toFixed(2)} g`:'off'):''}${pl0?row('Turnover',pl0.t_flip>t?'T+'+fmtT(pl0.t_flip):'done')+row('Arrives (plan)','T+'+fmtT(pl0.t_arrive))+row('Ice the trip burns',G(pl0.ice_g)+' g'):''}${s.hull!=null?row('Hull',Math.round(s.hull/1e4)+' %'):''}${(q=>q?row('Carrying',q.id+', a rig'):'')(rigsAt(sel,t)[0])}${row('Reaction mass (ice)',G(s.prop_g)+' g')}${row('Cargo',G(s.cargo_g)+' g')}${s.morale!=null?row('Crew morale',`${Math.round(s.morale/10)} %`)+row('Pace',s.out?'none: the crew refuses to fly':PACE[s.pace]||String(s.pace))+(s.shift!=null?row('Shift began','T+'+fmtT(s.shift)):'')+(Array.isArray(s.heard)?row('Foreman last told the probe',`${Math.round(s.heard[0]/10)} % at T+${fmtT(s.heard[1]*3600)}`):''):''}${s.lit===false?row('Sunlight',"in the giant's shadow"):''}</table><p class="note">${pl0?'The dashed path is the guidance\'s own dry run from its last plan; the square is turnover. ':''}Double-click to ride along.</p>`}
  else if(/^fog-/.test(sel)&&FOGPICK[sel]){const cs=FOGPICK[sel],h0=t/3600,ago=x=>{const a=Math.max(0,Math.round(h0-x));return a?a+' h ago':'this hour'};
   const last=x=>`${ago(x.h)}`,ours='Where, when and which way are on the tape. The spread and the drift are our guess: ';
   if(EYES==='P'){const pin=!!cs[0].at,src=[...new Set(cs.flatMap(c=>c.src))];h=`<h3>${esc(cs.map(c=>c.id).join(' · '))}</h3><p class="k">what the probe sensed · ${pin?'a touch':'heat under power'}</p><table class="drum">${cs.map(({e,...c})=>c.at?row(c.id,`${c.at} warm${e.warm?', '+e.warm:''} · ${last(c)}`):row(c.id,`${e.bearing} of ${e.frm==='telescope'?"RING's telescope":e.frm}, ${G(e.lo_mm)}–${G(e.hi_mm)} Mm · ${last(c)}`)).join('')}${row('Caught by',[...new Set(cs.flatMap(c=>c.e.by||[]))].join(', '))}${row('First seen','T+'+fmtT(Math.min(...cs.map(c=>c.e.first_h))*3600))}</table><p class="note">${pin?'':`One sensor knows flux, not power, so range is a band over a guessed power, 0.1 to 10 MW. ${ours}ants coast round the giant after a burn, and the smear goes after 24 h. `}${src.length?`Spectator only, not in the probe's report: ${esc(src.join(', '))}.`:''}</p>`}
   else{h=`<h3>${esc(cs[0].at||'heat')}</h3><p class="k">what the hive felt</p><table class="drum">${cs.map(({e,...c})=>c.at?row(c.kind==='glow'?'glow':c.kind==='rig'?'rig':'touch',`${c.at}: ${SAID[c.kind]||c.kind}${c.frm!==c.at?', felt from '+c.frm:''} · ${last(c)}`):row(c.kind==='kin'?'steady heat':'heat',`${e.bearing} of ${c.frm}, ${e.strength} · ${last(c)}`)).join('')}</table>${cs[0].at?'':`<p class="note">Ants feel a bearing and a strength, never a range or a count. ${ours}the strength is read as the distance of ${cs[0].kind==='kin'?"one tug's driver":"one drone's torch"}, ${cs[0].kind==='kin'?'and it drifts with the rocks':'and a torch may be off at 15 km/s, so the smear goes after 4 h'}.</p>`}`}}
+ else if(/^rlost-/.test(sel)){const l=D.RLOST.find(x=>x.id===sel.slice(6));h=`<h3>${esc(l.id)} broke up</h3><p class="k">T+${esc(fmtT(l.t))} · ${esc(l.cause)}</p><p class="note">What is left of it lies on ${esc(l.rock)}: ants eat it, and a drone can cut it out again.</p>`}
+ else if(/^S\d+$/.test(sel)){const q=(D.FR[fi(t)].rigs||[]).find(x=>x.id===sel);if(!q||!rigsAt(q.at,t).includes(q)){el.hidden=true;return}const fly=D.SLUGS.filter(s=>s.rig===sel&&t>=s.t0&&t<=s.due),g=fly.reduce((a,s)=>a+s.fe+s.ni,0);
+  h=`<h3>${esc(sel)}</h3><p class="k">a rig · ${q.up?'bolted to '+esc(q.at):q.at==='RING'?'waiting at RING':'carried by '+esc(q.at)}${q.want&&!q.up?' · meant for '+esc(q.want):''}</p><table class="drum">${row('Hull',`${Math.round(q.hull/q.whole*100)} %`)}${row('State',q.why?q.why:q.up?(litAt(rpos(q.at,t))?'sawing':"in the giant's shadow, stopped"):'folded')}${row('Slung so far',tt((q.slung.fe+q.slung.ni)/1e6)+', '+tt(q.slung.ni/1e6)+' of it nickel')}${fly.length?row('In flight to RING',tt(g/1e6))+row('Next caught','T+'+fmtT(Math.min(...fly.map(s=>s.due)))):''}</table><p class="note">It saws, casts and slings on its own while the sun is on it, and nothing mends it. When a slug is thrown and caught is on the tape; the way it takes in between is drawn by the page.</p>`}
  else if(/^klost-/.test(sel)&&D.COH[sel.slice(6)]){const C=D.COH[sel.slice(6)],ev=D.EV.find(e=>e.kind==='lost'&&e.cohort===C.id),g=ev&&ev.moves?ev.moves.reduce((a,m)=>a+(+m[2]||0),0):0;h=`<h3>${esc(C.id)} lost</h3><p class="k">T+${esc(fmtT(C.t1))} · ${esc(C.lost)}</p><table class="drum">${row('Crawling',`${C.frm} for ${C.to} (${C.why})`)}${row('Mass lost with it',G(g)+' g')}${row('Out',t1((C.t1-C.t0)/3600)+' h')}</table><p class="note">Drawn from the engine's last position for the cohort; the dashed line is its last six hours.</p>`}
  else if(/^lost-/.test(sel)&&D.falls[sel.slice(5)]){const F=D.falls[sel.slice(5)];h=`<h3>${esc(sel.slice(5))} lost</h3><p class="k">T+${esc(fmtT(F.t1))} · ${esc(F.cause)}</p><table class="drum">${row('Mass lost with it',G(F.g)+' g')}</table><p class="note">${F.into?'The fall is drawn from its last frame under the giant\'s gravity alone, timed to land at the engine\'s logged loss.':'Drawn at its last frame sample.'}</p>`}
  else if(D.COH&&D.COH[sel]){const c=cohort(sel,t);if(!c){el.hidden=true;return}const k=c.k,C=c.C,b=burnAt(sel,t),P=D.rail[C.to]?rpos(C.to,t):null,V=D.rail[C.to]?rvel(C.to,t):null;
   h=`<h3>${esc(sel)}</h3><p class="k">hive cohort · ${esc(C.frm)} ▸ ${esc(C.to)} · ${esc(C.why)}</p><table class="drum">${row('Workers',tt(k.workers_g/1e6))}${k.soldiers_g?row('Soldiers',tt(k.soldiers_g/1e6)):''}${k.cargo_g?row('Carrying',tt(k.cargo_g/1e6)):''}${row('Pellets left',tt(k.pellets_g/1e6))}${row('Spitters',b?'burning':'quiet')}${P?row('Closing speed on '+C.to,t1(Math.hypot(c.v[0]-V[0],c.v[1]-V[1])/1e3)+' km/s')+row('Distance to '+C.to,fmtL(Math.hypot(P[0]-c.p[0],P[1]-c.p[1]))):''}${row('Crawling since','T+'+fmtT(C.t0))}</table><p class="note">Its spitters throw pellets of its own rock at 3 km/s for 0.01 g: a crawl takes days. Double-click to ride along.</p>`}
  else if(D.rail[sel]&&D.rail[sel].kind==='rock'){const r=D.rail[sel].info,m=r.pool.slag+r.pool.fe+r.pool.ni,P=rpos(sel,t),RP=rpos(D.sys.station.id,t);
   const o=D.ODD&&D.ODD[sel],hid=o&&EYES!=='all'&&!oddKnown(sel,t),who=o&&(o.read?(oddKnown(sel,t)?`the probe has known since ${o.read.ship} docked at T+${fmtT(o.read.t)}`:`the probe learns when ${o.read.ship} docks at T+${fmtT(o.read.t)}`):'no probe drone ever docks here');
-  h=`<h3>${esc(sel)}</h3><p class="k">${D.rail[sel].nest?"the hive's home moonlet, on a circular rail":o?(EYES==='H'?"a moonlet on a circular rail":"the body the survey couldn't explain, on a circular rail"):"M-type moonlet on a circular rail"}</p><table class="drum">${row('Mass at the start',G(m)+' g')}${(k=>k?row('Mass now',G(k.mass_g)+' g')+(EYES==='H'?'':row('Density (mass over outline)',k.outline_l?(k.mass_g/k.outline_l/1000).toFixed(2)+' g/cm³':'spent'))+(k.hollow_g&&EYES!=='P'?row('Eaten from inside',G(k.hollow_g)+' g'):'')+(k.cache_g&&EYES!=='P'?row('Metal the hive stowed inside',G(k.cache_g)+' g'):''):'')(rockAt(sel,t))}${o?row('What it is',hid?'unknown until '+(EYES==='H'?'a cohort reaches it':'a drone docks'):esc(ODD_WORDS[o.kind]||o.kind)+(EYES==='all'?' · '+esc(who):'')):''}${hid?'':row('Metal fraction',Math.round(r.metal*1000)/10+' %')+row('Nickel in the metal',Math.round(r.ni*1000)/10+' %')+row('Nickel at the start',G(r.pool.ni)+' g')}${row('Orbit radius',fmtL(D.rail[sel].radius))}${row('Period',t1(TAU/D.rail[sel].n/3600)+' h')}${EYES==='H'?'':row('Range from RING',fmtL(Math.hypot(P[0]-RP[0],P[1]-RP[1])))}</table><p class="note">${rockAt(sel,t)?'Mass now and density follow the stream hour by hour; the grades are the survey\'s, as drawn.':'The stream gives each rock\'s pool at the start only; what has been cut since is in the teleprinter.'}</p>`}
+  h=`<h3>${esc(sel)}</h3><p class="k">${D.rail[sel].nest?"the hive's home moonlet, on a circular rail":o?(EYES==='H'?"a moonlet on a circular rail":"the body the survey couldn't explain, on a circular rail"):"M-type moonlet on a circular rail"}</p><table class="drum">${row('Mass at the start',G(m)+' g')}${(k=>k?row('Mass now',G(k.mass_g)+' g')+(EYES==='H'?'':row('Density (mass over outline)',k.outline_l?(k.mass_g/k.outline_l/1000).toFixed(2)+' g/cm³':'spent'))+(k.hollow_g&&EYES!=='P'?row('Eaten from inside',G(k.hollow_g)+' g'):'')+(k.cache_g&&EYES!=='P'?row('Metal the hive stowed inside',G(k.cache_g)+' g'):''):'')(rockAt(sel,t))}${EYES==='H'&&!TRUTH?'':rigsAt(sel,t).map(q=>row('A rig stands here',`${q.id}, hull ${Math.round(q.hull/q.whole*100)} %`)).join('')}${(b=>b>=1e5&&(EYES!=='H'||TRUTH||((hiveAt(t)||{}).sites||[]).some(q=>q.id===sel&&(q.workers_g||q.soldiers_g||q.larder_g)))?row('Loose slag and wreckage on it',tt(b/1e6)):'')((lg=>{const d=lg&&lg.holders&&lg.holders[sel+':debris'];return d?(+d.fe||0)+(+d.ni||0)+(+d.slag||0):0})(ledAt(t)))}${D.FIGHTS.filter(f=>f.rock===sel&&f.t0<=t).slice(-4).map(f=>row('Fight T+'+fmtT(f.t0),!f.end||f.t1>t?(f.t1>t?'going on':'cut short by the end of the match'):EYES==='P'&&!TRUTH?`${t1((f.t1-f.t0)/3600)} h`:`${t1((f.t1-f.t0)/3600)} h · ${t1((f.soldiers_t||0)+(f.workers_t||0))} t of ants sawn, ${t1(f.slag_t||0)} t of slag spat${f.lost.length&&(EYES!=='H'||TRUTH)?' · '+f.lost.map(x=>x.id+' lost').join(', '):''}`)).join('')}${o?row('What it is',hid?'unknown until '+(EYES==='H'?'a cohort reaches it':'a drone docks'):esc(ODD_WORDS[o.kind]||o.kind)+(EYES==='all'?' · '+esc(who):'')):''}${hid?'':row('Metal fraction',Math.round(r.metal*1000)/10+' %')+row('Nickel in the metal',Math.round(r.ni*1000)/10+' %')+row('Nickel at the start',G(r.pool.ni)+' g')}${row('Orbit radius',fmtL(D.rail[sel].radius))}${row('Period',t1(TAU/D.rail[sel].n/3600)+' h')}${EYES==='H'?'':row('Range from RING',fmtL(Math.hypot(P[0]-RP[0],P[1]-RP[1])))}</table><p class="note">${rockAt(sel,t)?'Mass now and density follow the stream hour by hour; the grades are the survey\'s, as drawn.':'The stream gives each rock\'s pool at the start only; what has been cut since is in the teleprinter.'}</p>`}
  else if(sel===D.sys.station.id){const f0=D.FR[fi(t)];h=`<h3>RING</h3><p class="k">the probe's station · ${f0.lit?'in sunlight':"in the giant's shadow"}</p><table class="drum">${row('Orbit radius',fmtL(D.rail[sel].radius))}${row('Period',t1(TAU/D.rail[sel].n/3600)+' h')}${row('Spin furnaces',f0.furnaces.length)}${f0.coupled&&f0.coupled.length?row('Coupled loops',f0.coupled.length):''}${row('Yard chunks',Number(f0.yard))}${f0.slots?row('Foundry slots',f0.slots):''}${(f0.builds||[]).map(b=>row('Foundry: '+b.kind,b.stage+(b.left?' · '+t1(b.left/3600)+' h left':''))).join('')}</table><p class="note">Double-click to go down to the works.</p>`}
  else if(sel==='GIANT'){const g=D.sys.giant;h=`<h3>The giant</h3><p class="k">seen from above its pole</p><table class="drum">${row('Radius',fmtL(g.radius))}${row('GM',g.GM.toExponential(4)+' m³/s²')}</table><p class="note">The dark band behind it is its shadow, the same cylinder the engine uses: anything inside is unlit, mirrors included.</p>`}
  else if(D.fids.includes(sel)||sel.startsWith('dish-')){const id=sel.replace('dish-','');h=`<h3>${esc(id)} and its dish</h3><p class="k">vacuum spin furnace at RING</p><table class="drum">${row('Dish','4 km film, radius '+G(D.sys.furnace.mirror_r)+' m')}${row('Disc thickness',D.sys.furnace.disc_thick+' m')}</table><p class="note">${WK().guess?'Layout here is a guess: this stream does not place the works. ':'Placed where the stream\'s works layout puts it; the dish turns to face the sun. '}The foundry camera follows this furnace.</p>`}
@@ -694,7 +737,12 @@ function foldLedger(lg){const H=lg.holders||{},sum=p=>Object.entries(p).reduce((
   else if(id==='bank')add('Hive bank',sum(p),ni(p));
   else if(id==='thrown')add('Pellets thrown',sum(p),ni(p));
   else if(/^K\d/.test(id))add('Cohorts crawling',sum(p),ni(p));
-  else if(/^M-/.test(id))add('Rock in place',sum(p),ni(p));
+  else if(/:debris$/.test(id))add('Loose slag and wrecks',sum(p),ni(p));
+  else if(/:foul$/.test(id))add('Slag spat on piles',sum(p),ni(p));
+  else if(/^S\d/.test(id))add('Rigs',sum(p),ni(p));
+  else if(id==='sling')add('Slugs in flight',sum(p),ni(p));
+  else if(id==='track')add("RING's catching track",sum(p),ni(p));
+  else if(/^[MQ]-/.test(id))add('Rock in place',sum(p),ni(p));
   else if(id==='yard')add('Yard chunks',sum(p),ni(p));
   else if(/^D\d/.test(id)){add('Drone hulls, cargo',(+p.fe||0)+(+p.ni||0)+(+p.slag||0),+p.ni||0);add('Drone ice',+p.ice||0,0);if(p.d)add('Deuterium aboard',+p.d,0);add('Exhaust',+p.exhaust||0,0)}
   else if(/^F\d+[a-z]$/.test(id))add('Mond loops',sum(p),ni(p));
@@ -708,7 +756,7 @@ function foldLedger(lg){const H=lg.holders||{},sum=p=>Object.entries(p).reduce((
 function renderLedger(){const lg=ledAt(T);if(!lg)return renderLedgerFrames();const f=D.FR[fi(T)],st=f.stock_g;
  const key='L'+lg.t+'|'+st.ni+'|'+(T>=D.FR[D.FR.length-1].t);if(key===lastLed)return;lastLed=key;
  const L=foldLedger(lg),okM=L.all-L.sk===lg.mass_g,paid=+f.wages_ni_g||0,okN=L.nis+L.wages===f.ni_g+paid,first=D.FR[0];
- const order=['Rock in place','NEST, unbored rock','Ant bodies','Hive larders','Pellet piles','Cohorts crawling','Pellets thrown','Hive bank','Yard chunks','Drone hulls, cargo','Drone ice','Deuterium aboard','Exhaust','Spin furnaces','Alloy queued','Mond loops','Refined nickel','Refined iron','Slag heap','Ice at RING','Deuterium at RING','Foundry','New plant'];
+ const order=['Rock in place','NEST, unbored rock','Loose slag and wrecks','Ant bodies','Hive larders','Slag spat on piles','Pellet piles','Cohorts crawling','Pellets thrown','Hive bank','Yard chunks','Rigs','Slugs in flight',"RING's catching track",'Drone hulls, cargo','Drone ice','Deuterium aboard','Exhaust','Spin furnaces','Alloy queued','Mond loops','Refined nickel','Refined iron','Slag heap','Ice at RING','Deuterium at RING','Foundry','New plant'];
  const keys=order.filter(k=>L.g[k]).concat(Object.keys(L.g).filter(k=>!order.includes(k)));
  $('#ledger').innerHTML=`<tr><td>Hourly fold, T+${fmtT(lg.t)}</td><td>all g</td><td>nickel g</td></tr>`+keys.map(k=>{const[v,n]=L.g[k],pv=prevVals[k];return`<tr><td>${esc(k)}</td><td class="${pv&&pv[0]!==v?'chg':''}">${G(v)}</td><td class="ni${pv&&pv[1]!==n?' chg':''}">${n?G(n):'·'}</td></tr>`}).join('')+
   `<tr><td>${L.grazed?'Less ice lifted from the ring':'Less ice skimmed'}</td><td>−${G(L.ice)}</td><td></td></tr>`+(L.dIn?`<tr><td>Less deuterium the columns sieved in</td><td>−${G(L.dIn)}</td><td></td></tr><tr><td>Plus mass the torches turned to energy</td><td>+${G(L.dOut)}</td><td></td></tr>`:'')+(L.wages?`<tr><td>Plus nickel paid to crews in wages</td><td>+${G(L.wages)}</td><td class="ni">+${G(L.wages)}</td></tr>`:'')+`<tr class="sum"><td>All matter in play</td><td>${G(L.all-L.sk)}</td><td class="ni">${G(L.nis+L.wages)}</td></tr>`;
@@ -767,6 +815,12 @@ depart:e=>`${e.ship} departs ${e.frm} for ${e.to} · ${tt(e.prop_t)} ice aboard$
  wages:e=>`${e.ship}'s crew is paid ${(+e.ni_kg).toLocaleString('en',{maximumFractionDigits:1})} kg of nickel for an hour past the shift`+(e.wear_off?' · it eases their wear':''),
  short_load:e=>`${e.ship}'s crew cuts only ${tt(e.carry_t)} of the ${tt(e.ordered_t)} ordered at ${e.rock}: its tanks won't bring more home`,
  cutting:e=>`${e.ship} starts cutting a ${tt(e.chunk_t)} chunk from ${e.rock}`,chunk_cut:e=>`${e.ship} cuts ${e.chunk} free of ${e.rock}: ${tt(e.t_)}, ${tt(e.ni_t)} of it nickel`+(e.loose_metal_t?looseWords(e):''),
+ rig_out:e=>`${e.ship} leaves with ${e.rig} aboard, a rig for ${e.to}`,rig_up:e=>`${e.ship} bolts ${e.rig} onto ${e.rock}: it saws and slings on its own from here`,rig_done:e=>`${e.rig} has sawn ${e.rock} out and stops`,
+ rig_lost:e=>`${e.rig} breaks up: ${e.cause}`,bundle_caught:e=>`RING's track sets down ${e.chunk}, ${tt(e.t_)} of ${e.rig}'s slugs, ${tt(e.ni_t)} of it nickel`,
+ rig_under_fire:e=>`ants spit on ${e.rig} at ${e.rock}`,under_fire:e=>`ants spit on ${e.ship} at ${e.rock}`,driven_off:e=>`${e.ship} breaks off from ${e.rock} with ${e.hull_pct} % of its hull left`,
+ rock_quiet:e=>`${e.rock} is quiet: no soldier left there to spit`+(e.ships?` (${String(e.ships).split(',').join(', ')} stood it out)`:''),guard_over:e=>`${e.ship} has no rig left to guard at ${e.rock}`,
+ fought:e=>`the fight at ${e.at} is over after ${t1(e.hours)} h: ${tt(+e.soldiers_lost_t+ +e.workers_lost_t)} of ants sawn, ${tt(e.slag_spat_t)} of slag spat · ${e.end}`,
+ spare_rolled:e=>`${e.ship} rolls out of the spares, ${e.spares_left} left`,
  stowed:e=>`ants stow ${tt(e.t_)} of metal inside ${e.rock}`+(e.why==='no room'?` · no room for the other ${tt(e.left_t)}`:''),
  chunk_delivered:e=>`${e.ship} sets ${e.chunk} down in the yard`,chunk_loaded:e=>`${e.furnace} takes ${e.chunk} into its cradle`,
  spun_up:e=>`${e.furnace} spins ${e.chunk} to ${e.rpm.toFixed(1)} rpm · disc will be ${e.disc_r.toFixed(2)} m`,
@@ -775,6 +829,7 @@ depart:e=>`${e.ship} departs ${e.frm} for ${e.to} · ${tt(e.prop_t)} ice aboard$
  loop_warm:e=>`${e.loop} warms on ${e.furnace}'s heat and starts drawing`,loop_cold:e=>`${e.loop} goes cold: ${e.why||e.furnace+' too cool'}`,
  froze:e=>`${e.furnace} ${e.chunk} froze at ${Math.round(e.T)} K with ${Math.round(e.left_s/60)} min of melt to go`,rock_spent:e=>`${e.rock} is cut out`,
  haul_next:e=>`${e.ship} turns from spent ${e.spent} to ${e.to}`,
+ fuel_dry:e=>`${e.ship} out of deuterium at ${(+e.v_kms||0).toFixed(2)} km/s, ${km(e.d_km)} out: its torch is dead`,
  tanks_dry:e=>`${e.ship} tanks dry at ${(+e.v_kms||0).toFixed(2)} km/s, ${km(e.d_km)} out: drifting`,build_cancelled:e=>`foundry drops the ${e.item} order`,cancel_missed:e=>`cancel ${e.item} missed: ${e.why}`,
  tug_drive:e=>`${e.ship} leans on ${e.rock}: ${km(e.r_km)} out, pushing for ${km(e.to_km)}`,tug_idle:e=>`${e.ship} idles on ${e.rock} (${e.why})`,
  stood_down:e=>`${e.ship}'s crew stood down a full rest at RING · morale ${Math.round(e.morale/10)} %`,refusal:e=>`${e.ship}'s crew refuses to fly and sits it out at RING · morale ${Math.round(e.morale/10)} %`,refusal_over:e=>`${e.ship}'s crew agrees to fly again · morale ${Math.round(e.morale/10)} %`,
@@ -795,9 +850,9 @@ function pi(t){const E=D.PR;let lo=-1,hi=E.length-1;while(lo<hi){const m=(lo+hi+
 // one cut can take both: the pile is lifted first, then the saw may break into a cache, so loose_metal_t = pile + cache
 const liftedAt=e=>D&&D.EV&&D.EV.find(x=>x.kind==='lifted'&&x.t===e.t&&x.rock===e.rock)||null;
 // 5.17: lifted.t_ counts the slag the hive spat on the pile too; loose_metal_t is metal only
-const looseWords=e=>{const l=liftedAt(e),slag=l&&l.slag_t?+l.slag_t:0,pile=l?Math.min(+l.t_-slag,+e.loose_metal_t):0,cache=+e.loose_metal_t-pile;
- return(pile>0?` · it takes ${tt(pile)} of loose metal the ants had piled there`:'')+(slag>0?` · with ${tt(slag)} of slag mixed in`:'')+(cache>1e-6&&EYES!=='P'?` · the saw broke into a cache: ${tt(cache)} of loose metal`:'')};
-const HIVE_KINDS=new Set(['lifted','stowed','spit','cohort_arrive','cohort_launch','bored','hive_target','out_of_reach']);
+const looseWords=e=>{const l=liftedAt(e),slag=l&&l.slag_t?+l.slag_t:0,pile=l?Math.min(+l.t_-slag,+e.loose_metal_t):0,wreck=+e.salvage_t||0,cache=+e.loose_metal_t-pile-wreck;
+ return(pile>0?` · it takes ${tt(pile)} of loose metal the ants had piled there`:'')+(slag>0?` · with ${tt(slag)} of slag mixed in`:'')+(wreck>0?` · ${tt(wreck)} of it wreckage lying on the rock`:'')+(cache>1e-6&&EYES!=='P'?` · the saw broke into a cache: ${tt(cache)} of loose metal`:'')};
+const HIVE_KINDS=new Set(['fought','lifted','stowed','spit','cohort_arrive','cohort_launch','bored','hive_target','out_of_reach']);
 const sideOf=e=>e.type==='rouse'?null:e.type==='reply'?(e.seat==='H'?'H':'P'):e.type==='event'&&(HIVE_KINDS.has(e.kind)||e.by==='hive'||e.cohort||e.site)?'H':'P';
 function renderTTY(){const i=pi(T);if(i===lastTTY)return;lastTTY=i;const el=$('#tty'),seen=e=>EYES==='all'||sideOf(e)!==(EYES==='P'?'H':'P');
  el.innerHTML=D.PR.slice(Math.max(0,i-400),i+1).filter(seen).slice(-60).map(e=>{if(rawTTY)return`<div>${esc(JSON.stringify(e.type==='plan'?{...e,path:`[${e.path.length} points]`}:e))}</div>`;if(e.type!=='event')e={...e,kind:e.type};const f=SAY[e.kind],s=f?f(e):`${e.kind} ${JSON.stringify(e)}`;const mv=e.moves?' · '+e.moves.map(m=>`${m[0]}→${m[1]} ${G(m[2])} g`).join(', '):'';return`<div class="k-${esc(e.kind)}"><i>T+${fmtT(e.t)}</i> ${esc(s)}<i>${esc(mv)}</i></div>`}).join('');el.scrollTop=el.scrollHeight}
@@ -813,7 +868,8 @@ function renderHeader(){const s=D.sys,e=D.END,ix=(IDX||[]).find(x=>x.id===D.labe
 const strip=$('#strip'),stx=strip.getContext('2d');
 function buildStrip(){const r=strip.getBoundingClientRect(),w=r.width||600,h=22;strip.width=w*DPR;strip.height=h*DPR;stx.setTransform(DPR,0,0,DPR,0,0);stx.clearRect(0,0,w,h);const X=t=>t/D.tmax*w;
  for(const l of D.lit){stx.fillStyle=l.lit?'rgba(255,227,160,.10)':'rgba(0,0,0,.55)';stx.fillRect(X(l.t0),0,X(l.t1)-X(l.t0),h)}
- for(const e of D.EV){const x=X(e.t);if(e.kind==='spit'){stx.fillStyle='rgba(95,212,232,.75)';stx.fillRect(x,14,1,6);continue}if(e.kind==='cohort_launch'||e.kind==='cohort_arrive'){stx.fillStyle='#5fd4e8';stx.fillRect(x-1,0,2,22);continue}if(e.kind==='hive_target'){stx.fillStyle='#5fd4e8';stx.fillRect(x-2,0,4,22);continue}if(e.kind==='lost'){stx.fillStyle='#ff8a6b';stx.fillRect(x-1,0,3,22)}else if(e.kind==='burn'){stx.fillStyle='rgba(195,182,255,.7)';stx.fillRect(x,14,1,6)}else if(e.kind==='disc_formed'){stx.fillStyle='#ffb15c';stx.fillRect(x-1,8,2,6)}else if(e.kind==='refined'){stx.fillStyle='rgba(121,211,163,.6)';stx.fillRect(x,2,1,5)}else if(e.kind==='assembled'){stx.fillStyle='#fff';stx.fillRect(x-1,0,2,22)}else if(e.kind==='target_reached'){stx.fillStyle='#79d3a3';stx.fillRect(x-2,0,4,22)}}
+ stx.fillStyle='#ff9d5c';for(const f of D.FIGHTS)stx.fillRect(X(f.t0)-1,18,Math.max(3,X(f.t1)-X(f.t0)),4);
+ for(const e of D.EV){const x=X(e.t);if(e.kind==='spit'){stx.fillStyle='rgba(95,212,232,.75)';stx.fillRect(x,14,1,6);continue}if(e.kind==='cohort_launch'||e.kind==='cohort_arrive'){stx.fillStyle='#5fd4e8';stx.fillRect(x-1,0,2,22);continue}if(e.kind==='hive_target'){stx.fillStyle='#5fd4e8';stx.fillRect(x-2,0,4,22);continue}if(e.kind==='lost'||e.kind==='rig_lost'){stx.fillStyle='#ff8a6b';stx.fillRect(x-1,0,3,22)}else if(e.kind==='burn'){stx.fillStyle='rgba(195,182,255,.7)';stx.fillRect(x,14,1,6)}else if(e.kind==='disc_formed'){stx.fillStyle='#ffb15c';stx.fillRect(x-1,8,2,6)}else if(e.kind==='refined'){stx.fillStyle='rgba(121,211,163,.6)';stx.fillRect(x,2,1,5)}else if(e.kind==='assembled'){stx.fillStyle='#fff';stx.fillRect(x-1,0,2,22)}else if(e.kind==='target_reached'){stx.fillStyle='#79d3a3';stx.fillRect(x-2,0,4,22)}}
  for(const r2 of D.replies){const x=X(r2.rouse*ROUSE_S);stx.fillStyle='#c3b6ff';stx.beginPath();stx.moveTo(x,0);stx.lineTo(x+5,0);stx.lineTo(x,6);stx.fill()}}
 function renderClock(){if(D.END&&D.END.over&&(T>=D.END.over.t)!==renderHeader.ended)renderHeader();const f0=D.FR[fi(T)];$('#clock').innerHTML=`T+${fmtT(T)}<small>day ${Math.floor(T/ROUSE_S)+1} · RING ${f0.lit?'in sunlight':'in shadow'}</small>`;$('#scrub').value=T;$('#play').textContent=playing?'❚❚':'▶';$('#play').setAttribute('aria-label',playing?'Pause':'Play');if(playing||T>0)started=true;$('#go').hidden=started;const r=curDispatch(T),n=D.replies.length;$('#dayN').textContent=n?`${r?D.replies.indexOf(r)+1:0} / ${n}`:''}
 let started=false;
@@ -829,6 +885,7 @@ $('#warp').addEventListener('change',e=>warp=+e.target.value);
 $('#scrub').addEventListener('input',e=>{T=+e.target.value;dsel=null});
 $('#prevD').addEventListener('click',()=>{const r=[...D.replies].reverse().find(x=>x.rouse*ROUSE_S<T-60);T=r?r.rouse*ROUSE_S+1:0});
 $('#nextD').addEventListener('click',()=>{const r=D.replies.find(x=>x.rouse*ROUSE_S>T+1);if(r)T=r.rouse*ROUSE_S+1});
+$('#nextF').addEventListener('click',()=>{const L=D.FIGHTS,f=L.find(f=>f.t0-900>T+1)||L[0];if(!f)return;T=Math.max(0,f.t0-900);dsel=null;cam.anchor=f.rock;cam.pan=[0,0];cam.scale=3e4;sel=null;renderInspect();buildViews()});
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select'))return;if(e.code==='Space'){e.preventDefault();$('#play').click()}if(e.key==='ArrowRight')T=Math.min(D.tmax,T+600);if(e.key==='ArrowLeft')T=Math.max(0,T-600)});
 $('#pick').addEventListener('change',e=>{loop.err=0;return loadBundled(e.target.value).catch(err=>$('#sub').textContent='could not load: '+err.message)});
 $('#loadBtn').addEventListener('click',()=>$('#file').click());

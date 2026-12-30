@@ -17,6 +17,7 @@ import gzip
 import json
 import pathlib
 import re
+from concurrent.futures import ProcessPoolExecutor
 
 from sn5.marks import marks
 from sn5.stream import stream
@@ -40,11 +41,8 @@ CONSOLE_URL = "https://claude.ai/artifact/3PR5FsF3oNJfamxuzWF9rU"
 ARCHIVE_URL = "https://claude.ai/artifact/5du3AEzWiCGH5r2Cctyiju"
 # the last word of a tape's name says who sat in the seat (P, or H for a hive tape)
 SEAT_LABEL = {"rules": "the rule seat", "claude": "a mind", "opus": "an Opus mind",
-              "sonnet": "a Sonnet mind", "haiku": "a Haiku mind", "5.1": "the rule seat", "5.2": "the rule seat",
-              "5.3": "the rule seat", "5.4": "the rule seat",
-              "5.5": "the rule seat", "5.6": "the rule seat", "5.7": "the rule seat",
-              "5.8": "the rule seat", "5.9": "the rule seat", "5.10": "the rule seat", "5.11": "the rule seat",
-              "5.12": "the rule seat", "5.13": "the rule seat", "5.14": "the rule seat", "5.15": "the rule seat", "5.16": "the rule seat", "5.17": "the rule seat", "5.18": "the rule seat", "5.19": "the rule seat", "5.20": "the rule seat", "5.21": "the rule seat", "5.22": "the rule seat", "5.23": "the rule seat", "5.24": "the rule seat", "5.25": "the rule seat", "5.26": "the rule seat", "fable": "a Fable mind"}
+              "sonnet": "a Sonnet mind", "haiku": "a Haiku mind", "fable": "a Fable mind",
+              **{f"5.{n}": "the rule seat" for n in range(1, 100)}}  # a rules tape ends in its version
 # round 10 on, a tape's name reads <n>-r10-seed<s>-<mode>-<side>-<tier>-<arm>-m<k>: which side the mind
 # sat, its tier, the brief it was given, and which match of the seat's run it was (m2 = a rematch it called)
 ARM = {"control": "the open brief", "rival": "a rival's record to beat",
@@ -75,6 +73,14 @@ def seat_words(stem):
     if k:  # a match played over the colony-mail bucket: each seat's mind took its rouses from the bucket
         return {"seat_labels": {"P": SEAT_LABEL.get(k.group(2), "a mind"), "H": SEAT_LABEL.get(k.group(3), "a mind")},
                 "arm": f"bucket match {k.group(1)}"}
+    v = re.match(r"\d+-(league|r\d+)-seed\d+-race-(\w+)-v-(\w+)$", stem)
+    if v:  # the holiday league and rounds 22 on: two minds a match, the probe named first
+        return {"seat_labels": {"P": SEAT_LABEL.get(v.group(2), "a mind"), "H": SEAT_LABEL.get(v.group(3), "a mind")},
+                "arm": "holiday league" if v.group(1) == "league" else f"round {v.group(1)[1:]}"}
+    n = re.match(r"\d+-bucket-[a-z]+(?:-seed\d+)?-race-probe-([\w-]+)-vs-hive-([\w-]+)$", stem)
+    if n:  # a bucket match between two named seats of the colony
+        return {"seat_labels": {"P": f"{n.group(1).upper()}, a colony seat", "H": f"{n.group(2).upper()}, a colony seat"},
+                "arm": "a bucket match"}
     r = re.match(r"\d+-r\d+-seed\d+-race-(probe|hive)-(\w+)-r(5)(\d+)$", stem)
     if r:  # round 18 on: one seat per ruleset, the name's last word says which rules it played
         return {"seat_labels": {"P" if r.group(1) == "probe" else "H": SEAT_LABEL.get(r.group(2), "a mind")},
@@ -129,6 +135,50 @@ def shelf_card(here):
             "other": {"url": CONSOLE_URL, "label": "Recent rounds ↗"}}
 
 
+def cut(path):
+    """Write one tape's files; return its index entry."""
+    tape = json.loads(path.read_text())
+    # long matches get coarser frames, or the bundle outgrows a page (plans and events are kept whole)
+    n = len(tape.get("summaries", ()))
+    lines = stream(tape, 3600.0 if n > LONGER_ROUSES else 1800.0 if n > LONG_ROUSES else 600.0,
+                   plan_s=360.0 if n > LONGER_ROUSES else 120.0)  # and sparser plan paths, for the 256 MB page cap
+    text = "".join(json.dumps(x) + "\n" for x in lines).encode()
+    packed = base64.encodebytes(gzip.compress(text, 9, mtime=0))  # 76-column lines
+    (OUT / f"{path.stem}.jsonl.gz.b64").write_bytes(packed)
+    for old in (".jsonl", ".jsonl.gz"):  # earlier forms of the same stream
+        (OUT / f"{path.stem}{old}").unlink(missing_ok=True)
+    (OUT / path.name).write_text(path.read_text())
+    end = lines[-1]
+    talk = CHATTER / path.name
+    if talk.exists():
+        (OUT / f"{path.stem}.chatter.json").write_text(talk.read_text())
+    print(path.stem, len(lines), "lines, verified" if end["verified"] else end["problems"])
+    # round 7 on: "-offer" tapes ran with the closing offer and marks (header hooks), "-bare" without
+    stem, offer = path.stem, None
+    ghost = None  # round 8: "-ghost" tapes showed the record's banked curve each rouse, "-plain" not
+    for tail, flag in (("-oddity", None), ("-offer", True), ("-bare", False), ("-ghost", None), ("-plain", None), ("-oddity", None)):
+        if stem.endswith(tail):
+            stem = stem[: -len(tail)]
+            if tail == "-oddity":  # round 9: names the map (5.11's Q-1), not a condition
+                continue
+            if tail in ("-offer", "-bare"):
+                offer = flag
+            else:
+                ghost = tail == "-ghost"
+    extra = {}
+    if offer is not None or tape.get("hooks"):
+        extra["offer"] = bool(tape.get("hooks"))
+    if ghost is not None or "ghost" in tape:
+        extra["ghost"] = bool(tape.get("ghost"))
+    if tape.get("hooks"):  # what each seat earned, for the spectator once the whistle goes
+        got, _ = marks(tape)
+        extra["marks"] = {seat: {"marks_v": m["marks_v"], "earned": m["earned"]} for seat, m in got.items()}
+    return {"id": path.stem, "seed": tape["seed"], "mode": tape["mode"],
+            "seats": tape["seats"], "verified": end["verified"],
+            "seat_label": SEAT_LABEL.get(stem.rsplit("-", 1)[-1]), "gz": True, **extra,
+            **seat_words(path.stem), **({"chatter": True} if talk.exists() else {})}
+
+
 def main(only=()):
     """Cut every tape, or with names (tape stems) only those: the rest keep their index entries."""
     OUT.mkdir(exist_ok=True)
@@ -138,50 +188,12 @@ def main(only=()):
         for name in ("index.json", "archive.json"):
             if (OUT / name).exists():
                 known.update({x["id"]: x for x in json.loads((OUT / name).read_text())})
-    for path in sorted([*TAPES.glob("*.json"), *TAPES.glob("long/*.json")], key=tape_order):
-        if only and path.stem not in only and path.stem in known:
-            index[shelf(path)].append(known[path.stem])
-            continue
-        tape = json.loads(path.read_text())
-        # long matches get coarser frames, or the bundle outgrows a page (plans and events are kept whole)
-        n = len(tape.get("summaries", ()))
-        lines = stream(tape, 3600.0 if n > LONGER_ROUSES else 1800.0 if n > LONG_ROUSES else 600.0,
-                       plan_s=360.0 if n > LONGER_ROUSES else 120.0)  # and sparser plan paths, for the 256 MB page cap
-        text = "".join(json.dumps(x) + "\n" for x in lines).encode()
-        packed = base64.encodebytes(gzip.compress(text, 9, mtime=0))  # 76-column lines
-        (OUT / f"{path.stem}.jsonl.gz.b64").write_bytes(packed)
-        for old in (".jsonl", ".jsonl.gz"):  # earlier forms of the same stream
-            (OUT / f"{path.stem}{old}").unlink(missing_ok=True)
-        (OUT / path.name).write_text(path.read_text())
-        end = lines[-1]
-        talk = CHATTER / path.name
-        if talk.exists():
-            (OUT / f"{path.stem}.chatter.json").write_text(talk.read_text())
-        print(path.stem, len(lines), "lines, verified" if end["verified"] else end["problems"])
-        # round 7 on: "-offer" tapes ran with the closing offer and marks (header hooks), "-bare" without
-        stem, offer = path.stem, None
-        ghost = None  # round 8: "-ghost" tapes showed the record's banked curve each rouse, "-plain" not
-        for tail, flag in (("-oddity", None), ("-offer", True), ("-bare", False), ("-ghost", None), ("-plain", None), ("-oddity", None)):
-            if stem.endswith(tail):
-                stem = stem[: -len(tail)]
-                if tail == "-oddity":  # round 9: names the map (5.11's Q-1), not a condition
-                    continue
-                if tail in ("-offer", "-bare"):
-                    offer = flag
-                else:
-                    ghost = tail == "-ghost"
-        extra = {}
-        if offer is not None or tape.get("hooks"):
-            extra["offer"] = bool(tape.get("hooks"))
-        if ghost is not None or "ghost" in tape:
-            extra["ghost"] = bool(tape.get("ghost"))
-        if tape.get("hooks"):  # what each seat earned, for the spectator once the whistle goes
-            got, _ = marks(tape)
-            extra["marks"] = {seat: {"marks_v": m["marks_v"], "earned": m["earned"]} for seat, m in got.items()}
-        index[shelf(path)].append({"id": path.stem, "seed": tape["seed"], "mode": tape["mode"],
-                      "seats": tape["seats"], "verified": end["verified"],
-                      "seat_label": SEAT_LABEL.get(stem.rsplit("-", 1)[-1]), "gz": True, **extra,
-                      **seat_words(path.stem), **({"chatter": True} if talk.exists() else {})})
+    paths = sorted([*TAPES.glob("*.json"), *TAPES.glob("long/*.json")], key=tape_order)
+    todo = [p for p in paths if not only or p.stem in only or p.stem not in known]
+    with ProcessPoolExecutor() as pool:  # a tape is a replay of its own, so they cut side by side
+        known.update({x["id"]: x for x in pool.map(cut, todo)})
+    for path in paths:
+        index[shelf(path)].append(known[path.stem])
     for name, here in (("index", "recent"), ("archive", "archive")):
         (OUT / f"{name}.json").write_text(json.dumps(index[here], indent=1) + "\n")
     (OUT / "shelf.json").write_text(json.dumps(shelf_card("recent"), indent=1, ensure_ascii=False) + "\n")

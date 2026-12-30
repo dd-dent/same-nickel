@@ -6,7 +6,7 @@ The spectator page for v5. It is the works console of the ring station: an orbit
 
 Published as a private artifact: https://claude.ai/artifact/3PR5FsF3oNJfamxuzWF9rU. Only the console thread republishes it, from `main` after a merge; other work lands here by PR.
 
-The page is `index.html`, `fog.js` and `splat.js` beside `data/`: both artifacts need all three. `splat.js` is a link to `../fog/splat.js`, so publish it from that path.
+The page is `index.html`, `fight.js`, `fog.js` and `splat.js` beside `data/`: both artifacts need all four. `splat.js` is a link to `../fog/splat.js`, so publish it from that path.
 
 Older rounds live in a second artifact on the same page, the archive: https://claude.ai/artifact/5du3AEzWiCGH5r2Cctyiju. A version holds at most 256 MB, so `build_data.py` splits the tapes in two (`RECENT_FROM_TAPE`, `RECENT_FROM_ROUND`): `data/index.json` and `data/shelf.json` are the recent console's, `data/archive.json` and `data/shelf-archive.json` are served to the archive as its `index.json` and `shelf.json`. The shelf card names the page and links to the other one. `python3 console/publish_map.py recent|archive [--since REV] [--drop]` prints the publish maps in parts of at most 55 MB, index last; `--drop` removes the other shelf's files after the cut moves. The archive's copy of `index.html` differs only in its `<title>`.
 
@@ -18,7 +18,8 @@ The artifact declares the `desktop` capability, so the Claude desktop app offers
 
 ```
 cd v5
-uv run python console/build_data.py     # re-cut data/ from tapes/*.json
+uv run python console/build_data.py     # re-cut data/ from tapes/*.json, one tape per core
+uv run python console/build_data.py STEM  # only that tape, and any not on a shelf yet
 python3 -m http.server -d console 8000  # then open http://localhost:8000
 ```
 
@@ -48,6 +49,8 @@ The stream is self-contained since PR #1's 7a958a5; the tape is only a fallback 
 | `system.rocks[].odd` | (rules 5.11) the one body the survey couldn't explain, `Q-1`: `"ataxite"` or `"dud"`. Drawn with a dashed amber ring and labelled `Q-1 ?` until the probe's first drone docks there (the first `arrive` at it), then `Q-1 · ataxite` or `Q-1 · dud`; its colour stays neutral until then so the fill doesn't give it away. The teleprinter's docking line adds what the drone read. In Everything the rock card names the kind at once and says when the probe learns it; Probe's eyes hide the kind and grades until that docking, and Hive's eyes until the first cohort reaches it |
 | `frame.rocks` | (rules 5.12, added to the stream for the console) each rock's and NEST's mass, hollow, outline and (5.13) cache, every frame. The rock card shows mass now and density (mass over outline: a husk reads light); Everything and Hive's eyes add what was eaten from inside and the metal stowed there. On the plot a hollow rock shows a dark core, with a gold glint for a cache, once it is big enough to see; Probe's eyes don't show it. `stowed` events and a saw's `loose_metal_t` read in the teleprinter |
 | `data/<tape>.chatter.json` | crew talk, a sidecar per tape copied from `v5/chatter/` (see `docs/v5-chatter.md`); the index marks tapes that have one. Shown in the crew band at the top left of the plot: the last three lines within 8 h of the playhead, bus lines amber, dark lines (said behind the giant, out of the probe's earshot) violet and dashed. A drone that spoke in the last hour wears a small mark on the plot |
+| `frame.rigs`, `frame.sling`, ship `hull`, and the events `under_fire`, `rig_under_fire`, `driven_off`, `fought`, `rig_lost` | (rules 5.23 to 5.28) the fights. A rig stands over its rock as a small amber gantry with its hull; its slugs are amber specks on their way to RING. While a fight lasts its rock glows, spit flies in and the saw throws sparks; the ending is written beside the rock for six hours, and a broken rig leaves its frame there for twelve. **fight ▸** beside the dispatch buttons goes to the next one, and the time strip marks them in orange. A rock's card lists its fights and what lies loose on it. `fight.js` reads fights and slugs out of the stream. Probe's eyes doesn't count the hive's dead, Hive's eyes says there is a fight and counts the hive's own dead and spit, but names nothing of the probe's, and sees loose slag only on rocks it holds |
+| cohort `soldiers_g` | soldiers in a cohort are drawn in red and weighed on its label, so a march reads as one. Where cohorts crowd, one label speaks for its neighbours, soldiers first, and the view buttons offer six of them (double-click any other to ride along) |
 | `frame.hive.lost` | (rules 5.3) a cohort's last position when the giant took it, for the scar |
 
 Older streams without these lines still play: velocities are differenced, the works fall back to the same layout marked as a guess, the ledger shows stocks with the rest "by difference", and dispatches come from the tape.
@@ -59,6 +62,8 @@ Older streams without these lines still play: velocities are differenced, the wo
 - Furnace spin is slowed for the eye.
 - Coupled loops are drawn as a short column beside their furnace, on the sunward side where neither dish nor beam reaches; the stream gives them no position. The dashed line from the furnace is heat flowing while a loop refines.
 - A cohort is drawn as a knot of bodies and its plume points against its thrust; the pellet specks and the plume's length are for the eye, not to scale.
+- When an hour's worth of slugs is thrown and when the track catches it are on the tape. The way it takes in between is ours: round the giant with the ring, sliding from the rock's orbit to RING's. The specks a quarter of an hour apart are for the eye.
+- Spit and sparks are for the eye: the tape has the weight spat and the hull left, not each throw.
 - The fog's bearing, hour, sensor and range band are on the tape. How a smear spreads and drifts, and how long it stays (24 h for ants, 4 h for torches), are choices in `splat.js`: ants coast round the giant and spread at 0.25 km/s, a torch may leave at 15 km/s. The hive feels a strength, never a range; the page reads it as the distance of one 4.2 GW plume, or for a steady heat one tug's 4.4 MW driver. `../fog/README.md` has the sums and how well the smears do.
 
 ## Still missing from the stream
