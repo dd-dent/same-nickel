@@ -19,7 +19,7 @@ TAPES = Path(__file__).parents[1] / "tapes"
 def table(n, rouse):
     """The match of tape n as it stood when the report of that rouse went out."""
     tape = json.loads(next(TAPES.glob(f"{n}-*.json")).read_text())
-    m = Match(tape["seed"], tape["mode"], tape["seats"], tape["rouses"], hooks=tape["hooks"])
+    m = Match(tape["seed"], tape["mode"], tape["seats"], tape["rouses"], rules=tape["rules"], hooks=tape["hooks"])
     for r in tape["replies"]:
         if r["rouse"] < rouse:
             m.submit(r["seat"], r["raw"])

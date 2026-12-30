@@ -387,25 +387,49 @@ def _build_left(world, b):
     return b["left"] + (spec["assemble_h"] * cfg.HOUR if b["stage"] == "cast" else 0)
 
 
-def _build_done(world):
+def _build_done(world, more=()):
     """Seconds until each queued build stands if the metal is always there: `slots` at a time,
     in line order, a slot build opening its line as it lands. In the builds' own order."""
-    left = [_build_left(world, b) for b in world.builds]
+    builds = [*world.builds, *more]
+    left = [_build_left(world, b) for b in builds]
+    order = sorted(range(len(left)), key=lambda i: builds[i]["stage"] == "wait")  # what is under way keeps its slot
     done, busy, slots, t, nxt = [0.0] * len(left), {}, world.slots, 0.0, 0
+    if any(world.bare_hub(b) for b in world.builds):
+        return _build_done_530(world, builds, left)
     while nxt < len(left) or busy:
         while nxt < len(left) and len(busy) < slots:
-            busy[nxt] = t + left[nxt]
+            busy[order[nxt]] = t + left[order[nxt]]
             nxt += 1
         i = min(busy, key=lambda k: (busy[k], k))
         t = done[i] = busy.pop(i)
-        if world.builds[i]["kind"] == "slot":
+        if builds[i]["kind"] == "slot":
             slots += 1
+    return done
+
+
+def _build_done_530(world, builds, left):
+    """The same with a scoop or loop in line whose furnace has yet to stand: passed over until it does."""
+    done, busy, slots, t = [0.0] * len(left), {}, world.slots, 0.0
+    wait, stand = sorted(range(len(left)), key=lambda i: builds[i]["stage"] == "wait"), len(world.furnaces)
+    while wait or busy:
+        for i in [i for i in wait if not world.bare_hub(builds[i]) or int(builds[i]["target"][1:]) <= stand]:
+            if len(busy) < slots:
+                busy[i] = t + left[i]
+                wait.remove(i)
+        if not busy:  # an orphan: `drop_orphans` leaves none, a report must not hang on one
+            break
+        i = min(busy, key=lambda k: (busy[k], k))
+        t = done[i] = busy.pop(i)
+        slots += builds[i]["kind"] == "slot"
+        stand += builds[i]["kind"] == "furnace"
     return done
 
 
 def _column_h(world):
     """Hours until a column ordered now would stand: the line ahead of it, then its own build.
     Round 22: "in about 9 h" came too late, with a column 36 h and a furnace away."""
+    if any(world.bare_hub(b) for b in world.builds):  # 5.30: it may go past those
+        return _build_done(world, [{"kind": "column", "stage": "wait", "left": 0.0}])[-1] / cfg.HOUR
     spec = world.k("BUILDS")["column"]
     slots = world.slots + sum(1 for b in world.builds if b["kind"] == "slot")
     done = sorted(_build_done(world))
@@ -1069,13 +1093,19 @@ def _probe_report(world, seat, note, refusals, end_t, snap, psnap):
                      f"{world.slots} build{'' if world.slots == 1 else 's'} at once|")
     waiting = False
     ready = _build_done(world)
+    ahead = sum(b["stage"] != "wait" for b in world.builds)  # builds that take a slot before this one can
     for i, b in enumerate(world.builds):
         spec = world.k("BUILDS")[b["kind"]]
         name = build_words(b)
         if world.since("5.5"):
             name = f"#{i + 1} {name}"  # cancel → #n drops this one
-        if b["stage"] == "wait" and (waiting or i >= world.slots):
-            lines.append(f"&status:build|{name}|queued, {i} ahead|will cost Ni {_t(spec['ni'])} "
+        if world.bare_hub(b):  # 5.30
+            lines.append(f"&status:build|{name}|waits for {b['target']} to stand, and the line goes past it till then|"
+                         f"will cost Ni {_t(spec['ni'])} Fe {_t(spec['fe'])}|stands in {_h(ready[i])} at the soonest|")
+            continue
+        ahead += b["stage"] == "wait"
+        if b["stage"] == "wait" and (waiting or ahead > world.slots):
+            lines.append(f"&status:build|{name}|queued, {ahead - 1} ahead|will cost Ni {_t(spec['ni'])} "
                          f"Fe {_t(spec['fe'])}|stands in {_h(ready[i])} at the soonest|")
         elif b["stage"] == "wait":
             waiting = True
@@ -1322,7 +1352,9 @@ def reply_shape(world):
                    f"{world.k('REFINE_T_PER_H'):g} t/h like any loop but splits the carbonyl on the melt's heat "
                    f"(2.73 GJ per t of Ni), so it runs only while that furnace holds a chunk at "
                    f"{cfg.COUPLED_T:.0f} K or hotter, works through shadow on stored heat, and cools the melt faster. "
-                   "Both go on a furnace that stands: neither can be queued behind the one still being built.")
+                   + ("Both can be queued behind the furnace they go on, in one line even (build → furnace, coupled F2): they wait for it "
+                      "to stand, the line goes past them meanwhile, and they are dropped if it is cancelled." if world.since("5.30") else
+                      "Both go on a furnace that stands: neither can be queued behind the one still being built."))
     if world.since("5.4"):
         burn = cfg.DRONE["thrust"] / cfg.DRONE["ve"] * 3600 * cfg.D_PER_ICE_G
         out.append(f"legend: the torch burns deuterium as well as ice: {burn:,.1f} kg of D a full-thrust hour, "
@@ -1753,7 +1785,14 @@ def _build_item(world, item, pending, refusals):
     if kind in ("scoop", "coupled"):
         fid = rest.upper()
         f = world.furnace(fid)
-        if f is None:
+        nth = len(world.furnaces) + sum(1 for b in queued if b["kind"] == "furnace")
+        if f is None and world.since("5.30") and re.fullmatch(r"F[1-9]\d*", fid):
+            if int(fid[1:]) > nth:
+                refusals.append(f"&refused|build {item}|fix: {kind} goes on a furnace that stands or is ahead of it in the line, "
+                                f"one of {', '.join(f'F{n + 1}' for n in range(nth))}; a new one goes first: "
+                                f"build → furnace, {kind} F{nth + 1}|")
+                return None
+        elif f is None:
             nxt = f"F{len(world.furnaces) + 1}"
             coming = [i + 1 for i, b in enumerate(world.builds) if b["kind"] == "furnace"]
             if coming and fid == nxt:  # KESTREL (tournament) and FENNEC (match 9) both did this
@@ -1767,7 +1806,7 @@ def _build_item(world, item, pending, refusals):
             return None
         more = sum(1 for b in queued if b["kind"] == kind and b.get("target") == fid)
         if kind == "scoop":
-            have, top = f.scoops, cfg.SCOOPS_MAX
+            have, top = f.scoops if f else 1, cfg.SCOOPS_MAX
         else:
             have, top = sum(1 for c in world.coupled if c["furnace"] == fid), cfg.COUPLED_MAX
         if have + more >= top:
@@ -1904,6 +1943,8 @@ def apply(world, orders):
             world.queue_build(item["kind"], target=item.get("target"), task=item.get("task"))
         else:
             world.queue_build(item)
+    if world.since("5.30"):
+        world.drop_orphans()
     if orders["furnace"]:
         for f in world.furnaces:
             f.start = orders["furnace"]["start"]

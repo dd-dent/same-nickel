@@ -57,6 +57,8 @@ def build_item(world, data):
         return kind
     if kind in ("scoop", "coupled"):
         fids = [f.id for f in world.furnaces] + ["F9"]
+        if world.since("5.30"):  # one that is still in the line, or isn't
+            fids.append(f"F{len(world.furnaces) + 1}")
         return f"{kind} {data.draw(st.sampled_from(fids))}"
     if kind == "rig" and data.draw(st.integers(0, 3)):
         return f"rig {data.draw(st.sampled_from(sorted(world.rocks)))}"

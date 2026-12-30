@@ -226,6 +226,8 @@ class World:
                 r.cache = {"slag": 0, "fe": 0, "ni": 0}
             if self.hive:
                 self.hive.weights["stow"] = {}  # where carries go; empty means all to NEST
+                if self.since("5.30"):
+                    self.hive.weights["stow_at"] = {}  # site: its own split, in place of the hive's (balance test)
         if self.since("5.14") and self.hive:  # the hive can wait for a window (playtest r12)
             self.hive.weights["hold"] = {}  # site: game hour before which nothing leaves for it or from it
             self.hive.weights["carry"] = {}  # site: grams of larder Ni that start a carry home
@@ -463,6 +465,17 @@ class World:
             self.emit("cancel_missed", item=kind, why="nothing of that kind is waiting for metal; "
                       "a build that has started casting stands")
         return n
+
+    def bare_hub(self, b):
+        """5.30: a scoop or loop ordered for a furnace that doesn't stand yet. The line passes it over."""
+        return "target" in b and b["kind"] in ("scoop", "coupled") and self.furnace(b["target"]) is None
+
+    def drop_orphans(self):
+        """5.30: once a reply's cancels and builds are in, a scoop or loop goes too if its furnace no longer comes."""
+        last = len(self.furnaces) + sum(1 for b in self.builds if b["kind"] == "furnace")
+        for b in [b for b in self.builds if self.bare_hub(b) and int(b["target"][1:]) > last]:
+            self.builds = [x for x in self.builds if x is not b]
+            self.emit("build_cancelled", item=f"{b['kind']} {b['target']}", why=f"no {b['target']} is in the line for it any more")
 
     def queue_build(self, kind, target=None, task=None):
         """5.3: `target` names the furnace a scoop or coupled loop goes on;
@@ -1077,10 +1090,14 @@ class World:
 
     def _build(self, dt):
         """Builds run in queue order, as many at once as the works has slots
-        (one before 5.3). A build waiting for metal holds back those behind it."""
+        (one before 5.3). A build waiting for metal holds back those behind it;
+        5.30: a scoop or loop waiting for its furnace takes no slot and holds back nothing."""
         st = self.stock
         done = []
-        for b in self.builds[:self.slots]:
+        line = self.builds
+        if self.since("5.30"):  # what is under way keeps its slot when a loop ahead of it stops waiting (review of PR 120)
+            line = sorted((b for b in line if not self.bare_hub(b)), key=lambda b: b["stage"] == "wait")
+        for b in line[:self.slots]:
             spec = self.k("BUILDS")[b["kind"]]
             if b["stage"] == "wait":
                 if st["ni"] >= spec["ni"] and st["fe"] >= spec["fe"]:
