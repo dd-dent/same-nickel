@@ -75,7 +75,7 @@ def test_a_stow_that_all_went_in_does_not_read_as_an_empty_larder():
 
 def test_a_rig_still_in_the_yard_is_not_a_rig_to_build_again():
     m = table(511, 2)  # h48: the probe of 511 tried to give the rig it was building another rock
-    assert "the rig is still being built" in refusal(m, "P", "S1 → plant M-09")
+    assert "S1 is being built" in refusal(m, "P", "S1 → plant M-09")
 
 
 def test_an_order_to_a_rig_still_in_the_line_says_what_can_be_done():
