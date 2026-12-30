@@ -777,3 +777,10 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - *The hive's word can be too sure.* A feeling that lasts keeps its brightest hour, so 26 of 417 hourly notes place the torch nearer than it was. That is the engine's rule, not the page's.
 - *The probe's bands always held the truth*, 541 of 541, but only because they are a factor of ten wide.
 - *Drawing unsure:* the same ink for every sighting did the work. A shear along the orbit reads as age without a word of legend. A cross at the middle needed a caveat, since it looks like a best guess and isn't one.
+
+## 2026-12-30 · The fog moves into the console
+
+{state:intensity|squinting[0.6]|settled[0.7]|} Ambi: ⟪holyshit the fog is *gorgeous*⟫. So "whose eyes" in the works console now draws those smears, for every match with a fog record, and **+ the truth** lays the other side over them. Viewer only: no rules, no tape, no stream changed.
+- *The streams already held it.* A frame carries only the last twelve entries of each book, each with its latest hour, but read frame by frame they give back every sighting of the exact cut on tape 312: all 344, from the same spots. Nothing was re-cut.
+- *A match with no fog says why* (older than rules 5.6, or one side alone), where the toggle would have been.
+- One belief model for both pages: `console/splat.js` is a link to `fog/splat.js`.
