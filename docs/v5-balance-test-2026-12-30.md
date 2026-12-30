@@ -83,7 +83,7 @@ I looked for these after the result was in. They are leads and not findings.
 - **A rig goes with a probe that wins:** 16 of 22 with one, 1 of 8 without. That doesn't make the rig the cause, since a probe that lost two days on Q-1 can't pay for one.
 - **A broken rig is not the end.** Hives broke 15 of the 22 rigs and won 4 of those 15.
 - **Grounded drones.** Five of the thirteen beaten probes (G03, G17, G26, G28, G30) had drones waiting under the 250 kg launch floor late on, and all five had put off the deuterium column. The report had warned them, and most say so.
-- **The hive's finish is the stow.** All thirteen winning hives walled nickel into a rock near the end instead of crawling home with all of it, and in six of them more than half of what they kept was in the stone.
+- **The hive's finish is the stow.** All thirteen winning hives walled nickel into a rock near the end instead of crawling home with all of it, and in eight of them more than half of what they kept was in the stone.
 
 ## Report lines mended, after the last match
 
