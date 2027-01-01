@@ -55,7 +55,7 @@ def test_a_drone_just_under_the_floor_hears_by_how_much():
 
 
 def test_the_pace_line_knows_a_hoard_can_be_walled_in():
-    assert "Ni stowed in a rock counts as kept without the walk" in line(table(518, 5).report("H"), "&status:pace|")
+    assert "Ni stowed in a rock none of your workers eat counts as kept without the walk" in line(table(518, 5).report("H"), "&status:pace|")
 
 
 def test_a_gather_that_may_hold_nobody_is_said_before_it_is_ordered():

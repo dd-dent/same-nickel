@@ -23,7 +23,7 @@ The score is only reported. Eight matches say nothing about balance, and no goal
 
 ## How differently they play
 
-**The probe runs a factory.** It banks a little every day and changes its plan nearly every day: what the furnaces wait for, how long the deuterium lasts, which rock is passing. Probes differ from each other. Five of eight planted a rig, three never did; some raided, one posted a guard drone.
+**The probe runs a factory.** It banks a little every day and changes its plan nearly every day: what the furnaces wait for, how long the deuterium lasts, which rock is passing. Probes differ from each other. Five of eight planted a rig, three never did; some raided, three set a drone to guard it (521, 522, 523).
 
 **The hive runs a heist in reverse.** It grows out of sight, crowds one family of rocks on its pass, hoards loose nickel that anyone may steal, and then sets one clock that walls it all in during the last hours. On tape 519 what it had kept went from 1.2 t to 116.9 t in four hours. The eight hives follow much the same plan.
 
@@ -48,7 +48,7 @@ So there was more contact. That the matches were closer is less sure: count the 
 
 **To show first: tape 523.** The hive is robbed of 62.9 t fifteen hours before its walling, starts over, sends a small gang to break the rig as a distraction, and closes the second wall with the probe about five hours from its goal. Then 521 (the robbery), 517 (walling and raid in the same hours) and 522 (everything in hand, lost by hours).
 
-**The dull ones.** Tape 518 has no contact at all. In most matches about h96 to h150 is quiet: the hive hoards and the fleet waits for deuterium. Seats say so in their own logs.
+**The dull ones.** Tape 518 has no contact at all. The others have a long quiet stretch each, but not at the same hours. On 519, 522 and 517 it is the opening or soon after, and the first real contact comes at h106, h77 and h122. On 516 it is the last 68 hours, and on 523 the 94 hours between the robbery and the next fight. In those hours the hive hoards and the fleet waits for deuterium, and seats say so in their own logs.
 
 **The console hides the suspense.** The hive's goal bar counts only kept nickel. At h145 of tape 523 it reads 11.4 of 115 t, while the hive holds about 96 t, nearly all of it still open to theft. A second, paler part of the bar for what is loose would show the whole heist. That is the one change I would make for the spectator. It is a viewer job and is not done here.
 
@@ -75,7 +75,7 @@ Words only. Old tapes replay as they were, and no rules number moves.
 | A line about a large lump of loose metal could be cut for length | a tonne or more is never cut |
 | "Deuterium low" left out that a waiting launch was short | says by how many kg |
 | A stolen hoard on a rock with none of the hive's ants was reported as eaten | reported as gone, with the rock named |
-| The hive's pace line counted only the walk home | says stowed nickel counts without the walk |
+| The hive's pace line counted only the walk home | says stowed nickel counts without the walk, where no workers of the hive eat |
 | A `gather` march seemed to promise that the gang leaves together | says when it won't (below) |
 
 ## Left open

@@ -253,7 +253,7 @@ def _flow(world, snap):
             if sid != NEST or world.since("5.15")}  # round 15: from 5.15 the stranger cuts NEST too
     ate = sum(shrank.values()) - sum(sawn.values())
     came = {e["at"] for e in world.events if e["t"] >= snap["t"] and e["kind"] == "cohort_arrive"}
-    fed = came | set(snap.get("miners", hv.sites)) | {sid for sid, s in hv.sites.items() if s.grams("worker")}
+    fed = {e["at"] for e in world.events if e["t"] >= snap["t"] and e["kind"] == "cohort_arrive" and e["workers_t"]} | set(snap.get("miners", hv.sites)) | {sid for sid, s in hv.sites.items() if s.grams("worker")}
     blind = [sid for sid in snap.get("unseen", ()) if sid in came and hv.sites[sid].bored]
     blind = f" (not counting {', '.join(blind)}, out of sight when the rouse began)" if blind else ""
     banked = hv.bank - snap["bank"]
@@ -338,7 +338,7 @@ def _pace(world, h, hours, banked, bodies_ni, bodies, held, cached, lifted):
         if away > 0 and away >= won / 3:
             why = (f"; {taken:.2f} t an hour more was taken off your piles, so theft and ore eaten set the pace" if taken > piled else
                    f"; {piled:.2f} t an hour more piled up in larders and carriers on the way, so carrying it to NEST "
-                   f"sets the pace{' of brood and bank (Ni stowed in a rock counts as kept without the walk)' if world.since('5.15') else ''}")
+                   f"sets the pace{' of brood and bank (Ni stowed in a rock none of your workers eat counts as kept without the walk)' if world.since('5.15') else ''}")
         else:
             why = ", so ore eaten sets the pace"
         lines.append(f"&status:pace|brood and bank can take {cap:g} t an hour; nickel reached them at "
@@ -943,7 +943,7 @@ def reply_shape(world):
         if world.since("5.27") else []) + ([
         "legend: weights say how many go to a rock, march says how they go. {state:march|M-05 gather 20 t, workers 6 h behind, "
         "back at 5 t|} keeps the soldiers guard wants at M-05 where they are until one site can spare 20 t of them to leave "
-        "together (only while none are there or on the way: those count as the gang, however few, and the rest then follow in handfuls as they hatch), sends the workers forage wants there 6 h after they left, whatever they met (if the gang is gone and something keeps them, they try for a day), and walks the soldiers home "
+        "together (only while none are there or on the way: those count as the gang, however few, and the rest then leave as they can be spared or hatch, in whatever sizes), sends the workers forage wants there 6 h after they left, whatever they met (if the gang is gone and something keeps them, they try for a day), and walks the soldiers home "
         "if a saw gets them down to 5 t (leave `back at` out and they stay; the workers part has to be there, even with none to send; a hold on the rock, or too few pellets for the way, keeps "
         "them there too). A gang is filled before the guards elsewhere are. `workers once it holds` in place of `6 h behind` "
         "keeps the workers until at least half the gang stands there and nothing is docked. Nobody can be called back on the "

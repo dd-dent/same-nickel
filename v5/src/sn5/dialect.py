@@ -1202,7 +1202,7 @@ def _probe_report(world, seat, note, refusals, end_t, snap, psnap):
         lines.append(f"&status:paid_for_builds|{len(paid)}|Ni {sum(e['ni_t'] for e in paid):.1f} t|"
                      f"Fe {sum(e['fe_t'] for e in paid):.1f} t|")
     keep = {i for i, e in enumerate(shown_ev) if e["kind"] in NOTABLE  # round 31: 45 t of found nickel was trimmed as routine
-            or e["kind"] == "chunk_cut" and e.get("loose_metal_t", 0) + e.get("salvage_t", 0) >= 1}
+            or e["kind"] == "chunk_cut" and e.get("loose_metal_t", 0) >= 1}
     for i in range(len(shown_ev) - 1, -1, -1):
         if len(keep) >= SINCE_MAX:
             break
