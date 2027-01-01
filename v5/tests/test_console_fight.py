@@ -20,6 +20,7 @@ V5 = Path(__file__).resolve().parents[1]
 CONSOLE = V5 / "console"
 sys.path.insert(0, str(CONSOLE))
 import build_data  # noqa: E402
+import publish_map  # noqa: E402
 
 from sn5 import cfg  # noqa: E402
 
@@ -115,6 +116,28 @@ def test_who_sat_where(stem, probe, hive, arm):
     assert build_data.seat_words(stem) == {"seat_labels": {"P": probe, "H": hive}, "arm": arm}
 
 
-def test_every_tape_is_on_a_shelf():
-    shelved = [x["id"] for name in ("index", "archive") for x in json.loads((CONSOLE / "data" / f"{name}.json").read_text())]
+def test_every_tape_is_on_one_shelf_and_every_shelf_links_to_the_others():
+    data, shelved = CONSOLE / "data", []
+    for here, s in build_data.SHELVES.items():
+        ids = [x["id"] for x in json.loads((data / s["index"]).read_text())]
+        assert ids and all(build_data.shelf(Path(f"{i}.json")) == here for i in ids)
+        shelved += ids
+        card = json.loads((data / s["card"]).read_text())
+        assert card == build_data.shelf_card(here)  # moved a cut or an address? rerun build_data.py
+        assert [o["url"] for o in card["others"]] == [o["url"] for k, o in build_data.SHELVES.items() if k != here]
+    assert all(s["url"].startswith("https://claude.ai/artifact/") for s in build_data.SHELVES.values())
     assert sorted(shelved) == sorted(p.stem for p in [*build_data.TAPES.glob("*.json"), *build_data.TAPES.glob("long/*.json")])
+
+
+def test_the_publish_parts_carry_a_whole_shelf_and_drop_only_what_others_hold(tmp_path):
+    for here, s in build_data.SHELVES.items():
+        parts = publish_map.parts(here, build_data.SHELVES, drop=True, into=tmp_path / here)
+        files = {f["as"]: Path(f["path"]) for p in parts for f in p["files"]}
+        gone = {x for p in parts for x in p["remove"]}
+        ids = [x["id"] for x in json.loads(files["data/index.json"].read_text())]
+        assert all(f"data/{i}{t}" in files for i in ids for t in (".json", ".jsonl.gz.b64"))
+        assert all(f.exists() for f in files.values()) and gone and not gone & files.keys()
+        assert all(len(p["files"]) <= 256 and sum(Path(f["path"]).stat().st_size for f in p["files"]) < 64e6 for p in parts)
+        assert f"<title>{s['title']}</title>" in files["index.html"].read_text()
+        assert set(re.findall(r'<script src="([^"]+)">', files["index.html"].read_text())) <= files.keys()
+
