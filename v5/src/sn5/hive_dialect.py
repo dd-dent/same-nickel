@@ -253,7 +253,7 @@ def _flow(world, snap):
             if sid != NEST or world.since("5.15")}  # round 15: from 5.15 the stranger cuts NEST too
     ate = sum(shrank.values()) - sum(sawn.values())
     came = {e["at"] for e in world.events if e["t"] >= snap["t"] and e["kind"] == "cohort_arrive"}
-    fed = {e["at"] for e in world.events if e["t"] >= snap["t"] and e["kind"] == "cohort_arrive" and e["workers_t"]} | set(snap.get("miners", hv.sites)) | {sid for sid, s in hv.sites.items() if s.grams("worker")}
+    fed = {e["at"] for e in world.events if e["t"] >= snap["t"] and e["kind"] == "cohort_arrive" and e.get("workers_t", 1)} | set(snap.get("miners", hv.sites)) | {sid for sid, s in hv.sites.items() if s.grams("worker")}
     blind = [sid for sid in snap.get("unseen", ()) if sid in came and hv.sites[sid].bored]
     blind = f" (not counting {', '.join(blind)}, out of sight when the rouse began)" if blind else ""
     banked = hv.bank - snap["bank"]
