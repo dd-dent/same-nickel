@@ -545,9 +545,18 @@ def _piecemeal(world):
             continue
         few = (f"{_t(there)} of your soldiers stand on {rid}" + (f" and {_t(coming)} are on the way there" if coming else "")
                if there else f"{_t(coming)} of your soldiers are on the way to {rid}")
+        gang, m = hv.gathering(rid), hv.weights["march"].get(rid)
+        if hv.gone is None:
+            together = (f"To go together, first take {rid} off guard{' and clear its march ({state:march|none|} clears them all)' if m else ''}: with none of them there or on the way, "
+                        "this report offers the order for one gang. A `gather` ordered while some are there or on the way may hold nobody back")
+        elif gang:
+            together = f"Its march holds the rest back until {_t(gang)} can leave together"
+        else:
+            together = (f"To hold the rest back until they can go together, write {_march_echo(world, f'{rid} gather N t, workers once it holds')} with your own tonnes for N"
+                        + f": more than {_t(max(there + coming, hv.gone.get(rid, 0)))}, or those there and on the way count as the gang")
         out.append(f"&status:attention|{few}, and something is bolted to it since h{e['first_h']}: "
                    f"{_rig_sum(world, rid)}|{_rig_seen(world, rid, world.t / cfg.HOUR - cfg.ROUSE_H)}|a guard share alone sends soldiers as they are bred, 5 t and up at a time, and each "
-                   f"such gang fights alone. To go together, first take {rid} off guard{' and clear its march ({state:march|none|} clears them all)' if rid in hv.weights['march'] else ''}: with none of them there or on the way, this report offers the order for one gang. A `gather` ordered while some are there or on the way may hold nobody back|")
+                   f"such gang fights alone. {together}|")
     return out
 
 
@@ -578,6 +587,65 @@ def _gang_for(hv, rid, old):
     return 0, None
 
 
+GANG_ARMY_T = 500
+
+
+def _gang_army(hv, rid, gang):
+    """5.31: about how big the army must be before a gang leaves for `rid`, if all that is missing hatches at NEST and
+    the guards elsewhere fill up meanwhile; None if GANG_ARMY_T doesn't do it."""
+    out = {s: hv.standing(s) + hv.inbound("soldier", s) for s in {*hv.sites, *hv.weights["guard"], *(k.dest for k in hv.cohorts)} - {NEST}}
+    army = hv.caste_total("soldier")
+    for a in range(army, GANG_ARMY_T * G_PER_T, G_PER_T // 2):
+        want = shares(a, hv.weights["guard"])
+        if want.get(rid, 0) - out.get(rid, 0) < gang:
+            continue
+        spare = a - want.get(NEST, 0) - sum(max(g, want.get(s, 0)) for s, g in out.items() if s != rid) - out.get(rid, 0)
+        if max([spare] + [g - want.get(s, 0) for s, g in out.items() if s != rid]) >= gang:  # or those a rock no longer wants, once landed
+            return a
+    return None
+
+
+def _gang_waits(world, rid, gang, want):
+    """5.31: a gather waits for as long as it takes, so say what it lacks, whether that comes by itself, and the
+    three ways out: a smaller gang, a bigger share, no march."""
+    hv = world.hive
+    there, road = hv.standing(rid), hv.inbound("soldier", rid)
+    few = " and ".join([f"{_t(there)} there"] * bool(there) + [f"{_t(road)} on the way"] * bool(road))
+    bit = f" to leave together, and no soldier leaves for {rid} before that" + (f" ({few} already, not counted)" if few else "")
+    most, site = hv.spare(rid)
+    lack = want - there - road  # what guard still wants there
+    now = max(0, min(lack, most))
+    army, w = hv.caste_total("soldier"), hv.weights["guard"]
+    bit += (f"; guard wants {_t(max(0, lack))} more there" if lack < gang else "") + (
+        f"; no site can spare that many, the most is {_t(max(0, most))} at {site}, and a gang doesn't form out of several sites" if most < gang else "")
+    shut = (f"a hold keeps those at {site} there" if hv.held(world, site, rid) else
+            f"{site} has too few pellets for the way" if now and not hv.reaches(world, site, rid, now) else "")
+    if min(lack, most) >= gang:
+        bit += f"; {site} has them, and " + (shut or "they leave within the hour")
+    else:
+        ever = _gang_army(hv, rid, gang)
+        bred = hv.weights["brood"].get("soldier", 0) > 0
+        bit += ("; guard sends nobody there, so it never leaves" if not w.get(rid) else
+                f"; as guard stands even {GANG_ARMY_T} t of soldiers in all would not do, so it never leaves" if ever is None else
+                "; you have enough in all, once those who are on the road or stand where guard no longer wants them have come together" if ever <= army else
+                f"; as guard stands it leaves once you have about {_t(ever)} of soldiers in all, and you have {_t(army)}"
+                + ("" if bred else ", with none being bred, so it never leaves")) + (f"; and {shut}" if shut else "")
+    if min(lack, most) >= gang and not shut:
+        return bit
+    now //= G_PER_T
+    least, few = world.k("HIVE")["soldier_cohort_g"], there + road
+    ways = []
+    if min(lack, most) < gang:
+        if now * G_PER_T > max(few, least - 1):
+            ways.append(f"gather {now} t, which " + (f"{site} can spare" if shut else "could leave at once"))
+        elif few >= least:
+            ways.append(f"gather {few // G_PER_T} t or less, and those there or on the way count as the gang")
+        if w.get(rid, 0) < sum(w.values()):
+            ways.append(f"give {rid} a bigger share of guard")
+    ways.append(f"leave {rid} out of the march state and its soldiers go as they can be spared")
+    return bit + "; or change it: " + ", ".join(ways)
+
+
 def _march_lines(world):
     """5.25: how each march stands, and what keeps it."""
     hv, out = world.hive, []
@@ -587,7 +655,9 @@ def _march_lines(world):
         if gang:
             most, site = hv.spare(rid)
             bit = f"gathering {_t(gang)} of soldiers"
-            if want["soldier"] < gang:
+            if hv.gone is not None:
+                bit += _gang_waits(world, rid, gang, want["soldier"])
+            elif want["soldier"] < gang:
                 bit += f", and guard wants only {_t(want['soldier'])} at {rid}: too few for this gang, which leaves once a bigger share or more brood fills it"
             elif most < gang:
                 bit += (f"; as guard stands no site can spare that many, the most is {_t(max(0, most))} at {site}, and a gang "
@@ -943,7 +1013,8 @@ def reply_shape(world):
         if world.since("5.27") else []) + ([
         "legend: weights say how many go to a rock, march says how they go. {state:march|M-05 gather 20 t, workers 6 h behind, "
         "back at 5 t|} keeps the soldiers guard wants at M-05 where they are until one site can spare 20 t of them to leave "
-        "together (only while none are there or on the way: those count as the gang, however few, and the rest then leave as they can be spared or hatch, in whatever sizes), sends the workers forage wants there 6 h after they left, whatever they met (if the gang is gone and something keeps them, they try for a day), and walks the soldiers home "
+        "together" + (" (20 t already there or on the way are that gang; fewer are not, and nobody follows them until 20 t more leave as one. Once a gang has gone, others follow as they can be spared, until none of yours stands there. Asking for more t than it was called for calls a new one)" if hv.gone is not None else
+        " (only while none are there or on the way: those count as the gang, however few, and the rest then leave as they can be spared or hatch, in whatever sizes)") + ", sends the workers forage wants there 6 h after they left, whatever they met (if the gang is gone and something keeps them, they try for a day), and walks the soldiers home "
         "if a saw gets them down to 5 t (leave `back at` out and they stay; the workers part has to be there, even with none to send; a hold on the rock, or too few pellets for the way, keeps "
         "them there too). A gang is filled before the guards elsewhere are. `workers once it holds` in place of `6 h behind` "
         "keeps the workers until at least half the gang stands there and nothing is docked. Nobody can be called back on the "
@@ -1018,7 +1089,8 @@ def _march_echo(world, *more):
     items = [f"{k} gather {m['gather'] / G_PER_T:g} t, workers "
              + ("once it holds" if m["behind"] is None else f"{m['behind']} h behind")
              + (f", back at {m['back'] / G_PER_T:g} t" if m["back"] else "")
-             for k, m in sorted(world.hive.weights["march"].items()) if not more or not _spent(world, k)] + list(more)
+             for k, m in sorted(world.hive.weights["march"].items())
+             if not more or not _spent(world, k) and not any(x.startswith(f"{k} ") for x in more)] + list(more)
     return f"{{state:march|{'|'.join(items)}|}}"
 
 

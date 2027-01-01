@@ -249,6 +249,8 @@ class World:
         if self.since("5.25") and self.hive:  # soldiers first, workers behind
             self.hive.weights["march"] = {}  # rock: {"gather": g, "behind": hours or None, "back": g}
             self.hive.sent = {}
+            if self.since("5.31"):  # a gang always gathers
+                self.hive.gone = {}
         self.ships = {}
         self.lost = []  # the giant keeps their nickel; the ledger still counts it
         for i in range(self.k("START")["drones"] if self.probe else 0):
