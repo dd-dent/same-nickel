@@ -502,20 +502,21 @@ class Hive:
         or turned back, is still owed its column, from the hour promised until a day after it (a hold or
         an empty pellet pile may stand in the way); then the next column waits for the next gang.
         5.31: `gone` says whose gang has left together, or needn't: as many as it asks for are there or on
-        the way. Fewer are no gang, and nobody follows them before it leaves. A march taken back, or one that asks for more than
-        the gang that left, gathers afresh, and its column waits with it."""
+        the way. Fewer are no gang, and nobody follows them before it leaves. It is gone until none of them
+        stands there; a few still walking after it don't keep it. A march taken back, or one that asks for
+        more than the gang that left (kept in `sent` too), gathers afresh, and its column waits with it."""
         march = self.weights.get("march") or {}
         if self.gone is not None:
             for rid in sorted({*self.gone, *self.sent}):
-                if rid not in march or march[rid]["gather"] > self.gone.get(rid, march[rid]["gather"]):
+                if rid not in march or march[rid]["gather"] > (self.sent[rid][2] if rid in self.sent else self.gone[rid]):
                     self.gone.pop(rid, None)
                     self.sent.pop(rid, None)
-            there = {r: self.standing(r) + self.inbound("soldier", r) for r in sorted({*march, *self.gone})}
-            self.gone = {r: self.gone.get(r, march[r]["gather"]) for r, g in there.items()
-                         if g > 0 and (r in self.gone or g >= march[r]["gather"])}
+            asked = {r: self.gone.get(r, march[r]["gather"]) for r in sorted(march)}
+            self.gone = {r: g for r, g in asked.items() if r in self.gone and self.standing(r) > 0
+                         or self.standing(r) + self.inbound("soldier", r) >= g}
         for rid in sorted(march):
             if rid not in self.sent and not self.gathering(rid):
-                self.sent[rid] = [self.hours, False]
+                self.sent[rid] = [self.hours, False] + ([] if self.gone is None else [self.gone[rid]])
         self.sent = {r: v for r, v in self.sent.items() if self.standing(r) + self.inbound("soldier", r) > 0
                      or (r in march and march[r]["behind"] is not None and not v[1]
                          and self.hours < v[0] + march[r]["behind"] + 24)}
@@ -525,6 +526,16 @@ class Hive:
         want = shares(self.caste_total("soldier"), self.weights["guard"])
         return max(((s.grams("soldier") - want.get(sid, 0), sid) for sid, s in self.sites.items() if sid != rid),
                    default=(0, NEST))
+
+    def reaches(self, world, sid, dest, dry):
+        """Would `dry` grams leave `sid` for `dest` with the pellets that lie there now? `_launch`'s own sum."""
+        h = cfg.HIVE
+        mass = min(dry * h["pellet_pct"] // 100, total(self.sites[sid].pellets, ORE))
+        x, y, *_ = world.body(sid).state(world.t)
+        dst = world.body(dest)
+        tx, ty = dst.pos(world.t)
+        need = flight.crawl_dv(sqrt(x * x + y * y), dst.radius, atan2(x * ty - y * tx, x * tx + y * ty))
+        return dry > 0 and mass > 0 and h["ve"] * log((dry + mass) / dry) >= need
 
     def column_waits(self, world, rid):
         """Do the workers meant for this rock stay where they are for now?"""
@@ -599,7 +610,7 @@ class Hive:
                         # 5.26: unless that one is late already: a second gang must not put it off (review of PR 105)
                         late = tgt in self.sent and self.hours >= self.sent[tgt][0] + (self.weights["march"][tgt]["behind"] or 0)
                         if tgt not in self.sent or late and (self.sent[tgt][1] or not world.since("5.26")):
-                            self.sent[tgt] = [self.hours, False]
+                            self.sent[tgt] = [self.hours, False] + ([] if self.gone is None else [gang])
                         gang = 0
                     elif caste == "worker" and self.sent and tgt in self.sent:
                         went = True

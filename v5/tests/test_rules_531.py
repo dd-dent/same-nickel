@@ -107,20 +107,81 @@ def test_a_gang_that_cannot_fill_says_why_and_how_out():
     said = line(w, rid)
     for bit in ("gathering 20.0 t of soldiers to leave together, and no soldier leaves for", "6.0 t there already, not counted",
                 "the most is 12.0 t at NEST", "with none being bred, so it never leaves", "gather 12 t, which could leave at once",
-                "a bigger share of guard", f"leave {rid} out of the march state"):
+                f"leave {rid} out of the march state"):
         assert bit in said, (bit, said)
+    assert "bigger share" not in said  # it has the whole guard already
     w, rid, _ = camp(30, 0, share=300)
     w.hive.weights["brood"] = {"soldier": 1000}
-    assert "guard wants 9.0 t more there" in line(w, rid) and "never" not in line(w, rid)
+    assert "guard wants 9.0 t more there" in line(w, rid) and "a bigger share of guard" in line(w, rid) and "never" not in line(w, rid)
     w.hive.weights["guard"] = {NEST: 1000}
     assert "guard sends nobody there, so it never leaves" in line(w, rid)
 
 
-def test_a_gang_held_back_by_a_hold_says_so():
-    w, rid, _ = camp(30, 0)
-    w.hive.weights["hold"] = {NEST: 99}
+@pytest.mark.parametrize("nest", [30, 12])
+@pytest.mark.parametrize("hold", [True, False])
+def test_a_hold_or_an_empty_pile_is_named_and_nothing_is_said_to_leave_at_once(nest, hold):
+    """Review of PR 123: a smaller gang was offered as one that could leave, from a NEST that was shut."""
+    w, rid, t = camp(nest, 6)
+    if hold:
+        w.hive.weights["hold"] = {NEST: 99}
+    else:
+        w.hive.sites[NEST].pellets = body_pellets(0)
+    w.run_hours(1)
+    said = line(w, rid)
+    assert ("a hold keeps those at NEST there" if hold else "NEST has too few pellets for the way") in said
+    assert "at once" not in said and "within the hour" not in said and not gangs(w, rid, t)
+
+
+def dead(w, rid):
+    if rid in w.hive.sites:
+        w.hive.sites[rid].castes["soldier"] = body_of(0)
+    w.hive.cohorts = [k for k in w.hive.cohorts if k.dest != rid]
+
+
+def test_asking_for_more_after_the_gang_is_dead_keeps_the_workers_home_too():
+    w, rid, t = camp(20, 0, workers=60, behind=40)
     w.run_hours(2)
-    assert "NEST has them, and a hold keeps them" in line(w, rid)
+    dead(w, rid)
+    w.run_hours(1)
+    assert rid in w.hive.sent and rid not in w.hive.gone
+    order(w.hive, rid, 60, 40)
+    w.run_hours(48)
+    assert not gangs(w, rid, t, "workers_t") and "its workers wait for the gang" in line(w, rid)
+
+
+def test_a_straggler_does_not_keep_a_dead_gang():
+    w, rid, t = camp(20, 0)
+    while not w.hive.standing(rid):
+        w.run_hours(1)
+    hatch(w, 6)
+    w.run_hours(2)
+    assert len(gangs(w, rid, t)) == 2
+    w.hive.sites[rid].castes["soldier"] = body_of(0)
+    hatch(w, 6)
+    w.run_hours(2)
+    assert len(gangs(w, rid, t)) == 2 and w.hive.gathering(rid) == 20 * T
+
+
+def test_soldiers_walking_to_a_rock_nobody_guards_any_more_still_count():
+    w, rid, t = camp(0, 0)
+    other = next(r for r in w.hive.home if r != rid)
+    w.hive.weights["guard"], w.hive.weights["march"] = {other: 1000}, {}
+    hatch(w, 25)
+    w.run_hours(2)
+    assert w.hive.inbound("soldier", other)
+    w.hive.weights["guard"] = {rid: 1000}
+    order(w.hive, rid, 20)
+    w.hive.sites.get(other) and setattr(w.hive.sites[other], "pellets", body_pellets(500 * T))
+    w.run_hours(1)
+    assert "never" not in line(w, rid) and "you have enough in all" in line(w, rid)
+
+
+def test_the_number_offered_for_a_rock_with_a_rig_is_more_than_who_is_there():
+    w, rid, _ = camp(5, 6)
+    w.hive.weights["march"] = {}
+    w.fog["H"]["felt"].append({"kind": "rig", "rock": rid, "first_h": 0, "last_h": w.t / cfg.HOUR, "hours": 1})
+    said = hive_dialect._piecemeal(w)[0]
+    assert f"{rid} gather N t" in said and "more than 6.0 t" in said
 
 
 @settings(max_examples=40)
@@ -145,6 +206,25 @@ def test_the_ways_out_are_true(seed, nest, there, share, gather):
         hatch(w, 2)
         w.run_hours(30)  # some may still be walking home
         assert gangs(w, rid, t)[0][1] >= gather - 1e-3
+
+
+@settings(max_examples=40)
+@given(seed=SEEDS, nest=st.integers(0, 40), away=st.integers(0, 30), share=st.integers(100, 1000), still=st.integers(0, 400), gather=st.integers(5, 40))
+def test_never_means_never(seed, nest, away, share, still, gather):
+    """Some of the army stands on another rock, or walks there, which guard may want less of by now."""
+    w, rid, _ = camp(0, 0, seed=seed)
+    other = next(r for r in w.hive.home if r != rid)
+    w.hive.weights["guard"], w.hive.weights["march"] = {other: 1000}, {}
+    hatch(w, away)
+    w.run_hours(2)
+    hatch(w, nest)
+    w.hive.weights["guard"] = {k: g for k, g in ((rid, share), (other, still), (NEST, 1000 - share)) if g}
+    order(w.hive, rid, gather)
+    t = w.t
+    w.run_hours(1)
+    never = w.hive.gathering(rid) and "never leaves" in line(w, rid)
+    w.run_hours(40)
+    assert not (never and gangs(w, rid, t))
 
 
 @settings(max_examples=40)
