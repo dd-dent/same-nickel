@@ -28,6 +28,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 CONSOLE_DATA = HERE.parent / "console" / "data"
+sys.path.insert(0, str(CONSOLE_DATA.parent))
+from build_data import SHELVES  # noqa: E402
 OUT = HERE / "data"
 
 # The matches the page offers, first one plays on load. Titles and blurbs are ours,
@@ -297,8 +299,8 @@ def build(entry: dict) -> dict:
     ticker.sort(key=lambda x: (x["t"], 0 if x["side"] == "day" else 1))
     over = end.get("over")
     tape = json.loads((HERE.parent / "tapes" / f"{entry['tape']}.json").read_text())
-    index = {e["id"]: e for f in ("index.json", "archive.json") for e in json.loads((CONSOLE_DATA / f).read_text())}
-    labels = (index.get(entry["tape"]) or {}).get("seat_labels") or {}
+    index = {e["id"]: e for s in SHELVES.values() for e in json.loads((CONSOLE_DATA / s["index"]).read_text())}
+    labels = index[entry["tape"]].get("seat_labels") or {}  # every tape is on one of the console's shelves
     dur = round(end["hour"] * 3600)
     if over:
         who = "probe" if over["winner"] == "P" else "hive"

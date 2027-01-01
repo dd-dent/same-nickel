@@ -16,7 +16,7 @@ A version holds at most 256 MB, so the console is three artifacts on the same pa
 | `middle` | tapes 146 to 455: rounds 13 to 21, the first bucket matches | https://claude.ai/artifact/SCeMcQTknpv5re6CKUXDxE | `middle.json`, `shelf-middle.json` |
 | `archive` | everything before: rounds 1 to 12 | https://claude.ai/artifact/5du3AEzWiCGH5r2Cctyiju | `archive.json`, `shelf-archive.json` |
 
-Each artifact is served its own pair as `data/index.json` and `data/shelf.json`. `SHELVES` in `build_data.py` says where the cuts are. `uv run python console/publish_map.py SHELF [--since REV] [--page DIR] [--drop]` prints what to publish, in parts of at most 55 MB. When you move a cut: publish the shelf the matches move to, open every one of them there, and only then publish the other with `--drop`.
+Each artifact is served its own pair as `data/index.json` and `data/shelf.json`. `SHELVES` in `build_data.py` says where the cuts are. `uv run python console/publish_map.py SHELF [--since REV] [--page DIR] [--drop SHELF]` prints what to publish, in parts of at most 55 MB. When you move a cut: publish the shelf the matches move to, open every one of them there, and only then publish the one they left with `--drop` and the name of their new shelf.
 
 ## Install it as an app
 

@@ -47,7 +47,7 @@ SHELVES = {
                 "title": "Same Nickel works console: archive", "label": "Rounds 1 to 12",
                 "url": "https://claude.ai/artifact/5du3AEzWiCGH5r2Cctyiju"},
 }
-UNNAMED_ROUND = 15  # long tapes whose names carry no round: round 15's poach sandboxes
+POACH_ROUND = 15  # the long tapes named poach-... carry no round: they are round 15's
 # the last word of a tape's name says who sat in the seat (P, or H for a hive tape)
 SEAT_LABEL = {"rules": "the rule seat", "claude": "a mind", "opus": "an Opus mind",
               "sonnet": "a Sonnet mind", "haiku": "a Haiku mind", "fable": "a Fable mind",
@@ -129,7 +129,7 @@ def tape_order(path):
 def shelf(path):
     """Which artifact carries this tape: a key of SHELVES."""
     n, r = re.match(r"(\d+)-", path.name), re.match(r"r(\d+)-", path.name)
-    by, k = ("tape", int(n.group(1))) if n else ("round", int(r.group(1)) if r else UNNAMED_ROUND)
+    by, k = ("tape", int(n.group(1))) if n else ("round", int(r.group(1)) if r else POACH_ROUND if path.name.startswith("poach-") else float("inf"))
     return next(here for here, s in SHELVES.items() if k >= s[by])
 
 
