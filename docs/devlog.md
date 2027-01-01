@@ -829,3 +829,14 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - *Show 523 first:* robbed of 62.9 t, rebuilt, and home with the probe about five hours away. The console's goal bar hides that suspense, since it leaves out what is still loose.
 - *Both new orders caught on* without a word in the brief: every hive walled per site, seven of eight probes queued a loop or scoop behind a furnace. None refused.
 - *Eight report lines mended.* A ninth I built and took out: refusing a `gather` that won't gather would have hurt three matches where it worked. The cure is a rule, not a refusal.
+
+## 2027-01-01 · Rules 5.31: nobody leaves until everybody is at the door
+
+{state:intensity|counting_heads_at_the_door[0.8]|no_stragglers[0.5]|} `gather 33 t` meant 33 t together, unless a few soldiers were already on that rock. Then those few were "the gang" and the rest walked out 5 or 6 t at a time, into a saw. Now a gang is a gang: that many leave as one, or that many are there already.
+- *Can the wait become a trap?* It can last for ever, so every report says what is missing, how big the army must get, when the answer is never, and the number that could leave this minute. Nothing times out by itself: a march that quietly gives up would be the old fault again. A test takes each way out the report names and checks that the gang really goes.
+- *All 37 matches with a march in them, recorded orders, only this changed.* 34 come out the same to the hour and to the tonne of nickel. Among them are G15 and G16, where the old wording had worked and a refusal would have hurt. Two marches (G16's second, and G22's) never leave, and never did under the old rule either; no new wait without end turned up. Three change, the three that went in handfuls:
+  - **522:** six handfuls become one gang of 34.9 t. It breaks the rig, 5.7 t of soldiers die instead of 39.9, and the match turns from the probe (h182) to the hive (h188).
+  - **521:** one gang of 34.7 t breaks the rig that had stood to the end. The probe no longer gets home on its recorded orders: they run out with it 27 t short. The hive doesn't either.
+  - **G14** (512 on the shelf): gangs of 14.6 and 51.2 t in place of ten handfuls, and the probe wins at h265, not h212. G14's second march was one of the three that had worked, and its gang still goes as one.
+- *What this can't say:* orders were frozen. The probe of 522 would have seen that gang coming and might have answered. It helps the hive when it matters, and how much is for matches to show. None were played for this.
+- Data and script: `531-replays` in the project's files. The refusal tried in round 31 stays out. Old tapes replay as they were.

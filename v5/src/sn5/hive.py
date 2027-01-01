@@ -141,6 +141,7 @@ class Hive:
         self.hours = 0  # hourly ticks so far
         self.home = []  # 5.22: the rocks NEST rides with
         self.sent = None  # 5.25: {rock: [the hour its gang left, has its column left?]}, see _muster
+        self.gone = None  # 5.31: {rock: the gather its gang left under}, while any soldier of the hive's is there or on the way
         self.slain = None  # 5.24: grams of each caste a saw has got
 
     def open_camps(self, world, home):
@@ -181,7 +182,8 @@ class Hive:
                 "lost": [k.to_json() for k in self.lost], "next_cohort": self.next_cohort,
                 "weights": self.weights, "clock": self.clock, "stuck": self.stuck, "hours": self.hours} | (
             {"slain": self.slain} if self.slain is not None else {}) | (
-            {"sent": self.sent} if self.sent is not None else {})
+            {"sent": self.sent} if self.sent is not None else {}) | (
+            {"gone": self.gone} if self.gone is not None else {})
 
     def foul_eat(self, world, sid, ore):
         """5.17: ore a site eats this hour once its spitters' time on the pile is taken out."""
@@ -487,16 +489,30 @@ class Hive:
         return self.sites[rid].grams("soldier") if rid in self.sites else 0
 
     def gathering(self, rid):
-        """Grams of soldiers a march still waits for before its gang leaves, or 0: no march, or gone."""
+        """Grams of soldiers a march still waits for before its gang leaves, or 0: no march, or gone.
+        5.31: only a gang that left together is gone, or one there already; see _muster."""
         m = (self.weights.get("march") or {}).get(rid)
+        if self.gone is not None:
+            return m["gather"] if m and rid not in self.gone else 0
         return m["gather"] if m and not self.standing(rid) and not self.inbound("soldier", rid) else 0
 
     def _muster(self):
         """Keep `sent`: rock -> [the hour a march's gang left, has its column left?]. Soldiers already
         there or on the way when the march is given are its gang, however few. A gang that is gone, sawn
         or turned back, is still owed its column, from the hour promised until a day after it (a hold or
-        an empty pellet pile may stand in the way); then the next column waits for the next gang."""
+        an empty pellet pile may stand in the way); then the next column waits for the next gang.
+        5.31: `gone` says whose gang has left together, or needn't: as many as it asks for are there or on
+        the way. Fewer are no gang, and nobody follows them before it leaves. A march taken back, or one that asks for more than
+        the gang that left, gathers afresh, and its column waits with it."""
         march = self.weights.get("march") or {}
+        if self.gone is not None:
+            for rid in sorted({*self.gone, *self.sent}):
+                if rid not in march or march[rid]["gather"] > self.gone.get(rid, march[rid]["gather"]):
+                    self.gone.pop(rid, None)
+                    self.sent.pop(rid, None)
+            there = {r: self.standing(r) + self.inbound("soldier", r) for r in sorted({*march, *self.gone})}
+            self.gone = {r: self.gone.get(r, march[r]["gather"]) for r, g in there.items()
+                         if g > 0 and (r in self.gone or g >= march[r]["gather"])}
         for rid in sorted(march):
             if rid not in self.sent and not self.gathering(rid):
                 self.sent[rid] = [self.hours, False]
@@ -577,6 +593,8 @@ class Hive:
                 if self._launch(world, site, tgt, castes, empty(BODY), kind):
                     surplus[sid] -= g
                     deficit[tgt] -= g
+                    if gang and self.gone is not None:
+                        self.gone[tgt] = gang
                     if gang:  # a column still owed to the last gang goes on time
                         # 5.26: unless that one is late already: a second gang must not put it off (review of PR 105)
                         late = tgt in self.sent and self.hours >= self.sent[tgt][0] + (self.weights["march"][tgt]["behind"] or 0)
