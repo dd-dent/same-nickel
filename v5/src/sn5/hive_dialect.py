@@ -54,7 +54,8 @@ def snapshot(world):
             "rock": rock, "ni_held": _ni_held(hv), "lost": len(hv.lost), "cut": dict(world.rock_cut),
             "cached": _ni_cached(world), "lifting": _lifting(world), "lifting_by": _lifting_by(world),
             "stowed": {rid: total(r.cache) for rid, r in world.rocks.items() if r.cache},
-            "slain": dict(hv.slain) if hv.slain else {}}
+            "slain": dict(hv.slain) if hv.slain else {},
+            "miners": sorted(sid for sid, s in hv.sites.items() if s.grams("worker"))}
 
 
 def _seen(world, rid):
@@ -252,6 +253,7 @@ def _flow(world, snap):
             if sid != NEST or world.since("5.15")}  # round 15: from 5.15 the stranger cuts NEST too
     ate = sum(shrank.values()) - sum(sawn.values())
     came = {e["at"] for e in world.events if e["t"] >= snap["t"] and e["kind"] == "cohort_arrive"}
+    fed = {e["at"] for e in world.events if e["t"] >= snap["t"] and e["kind"] == "cohort_arrive" and e.get("workers_t", 1)} | set(snap.get("miners", hv.sites)) | {sid for sid, s in hv.sites.items() if s.grams("worker")}
     blind = [sid for sid in snap.get("unseen", ()) if sid in came and hv.sites[sid].bored]
     blind = f" (not counting {', '.join(blind)}, out of sight when the rouse began)" if blind else ""
     banked = hv.bank - snap["bank"]
@@ -286,6 +288,10 @@ def _flow(world, snap):
     eaten_back = {rid: g for rid, g in ((rid, snap.get("stowed", {}).get(rid, 0) + stowed.get(rid, 0)
                                          - sum((world.rocks[rid].cache or {}).values()))
                                         for rid in hv.sites if rid != NEST) if g >= G_PER_T and not sawn.get(rid)}
+    gone_stow = {rid: eaten_back.pop(rid) for rid in sorted(eaten_back) if rid not in fed}
+    if gone_stow:  # round 31: a drone cut a shut rock open, and the report said the hive had eaten it
+        lines.append("&status:stow_lost|stowed metal gone from a rock none of your workers were on: "
+                     + ", ".join(f"{rid} {_t(g)}" for rid, g in gone_stow.items()) + "|")
     if eaten_back:  # a hive read "ate 262 t of ore" for its own stow going in and out of the rock
         lines.append("&status:eaten_back|of that ore, metal you had stowed: "
                      + ", ".join(f"{rid} {_t(g)}" for rid, g in sorted(eaten_back.items())) + "|")
@@ -332,7 +338,7 @@ def _pace(world, h, hours, banked, bodies_ni, bodies, held, cached, lifted):
         if away > 0 and away >= won / 3:
             why = (f"; {taken:.2f} t an hour more was taken off your piles, so theft and ore eaten set the pace" if taken > piled else
                    f"; {piled:.2f} t an hour more piled up in larders and carriers on the way, so carrying it to NEST "
-                   f"sets the pace")
+                   f"sets the pace{' of brood and bank (Ni stowed in a rock none of your workers eat counts as kept without the walk)' if world.since('5.15') else ''}")
         else:
             why = ", so ore eaten sets the pace"
         lines.append(f"&status:pace|brood and bank can take {cap:g} t an hour; nickel reached them at "
@@ -541,7 +547,7 @@ def _piecemeal(world):
                if there else f"{_t(coming)} of your soldiers are on the way to {rid}")
         out.append(f"&status:attention|{few}, and something is bolted to it since h{e['first_h']}: "
                    f"{_rig_sum(world, rid)}|{_rig_seen(world, rid, world.t / cfg.HOUR - cfg.ROUSE_H)}|a guard share alone sends soldiers as they are bred, 5 t and up at a time, and each "
-                   f"such gang fights alone. To go together, first take {rid} off guard{' and clear its march ({state:march|none|} clears them all)' if rid in hv.weights['march'] else ''}: with none of them there or on the way, this report offers the order for one gang|")
+                   f"such gang fights alone. To go together, first take {rid} off guard{' and clear its march ({state:march|none|} clears them all)' if rid in hv.weights['march'] else ''}: with none of them there or on the way, this report offers the order for one gang. A `gather` ordered while some are there or on the way may hold nobody back|")
     return out
 
 
@@ -937,9 +943,9 @@ def reply_shape(world):
         if world.since("5.27") else []) + ([
         "legend: weights say how many go to a rock, march says how they go. {state:march|M-05 gather 20 t, workers 6 h behind, "
         "back at 5 t|} keeps the soldiers guard wants at M-05 where they are until one site can spare 20 t of them to leave "
-        "together, sends the workers forage wants there 6 h after they left, whatever they met (if the gang is gone and something keeps them, they try for a day), and walks the soldiers home "
+        "together (only while none are there or on the way: those count as the gang, however few, and the rest then leave as they can be spared or hatch, in whatever sizes), sends the workers forage wants there 6 h after they left, whatever they met (if the gang is gone and something keeps them, they try for a day), and walks the soldiers home "
         "if a saw gets them down to 5 t (leave `back at` out and they stay; the workers part has to be there, even with none to send; a hold on the rock, or too few pellets for the way, keeps "
-        "them there too). Soldiers already there or on the way count as the gang, however few; a gang is filled before the guards elsewhere are. `workers once it holds` in place of `6 h behind` "
+        "them there too). A gang is filled before the guards elsewhere are. `workers once it holds` in place of `6 h behind` "
         "keeps the workers until at least half the gang stands there and nothing is docked. Nobody can be called back on the "
         "way, and workers who land under a saw can't dig in and die in the open. A march state replaces all the marches that "
         "stand, and none clears them. A gang that is wiped out or walks home is gathered again and goes again for as long as guard "

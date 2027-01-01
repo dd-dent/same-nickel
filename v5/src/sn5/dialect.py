@@ -723,7 +723,9 @@ def _attention(world, end_t, to_dusk, shade, since=(), psnap=None):
             # tournament: KESTREL ran D to 0 with a column up and no word from the report
             rate = len(world.columns) * cfg.COLUMN_G_PER_H
             out.append(f"&status:attention|deuterium low: {world.stock['d'] / 1000:,.0f} kg at RING|"
-                       f"a drone waits there for {cfg.D_RESERVE / 1000:,.0f} kg; "
+                       f"a drone waits there for {cfg.D_RESERVE / 1000:,.0f} kg"
+                       + "".join(f", and {sid} is {max(1, -(-(cfg.D_RESERVE - s.fuel) // 1000)):,} kg short" for sid, s in sorted(world.ships.items())
+                                 if s.at == "RING" and s.fuel is not None and s.fuel < cfg.D_RESERVE) + "; "
                        + (f"{len(world.columns)} column{' sends' if len(world.columns) == 1 else 's send'} "
                           f"{rate / 1000:g} kg an hour; another column adds {cfg.COLUMN_G_PER_H / 1000:g}|"
                           if rate else "the column is still building|"))
@@ -846,7 +848,9 @@ def _rig_attention(world, since):
             shot = [e for e in since if e["kind"] == "rig_under_fire" and e["rig"] == q.id]
             if shot or q.at in (world.fights or {}):
                 f = world.k("FIGHT")
-                out.append(f"&status:attention|something on {q.at} spits slag at {q.id}: {q.hull * 100 // q.whole}% of its hull left"
+                hit = (f"something on {q.at} spits slag at {q.id}" if q.at in (world.fights or {}) else  # round 31: read as still going on
+                       f"something on {q.at} spat slag at {q.id} from h{shot[-1]['t'] / cfg.HOUR:.0f}, and has stopped")
+                out.append(f"&status:attention|{hit}: {q.hull * 100 // q.whole}% of its hull left"
                            f"|in sunlight its own saw gets through {f['saw_g_h'] / G_PER_T:g} t of them an hour, in shadow it can't; "
                            f"a drone there draws the fire off it, and one told to stand ("
                            + (f"guard {q.at}" if world.since("5.28") else f"haul {q.at} nerve[0.3]") + ") saws too, sun or no sun|")
@@ -862,7 +866,7 @@ def _rig_attention(world, since):
         carrier = any(s.fuel is None or stock + (s.fuel if s.at == "RING" else 0) >= cfg.D_RESERVE for s in drones)
         need = f"|but a drone has to carry it out once, on {cfg.D_RESERVE // 1000} kg of D or more, and "
         if best:
-            out.append(f"&status:offer|no rig yet: build → rig ROCK (Ni {_t(spec['ni'])} Fe {_t(spec['fe'])}, "
+            out.append(f"&status:offer|no rig {'standing' if any(e['kind'] == 'rig_up' for e in world.events) else 'yet'}: build → rig ROCK (Ni {_t(spec['ni'])} Fe {_t(spec['fe'])}, "
                        f"{spec['cast_h'] + spec['assemble_h']:g} h) slings a rock's metal to RING with no drone and no deuterium|"
                        + "; ".join(_rig_day(world, r) + (f", but {broke[r]} was broken there" if r in broke else "") for r in best)
                        + (f"|{'' if _affords(world, spec) else 'the bank is short of the price; were it '}paid for now and taken straight out by a drone, its first {_t(world.k('RIG')['bundle_g'])} chunk from {best[0]} is at "
@@ -1139,6 +1143,9 @@ def _probe_report(world, seat, note, refusals, end_t, snap, psnap):
         ran = [e for e in world.events if e["kind"] == "driven_off" and e["rock"] == rid]
         if ran:  # 5.24, round 23: the table went on ranking first the rock that had just driven a drone off
             flag += f"|drove {ran[-1]['ship']} off at h{ran[-1]['t'] / cfg.HOUR:.0f}"
+            calm = [e for e in world.events if e["kind"] == "rock_quiet" and e["rock"] == rid and e["t"] > ran[-1]["t"]]
+            if calm:  # round 31: still there a day after the same drone had won the fight
+                flag += f", quieted at h{calm[-1]['t'] / cfg.HOUR:.0f}"
         broke = [e for e in world.events if e["kind"] == "rig_under_fire" and e["rock"] == rid and e["rig"] not in world.rigs]
         if broke:  # 5.27, round 26: a probe read the rock as quiet two days after its rig was broken there
             flag += f"|something there broke {broke[-1]['rig']} after h{broke[-1]['t'] / cfg.HOUR:.0f}"
@@ -1194,7 +1201,8 @@ def _probe_report(world, seat, note, refusals, end_t, snap, psnap):
     if paid:
         lines.append(f"&status:paid_for_builds|{len(paid)}|Ni {sum(e['ni_t'] for e in paid):.1f} t|"
                      f"Fe {sum(e['fe_t'] for e in paid):.1f} t|")
-    keep = {i for i, e in enumerate(shown_ev) if e["kind"] in NOTABLE}
+    keep = {i for i, e in enumerate(shown_ev) if e["kind"] in NOTABLE  # round 31: 45 t of found nickel was trimmed as routine
+            or e["kind"] == "chunk_cut" and e.get("loose_metal_t", 0) >= 1}
     for i in range(len(shown_ev) - 1, -1, -1):
         if len(keep) >= SINCE_MAX:
             break
