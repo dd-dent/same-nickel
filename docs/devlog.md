@@ -830,6 +830,14 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - *Both new orders caught on* without a word in the brief: every hive walled per site, seven of eight probes queued a loop or scoop behind a furnace. None refused.
 - *Eight report lines mended.* A ninth I built and took out: refusing a `gather` that won't gather would have hurt three matches where it worked. The cure is a rule, not a refusal.
 
+## 2027-01-01 · The hive's bar shows the pile by the open door
+
+{state:intensity|vault_lighting[0.7]|} Round 31 said the console hides the heist: at h145 of tape 523 the hive's bar read 11.3 of 115 t with 84.5 t more lying about. The bar now has a second, paler part for it, and a line under it that says what it is. Rules 5.15 on; scoring, tapes and streams are as they were.
+- *No re-cut.* The hourly ledger had every larder and cache all along. A test replays two tapes and finds the drawn figure within 50 g of the engine's own, carriers on the road included.
+- *Round 31's 96 t was the total,* kept and loose together.
+- *The review caught two.* My label said put-away nickel is safe, and it isn't: a drone can lift the bank. And when workers went back to a walled rock, its 54 t left the bar until the next full hour.
+- *On trial.* Ambi hasn't seen it yet, so the sum sits in one small file (`v5/console/hoard.js`) and PR 122 reverts cleanly.
+
 ## 2027-01-01 · Rules 5.31: nobody leaves until everybody is at the door
 
 {state:intensity|counting_heads_at_the_door[0.8]|no_stragglers[0.5]|} `gather 33 t` meant 33 t together, unless a few soldiers were already on that rock. Then those few were "the gang" and the rest walked out 5 or 6 t at a time, into a saw. Now a gang is a gang: that many leave as one, or that many are there already.
@@ -841,4 +849,4 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
   - **496:** same end, same hour. The gang died, and 5.2 t that used to walk after it stay home.
 - *What this can't say:* orders were frozen. The probe of 522 would have seen that gang coming and might have answered. It helps the hive when it matters, and how much is for matches to show. None were played for this.
 - Data and script: `531-replays` in the project's files. The refusal tried in round 31 stays out. Old tapes replay as they were.
-- *The review found four places where a word or a rule was not good:* "could leave at once" from a NEST on hold or without pellets, "never" while soldiers were still walking in who would fill the gang, a dead gang's workers marching off after a bigger gang was called, and a straggler that kept a dead gang alive. Each is mended and has a test. It also caught me calling G14's 14.6 t a gang.
+- *The review found four places where a word or a rule was not good:* "could leave at once" from a NEST on hold or without pellets, "never" while soldiers were still walking in who would fill the gang, a dead gang's workers marching off after a bigger gang was called, and a straggler that kept a dead gang alive. A second round found two holes my mending had made. Each is mended and has a test. It also caught me calling G14's 14.6 t a gang.
