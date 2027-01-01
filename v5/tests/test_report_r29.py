@@ -63,13 +63,13 @@ def test_a_guard_is_shown_the_order_for_a_guard(reports):
     assert "guard M-09 nerve[0]" in line(reports[507, "P", 4], "D1 was driven off")
     r = reports[507, "P", 9]  # with the rig gone there is nothing to guard, and hauling is the way to stand there
     assert "haul M-10 nerve[0]" in line(r, "D2 was driven off")
-    assert "but S2 was broken there" in line(r, "&status:offer", "no rig yet")
+    assert "but S2 was broken there" in line(r, "&status:offer", "no rig standing")
 
 
 def test_a_lost_rig_says_what_metal_it_left(reports):
     r = reports[506, "P", 6]
     assert "110.0 t when it fell" in line(r, "S1 is gone")
-    assert "M-19" in line(r, "no rig yet", "but S1 was broken there")
+    assert "M-19" in line(r, "no rig standing", "but S1 was broken there")
 
 
 def test_the_hive_is_told_where_its_soldiers_are_and_what_more_would_cost(reports):

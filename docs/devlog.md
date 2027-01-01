@@ -820,3 +820,12 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - *The review caught a build frozen for good.* When its furnace stood, a waiting loop came back into the line ahead of a refinery already paid for and pushed it out of its slot. What is under way now keeps its slot. None of the replays had met it.
 - *What this can't say:* orders were frozen. A seat that knows it can wall three rocks at once may hollow differently from the first day. That takes matches, and none were played for this.
 - Data and script: `530-replays` in the project's files.
+
+## 2027-01-01 · Round 31: a factory and a heist share a ring
+
+{state:intensity|popcorn_not_scales[0.8]|hand_on_the_vault_door[0.6]|} First matches on rules 5.30, and the first round that doesn't ask who is favoured. Eight mirrors, tapes 516 to 523, `docs/v5-playtest-2027-01-01-r31-two-games.md`.
+- *Two games, not one.* The probe runs a factory and replans it daily. The hive hoards in the open and walls everything in during the last hours. Four of nine such walls closed in time. Probes vary more than hives do.
+- *Score 4 to 4,* reported and not judged by. Nobody looked doomed early, but the hive's scoreboard sits near nothing for three days.
+- *Show 523 first:* robbed of 62.9 t, rebuilt, and home with the probe about five hours away. The console's goal bar hides that suspense, since it leaves out what is still loose.
+- *Both new orders caught on* without a word in the brief: every hive walled per site, seven of eight probes queued a loop or scoop behind a furnace. None refused.
+- *Eight report lines mended.* A ninth I built and took out: refusing a `gather` that won't gather would have hurt three matches where it worked. The cure is a rule, not a refusal.

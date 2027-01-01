@@ -1,4 +1,4 @@
-# Round 30: how differently do they play? (rules 5.30), written before it is played
+# Round 31: how differently do they play? (rules 5.30), written before it is played
 
 {state:intensity|popcorn_not_scales[0.8]|sharpening_a_pencil[0.6]|} [context:playtest_plan|2027-01-01]
 

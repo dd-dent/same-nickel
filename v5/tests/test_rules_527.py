@@ -345,7 +345,7 @@ def test_the_probe_is_told_what_a_rig_would_bring_and_what_it_brings():
     w, q, rid, s = stand(soldiers=3)
     w.run_hours(6)
     text = dialect.report(w, "P")
-    assert f"S1|bolted to {rid}" in text and "&status:slugs|" in text and "spits slag at S1" in text
+    assert f"S1|bolted to {rid}" in text and "&status:slugs|" in text and "spat slag at S1 from h" in text
     assert NEST not in text
 
 
