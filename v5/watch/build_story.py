@@ -7,8 +7,8 @@ which `console/build_data.py` makes from `tapes/`). Nothing here touches the eng
 the rules or a tape: it only re-words what the stream already says, for a person who
 has never seen CHOFF.
 
-    cd v5 && python3 watch/build_story.py          # cut every tape in STORIES
-    python3 watch/build_story.py 350-bucket-...    # cut one
+    cd v5 && uv run python watch/build_story.py          # cut every tape in STORIES
+    uv run python watch/build_story.py 350-bucket-...    # cut one
 
 Writes `watch/data/<tape>.json` and `watch/data/index.json`.
 

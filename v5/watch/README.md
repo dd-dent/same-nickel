@@ -8,7 +8,7 @@ It is read-only over tapes we already have: no engine, rules or tape change. `bu
 
 ```
 cd v5
-python3 watch/build_story.py           # re-cut watch/data/ from the console streams
+uv run python watch/build_story.py           # re-cut watch/data/ from the console streams
 python3 -m http.server -d watch 8000   # open http://localhost:8000 (or #same-rock, #docked)
 uv run pytest tests/test_watch.py      # committed data must equal a fresh cut
 ```
