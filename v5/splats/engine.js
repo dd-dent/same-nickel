@@ -1,6 +1,6 @@
 // Runs the passes of rock.wgsl + passes.wgsl. Knows nothing about the tape: it is handed one block of numbers a frame.
 const REACH = 11, WORLD = 32, FINEST = 9;
-const U_FLOATS = 16 + 4 * 21 + 4 * (12 + 6 + 16 + 16 + 48);
+const U_FLOATS = 16 + 4 * 22 + 4 * (12 + 6 + 16 + 16 + 48);
 
 export async function start(canvas, opt = {}) {
   if (!navigator.gpu) throw new Error('This browser has no WebGPU.');
@@ -48,8 +48,8 @@ export async function start(canvas, opt = {}) {
   const depth = (write, compare) => ({ format: 'depth32float', depthWriteEnabled: write, depthCompare: compare });
   const ren = d => device.createRenderPipelineAsync(d);
   opt.onstep?.('compiling shaders');
-  const [bake, root, halve, turn, turnLeaves, turnDraw, emit, stand, walk, nearest, blend, shine, show] = await Promise.all([
-    comp(mBake, 'bake', L.bake), comp(mCells, 'root', L.cells), comp(mCells, 'halve', L.cells), comp(mTurn, 'turn', L.turn), comp(mTurn, 'turn_leaves', L.turn), comp(mTurn, 'turn_draw', L.turn),
+  const [bake, root, halve, turn, turnLeaves, turnDraw, keep, again, emit, stand, walk, nearest, blend, shine, show] = await Promise.all([
+    comp(mBake, 'bake', L.bake), comp(mCells, 'root', L.cells), comp(mCells, 'halve', L.cells), comp(mTurn, 'turn', L.turn), comp(mTurn, 'turn_leaves', L.turn), comp(mTurn, 'turn_draw', L.turn), comp(mTurn, 'keep', L.turn), comp(mTurn, 'again', L.turn),
     comp(mEmit, 'emit', L.emit), comp(mEmit, 'stand', L.emit), comp(mWalk, 'walk', L.walk),
     ren({ label: 'nearest', layout: pl(L.draw), vertex: { module: mDraw, entryPoint: 'nearest' }, fragment: { module: mDraw, entryPoint: 'mark', targets: [] }, primitive: strip, depthStencil: depth(true, 'greater') }),
     ren({ label: 'blend', layout: pl(L.draw), vertex: { module: mDraw, entryPoint: 'close' }, fragment: { module: mDraw, entryPoint: 'blend', targets: [{ format: 'rgba16float', blend: add }] }, primitive: strip, depthStencil: depth(false, 'greater-equal') }),
@@ -72,18 +72,21 @@ export async function start(canvas, opt = {}) {
     BS = group(L.show, sums.createView(), light.createView());
   }
   let reading = false;
-  const stats = { splats: 0, leaves: 0, most: 0, load: 0, ms: 0 };
-  function frame(block, glow, nAnts, fresh) {
+  const stats = { splats: 0, leaves: 0, most: 0, load: 0, ms: 0, msAnts: 0 };
+  // `grow`: grow the rock's splats anew; if not, the last ones stay and only the ants are done again
+  function frame(block, glow, nAnts, fresh, grow = true) {
     device.queue.writeBuffer(uni, 0, block);
-    device.queue.writeBuffer(counts, 0, new Uint32Array(8));
+    if (grow) device.queue.writeBuffer(counts, 0, new Uint32Array(8));
     if (glow.length) device.queue.writeBuffer(glows, 0, glow);
     const e = device.createCommandEncoder();
     const run = (pipe, bind, x, y = 1, zz = 1) => { const p = e.beginComputePass(); p.setPipeline(pipe); p.setBindGroup(0, G0); p.setBindGroup(1, bind); if (x === 'args') p.dispatchWorkgroupsIndirect(args, 0); else p.dispatchWorkgroups(x, y, zz); p.end(); };
     if (fresh) run(bake, B.bake, VOL / 4, VOL / 4, VOL / 4);
-    run(root, B.cells[1], 16, 16, 16);
-    for (let l = 0; l < FINEST; l++) { run(turn, B.turn, 1); run(halve, B.cells[l & 1], 'args'); }
-    run(turnLeaves, B.turn, 1); run(emit, B.emit, 'args');
-    if (nAnts) { run(walk, B.walk, ANTS / 16); run(stand, B.emit, 64, Math.ceil(nAnts / 64), 6); }
+    if (grow) {
+      run(root, B.cells[1], 16, 16, 16);
+      for (let l = 0; l < FINEST; l++) { run(turn, B.turn, 1); run(halve, B.cells[l & 1], 'args'); }
+      run(turnLeaves, B.turn, 1); run(emit, B.emit, 'args'); run(keep, B.turn, 1);
+    } else run(again, B.turn, 1);
+    if (nAnts) { run(walk, B.walk, ANTS / 16); run(stand, B.emit, 64, Math.ceil(nAnts / 64), 8); }
     run(turnDraw, B.turn, 1);
     const zv = z.createView();
     let p = e.beginRenderPass({ colorAttachments: [], depthStencilAttachment: { view: zv, depthClearValue: 0, depthLoadOp: 'clear', depthStoreOp: 'store' } });
@@ -105,7 +108,7 @@ export async function start(canvas, opt = {}) {
       }, () => { reading = false; });
     }
     const t0 = performance.now();
-    return device.queue.onSubmittedWorkDone().then(() => { stats.ms = performance.now() - t0; });
+    return device.queue.onSubmittedWorkDone().then(() => { stats[grow ? 'ms' : 'msAnts'] = performance.now() - t0; });
   }
   return { device, size, frame, stats, errors, ANTS, U_FLOATS };
 }

@@ -55,11 +55,14 @@ fn sort(c: vec2u) {
 }
 //CUT
 // -- how many to do next
-struct Counts { now: u32, next: u32, leaves: u32, splats: u32, most: u32 }
+struct Counts { now: u32, next: u32, leaves: u32, splats: u32, most: u32, rock: u32 }
 @group(1) @binding(0) var<storage, read_write> n: Counts;
 @group(1) @binding(1) var<storage, read_write> args: array<u32>;
 @compute @workgroup_size(1) fn turn() { n.most = max(n.most, n.next); n.now = min(n.next, ROOM); n.next = 0u; args[0] = (n.now + 63u) / 64u; args[1] = 1u; args[2] = 1u; }
 @compute @workgroup_size(1) fn turn_leaves() { n.now = min(n.leaves, LEAVES); args[0] = (n.now + 63u) / 64u; args[1] = 1u; args[2] = 1u; }
+// The rock's splats come first in the list. While nothing but ants moves they are kept, and only the ants are done again.
+@compute @workgroup_size(1) fn keep() { n.rock = min(n.splats, SPLATS); }
+@compute @workgroup_size(1) fn again() { n.splats = n.rock; }
 @compute @workgroup_size(1) fn turn_draw() { args[4] = 4u; args[5] = min(n.splats, SPLATS); args[6] = 0u; args[7] = 0u; }
 //CUT
 // -- what a splat looks like, and the light on it
@@ -181,7 +184,8 @@ fn lobe(m: vec3f, v: vec3f, l: vec3f, k: Look) -> vec3f {
   let gk = a * 0.5; let G = 1.0 / ((nl * (1.0 - gk) + gk) * (nv * (1.0 - gk) + gk));
   let f0 = mix(vec3f(0.045), k.tint, k.metal);
   let F = f0 + (1.0 - f0) * pow(1.0 - max(dot(hv, v), 0.0), 5.0);
-  return (F * min(D * G * 0.25, 40.0) + (1.0 - F) * (1.0 - k.metal) * k.tint / 3.1416) * nl;
+  let shine = D * G * 0.25;
+  return (F * shine / (1.0 + mix(0.5, 2.0, k.metal) * shine) + (1.0 - F) * (1.0 - k.metal) * k.tint / 3.1416) * nl;
 }
 fn giant_light() -> f32 { return 0.5 - 0.5 * dot(u.sun.xyz, u.sat.xyz); }   // how much of the side we see is in day
 fn lit(p: vec3f, m: vec3f, k: Look, warm: f32) -> vec3f {
@@ -245,12 +249,13 @@ fn put(at: vec3f, size: f32, m: vec3f, c: vec3f, id: u32) {
   let moved = select(p, p - u.leave.xyz, u.dug.z >= 0.0 && hit.id != STEEL && length(p - u.leave.xyz) < 12.0 && dot(p - u.leave.xyz, u.cuts[u32(max(u.dug.z, 0.0))].xyz) > u.cuts[u32(max(u.dug.z, 0.0))].w - 0.02);
   put(p, h, m, lit(p, m, look_of(moved, m, h, hit.id), warm), hit.id);
 }
-// An ant is 384 splats: three balls of a body, six legs that step, a jaw. Metal and ice, warm inside.
+// An ant is 512 splats: three balls of a body, six legs that step, a jaw. Metal and ice, warm inside.
 @compute @workgroup_size(64) fn stand(@builtin(workgroup_id) w: vec3u, @builtin(local_invocation_index) j: u32) {
   let who = w.x + 64u * w.y; let i = j + 64u * w.z;
   if (who >= arrayLength(&ants)) { return; }
   let a = ants[who];
   if (a.big <= 0.0) { return; }
+  if (i >= 224u && i % 2u == 1u && a.big * u.eye.w < 25.0 * length(a.at - u.eye.xyz)) { return; }      // far off, half the leg will do
   let side = normalize(cross(a.up, a.way)); let up = a.up; let way = normalize(cross(side, up));
   var q: vec3f; var m: vec3f; var size: f32; var glow = vec3f(0.0); var dim = 1.0; var thin = false; let soldier = a.kind > 0.5;
   if (i < 224u) {
@@ -262,14 +267,14 @@ fn put(at: vec3f, size: f32, m: vec3f, c: vec3f, id: u32) {
     size = 2.3 * r.y / sqrt(many) * 1.3; m = normalize(m / r);
     if (part == 0u) { let band = smoothstep(0.35, 0.95, sin(q.x * 27.0 + 0.6)); glow = vec3f(1.0, 0.24, 0.045) * 0.5 * band; dim = 1.0 - 0.6 * band; }
     if (part == 2u && m.x > 0.2 && abs(abs(m.y) - 0.62) < 0.24 && m.z > 0.05) { dim = 0.06; }
-  } else if (i < 368u) {
-    let leg = (i - 224u) / 24u; let bit = f32((i - 224u) % 24u) / 23.0 * 2.0; let s = select(-1.0, 1.0, leg % 2u == 1u); let row = f32(leg / 2u) - 1.0;
+  } else if (i < 464u) {
+    let leg = (i - 224u) / 40u; let bit = f32((i - 224u) % 40u) / 39.0 * 2.0; let s = select(-1.0, 1.0, leg % 2u == 1u); let row = f32(leg / 2u) - 1.0;
     let beat = a.gait + 3.14159 * f32((leg / 2u + leg) % 2u); let swing = 0.13 * sin(beat); let lift = 0.07 * max(0.0, cos(beat));
     let knee = vec3f(0.24 * row + 0.5 * swing, s * 0.32, 0.40); let toe = vec3f(0.42 * row + swing, s * 0.56, lift);
     q = mix(mix(vec3f(0.09 * row, s * 0.07, 0.23), knee, min(bit, 1.0)), toe, max(bit - 1.0, 0.0));
-    thin = true; size = mix(0.026, 0.016, bit * 0.5);
+    thin = true; size = mix(0.027, 0.019, bit * 0.5);
   } else {
-    let s = select(-1.0, 1.0, i % 2u == 1u); let f = f32((i - 368u) / 2u) / 7.0;
+    let s = select(-1.0, 1.0, i % 2u == 1u); let f = f32((i - 464u) / 2u) / 23.0;
     q = vec3f(0.50 + 0.17 * f, s * (0.09 + 0.05 * sin(f * 3.1) - 0.07 * f), 0.21); thin = true; size = 0.02 * select(1.0, 1.6, soldier);
   }
   let at = a.at + a.big * (way * q.x + side * q.y + up * q.z); var world = normalize(way * m.x + side * m.y + up * m.z);
@@ -288,51 +293,88 @@ fn grad(p: vec3f) -> vec3f {
   return normalize(rock(p + e * vec3f(1.0, -1.0, -1.0), 0.05, c).d * vec3f(1.0, -1.0, -1.0) + rock(p + e * vec3f(-1.0, -1.0, 1.0), 0.05, c).d * vec3f(-1.0, -1.0, 1.0)
     + rock(p + e * vec3f(-1.0, 1.0, -1.0), 0.05, c).d * vec3f(-1.0, 1.0, -1.0) + rock(p + e, 0.05, c).d * vec3f(1.0) + 1e-6);
 }
+// The ants' road: from the eaten face over the skin to the door and down the tunnel, out on one side and back on the other.
 fn on_gallery(s: f32) -> array<vec3f, 2> {
   var at = u.segs[0].xyz; var way = vec3f(1.0, 0.0, 0.0);
-  for (var i = 0u; i < u32(u.count.w); i++) {
+  for (var i = 0u; i < 6u; i++) {
     let a = u.segs[3u * i]; let b = u.segs[3u * i + 1u]; let ln = u.segs[3u * i + 2u].x;
-    if (s >= b.w && s <= b.w + ln) { way = (b.xyz - a.xyz) / ln; at = a.xyz + way * (s - b.w); }
+    if (s >= b.w) { way = (b.xyz - a.xyz) / ln; at = a.xyz + way * min(s - b.w, ln); }
   }
   return array<vec3f, 2>(at, way);
+}
+// Where number `k` stands when many stand in rings: each ring as full as bodies allow. Gives radius, turn, and the ring's number.
+fn in_rings(k0: f32, first: f32, gap: f32, body: f32, part: f32) -> vec3f {
+  var k = k0; var a = first; var ring = 0.0;
+  for (var i = 0; i < 24; i++) {
+    let wide = select(a, 6.2 * sin(0.6 + (a - 3.8) / 6.2), a > 3.8);      // past the eaten face the rings run round the rock
+    let room = max(floor(part * 6.283 * wide / body), 1.0);
+    if (k < room) { return vec3f(a, (k + 0.5) / room, ring); }
+    k -= room; a += gap; ring += 1.0;
+  }
+  return vec3f(-1.0, 0.0, 0.0);
 }
 @compute @workgroup_size(16) fn walk(@builtin(global_invocation_id) g: vec3u) {
   let i = g.x; if (i >= arrayLength(&ants)) { return; }
   let r = rnd3(vec3i(i32(i), 77, 5)); let r2 = rnd3(vec3i(i32(i), 12, 9));
-  let workers = u.share.y; let guards = u.share.z; let here = f32(i);
+  let workers = ceil(u.share.y); let guards = ceil(u.share.z); let here = f32(i);
   ants[i].big = 0.0;
   if (here >= workers + guards) { return; }
-  let soldier = here >= workers;
-  let speed = 0.16 + 0.16 * r2.x; let t = u.now.y * speed;
-  var from_: vec3f; var down: vec3f; var way: vec3f;
-  let door = u.bowl.xyz; let out = normalize(door);
-  let ea = tangent_(out); let eb = cross(out, ea);
-  if (!soldier && r.x < min(0.34, u.dug.x * 0.05)) {            // in the galleries, up and down one run of them
-    let k = min(floor(r.y * r.y * u.count.w), u.count.w - 1.0);
-    let first = u32(k); var lo = u.segs[3u * first + 1u].w; var hi = lo + u.segs[3u * first + 2u].x;
-    if (first < 5u) { lo = 1.0; hi = u.segs[3u * 4u + 1u].w + u.segs[3u * 4u + 2u].x; }
-    hi = min(hi, u.dug.x); lo = min(lo, hi - 0.05);
-    let span = max(hi - lo, 0.1); let x = fract((t + r.z * 9.0) / (2.0 * span)); let back = x > 0.5;
-    let s = lo + span * (1.0 - abs(2.0 * x - 1.0));
-    let q = on_gallery(s); way = q[1] * select(1.0, -1.0, back);
-    let a = tangent_(q[1]); let b = cross(q[1], a); let turn = r2.y * 6.283 + 0.3 * sin(t * 1.3 + r.x * 9.0);
-    from_ = q[0]; down = a * cos(turn) + b * sin(turn);
-  } else {                                                    // on the skin round the door, or round what they came to fight
-    let mad = soldier && u.fight.w > 0.0;
+  let soldier = here >= workers; let mad = soldier && u.fight.w > 0.0;
+  let t = u.now.y * 0.2;
+  var from_: vec3f; var down: vec3f; var way: vec3f; var big = select(0.66, 0.88, soldier) * (0.9 + 0.2 * r2.z); var step = t * 40.0;
+  let face = u.bowl.xyz; let o = normalize(face); let door = u.door.xyz; let out = normalize(door);
+  let over = normalize(door - face - o * dot(door - face, o)); let wide = cross(o, over);      // from the face towards the door, and across
+  // the road, in metres from its end on the eaten face
+  let rim = face + over * u.bowl.w * 0.8; let skin = length(door - rim) * 1.1; let deep = max(min(u.dug.x, u.segs[16].w) - 1.0, 0.0);
+  let ends = skin + deep; let road = select(0.0, min(floor(2.0 * ends / 1.3), 0.5 * workers), u.dug.x > 1.5);
+  let across = normalize(cross(out, normalize(door - rim)));
+  if (here < road) {
+    let s = fract(t / (2.0 * ends) + here / road) * 2.0 * ends; let back = s > ends;
+    let x = select(s, 2.0 * ends - s, back); let side = select(1.0, -1.0, back);
+    if (x > skin) {
+      let q = on_gallery(x - skin + 1.0); way = q[1] * side;
+      from_ = q[0]; down = normalize(across - q[1] * dot(across, q[1])) * side;
+      big *= 0.9;
+    } else {
+      let f = x / skin; let lift = normalize(mix(o, out, f));
+      from_ = mix(rim, door, f) + across * side * 0.5 + lift * 3.0; down = -lift; way = normalize(door - rim) * side;
+    }
+  } else if (!soldier) {
+    let edge = u.bowl.w * 0.8; let q = in_rings(here - road, 0.5, 0.74, 1.16, 0.94);
+    var a: f32; var turn: f32; var nose: f32;
+    if (q.x > 0.0 && q.x < edge) {                            // eating: walking rings on the face
+      let round = select(1.0, -1.0, (q.z % 2.0) > 0.5);
+      a = q.x + 0.1 * (r.z - 0.5); turn = 6.283 * (q.y + 0.37 * q.z) + t / q.x * round; nose = select(3.1416, 0.0, round > 0.0) + 0.5 * (r.x - 0.5);
+    } else {                                                  // past its edge they wait, any way round, each with room to stand, and leave the road free
+      var fed = 0.0; for (var k = 0.5; k < edge; k += 0.74) { fed += max(floor(5.906 * k / 1.16), 1.0); }
+      let j = here - road - fed;
+      a = sqrt((edge + 0.45) * (edge + 0.45) + (j + 0.5) * 0.36); turn = 6.283 * (0.05 + 0.9 * fract((j + 0.5) * 0.618034));
+      nose = 6.283 * r.x + 0.25 * sin(t * 1.5 + r.z * 6.0); step = 0.6 * sin(t * 2.0 + r.x * 6.0);
+    }
+    let rad = over * cos(turn) + wide * sin(turn); let along = wide * cos(turn) - over * sin(turn);
+    way = along * cos(nose) + rad * sin(nose);
+    if (a > 3.8) { let b = 0.6 + (a - 3.8) / 6.2; down = -(o * cos(b) + rad * sin(b)); from_ = face - o * 5.0 - down * 9.5; way = along * cos(nose) + cross(along, -down) * sin(nose); }
+    else { from_ = face + o * 2.4 + rad * a; down = -o; }
+  } else if (!mad) {                                          // soldiers stand about the door, clear of the road
+    let q = in_rings(here - workers, 1.5, 0.95, 1.5, 0.6); if (q.x < 0.0) { return; }
+    let road_way = normalize(door - rim - out * dot(door - rim, out)); let other = cross(out, road_way);
+    let turn = 6.283 * 0.6 * (q.y - 0.5) + 0.04 * sin(t + r.x * 6.0); step = 0.6 * sin(t + r.x * 6.0);
+    let rad = road_way * cos(turn) + other * sin(turn);
+    from_ = door + out * 2.8 + rad * q.x; down = -out; way = other * cos(turn) - road_way * sin(turn);
+  } else {                                                    // round what they came to fight, climbing over one another
+    let up = u.footn.xyz; let a = tangent_(up); let b = cross(up, a);
     let turn = r2.y * 6.283 + (t * 0.5 / (0.6 + 2.0 * r.y)) * select(1.0, -1.0, r2.z > 0.5) + 0.35 * sin(t * 0.7 + r.z * 40.0);
-    let away = select(0.35 + (u.bowl.w * 0.55 + 1.1) * sqrt(r.y), 1.5 + 1.9 * r.y, mad) + 0.12 * sin(t + r.z * 20.0);
-    let c = select(door, u.fight.xyz, mad); let o = select(out, u.footn.xyz, mad);
-    let a = tangent_(o); let b = cross(o, a);
-    from_ = c + o * 2.4 + away * (a * cos(turn) + b * sin(turn)); down = -o;
-    way = normalize((-a * sin(turn) + b * cos(turn)) * select(1.0, -1.0, r2.z > 0.5) + 0.35 * sin(t + r.z * 20.0) * (a * cos(turn) + b * sin(turn)));
-    if (mad) { way = normalize(c - from_ + o * 2.4); }
+    let away = 1.5 + 2.3 * r.y + 0.12 * sin(t + r.z * 20.0);
+    from_ = u.fight.xyz + up * 2.4 + away * (a * cos(turn) + b * sin(turn)); down = -up; way = normalize(u.fight.xyz - from_ + up * 2.4);
   }
   var x = 0.0; let c = u32(u.dug.y);
-  for (var k = 0; k < 18; k++) { let d = rock(from_ + down * x, 0.04, c).d; x += 0.8 * d; if (d < 0.004 || x > 7.0) { break; } }
-  if (x > 6.5) { return; }
-  let at = from_ + down * x; let up = grad(at);
+  for (var k = 0; k < 22; k++) { let d = rock(from_ + down * x, 0.04, c).d; x += 0.8 * d; if (d < 0.004 || x > 8.5) { break; } }
+  if (x > 8.0) { return; }
+  let at = from_ + down * x; let eye = at - u.eye.xyz; let z = dot(eye, u.fwd.xyz);
+  if (z < -1.2 || abs(dot(eye, u.right.xyz)) > (z + 1.2) * u.right.w + 1.2 || abs(dot(eye, u.up.xyz)) > (z + 1.2) * u.up.w + 1.2) { return; }      // out of the picture
+  let up = grad(at);
   way = normalize(way - up * dot(way, up) + 1e-5);
-  ants[i] = Ant(at, select(0.66, 0.88, soldier) * (0.85 + 0.3 * r2.z) * smoothstep(0.55, 1.2, length(at - u.eye.xyz)), way, f32(soldier), up, u.now.y * speed * 40.0 + r.x * 6.0);
+  ants[i] = Ant(at, big * smoothstep(0.55, 1.2, length(eye)), way, f32(soldier), up, step + r.x * 6.0);
 }
 fn tangent_(m: vec3f) -> vec3f { return normalize(cross(m, select(vec3f(0.0, 0.0, 1.0), vec3f(1.0, 0.0, 0.0), abs(m.z) > 0.8))); }
 //CUT

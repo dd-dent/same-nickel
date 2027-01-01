@@ -15,7 +15,8 @@ struct U {
   sat: vec4f,      // w: sine of the giant's angular radius
   now: vec4f,      // hour, seconds on the wall, pixels a cell may cover, headlamp
   rig: vec4f,      // x of the finished face, x of the slice under the wire, z of the wire, 0 none 1 up 2 wreck
-  bowl: vec4f,     // the hive's door, how far round it the rock is chewed
+  bowl: vec4f,     // the middle of the face the hive eats, how far round it the rock is chewed
+  door: vec4f,     // the mouth of its tunnel, on another side
   dug: vec4f,      // metres of gallery, cuts done, cut whose block is leaving or -1, splat size
   leave: vec4f,    // how far that block has gone
   kerf: vec4f,     // plane being sawn
@@ -133,7 +134,7 @@ fn rock(p: vec3f, h: f32, cuts: u32) -> Hit {
     let c = u.bowl.w - away + select(0.0, 2.0 * bites(p, h), h < 0.5);
     if (c > r.d) { r = Hit(c, CHEWED); }
   }
-  if (u.dug.x > 0.0 && away < 9.0) {
+  if (u.dug.x > 0.0 && length(p - u.door.xyz) < 7.5) {
     let g = gallery(p);
     if (g < 1.7) {      // a metre-wide cell this far off may still hold some wall
       let c = -(g + select(0.0, bites(p, h), h < 0.5));

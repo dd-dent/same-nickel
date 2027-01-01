@@ -26,7 +26,7 @@ function sky(h) {
   return { sun: [Math.cos(s), Math.sin(s), 0], lit: 1 - dark, sat: [Math.cos(G), Math.sin(G), 0], sin: r.giant_r / r.radius };
 }
 const span = D.hours, runs = D.segs.slice(0, 6);
-const DOOR = D.door, OUT = unit(DOOR), FOOT = D.foot, FOOTN = unit([-0.25, -0.05, 1]);
+const DOOR = D.door, OUT = unit(DOOR), FIELD = D.field, FOOT = D.foot, FOOTN = unit([-0.25, -0.05, 1]);
 const cutsDone = h => D.cuts.filter(c => c.h <= h).length;
 
 // ---- one block of numbers for the shaders, in the order of `struct U`
@@ -41,6 +41,26 @@ const S = D.shape, still = [];
 }
 const olivine = ((1 - D.metal) / 3.3) / ((1 - D.metal) / 3.3 + D.metal / 7.9);
 
+// ---- where the rock is, for the camera only: the smooth part of `rock` in rock.wgsl
+const smax = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.max(a, b) + h * h * k * 0.25; };
+const dents = S.dents.map(([a, b, c, rad, deep]) => { const n = [a, b, c], l = 1 / Math.sqrt(n.reduce((s, x, i) => s + (x / S.radii[i]) ** 2, 0)); return [n.map(x => x * (l + rad - deep)), rad]; });
+function depth(p0) {      // metres to the nearest surface, negative inside rock
+  const o = row(hour), p = p0.map(x => x / S.scale), g = p.map((x, i) => x / S.radii[i]), k0 = len(g);
+  let d = k0 * (k0 - 1) / Math.max(len(g.map((x, i) => x / S.radii[i])), 1e-6);
+  if (d > 3) return d * S.scale * 0.8;
+  for (const [a, b, c, amp, ph] of S.waves) d += amp * Math.sin(p[0] * a + p[1] * b + p[2] * c + ph);
+  for (const [a, b, c, w] of S.flats) d = smax(d, p[0] * a + p[1] * b + p[2] * c - w, 0.7);
+  for (const [c, rad] of dents) d = smax(d, rad - len(sub(p, c)), 0.35);
+  d *= S.scale;
+  if (o.rig_key > 0) { const face = D.x_hi - o.layer * D.layer; d = Math.max(d, p0[0] - face, Math.min(p0[0] - face + D.layer, p0[2] - D.top + o.deep)); }
+  for (const c of D.cuts) if (c.h <= hour) d = Math.max(d, dot(p0, c.n) - c.s);
+  if (o.bowl > 0) d = Math.max(d, o.bowl - len(sub(p0, FIELD)));
+  for (const s of D.segs) if (o.dug > s[7]) { const a = s.slice(0, 3), ab = sub(s.slice(4, 7), a), t = clamp(dot(sub(p0, a), ab) / s[8] ** 2, 0, Math.min(1, (o.dug - s[7]) / s[8])); d = Math.max(d, s[3] - len(sub(p0, add(a, ab, t)))); }
+  return d;
+}
+const ROOM = 0.22;
+function clear(p, way) { for (let i = 0; i < 60 && depth(p) < ROOM; i++) p = add(p, way, Math.max(0.06, ROOM - depth(p))); return p; }      // back out of the rock the way it came
+
 // ---- camera
 const HOME = { yaw: -0.25, pitch: 0.2, dist: 27, at: [0, 0, 0.6] };
 const cam = { mode: 'orbit', ...HOME, eye: [0, 0, 0], look: [0, 0], ride: 0, vel: [0, 0, 0], goal: null };
@@ -49,7 +69,7 @@ const path = [add(DOOR, OUT, 5.5), add(DOOR, OUT, 2.2), ...[runs[0].slice(0, 3),
 function along(t) { const n = path.length - 1, x = clamp(t, 0, 0.9999) * n, i = Math.floor(x), f = x - i, p = k => path[clamp(k, 0, n)], [a, b, c, d] = [p(i - 1), p(i), p(i + 1), p(i + 2)]; return b.map((_, k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * f + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * f * f + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * f ** 3)); }
 const reach = dug => { let s = 0, i = 0; for (; i < 5; i++) { if (dug < runs[i][7] + runs[i][8]) { s = Math.max(0, (dug - runs[i][7]) / runs[i][8]); break; } } return clamp((2 + i + s - 0.35) / (path.length - 1), 0.12, 0.97); };
 function pose(dug) {
-  if (cam.mode === 'orbit') { const f = dirOf(cam.yaw, cam.pitch); return { eye: add(cam.at, f, cam.dist), fwd: f.map(x => -x) }; }
+  if (cam.mode === 'orbit') { const f = dirOf(cam.yaw, cam.pitch); return { eye: clear(add(cam.at, f, cam.dist), f), fwd: f.map(x => -x) }; }
   if (cam.mode === 'ride') {
     const t = ease(0.5 - 0.5 * Math.cos(Math.min(cam.ride, 1) * Math.PI)) * reach(dug), eye = along(t);
     let f = unit(sub(along(Math.min(t + 0.07, 1)), eye)); if (t > 0.93) f = unit(sub(along(0.999), along(0.9)));
@@ -62,7 +82,7 @@ const VIEWS = {
   whole: () => ({ ...HOME }),
   cut: () => { const n = cutsDone(hour), c = D.cuts[Math.max(0, n - 1)], a = Math.atan2(c.n[1], c.n[0]) + 0.35; const m = c.n.map(x => x * c.s); return { yaw: a, pitch: clamp(Math.asin(c.n[2]) + 0.12, -1.2, 1.2), dist: 8.5, at: m.map((x, i) => lerp(x, c.mid[i] - c.n[i] * (dot(c.mid, c.n) - c.s), 0.8)) }; },
   rig: () => ({ yaw: -1.15, pitch: 0.42, dist: 11, at: add(FOOT, [0.8, 0, 1.4]) }),
-  door: () => ({ yaw: Math.atan2(OUT[1], OUT[0]) + 0.45, pitch: 0.3, dist: 6.5, at: add(DOOR, OUT, -0.7) }),
+  door: () => ({ yaw: Math.atan2(OUT[1], OUT[0]) - 0.3, pitch: 0.34, dist: 6.5, at: add(DOOR, OUT, -0.3) }),
 };
 function mark(v) { document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v)); }
 function go(v) {
@@ -98,7 +118,7 @@ cv.addEventListener('pointermove', e => {
   else if (cam.mode === 'ride') { cam.look[0] += dx * 0.004; cam.look[1] += dy * 0.004; }
   else { cam.yaw += dx * 0.004; cam.pitch = clamp(cam.pitch + dy * 0.004, -1.5, 1.5); }
 });
-const zoom = k => { cam.goal = null; if (cam.mode === 'orbit') cam.dist = clamp(cam.dist * k, 1.2, 60); };
+const zoom = k => { cam.goal = null; if (cam.mode === 'orbit') { cam.dist = clamp(cam.dist * k, 1.2, 60); if (k < 1) cam.dist = Math.max(cam.dist, len(sub(pose(0).eye, cam.at))); } };
 cv.addEventListener('wheel', e => { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.0012)); }, { passive: false });
 const MOVE = { KeyW: [0, 1], KeyS: [0, -1], KeyA: [1, -1], KeyD: [1, 1], KeyE: [2, 1], KeyQ: [2, -1] };
 addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return; if (MOVE[e.code]) { held.add(e.code); toFly(); } if (e.code === 'Space' && e.target.tagName !== 'BUTTON') { e.preventDefault(); $('play').click(); } });
@@ -115,8 +135,8 @@ const fmt = (x, d = 0) => x.toLocaleString('en-US', { maximumFractionDigits: d, 
 
 // ---- a frame
 let eng, last = performance.now(), target = +(q.get('px') ?? 1.9), ratio = +(q.get('dpr') ?? Math.min(devicePixelRatio, 2)), slow = 0, quick = 0, bakedKey = '';
-const block = [];
-function build(now) {
+const block = []; let lastDrone = [0, 0, 0];
+function build(px = ratio, keep = false) {
   const o = row(hour), k = sunHeld ?? sky(hour), W = eng.w, H = eng.h, done = cutsDone(hour), vis = D.visits.find(v => hour >= v[0] - 0.12 && hour <= v[1] + 0.4);
   const P = pose(o.dug), f = P.fwd, r = unit(cross(f, [0, 0, 1])), up = cross(r, f), tall = cam.mode === 'ride' ? 0.72 : W < H ? 0.62 : 0.40, ty = tall, tx = tall * W / H;
   const near = 0.02, E = P.eye;
@@ -142,8 +162,8 @@ function build(now) {
   const workers = Math.min(o.workers_t / ANT, 200), guards = Math.min(o.soldiers_t / ANT, 180), nAnts = q.has('noants') ? 0 : Math.ceil(workers + guards);
   const inside = cam.mode === 'ride' && cam.ride > 0.25 || len(sub(E, DOOR)) < 1.2, lampOn = lamp === 'on' ? Math.max(1, 0.3 * Math.max(0, len(E) - 7) ** 2) : lamp === 'off' ? 0 : Math.max(inside ? 0.9 : 0, (1 - k.lit) * 0.3 * Math.max(1, Math.max(0, len(sub(E, cam.mode === 'orbit' ? cam.at : [0, 0, 0])) - (cam.mode === 'orbit' && len(cam.at) > 2 ? 0 : 6)) ** 2));
   block.length = 0;
-  block.push(...vp, ...E, H / 2 / ty, ...r, tx, ...up, ty, ...f, near, ...k.sun, k.lit, ...k.sat, k.sin, hour, wall, target * ratio, lampOn,
-    face, face - D.layer, D.top - o.deep, state, ...DOOR, o.bowl, o.dug, done, leaving, dots, ...leave, 0, ...kerf, ...way, ...(dv ?? [0, 0, 0]), dv ? 1 : 0, ...(dn ?? [0, 0, 1]), 0,
+  block.push(...vp, ...E, H / 2 / ty, ...r, tx, ...up, ty, ...f, near, ...k.sun, k.lit, ...k.sat, k.sin, hour, wall, target * px, lampOn,
+    face, face - D.layer, D.top - o.deep, state, ...FIELD, o.bowl, ...DOOR, 0, o.dug, done, leaving, dots, ...leave, 0, ...kerf, ...way, ...(dv ?? [0, 0, 0]), dv ? 1 : 0, ...(dn ?? [0, 0, 1]), 0,
     ...FOOT, 0, ...FOOTN, 0, ...S.radii, S.scale, S.waves.length, S.flats.length, S.dents.length, D.segs.length, olivine, workers, guards, 0, ...FOOT, fight ? 1 : 0, ...still);
   // sparks and thrown things, added as light
   const g = [], glow = (p, s, c) => g.push(...p, s, ...c, 0), rnd = i => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5; return x - Math.floor(x); };
@@ -154,8 +174,9 @@ function build(now) {
   }
   if (fight) { const aim = fight[2] === 'rig' ? add(FOOT, FOOTN, 1.8) : dv ?? FOOT; for (let i = 0; i < 40; i++) { const a = rnd(i) * 6.28, u = (wall * 0.9 + rnd(i + 70)) % 1, s = add(FOOT, [Math.cos(a) * (1.8 + 1.6 * rnd(i + 3)), Math.sin(a) * (1.8 + 1.6 * rnd(i + 3)), 0.1]), p = add(s, sub(aim, s), u); p[2] += Math.sin(u * 3.14) * 0.35; glow(p, 0.07, [3, 0.9, 0.2]); } }
   const key = [o.rig_key, o.bowl, o.dug, done, leaving, leave[0], way[3], state, dv?.[0], k.sun[0]].map(x => (+x || 0).toFixed(2)).join();
-  const fresh = key !== bakedKey; bakedKey = key;
-  return { u: new Float32Array(block), g: new Float32Array(g), n: Math.min(nAnts, eng.ANTS), fresh, o, k };
+  const grow = !keep || !!(vis && (leaving >= 0 || dv && len(sub(dv, lastDrone)) > 0.01)); lastDrone = dv ?? [0, 0, 0];      // a drone on the move is part of the field
+  const fresh = grow && key !== bakedKey; if (grow) bakedKey = key;
+  return { u: new Float32Array(block), g: new Float32Array(g), n: Math.min(nAnts, eng.ANTS), fresh, grow, o, k };
 }
 function hud(o, k) {
   $('h').textContent = Math.floor(hour); line.value = hour; line.setAttribute('aria-valuetext', `hour ${Math.floor(hour)}`);
@@ -165,36 +186,44 @@ function hud(o, k) {
   $('v_dug').textContent = fmt(o.hollow_t / 4.5, 1) + ' m³'; $('light').textContent = sunHeld ? 'sun held still' : k.lit > 0.5 ? 'in sunlight' : 'in the giant’s shadow';
   $('count').textContent = eng.stats.splats ? fmt(eng.stats.splats / 1000) + ',000 splats' : ''; talk();
 }
-let busy = 0;
-async function tick(now) {
-  const dt = Math.min(0.1, (now - last) / 1000); last = now;
-  if (busy < 2) {
-    wall += dt; if (playing) { setHour(hour + dt * rate); if (hour >= span) playing = false; }
-    if (cam.goal) { let far = 0; for (const k of ['yaw', 'pitch', 'dist']) { const d = cam.goal[k] - cam[k]; cam[k] += d * Math.min(1, dt * 4); far += Math.abs(d); } cam.at = cam.at.map((x, i) => lerp(x, cam.goal.at[i], Math.min(1, dt * 4))); if (far < 0.002) cam.goal = null; }
-    if (cam.mode === 'ride') cam.ride = Math.min(1, cam.ride + dt / 16);
-    if (held.size) { const p = pose(0), r = unit(cross(p.fwd, [0, 0, 1])), ax = [p.fwd, r, [0, 0, 1]], v = Math.max(0.6, Math.min(8, (len(cam.eye) - 5) * 0.7)); for (const c of held) cam.eye = add(cam.eye, ax[MOVE[c][0]], MOVE[c][1] * v * dt); }
-    const W = Math.max(64, Math.round(cv.clientWidth * ratio)), H = Math.max(64, Math.round(cv.clientHeight * ratio)); eng.size(W, H); eng.w = W; eng.h = H;
-    const f = build(now); hud(f.o, f.k); busy++;
-    eng.frame(f.u, f.g, f.n, f.fresh).finally(() => {
-      busy--; frames++;
-      if (q.has('px')) return;                       // keep up: coarser splats first, then fewer pixels
-      const ms = eng.stats.ms, load = eng.stats.load;
-      if (load > 0.9) { target = Math.min(12, target * Math.min(1.5, 1.1 * Math.sqrt(load))); eng.stats.load = 0; slow = quick = 0; return; }     // out of room: at once, not after a while
-      if (ms > 30) { slow++; quick = 0; } else if (ms < 13) { quick++; slow = 0; } else slow = quick = 0;
-      if (slow > 8) { slow = 0; if (target < 3.4) target *= 1.12; else ratio = Math.max(0.6, ratio * 0.88); }
-      if (quick > 90) { quick = 0; if (ratio < Math.min(devicePixelRatio, 2) - 0.01) ratio = Math.min(devicePixelRatio, 2, ratio * 1.12); else if (target > 1.5 && load < 0.7) target /= 1.08; }
-    });
-  }
+// Draw as little as shows. Nothing moves: nothing is drawn. Only the clock runs: 30 pictures a second of ants, and the
+// rock's own splats (the costly part) ten times a second. The camera moves: everything, with the screen up to 60.
+const PIXELS = 4.5e6, full = () => Math.min(devicePixelRatio, 2), fits = (r, most) => Math.min(r, Math.sqrt(most / Math.max(1, cv.clientWidth * cv.clientHeight)));
+let busy = false, drawn = 0, grown = 0, sigCam = '', sigAll = '', calm = 0, sharp = false, work = { frames: 0, grown: 0 };
+function tick(now) {
   requestAnimationFrame(tick);
+  if (busy || document.hidden) { last = now; return; }
+  const dt = Math.min(0.1, (now - last) / 1000); last = now;
+  if (cam.goal) { let far = 0; for (const k of ['yaw', 'pitch', 'dist']) { const d = cam.goal[k] - cam[k]; cam[k] += d * Math.min(1, dt * 4); far += Math.abs(d); } cam.at = cam.at.map((x, i) => lerp(x, cam.goal.at[i], Math.min(1, dt * 4))); if (far < 0.002) cam.goal = null; }
+  if (cam.mode === 'ride') cam.ride = Math.min(1, cam.ride + dt / 16);
+  if (held.size) { const p = pose(0), r = unit(cross(p.fwd, [0, 0, 1])), ax = [p.fwd, r, [0, 0, 1]], v = Math.max(0.6, Math.min(8, (len(cam.eye) - 5) * 0.7)); for (const c of held) { const to = add(cam.eye, ax[MOVE[c][0]], MOVE[c][1] * v * dt), e = 0.05; let d = depth(to); if (d < ROOM && d < depth(cam.eye)) { const n = unit([0, 1, 2].map(i => depth(to.map((x, j) => x + (i === j) * e)) - depth(to.map((x, j) => x - (i === j) * e)))); cam.eye = add(to, n, ROOM - d); } else cam.eye = to; } }
+  if (playing) { wall += dt; setHour(hour + dt * rate); if (hour >= span) playing = false; }
+  const view = [cam.mode, cam.yaw, cam.pitch, cam.dist, ...cam.at, ...cam.eye, cam.ride, ...cam.look, cv.clientWidth, cv.clientHeight, devicePixelRatio, dots, lamp, !!sunHeld, target, ratio].join(), all = view + hour;
+  const turned = view !== sigCam, stirred = all !== sigAll;
+  if (stirred) { calm = now; sharp = false; } else if (sharp || now - calm < 200) return;
+  if (stirred && now - drawn < (turned ? 15 : 31)) return;
+  const crisp = !stirred, most = crisp ? 1.2e7 : PIXELS, px = fits(crisp ? full() : ratio, most);      // once it is still, one picture at the screen's full sharpness
+  sigCam = view; sigAll = all; drawn = now; sharp = crisp;
+  const W = Math.max(64, Math.round(cv.clientWidth * px)), H = Math.max(64, Math.round(cv.clientHeight * px)); eng.size(W, H); eng.w = W; eng.h = H;
+  const f = build(px, now - grown < 95 && !turned && !crisp); hud(f.o, f.k); if (f.grow) { grown = now; work.grown++; } work.frames++; busy = true;
+  eng.frame(f.u, f.g, f.n, f.fresh, f.grow).finally(() => {
+    busy = false; frames++;
+    if (q.has('px') || crisp || !f.grow) return;                       // keep the load down: coarser splats first, then fewer pixels
+    const ms = eng.stats.ms, load = eng.stats.load;
+    if (load > 0.9) { target = Math.min(12, target * Math.min(1.5, 1.1 * Math.sqrt(load))); eng.stats.load = 0; slow = quick = 0; return; }     // out of room: at once, not after a while
+    if (ms > 16) { slow++; quick = 0; } else if (ms < 7) { quick++; slow = 0; } else slow = quick = 0;
+    if (slow > 5) { slow = 0; if (target < 3.2) target *= 1.12; else ratio = Math.max(0.8, ratio * 0.88); }
+    if (quick > 60) { quick = 0; if (ratio < full() - 0.01) ratio = Math.min(full(), ratio * 1.12); else if (target > 1.9 && load < 0.7) target = Math.max(1.9, target / 1.08); }
+  });
 }
 let frames = 0;
 try {
   eng = await start(cv, { small: q.has('small'), onstep: s => { $('wait').textContent = 'Growing the rock: ' + s + '…'; }, onerror: m => { console.error(m); $('oops').hidden = false; $('oops').textContent = m.slice(0, 400); } });
   document.body.classList.add('on'); line.value = hour; if (q.get('v')) { go(q.get('v')); if (cam.goal) { Object.assign(cam, cam.goal); cam.goal = null; } if (q.has('ride')) cam.ride = +q.get('ride'); }
   addEventListener('hashchange', () => { const v = location.hash.slice(1); if (v === 'ride' || VIEWS[v]) go(v); }); const v = location.hash.slice(1); if (v === 'ride' || VIEWS[v]) go(v); else if (!q.get('v')) mark('whole');
-  window.splats = { eng, cam, get frames() { return frames; }, setHour, stats: eng.stats, get tune() { return [target, ratio]; } };
+  window.splats = { eng, cam, get frames() { return frames; }, setHour, stats: eng.stats, get tune() { return [target, ratio]; }, work, depth };
   if (q.has('once')) {      // for a picture without a screen: one frame, read back at once
     const [W, H] = q.get('once').split('x').map(Number); eng.size(W, H); eng.w = W; eng.h = H;
-    window.shoot = () => { const f = build(0); hud(f.o, f.k); const done = eng.frame(f.u, f.g, f.n, true); const png = cv.toDataURL(); return done.then(() => png); };
+    window.shoot = () => { const f = build(); hud(f.o, f.k); const done = eng.frame(f.u, f.g, f.n, true); const png = cv.toDataURL(); return done.then(() => png); };
   } else requestAnimationFrame(tick);
 } catch (e) { console.error(e); document.body.classList.add('none'); $('wait').textContent = e.message; }

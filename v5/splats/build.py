@@ -23,7 +23,8 @@ HERE = Path(__file__).parent
 RHO = 4.5  # t/m3, the engine's SOLID_G_PER_L
 VOX = 0.125
 LAYER = 0.35  # m, how thick a slice the rig's wire takes
-MOUTH = np.array([-1.0, 0.10, 0.16])  # which way the hive's door faces; the saws work the other side
+FIELD = np.array([-1.0, 0.10, 0.16])  # the face the hive eats away from outside; the saws work the other side
+MOUTH = np.array([-0.68, -0.68, 0.20])  # where its door is: round the corner, so the eating never reaches the tunnel
 RIG_AT = np.array([-0.42, -0.10, 1.0])  # which way up the rig stands
 CLOSED = 1e4
 
@@ -89,9 +90,9 @@ def gallery(door):
     n = unit(door)
     side, up = np.array([-n[1], n[0], 0.0]), np.array([0.0, 0.0, 1.0])
     at = lambda i, a, b: (door - n * i + side * a + up * b)
-    main = [at(-0.9, 0, 0), at(0.5, 0.05, -0.1), at(1.3, 0.35, -0.35), at(2.1, 0.25, -0.75), at(2.9, -0.25, -0.8), at(3.6, -0.45, -0.45)]
-    runs = [(main, 0.36), ([main[5], at(4.0, -0.5, -0.3)], 0.62), ([main[2], at(1.7, 1.0, -0.1), at(2.2, 1.6, 0.25), at(2.9, 1.9, 0.3)], 0.29),
-            ([main[3], at(2.3, 0.1, -1.4), at(2.7, -0.4, -1.9)], 0.27)]
+    main = [at(-0.9, 0, 0), at(0.55, 0.0, -0.03), at(1.5, -0.1, -0.2), at(2.4, -0.5, -0.5), at(3.2, -1.1, -0.6), at(3.9, -1.5, -0.35)]
+    runs = [(main[:2], 0.52), (main[1:], 0.42), ([main[5], at(4.25, -1.65, -0.2)], 0.62),
+            ([main[2], at(1.9, 0.75, 0.1), at(2.3, 1.4, 0.3)], 0.3)]
     segs, along = [], 0.0
     for pts, r in runs:
         for a, b in zip(pts, pts[1:]):
@@ -187,7 +188,7 @@ def main(tape, rid):
     P = P[solid]
     print(f"drawn {len(P) * cell:.1f} m3, tape {tape_v[0]:.1f} m3")
 
-    door, foot = hit(s, MOUTH), hit(s, RIG_AT)
+    door, field, foot = hit(s, MOUTH), hit(s, FIELD), hit(s, RIG_AT)
     segs, _ = gallery(door)
     fine = 0.04  # tunnels are thinner than the grid
     lo = np.array([min(q[i], q[i + 4]) for q in segs for i in range(3)]).reshape(-1, 3).min(0) - 0.8
@@ -215,7 +216,7 @@ def main(tape, rid):
     rig_lost = next(e["t"] for e in events if e["kind"] == "rig_lost" and rid in e["cause"])
 
     # orders in which things are taken
-    bowl = np.linalg.norm((P - door), axis=1)
+    bowl = np.linalg.norm((P - field), axis=1)
     x_hi = P[:, 0].max() + 0.02
     top = P[:, 2].max() + 0.1
     layer = np.floor((x_hi - P[:, 0]) / LAYER)
@@ -278,6 +279,15 @@ def main(tape, rid):
     off = [abs(a - b) / b for a, b, f in zip(drawn, tape_v, frames) if not any(s0 <= f["t"] <= s1 + 600 for c in chunks for s0, s1 in [(c["saw"][0][0], c["t"])])]
     print(f"drawn against tape: worst {max(off) * 100:.2f} % off, end {drawn[-1]:.1f} vs {tape_v[-1]:.1f} m3; the rig's last slice stands at x {x_hi - LAYER * (rig_key[o_rig[i_rig - 1]] // 100):.1f}, the deepest gallery at {max(q[4] for q in segs):.1f}")
 
+    # the tape's hollow is whole to the end, so nothing may have opened a gallery from the side
+    dug_out = [q for q in segs if q[7] < dug[-1]]
+    ends = [(np.array(c), q[3]) for q in dug_out for c in (q[0:3], q[4:7])]
+    to_field = min(np.linalg.norm(c - field) - bowl_t[-1] - rad for c, rad in ends)
+    to_rig = min(x_hi - LAYER * (rig_key[o_rig[i_rig - 1]] // 100 + 1) - c[0] - rad for c, rad in ends)
+    to_cut = min(q["s"] - c @ np.array(q["n"]) - rad for c, rad in ends[1:] for q in cuts)
+    print(f"rock left round the tunnel at the end: {to_field:.2f} m to the eaten face, {to_rig:.2f} m to the rig's slices, {to_cut:.2f} m to the nearest cut")
+    assert min(to_field, to_rig, to_cut) > 0.3, "a tunnel lies open"
+
     # everything else the view shows
     g = system["giant"]
     rail = next(r for r in system["rocks"] if r["id"] == rid)["rail"]
@@ -314,7 +324,7 @@ def main(tape, rid):
            "winner": end["over"]["winner"], "metal": rail and next(r for r in system["rocks"] if r["id"] == rid)["metal"],
            "ni_of_metal": next(r for r in system["rocks"] if r["id"] == rid)["ni"],
            "rail": {**rail, "giant_r": g["radius"], "sun": system["sun_dir"]},
-           "shape": s, "door": [r3(x) for x in door], "foot": [r3(x) for x in foot], "x_hi": r3(x_hi), "top": r3(top), "layer": LAYER,
+           "shape": s, "door": [r3(x) for x in door], "field": [r3(x) for x in field], "foot": [r3(x) for x in foot], "x_hi": r3(x_hi), "top": r3(top), "layer": LAYER,
            "segs": [[r3(x) for x in q] for q in segs], "cuts": cuts, "rig": [r3(H(rig_up)), r3(H(rig_lost))], "visits": visits, "fights": fights,
            "says": says, "cols": ["h", "rig_key", "bowl", "dug", "mass_t", "tape_m3", "drawn_m3", "rig_t", "eaten_t", "hollow_t", "workers_t", "soldiers_t", "rig_on"],
            "rows": rows}
