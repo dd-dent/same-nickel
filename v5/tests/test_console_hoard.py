@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 
 from sn5.match import Match
-from sn5.stream import hive_frame
+from sn5.stream import frame
 
 V5 = Path(__file__).resolve().parents[1]
 pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="needs node")
@@ -31,7 +31,7 @@ def test_loose_nickel_is_what_the_engine_holds_and_does_not_count(tape):
             return
         at[0] = w.t + 3600.0
         h = w.hive
-        f = hive_frame(w)
+        f = frame(w)
         given.append([{"holders": w.holders()}, f, f])
         held = (h.bank + sum(s.larder["ni"] for s in h.sites.values()) + sum(k.cargo["ni"] for k in h.cohorts)
                 + sum(r.cache["ni"] for r in w.rocks.values() if r.cache))
@@ -39,13 +39,23 @@ def test_loose_nickel_is_what_the_engine_holds_and_does_not_count(tape):
 
     m, problems = Match.replay(json.loads((V5 / "tapes" / f"{tape}.json").read_text()), observer=look)
     assert m and not problems
-    assert any(f["cohorts"] for _, f, _ in given) and max(want) > 50e6  # carries on the way, and a real hoard
+    assert any(f["hive"]["cohorts"] for _, f, _ in given) and max(want) > 50e6  # carries on the way, and a real hoard
     for got, true in zip(loose(given), want, strict=True):
         assert abs(got - true) <= 50, (got, true)  # grams
 
 
-def test_between_ledger_hours_nickel_put_away_leaves_the_pile_and_none_is_made():
-    led = {"holders": {"bank": {"ni": 10}, "M-01:larder": {"ni": 90, "ice": 5}}}
-    hive = lambda kept: {"kept_g": kept, "cohorts": []}  # noqa: E731
-    assert loose([[led, hive(10), hive(k)] for k in (10, 60, 100, 130, 0)]) == [90, 40, 0, 0, 90]
-    assert loose([[None, None, hive(1)], [led, {"cohorts": []}, {"cohorts": []}]]) == [None, None]  # before 5.15: no score to add to
+def test_between_ledger_hours_nickel_moves_between_the_parts_and_none_is_made():
+    led = {"holders": {"bank": {"ni": 10}, "M-01:cache": {"ni": 40}, "M-02:larder": {"ni": 90, "ice": 5}}}
+
+    def at(bank, cache, kept):
+        return {"hive": {"bank_g": bank, "kept_g": kept, "cohorts": []}, "rocks": [{"id": "M-01", "cache_g": cache}]}
+
+    hour = at(10, 40, 50)
+    assert loose([[led, hour, now] for now in (
+        hour,
+        at(10, 100, 110),  # 60 more walled in
+        at(10, 40, 10),  # workers are back at M-01: its 40 is loose again, and nothing vanished
+        at(0, 40, 40),  # the bank is robbed: gone, not loose
+    )]) == [90, 30, 130, 90]
+    old = {"hive": {"bank_g": 10, "cohorts": []}, "rocks": []}
+    assert loose([[None, None, hour], [led, old, old]]) == [None, None]  # before 5.15: no score to add to
