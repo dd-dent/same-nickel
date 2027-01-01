@@ -6,9 +6,17 @@ The spectator page for v5. It is the works console of the ring station: an orbit
 
 Published as a private artifact: https://claude.ai/artifact/3PR5FsF3oNJfamxuzWF9rU. Only the console thread republishes it, from `main` after a merge; other work lands here by PR.
 
-The page is `index.html`, `fight.js`, `hoard.js`, `fog.js` and `splat.js` beside `data/`: both artifacts need all five. `splat.js` is a link to `../fog/splat.js`, so publish it from that path.
+The page is `index.html`, `fight.js`, `hoard.js`, `fog.js` and `splat.js` beside `data/`: every shelf needs all five. `splat.js` is a link to `../fog/splat.js`, so publish it from that path.
 
-Older rounds live in a second artifact on the same page, the archive: https://claude.ai/artifact/5du3AEzWiCGH5r2Cctyiju. A version holds at most 256 MB, so `build_data.py` splits the tapes in two (`RECENT_FROM_TAPE`, `RECENT_FROM_ROUND`): `data/index.json` and `data/shelf.json` are the recent console's, `data/archive.json` and `data/shelf-archive.json` are served to the archive as its `index.json` and `shelf.json`. The shelf card names the page and links to the other one. `python3 console/publish_map.py recent|archive [--since REV] [--drop]` prints the publish maps in parts of at most 55 MB, index last; `--drop` removes the other shelf's files after the cut moves. The archive's copy of `index.html` differs only in its `<title>`.
+A version holds at most 256 MB, so the console is three artifacts on the same page, each with links to the other two in its header:
+
+| Shelf | Matches | Artifact | Its index and card in `data/` |
+|---|---|---|---|
+| `recent`, the main console | tape 460 on: the holiday league, round 22 on | https://claude.ai/artifact/3PR5FsF3oNJfamxuzWF9rU | `index.json`, `shelf.json` |
+| `middle` | tapes 146 to 455: rounds 13 to 21, the first bucket matches | https://claude.ai/artifact/SCeMcQTknpv5re6CKUXDxE | `middle.json`, `shelf-middle.json` |
+| `archive` | everything before: rounds 1 to 12 | https://claude.ai/artifact/5du3AEzWiCGH5r2Cctyiju | `archive.json`, `shelf-archive.json` |
+
+Each artifact is served its own pair as `data/index.json` and `data/shelf.json`. `SHELVES` in `build_data.py` says where the cuts are. `uv run python console/publish_map.py SHELF [--since REV] [--page DIR] [--drop SHELF]` prints what to publish, in parts of at most 55 MB. When you move a cut: publish the shelf the matches move to, open every one of them there, and only then publish the one they left with `--drop` and the name of their new shelf.
 
 ## Install it as an app
 

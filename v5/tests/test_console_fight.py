@@ -20,6 +20,7 @@ V5 = Path(__file__).resolve().parents[1]
 CONSOLE = V5 / "console"
 sys.path.insert(0, str(CONSOLE))
 import build_data  # noqa: E402
+import publish_map  # noqa: E402
 
 from sn5 import cfg  # noqa: E402
 
@@ -115,6 +116,59 @@ def test_who_sat_where(stem, probe, hive, arm):
     assert build_data.seat_words(stem) == {"seat_labels": {"P": probe, "H": hive}, "arm": arm}
 
 
-def test_every_tape_is_on_a_shelf():
-    shelved = [x["id"] for name in ("index", "archive") for x in json.loads((CONSOLE / "data" / f"{name}.json").read_text())]
+def test_every_tape_is_on_one_shelf_and_every_shelf_links_to_the_others():
+    data, shelved = CONSOLE / "data", []
+    for here, s in build_data.SHELVES.items():
+        ids = [x["id"] for x in json.loads((data / s["index"]).read_text())]
+        assert ids and all(build_data.shelf(Path(f"{i}.json")) == here for i in ids)
+        shelved += ids
+        card = json.loads((data / s["card"]).read_text())
+        assert card == build_data.shelf_card(here)  # moved a cut or an address? rerun build_data.py
+        assert [o["url"] for o in card["others"]] == [o["url"] for k, o in build_data.SHELVES.items() if k != here]
+    assert all(s["url"].startswith("https://claude.ai/artifact/") for s in build_data.SHELVES.values())
     assert sorted(shelved) == sorted(p.stem for p in [*build_data.TAPES.glob("*.json"), *build_data.TAPES.glob("long/*.json")])
+
+
+@pytest.mark.parametrize("here", build_data.SHELVES)
+def test_the_publish_parts_carry_a_whole_shelf_and_drop_only_what_another_holds(here, tmp_path):
+    def names(p):
+        return [f["as"] for f in p["files"]]
+
+    for other in build_data.SHELVES.keys() - {here}:
+        parts = publish_map.parts(here, build_data.SHELVES, drop=other, into=tmp_path / here)
+        files = {f["as"]: Path(f["path"]) for p in parts for f in p["files"]}
+        gone = [x for p in parts for x in p["remove"]]
+        ids = [x["id"] for x in json.loads(files["data/index.json"].read_text())]
+        left = [x["id"] for x in json.loads((CONSOLE / "data" / build_data.SHELVES[other]["index"]).read_text())]
+        assert all(f"data/{i}{t}" in files for i in ids for t in (".json", ".jsonl.gz.b64"))
+        assert {f"data/{i}{t}" for i in left for t in (".json", ".jsonl.gz.b64")} <= set(gone) and not set(gone) & files.keys()
+        assert all(f.exists() for f in files.values())
+        assert all(max(len(p["files"]), len(p["remove"])) <= 256 for p in parts)  # the publishing tool's limits
+        assert all(sum(Path(f["path"]).stat().st_size for f in p["files"]) < 64e6 for p in parts)
+        last = max(i for i, p in enumerate(parts) if p["files"])
+        assert "data/index.json" in names(parts[last]) and not any(p["remove"] for p in parts[:last + 1])  # unlisted first, then gone
+    page = files["index.html"].read_text()
+    assert f"<title>{build_data.SHELVES[here]['title']}</title>" in page
+    assert set(re.findall(r'<script src="([^"]+)">', page)) <= files.keys()
+
+
+def test_since_counts_a_match_that_was_not_on_the_shelf_as_not_live(monkeypatch):
+    """A moved match's files didn't change, but its new shelf has never held them."""
+    class Ran:
+        def __init__(self, out, code=0):
+            self.stdout, self.returncode = out, code
+
+    here = json.loads((CONSOLE / "data" / "index.json").read_text())
+    monkeypatch.setattr(publish_map.subprocess, "run", lambda cmd, **_: Ran("" if cmd[1] == "diff" else json.dumps(here[1:])))
+    got = [f["as"] for p in publish_map.parts("recent", build_data.SHELVES, since="REV") for f in p["files"]]
+    assert got == [f"data/{here[0]['id']}{t}" for t in (".jsonl.gz.b64", ".json")] + ["data/index.json", "data/shelf.json"]
+    monkeypatch.setattr(publish_map.subprocess, "run", lambda cmd, **_: Ran("") if cmd[1] == "diff" else Ran("", 128))
+    got = [f["as"] for p in publish_map.parts("recent", build_data.SHELVES, since="REV") for f in p["files"]]
+    assert len(got) >= 2 * len(here) + 2  # no such shelf at REV: all of it
+
+
+@pytest.mark.parametrize("name, here", [("r12-seed7-sandbox-x", "archive"), ("poach-seed7-sandbox-hive-opus-sand1-m1", "middle"),
+                                        ("r40-seed1-sandbox-x", "recent"), ("some-new-long-sandbox", "recent"),
+                                        ("145-x", "archive"), ("146-x", "middle"), ("459-x", "middle"), ("600-x", "recent")])
+def test_which_shelf(name, here):
+    assert build_data.shelf(Path(f"{name}.json")) == here

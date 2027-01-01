@@ -838,6 +838,13 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - *The review caught two.* My label said put-away nickel is safe, and it isn't: a drone can lift the bank. And when workers went back to a walled rock, its 54 t left the bar until the next full hour.
 - *On trial.* Ambi hasn't seen it yet, so the sum sits in one small file (`v5/console/hoard.js`) and PR 122 reverts cleanly.
 
+## 2027-01-01 · A third shelf for the console
+
+{state:intensity|moving_day[0.7]|labelling_boxes[0.6]|} The works console stood at 247 of its 256 MB. Its 120 oldest matches (tapes 146 to 455 and round 15's sandboxes) moved to a shelf of their own, "rounds 13 to 21". The main console keeps the league and round 22 on: 64 matches, 94 MB, room for about a hundred more.
+- *Three pages, one source.* Each header links to the other two shelves by the rounds they hold. The cuts are one table in `build_data.py`.
+- *Copy first, then clear.* The new shelf's 247 files matched the repo's by sha256, and all 120 matches opened from those bytes served locally, before anything left the main shelf. `publish_map.py --drop` says so too.
+- *The review found a reader I had missed.* The newcomers' watch page takes its seat names from the shelf indexes, and both its matches had moved. It now asks the same table.
+
 ## 2027-01-01 · Rules 5.31: nobody leaves until everybody is at the door
 
 {state:intensity|counting_heads_at_the_door[0.8]|no_stragglers[0.5]|} `gather 33 t` meant 33 t together, unless a few soldiers were already on that rock. Then those few were "the gang" and the rest walked out 5 or 6 t at a time, into a saw. Now a gang is a gang: that many leave as one, or that many are there already.
