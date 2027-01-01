@@ -508,7 +508,7 @@ class Hive:
         march = self.weights.get("march") or {}
         if self.gone is not None:
             for rid in sorted({*self.gone, *self.sent}):
-                if rid not in march or march[rid]["gather"] > (self.sent[rid][2] if rid in self.sent else self.gone[rid]):
+                if rid not in march or march[rid]["gather"] > (self.gone[rid] if rid in self.gone else self.sent[rid][2]):
                     self.gone.pop(rid, None)
                     self.sent.pop(rid, None)
             asked = {r: self.gone.get(r, march[r]["gather"]) for r in sorted(march)}
@@ -517,7 +517,11 @@ class Hive:
         for rid in sorted(march):
             if rid not in self.sent and not self.gathering(rid):
                 self.sent[rid] = [self.hours, False] + ([] if self.gone is None else [self.gone[rid]])
-        self.sent = {r: v for r, v in self.sent.items() if self.standing(r) + self.inbound("soldier", r) > 0
+        if self.gone is not None:
+            for rid in self.gone:  # the last gang's number, for when it is dead
+                self.sent[rid][2] = self.gone[rid]
+        self.sent = {r: v for r, v in self.sent.items()
+                     if (self.standing(r) + self.inbound("soldier", r) > 0 if self.gone is None else r in self.gone)
                      or (r in march and march[r]["behind"] is not None and not v[1]
                          and self.hours < v[0] + march[r]["behind"] + 24)}
 

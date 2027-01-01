@@ -162,6 +162,37 @@ def test_a_straggler_does_not_keep_a_dead_gang():
     assert len(gangs(w, rid, t)) == 2 and w.hive.gathering(rid) == 20 * T
 
 
+def test_a_straggler_does_not_open_the_way_for_workers():
+    """Review of PR 123, second round."""
+    w, rid, t = camp(20, 0, workers=60, behind=1)
+    while not w.hive.standing(rid) or not gangs(w, rid, t, "workers_t"):
+        w.run_hours(1)
+    hatch(w, 6)
+    w.run_hours(1)
+    assert len(gangs(w, rid, t)) == 2
+    w.hive.sites[rid].castes["soldier"] = body_of(0)
+    w.hive.sites[NEST].castes["worker"] = body_of(60 * T)
+    w.run_hours(1)
+    seen = len(gangs(w, rid, t, "workers_t"))
+    w.run_hours(40)
+    assert w.hive.standing(rid) and w.hive.gathering(rid) and len(gangs(w, rid, t, "workers_t")) == seen
+
+
+def test_the_number_to_beat_is_the_last_gangs():
+    w, rid, t = camp(20, 0, workers=60, behind=40)
+    while not w.hive.standing(rid):
+        w.run_hours(1)
+    w.hive.sites[rid].castes["soldier"] = body_of(0)
+    w.run_hours(1)
+    order(w.hive, rid, 10, 40)
+    hatch(w, 10)
+    w.run_hours(1)
+    assert w.hive.gone == {rid: 10 * T}
+    order(w.hive, rid, 15, 40)
+    w.run_hours(1)
+    assert w.hive.gathering(rid) == 15 * T
+
+
 def test_soldiers_walking_to_a_rock_nobody_guards_any_more_still_count():
     w, rid, t = camp(0, 0)
     other = next(r for r in w.hive.home if r != rid)

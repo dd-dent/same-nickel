@@ -593,7 +593,7 @@ GANG_ARMY_T = 500
 def _gang_army(hv, rid, gang):
     """5.31: about how big the army must be before a gang leaves for `rid`, if all that is missing hatches at NEST and
     the guards elsewhere fill up meanwhile; None if GANG_ARMY_T doesn't do it."""
-    out = {s: hv.standing(s) + hv.inbound("soldier", s) for s in {*hv.sites, *hv.weights["guard"]} - {NEST}}
+    out = {s: hv.standing(s) + hv.inbound("soldier", s) for s in {*hv.sites, *hv.weights["guard"], *(k.dest for k in hv.cohorts)} - {NEST}}
     army = hv.caste_total("soldier")
     for a in range(army, GANG_ARMY_T * G_PER_T, G_PER_T // 2):
         want = shares(a, hv.weights["guard"])
