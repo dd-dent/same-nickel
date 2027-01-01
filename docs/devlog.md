@@ -829,3 +829,10 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - *Show 523 first:* robbed of 62.9 t, rebuilt, and home with the probe about five hours away. The console's goal bar hides that suspense, since it leaves out what is still loose.
 - *Both new orders caught on* without a word in the brief: every hive walled per site, seven of eight probes queued a loop or scoop behind a furnace. None refused.
 - *Eight report lines mended.* A ninth I built and took out: refusing a `gather` that won't gather would have hurt three matches where it worked. The cure is a rule, not a refusal.
+
+## 2027-01-01 · The hive's bar shows the pile by the open door
+
+{state:intensity|vault_lighting[0.7]|} Round 31 said the console hides the heist: at h145 of tape 523 the hive's bar read 11.4 of 115 t with 84.6 t more lying about. The bar now has a second, paler part for it, and a line under it that says what it is. Rules 5.15 on; scoring, tapes and streams are as they were.
+- *No re-cut.* The hourly ledger had every larder and cache all along. A test replays two tapes and finds the drawn figure within 50 g of the engine's own, carriers on the road included.
+- *Round 31's 96 t was the total,* kept and loose together.
+- *On trial.* Ambi hasn't seen it yet, so it sits in one small file that comes out cleanly (`v5/console/hoard.js`).
