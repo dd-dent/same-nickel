@@ -862,7 +862,8 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 
 Ambi's riff: pheromones, bounties, Majesty, Factorio, and then "tell an ant it owns the rock". Design in `docs/v5-living-hive.md`. No rules changed.
 - *Smell is too slow to be the first loop.* In 59 matches a load of nickel takes 29 h to walk home, so a trail goes round three times at most. Soldiers who only follow the smell of saws lost more ants than the seats did and won less (6 of 20 matches at best, where the seats had won 12).
-- *Owning comes first.* A rock whose ants live there can answer a saw without waiting for a turn or a walk. In 20 replays that came out about even, 11 to 9 against 12 to 8, so it is no gift to the hive.
+- *Owning comes first.* A rock whose ants live there can answer a saw without waiting for a turn or a walk. Only the hatching was tried: with every rock raising its own guards, 20 replays came out about even, 11 to 9 against 12 to 8. The grant itself is untested.
 - *The runaway to fear is a trickle.* Rocks that sent out each soldier as it hatched lost 48 t of 63 to the saws. Rocks that waited for 30 t lost 10 of 39.
 - *Sleeping ants:* waking spreads from rock to rock or doesn't, depending on how many sleep in each.
 - *What this can't say:* orders were frozen, and the toys were patched onto the engine from outside. Scripts and output: `hive-living-2027-01` in the project's files.
+- *The review (Sonnet) caught* a toy described as if it were the rule, a store of ice I had forgotten to call new, rigs left out of the waking sums, and a distance table run on the wrong seeds. All mended.

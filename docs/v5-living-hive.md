@@ -20,19 +20,19 @@ Ambi, 2027-01-02, in the order it came:
 
 ## In short
 
-**Build owning first, and smell later.** A feedback loop has to go round a few times in a match to be one. Anything carried by walking ants goes round three times at most. Ants on a rock feel a saw in that same rock within the hour, and can have a gang out in about 15.
+**Build owning first, and smell later.** Trouble on a rock has to be answered on that rock. A gang that smells it from NEST walks 30 hours and finds the drone gone two times in three. Ants who live there can have a gang out in about 15. Everything later (calling, prices, sleeping ants) needs somebody living on each rock anyway.
 
 1. **First version (would be 5.32): the grant.** The seat gives a rock to the ants on it. They stop obeying the shares. When a saw bites their rock they hatch a gang out of their own stores, all at once. While they are angry they refuse to leave.
 2. **Then, one at a time:** they shut their own door, they call the neighbours, the seat puts a price on a rock, and a rock remembers.
 3. **The three starts** (ants awake, ants asleep, probe was here first) become one setting of a match. All of them want the grant first, because a sleeping gang is a gang that owns its rock.
 
-What I can't promise: that it makes the hive stronger. In replays it came out about even.
+What I can't promise: that it makes the hive stronger, or that the loop turns often. Ants landing among drones happens two or three times a match. A toy in which every rock hatched its own guards came out about even. The grant itself, with a seat choosing, has not been tried.
 
 ## What the hive does today
 
 It is pools of grams, not ants. Each hour the engine splits all workers by the `forage` shares and all soldiers by the `guard` shares, and sends the difference walking. A `gather 20 t` waits until 20 t of soldiers can leave together.
 
-Two things follow. An ant belongs nowhere: a share changed at NEST pulls it off a rock it has eaten at for a week. And nothing happens between turns. The seat speaks once a day, so a raid is answered half a day late on average, and then the gang still has to walk about 30 hours.
+Two things follow. An ant belongs nowhere: a share changed at NEST pulls it off a rock it has eaten at for a week. And nothing new is decided between turns. Carries go and soldiers spit by themselves, but the seat speaks once a day, so a raid is answered half a day late on average, and then the gang still has to walk about 30 hours.
 
 ## How often can a loop go round?
 
@@ -41,18 +41,19 @@ Two things follow. An ant belongs nowhere: a share changed at NEST pulls it off 
 | What happens | In one match | How long one takes |
 |---|---|---|
 | The match | | 193 h |
-| A load of nickel walks home | 17, all from the same 2 rocks | 29 h |
+| A load of nickel walks home | 17, from 2 rocks | 29 h |
 | Workers walk out | 7 | 28 h |
 | A gang of soldiers lands somewhere | 4 | 31 h |
 | A fight | 2 | hours |
+| A drone lands among ants | 2 to 3 | 2 h, a quarter of them 15 h or more |
 
 - **A trail of taste is slow.** Out and home is 57 h of walking before anyone has eaten, and the first load gets home at h48. That is three laps at best, between two rocks. It can't be the first loop.
-- **Soldiers who walk to an alarm come late.** When a drone first lands among ants, one is at the same rock 30 to 60 h later in 35 of 100 cases. For any other rock the hive has worked it is 15 in 100. So the smell of trouble does say something, but two times in three the gang arrives to an empty rock.
+- **Soldiers who walk to an alarm come late.** When a drone first lands among ants, one is at the same rock 30 to 60 h later in 35 of 100 cases. For any one other rock the hive's workers walked to it is 15 in 100. So the smell of trouble does say something, but two times in three the gang arrives to an empty rock.
 - **Boids have nothing to flock.** Four gangs a match, far apart, is no swarm. The ants drawn on a rock in the console could flock today, with no rule at all.
 
 ## Three toy hives
 
-The real engine, 20 recorded matches, every other order as it was played, only the soldiers changed (`alarm.py`, `clutch.py`). All books balance to the gram. Averages per match.
+The real engine, 20 recorded matches, every other order as it was played, only the soldiers changed (`alarm.py`, `clutch.py`). All books balance to the gram. Averages per match. "Hatch" here means every rock with workers does it by itself. Nobody granted anything, and the workers went on obeying the seat.
 
 | The soldiers | Hive : probe : nobody | Bred on the rocks | Lost to saws | Nickel kept |
 |---|---|---|---|---|
@@ -66,29 +67,40 @@ The real engine, 20 recorded matches, every other order as it was played, only t
 
 - **Smell alone is a bad general.** It loses more soldiers than the seat did, and does little better than keeping them all at home.
 - **The runaway is a trickle.** A rock that sends out each soldier as it hatches feeds them to the saw: 63 t bred, 48 t dead. Waiting until 30 t can come out together loses 10 t of 39. It is the same sharp step as in the fight plan (16 t beats one drone, 29 t beats two), now run by the ants and not by the seat.
-- **Owning is no gift.** At 30 t the winner changed in three of the 20 matches, two of them to the probe. Of the ten hives that won both ways, five won at the same hour and five took 7 to 40 h longer.
+- **Hatching at home is no gift.** At 30 t the winner changed in three of the 20 matches, two of them to the probe. Of the ten hives that won both ways, five won at the same hour and five took 7 to 40 h longer.
 
-*What this can't say:* the orders were frozen, so no probe reacted and no hive planned around its owners. 20 matches, one of them played by rule seats. The ice for hatching was a tally here and not a pile a drone could steal.
+*What this can't say:* the orders were frozen, so no probe reacted and no hive planned around its owners. 20 matches, one of them played by rule seats. The toy tried the hatching only, not the staying or the refusing. Its eggs cost nothing until they hatched, its ice was a tally and not a pile, and its rocks stayed angry on any trace, where the rule below has a line.
 
 ## 5.32, the grant
 
 `{state:own|M-05|}`
 
-The ants eating at M-05 now own it. Four things change there, and nothing else.
+The ants eating at M-05 now own it. Only a rock that is dug in and has 10 t of workers can be granted, and never NEST. Five things change there.
 
-1. **They stay.** They drop out of the `forage` and `guard` shares. Ants that carry nickel home walk back to their own rock.
-2. **They get angry.** Each hour something of the probe's stands on their rock adds to a whole number, and each hour a 48th of it fades, so half is gone in a day and a half. The anger is the shaking of the rock under them, so it needs no messenger.
-3. **They hatch.** While angry they lay eggs in the wall, up to 2 t an hour: iron from the pellet pile, nickel from their larder, and ice they have grazed in quiet hours and kept, up to 12 t. At 30 t, 15 hours on, the whole clutch comes out at once. Without that store of ice it takes 40 t of workers 30 hours more. The eggs are on the books as a pile of their own. A clutch costs 3 t of nickel, a fortieth of the hive's goal.
-4. **They refuse to leave.** `{state:own|M-05 back|}` works only when they have calmed down to one hour's worth: at once after a short poke, about four days after a visit of ten hours. Once the rock is eaten up they are free.
+1. **They stay.** They drop out of the `forage` and `guard` shares, and so do their hatched soldiers. An order that sends ants there is refused, with the reason. Ants that carry nickel home belong to their rock while they are away, and walk back.
+2. **They get angry.** Each hour something of the probe's stands on their rock adds 1,000. Each hour a 48th of the sum fades, and one more. Above 1,000 they are angry. The anger is the shaking of the rock under them, so it needs no messenger.
+3. **They keep ice.** Today only NEST grazes. Owners graze too, and store up to 12 t. Forty tonnes of workers, a usual crew, fill that in 30 hours.
+4. **They hatch.** While angry they lay eggs in the wall, up to 2 t an hour, from the pellet pile's iron, the larder's nickel and the ice. At 30 t the clutch comes out at once, some 15 hours after the bite if the ice was there. They lay one clutch at a time, and none while 15 t or more of their soldiers still stand. A part clutch waits for the next bite. A clutch costs 3 t of nickel, a fortieth of the hive's goal.
+5. **They refuse to leave.** `{state:own|M-05 back|}` works only when they are not angry. Eggs not yet hatched go back where they came from. Once the rock is eaten up, or the last worker is gone, the grant ends by itself.
 
-**The loop:** a saw makes anger, anger makes soldiers, soldiers drive the saw off, the anger fades, and no more hatch. It pulls back to calm, and it costs nickel each time round. A probe can drain it on purpose by poking the rock, which is a good game for both.
+How long a visit lasts in them:
+
+| Visit | Angry afterwards for |
+|---|---|
+| 1 h | not at all |
+| 2 h, the usual one | about 32 h |
+| 10 h | about four days |
+
+**The loop:** a saw makes anger, anger makes soldiers, soldiers drive the saw off, the anger fades, and no more hatch. It pulls back to calm and costs nickel each time round. It turns only when the probe comes by, so on today's maps it is two or three turns a match. The sleeping start below would make it many more.
+
+A probe can drain a rock on purpose: two hours of sawing buys a whole clutch. That is a good game for both.
 
 **What owning costs the hive:**
-- *Holding on too long.* A rock with workers eating in it can't be walled, and a wall in the last hours is how hives win now. A rock that was sawn for half a day yesterday won't let go in time. The seat has to take it back early, or send its nickel home.
+- *Holding on too long.* A rock with workers eating in it can't be walled, and a wall in the last hours is how hives win now. A rock that was sawn for two hours yesterday won't let go today. The seat has to take it back early, or send its nickel home.
 - *Hoarding.* The clutch comes out of nickel that would have counted.
-- *Two gangs, one rock.* It can't happen yet, since ants who land on an owned rock join its owners. Rival claims need gangs with names, which comes last.
+- *Two gangs, one rock.* It can't happen yet, since only its own ants go there. Rival claims need gangs with names, which comes last.
 
-**Engine notes.** A new dictionary on the hive (rock to anger, eggs and ants still on the way back), absent before 5.32 so old tapes hash the same. Whole numbers only. The eggs are a new holder, so the gram test covers them by itself. The report needs a line that offers the grant with its sums, since a rule that lives only in the legend goes unused.
+**Engine notes.** Per owned rock: anger, ice, eggs, and the ants still on their way back. Absent before 5.32, so old tapes hash the same. Ice and eggs are new holders and have to be listed with the others, or the gram test will fail. The ice is booked as grazed when it is grazed. Order within the hour: anger, eating, grazing, laying, hatching, NEST's brood, carries, allocation. A carry leaves behind the nickel a clutch still needs. `hold`, `carry`, `stow` and `hollow` work on an owned rock as they do today. Eggs lie as deep as the workers, out of a saw's reach. The report needs a line that offers the grant with its sums, since a rule that lives only in the legend goes unused.
 
 **How we'd know.** Eight matches, read for what happens and not for who wins. Do hives grant? Does a clutch ever decide a fight? Does anyone regret a grant? If no seat grants a rock without being told to, it goes back to paper.
 
@@ -96,11 +108,11 @@ The ants eating at M-05 now own it. Four things change there, and nothing else.
 
 | | Smell | Owning |
 |---|---|---|
-| One lap | 57 h and more | about 15 h from bite to gang |
-| Laps in a match | 3 at most | as many as there are visits |
+| From trouble to an answer | a walk, 30 h | about 15 h, with ice in store |
+| Turns in a match | 3 at most | 2 or 3, as often as a drone lands |
 | New rules needed | where the smell sits, how it travels, who follows | who owns, anger, eggs |
-| Needed by the sleeping start | for waking to spread | for anything at all |
-| Risk | the swarm is always a day or two behind | the seat never grants |
+| Needed by the sleeping start | for waking to spread | from the first minute |
+| Risk | the swarm is always a day behind | the seat never grants |
 
 Smell comes back as the third step, once there is somebody on each rock to do the smelling.
 
@@ -115,7 +127,7 @@ Nothing hangs in a vacuum between moving rocks, so a trail can't lie on the grou
 | **Taste** | nickel from a rock, mouth to mouth, when carriers get home | 29 h | as far as they walk |
 
 - The hum costs pellets, and RING's telescope sees 20 t of ants humming anywhere on its side of the giant. **Calling your sisters tells the probe where you are.**
-- Home rocks start 5 to 9 Mm from NEST and are about 31 Mm away by h144. The family drifts out of earshot as the match goes on.
+- Home rocks start 5 to 8 Mm from NEST and are about 33 Mm away by h144. The family drifts out of earshot as the match goes on.
 - The glow of a saw (to 63 Mm) is already felt, and stays what it is.
 
 ## Can the probe fake a trail?
@@ -124,7 +136,7 @@ Open, and Ambi's. What each answer does:
 
 | Answer | What happens |
 |---|---|
-| **No** | It can still feint. A drone that lands, saws an hour and leaves makes real anger and costs the rock a real clutch. This needs no new rule. |
+| **No** | It can still feint. A drone that lands, saws for two hours and leaves makes real anger and costs the rock a real clutch. This needs no new rule. |
 | **Yes, by humming** | The tug throws slag with a driver, and ants already take it for one of their own from afar (rules 5.8). Park it near a rock and it calls them. It has to be there, and it gives itself away the longer it runs. |
 | **Yes, with bait** | It leaves real nickel on a poor rock. Dear: of 20 t left, ants keep 13. That is 1.6% of the probe's goal and 11% of the hive's. |
 
@@ -187,23 +199,23 @@ Every rock has owners in its wall, asleep and eating nothing. What the probe doe
 - *Not heat alone.* The probe's drive at 100 Mm warms them about as much as a saw 11 Mm away, so its first burns would wake the whole ring.
 - *Missing nickel* only after waking: they find their rock lighter, and are angrier for it.
 
-**Does it spread?** Where recorded probes really sawed (15 matches, 3 to 5 rocks each), on the engine's own orbits, with a rock waking after 4 h of saw (`wake.py`). Rocks awake at h144, out of 25:
+**Does it spread?** Where recorded probes really sawed (15 matches, drones and rigs, 4 or 5 rocks in most), on the engine's own orbits, with a rock waking after 4 h of saw (`wake.py`). Rocks awake at h144, out of 25:
 
 | The hum is felt to | About this many ants a rock | Middle match | Worst |
 |---|---|---|---|
 | nowhere | | 3 | 5 |
-| 8 Mm | 20 t | 4 to 5 | 9 to 11 |
-| 18 Mm | 100 t | 4 to 9 | 12 to 15 |
-| 30 Mm | nearly 300 t | 13 to 17 | 21 to 25 |
+| 8 Mm | 20 t | 5 to 6 | 10 to 12 |
+| 18 Mm | 100 t | 6 to 9 | 12 to 17 |
+| 30 Mm | nearly 300 t | 14 to 17 | 22 to 25 |
 
-So it neither dies out nor always runs away, and how many ants sleep in a rock is the dial. Somewhere between 100 t and 300 t a rock, the three or four rocks a probe saws wake most of the ring. 20 to 50 t looks right to begin with. In each of these only one rock is awake at h48, so the first two days are quiet, and the report has to make that quiet frightening.
+So it neither dies out nor always runs away, and how many ants sleep in a rock is the dial. Somewhere between 100 t and 300 t a rock, the four rocks a probe saws wake most of the ring. 20 to 50 t looks right to begin with. One rock is awake at h24 and about two at h48, so the first days are quiet, and the report has to make that quiet frightening. These probes didn't know anybody was asleep. One that does would saw elsewhere, or less.
 
 **With or without a hive seat?** Ambi wants both tried.
 
 | | Nobody plays the hive | A Claude plays it |
 |---|---|---|
 | What it is | one probe trying to get rich quietly | a few drowsy ants who gain more of themselves each time the probe is greedy |
-| Needs | the grant, sleeping owners, the hum, a goal for the probe | all of that, and a report for a seat that holds little, and a goal for the hive |
+| Needs | the grant, sleeping owners, a goal for the probe, and the hum if waking is to spread | all of that, and a report for a seat that holds little, and a goal for the hive |
 | Cost of a match | one seat, so about half the tokens | two seats |
 | Open | is a probe alone against a clockwork any fun twice? | what it does on day one |
 
@@ -230,4 +242,4 @@ Everything else here is ours to settle by playing it.
 
 ## Data
 
-`hive-living-2027-01` in the project's files: `loops.py` and `revisit.py` (trips, visits), `geo.py` (distances), `alarm.py` and `clutch.py` (the toy hives), `wake.py` (sleepers), `show.py` (the table), and their output.
+`hive-living-2027-01` in the project's files: `loops.py` and `revisit.py` (trips, visits), `geo.py` (distances, on the matches' own seeds), `alarm.py` and `clutch.py` (the toy hives), `wake.py` (sleepers), `show.py` (the table), and their output.
