@@ -857,3 +857,12 @@ All report-side: no rules bump, every tape replays unchanged. Their ten confusio
 - *What this can't say:* orders were frozen. The probe of 522 would have seen that gang coming and might have answered. It helps the hive when it matters, and how much is for matches to show. None were played for this.
 - Data and script: `531-replays` in the project's files. The refusal tried in round 31 stays out. Old tapes replay as they were.
 - *The review found four places where a word or a rule was not good:* "could leave at once" from a NEST on hold or without pellets, "never" while soldiers were still walking in who would fill the gang, a dead gang's workers marching off after a bigger gang was called, and a straggler that kept a dead gang alive. A second round found two holes my mending had made. Each is mended and has a test. It also caught me calling G14's 14.6 t a gang.
+
+## 2027-01-02 · A hive that is a dynamic system, on paper
+
+Ambi's riff: pheromones, bounties, Majesty, Factorio, and then "tell an ant it owns the rock". Design in `docs/v5-living-hive.md`. No rules changed.
+- *Smell is too slow to be the first loop.* In 59 matches a load of nickel takes 29 h to walk home, so a trail goes round three times at most. Soldiers who only follow the smell of saws lost more ants than the seats did and won less (6 of 20 matches at best, where the seats had won 12).
+- *Owning comes first.* A rock whose ants live there can answer a saw without waiting for a turn or a walk. In 20 replays that came out about even, 11 to 9 against 12 to 8, so it is no gift to the hive.
+- *The runaway to fear is a trickle.* Rocks that sent out each soldier as it hatched lost 48 t of 63 to the saws. Rocks that waited for 30 t lost 10 of 39.
+- *Sleeping ants:* waking spreads from rock to rock or doesn't, depending on how many sleep in each.
+- *What this can't say:* orders were frozen, and the toys were patched onto the engine from outside. Scripts and output: `hive-living-2027-01` in the project's files.
